@@ -127,5 +127,7 @@ reduction. It needs about four times the work of the reduced run.
 ```
 
 Status: **in progress** (started 2026-11-26 20:22 UTC; rerunning the same command resumes).
+After the first chunk (105 min): 510 of 4,198 blocks, about a third of the inner-product tests,
+437 cliques of size 7 and none of size 8 so far.
 Expected if the reduced search is right: 688 cliques of size 7, 303,030 of size 6, none of
 size 8. Until its last block is logged, the 12-run statement above rests on the reduced search.
