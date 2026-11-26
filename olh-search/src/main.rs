@@ -714,7 +714,8 @@ fn usage() -> ! {
     eprintln!(
         "usage: olh-search <n> [--mode full|d4] [--threads T] [--block B] [--checkpoint FILE]\n\
          \x20                 [--time-limit SECS] [--sample S] [--scalar] [--save-size K]\n\
-         \x20                 [--expand-from K] [--design-out FILE]"
+         \x20                 [--expand-from K] [--design-out FILE]\n\
+         \x20      olh-search <n> --dump-cliques FILE.cliques OUT.txt"
     );
     std::process::exit(2);
 }
@@ -736,6 +737,7 @@ fn main() {
     let mut save_size = usize::MAX;
     let mut expand_from = 7usize;
     let mut design_out: Option<String> = None;
+    let mut dump: Option<(String, String)> = None;
     let mut i = 2;
     while i < args.len() {
         let val = |i: usize| -> &str { args.get(i + 1).map(|s| s.as_str()).unwrap_or_else(|| usage()) };
@@ -777,6 +779,10 @@ fn main() {
                 expand_from = val(i).parse().unwrap_or_else(|_| usage());
                 i += 1;
             }
+            "--dump-cliques" => {
+                dump = Some((val(i).to_string(), args.get(i + 2).cloned().unwrap_or_else(|| usage())));
+                i += 2;
+            }
             "--design-out" => {
                 design_out = Some(val(i).to_string());
                 i += 1;
@@ -810,6 +816,33 @@ fn main() {
     }
     println!("n = {}  levels = {:?}", n, lev);
     println!("|E| = {}   (columns orthogonal to c1, one per +/- pair)   [{:.1}s]", e.len(), t0.elapsed().as_secs_f64());
+
+    // Utility mode (no search): turn a FILE.cliques list of E indices into explicit designs,
+    // n rows each (c1 first), separated by blank lines.
+    if let Some((input, output)) = dump {
+        let mut f = File::create(&output).unwrap();
+        let mut count = 0;
+        for line in BufReader::new(File::open(&input).unwrap()).lines() {
+            let line = line.unwrap();
+            let t: Vec<&str> = line.split_whitespace().collect();
+            if t.len() < 3 || t[0] != "K" {
+                continue;
+            }
+            let idx: Vec<usize> = t[2..].iter().map(|x| x.parse().unwrap()).collect();
+            assert!(idx.len() == t[1].parse::<usize>().unwrap());
+            for r in 0..n {
+                let mut row = format!("{}", lev[r]);
+                for &x in &idx {
+                    row.push_str(&format!(" {}", e[x][r]));
+                }
+                writeln!(f, "{}", row).unwrap();
+            }
+            writeln!(f).unwrap();
+            count += 1;
+        }
+        println!("wrote {} designs to {}", count, output);
+        return;
+    }
 
     #[allow(unused_mut)]
     let mut scan: ScanFn = scan_scalar;

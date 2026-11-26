@@ -36,6 +36,8 @@ Options: `--mode full|d4`, `--threads T`, `--block B` (roots per checkpoint bloc
 never reports completion), `--scalar` (reference kernel instead of AVX-512), `--save-size K`
 (write every clique of size ≥ K to `FILE.cliques`), `--expand-from K` (d4 mode: sizes for which
 the full count is reconstructed), `--design-out FILE` (write one largest saved design as rows).
+`olh-search <n> --dump-cliques FILE.cliques OUT.txt` does no search; it writes the saved cliques
+as explicit designs.
 
 The run ends with `COMPLETE` only if every block was searched; otherwise it prints `INCOMPLETE`
 and draws no conclusion.
@@ -99,11 +101,13 @@ arithmetic before it is written.
 |---|---|
 | n = 7, 8, 9: maximum columns | 3, 4, 5 (the published exhaustive values) |
 | n = 7, 8, 9: `|E|` and clique counts of every size vs `crosscheck.py` (naive Python, no symmetry beyond ± and row order) | identical |
-| n = 7, 8, 9, 11: AVX-512 kernel vs `--scalar` | identical (n = 11 scalar: see `../runs/`) |
+| n = 7, 8, 9, 11: AVX-512 kernel vs `--scalar` (full mode) | identical counts and identical number of tests |
 | n = 7, 8, 9: d4 reconstructed counts vs full counts, every size | identical |
 | n = 11: d4 reconstructed counts vs full counts, sizes 5, 6, 7 | identical (6,359,092 / 118,720 / 912) |
 | n = 10 | `|E| = 0`, as it must be: no two orthogonal columns exist when n ≡ 2 (mod 4) |
-| an 8-column design for n = 11 written by the program | passes `../check.py` |
+| n = 11: designs of the reduced search, expanded by `../runs/verify_designs.py` (plain Python) | exactly the 912 designs of the full search |
+| n = 11, 12: every saved 8-column design | passes `../check.py` |
+| n = 11, 12: the designs of `../OLH.lean` | found by the reduced search |
 
 ## Results
 

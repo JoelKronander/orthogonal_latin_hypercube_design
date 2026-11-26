@@ -1,0 +1,15 @@
+n = 12  levels = [-11, -9, -7, -5, -3, -1, 1, 3, 5, 7, 9, 11]
+|E| = 2149332   (columns orthogonal to c1, one per +/- pair)   [2.2s]
+mode = d4  roots = 537614  kernel = avx512  threads = 4  block = 128   [3.1s]
+search time this run: 5229.9s   dot-product tests so far: 39637532364575
+blocks done: 4201 of 4201   roots processed: 537614 of 537614
+largest candidate set: 22054   largest second-level set: 2050
+size  columns   cliques found (d4-anchored)   all cliques (orbit-weighted)
+   1        2                        537614
+   2        3                    4960556627
+   3        4                  231668584258
+   4        5                   48889158579
+   5        6                      59883533
+   6        7                         79979   303030
+   7        8                           190   688
+COMPLETE: every root was searched.  Largest clique: 7  =>  maximum number of columns for n = 12: 8

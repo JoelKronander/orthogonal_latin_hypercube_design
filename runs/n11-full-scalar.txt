@@ -1,0 +1,24 @@
+n = 11  levels = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+|E| = 210240   (columns orthogonal to c1, one per +/- pair)   [0.2s]
+mode = full  roots = 210240  kernel = scalar  threads = 4  block = 256   [0.2s]
+[      61s] 51 of 822 blocks done
+[     122s] 114 of 822 blocks done
+[     182s] 179 of 822 blocks done
+[     243s] 275 of 822 blocks done
+[     303s] 442 of 822 blocks done
+search time this run: 333.6s   dot-product tests so far: 215190633376
+blocks done: 822 of 822   roots processed: 210240 of 210240
+largest candidate set: 23565   largest second-level set: 1114
+size  columns                 cliques (all)
+   1        2                        210240
+   2        3                     235638430
+   3        4                    1955156104
+   4        5                     216706730
+   5        6                       6359092
+   6        7                        118720
+   7        8                           912
+COMPLETE: every root was searched.  Largest clique: 7  =>  maximum number of columns for n = 11: 8
+
+real	5m34.168s
+user	22m1.111s
+sys	0m0.124s
