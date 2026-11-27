@@ -151,3 +151,24 @@ python3 verify_designs.py n12-d4.designs.txt n12-full.designs.txt
 
 reports that the 190 designs of the reduced search expand to exactly the 688 designs of the
 unreduced search. So the non-existence of an OLH(12, 9) does not depend on the fourth reduction.
+
+## 13 runs, 9 columns: random search with ext2 (not exhaustive)
+
+This is a different kind of run from the ones above. `../ext2.c` picks a random pair of
+orthogonal base columns (the first is c1), lists every column orthogonal to both, and looks for
+7 of them that are pairwise orthogonal. Finding one gives an OLH(13, 9). **Not finding one proves
+nothing**: only a tiny random sample of the possible second columns is tried.
+
+```bash
+gcc -O3 -mavx2 -o runs/bin/ext2 ext2.c
+```
+
+```bash
+bash runs/n13-9col.sh "$PWD/runs/bin/ext2" /home/user/olh-live/n13 36000 101 102 103 104
+```
+
+`n13-9col.sh` starts one process per seed, each running `ext2 13 2 7 100000 <seed>`, and stops
+all of them when one prints `FOUND` or after 36,000 s (10 h) of wall time. The logs are written
+outside the repository while the run is going and copied to `n13-9col.seed<seed>.log` here.
+
+Status: **in progress**, started 2026-11-27 04:23:08 UTC on the machine described above.
