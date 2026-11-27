@@ -177,3 +177,8 @@ The first invocation (seeds 101-104) did not reach its limit: the machine was su
 06:26 UTC, after 21 bases per seed and nothing found. The search continues in chunks of at most
 6,900 s with new seeds for every chunk (105-108, 109-112, ...), so that no base is repeated,
 until the chunks add up to 10 h of search time.
+
+| chunk | seeds | start (UTC) | end (UTC) | search time | bases completed per seed | found |
+|---|---|---|---|---|---|---|
+| 1 | 101-104 | 04:23:08 | about 06:26:10 (suspended) | about 7,382 s | 21, 21, 21, 21 | nothing |
+| 2 | 105-108 | 08:26:16 | 10:21:16 | 6,900 s | 17, 17, 18, 18 | nothing |
