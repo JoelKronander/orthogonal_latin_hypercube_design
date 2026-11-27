@@ -18,9 +18,9 @@ are in `../olh-search/README.md`.
 **There is no OLH(11, 9) and no OLH(12, 9).** Both runs completed over every starting vertex;
 the logs below show it.
 
-The 12-run result comes from the reduced search (`--mode d4`, four reductions). An unreduced
-12-run search (`--mode full`, the three reductions of `parallel-task.md` only) is recorded
-separately at the end of this file.
+For 12 runs the search was done twice: reduced (`--mode d4`, four reductions, 87 min) and
+unreduced (`--mode full`, only the three reductions of `parallel-task.md`, 5.25 h). The two agree
+on every number they share and on the set of 8-column designs.
 
 ## Machine
 
@@ -54,7 +54,7 @@ The same numbers come out of:
   52,654 starting vertices, 241 cliques of size 7 found, reconstructed totals
   6,359,092 / 118,720 / 912 for sizes 5, 6, 7.
 
-## 12 runs
+## 12 runs, reduced search
 
 ```bash
 ./bin/olh-search-v1 12 --mode d4 --block 128 --expand-from 6 --save-size 7 --checkpoint n12-d4.log --time-limit 6600
@@ -74,16 +74,16 @@ The same numbers come out of:
   block, tests, largest candidate set, largest second-level set, seconds, then the clique counts
   for sizes 1..16 and the orbit weights for sizes 1..16 in units of 1/720720).
 
-| clique size | columns | found by the reduced search | all cliques (reconstructed) |
-|---|---|---|---|
-| 1 | 2 | 537,614 | 2,149,332 |
-| 2 | 3 | 4,960,556,627 | |
-| 3 | 4 | 231,668,584,258 | |
-| 4 | 5 | 48,889,158,579 | |
-| 5 | 6 | 59,883,533 | |
-| 6 | 7 | 79,979 | 303,030 |
-| 7 | 8 | 190 | 688 |
-| 8 | 9 | 0 | 0 |
+| clique size | columns | found by the reduced search | all cliques, reconstructed from it | all cliques, counted by the unreduced search |
+|---|---|---|---|---|
+| 1 | 2 | 537,614 | | 2,149,332 |
+| 2 | 3 | 4,960,556,627 | | 19,624,997,428 |
+| 3 | 4 | 231,668,584,258 | | 905,702,096,016 |
+| 4 | 5 | 48,889,158,579 | | 188,994,927,100 |
+| 5 | 6 | 59,883,533 | | 229,013,234 |
+| 6 | 7 | 79,979 | 303,030 | 303,030 |
+| 7 | 8 | 190 | 688 | 688 |
+| 8 | 9 | 0 | 0 | 0 |
 
 The 190 designs found are in `n12-d4.designs.txt` (c1 first, 12 rows each).
 
@@ -103,7 +103,9 @@ python3 verify_designs.py n11-d4.designs.txt n11-full.designs.txt
 Output:
 
 * 12 runs: all 190 designs pass `check.py`; their "c1 first" forms number 688, the same as the
-  reconstructed count; they fall into 44 classes; the OLH(12, 8) of `../OLH.lean` is among them.
+  reconstructed count, and (second command of the last section) are **exactly** the 688 designs
+  of the unreduced search; they fall into 44 classes; the OLH(12, 8) of `../OLH.lean` is among
+  them.
 * 11 runs: all 241 designs pass; their forms number 912 and are **exactly** the 912 designs of
   the unreduced search; 57 classes; the OLH(11, 8) of `../OLH.lean` is among them.
 
@@ -117,17 +119,35 @@ A run is complete when the header's `roots` is covered: every block number from 
 For `n12-d4.log`: 4,201 block lines, numbers 0..4200 each once, no malformed line, root counts
 add up to 537,614, size-8 count 0 in every line.
 
-## Unreduced 12-run search
+## 12 runs, unreduced search
 
-`n12-full.log` is the checkpoint of the same search with `--mode full`, i.e. without the fourth
-reduction. It needs about four times the work of the reduced run.
+The same search with `--mode full`, i.e. without the fourth reduction: every one of the
+2,149,332 vertices is a starting vertex.
 
 ```bash
 ./bin/olh-search-v1b 12 --mode full --block 512 --save-size 7 --checkpoint n12-full.log --time-limit 6300
 ```
 
-Status: **in progress** (started 2026-11-26 20:22 UTC; rerunning the same command resumes).
-After two chunks (211 min): 1,217 of 4,198 blocks, 104,807,944,747,976 inner-product tests,
-666 cliques of size 7 and none of size 8 so far.
-Expected if the reduced search is right: 688 cliques of size 7, 303,030 of size 6, none of
-size 8. Until its last block is logged, the 12-run statement above rests on the reduced search.
+`bin/olh-search-v1b` is the release build of `../olh-search/src/main.rs` at commit `df40451`;
+its search code is the same as at `d4434ec` (the commit only adds the `--dump-cliques` mode).
+
+* Three consecutive invocations of that command, each stopping itself after 105 min and the next
+  one resuming from the checkpoint: 2026-11-26 20:22:53 to 22:08:13 UTC (blocks done: 510),
+  22:08:28 to 23:53:58 UTC (1,217), 23:54:04 to 2026-11-27 01:38:29 UTC (4,198).
+* Search wall time 6,317 + 6,326 + 6,262 = 18,905 s (5.25 h); 75,558 CPU-seconds summed over the
+  blocks (21.0 core-hours).
+* 4,198 of 4,198 blocks; 2,149,332 of 2,149,332 starting vertices; 155,846,272,292,176
+  inner-product tests.
+* Output of the last invocation: `n12-full.run3.stdout.txt`. Progress lines:
+  `n12-full.run1.err`, `n12-full.run2.err`, `n12-full.run3.err`. Checkpoint log: `n12-full.log`
+  (4,198 block lines, numbers 0..4197 each once, no malformed line, root counts add up to
+  2,149,332, size-8 count 0 in every line).
+* The clique counts are in the last column of the table above: 688 of size 7, none of size 8.
+* The 688 designs are in `n12-full.designs.txt`.
+
+```bash
+python3 verify_designs.py n12-d4.designs.txt n12-full.designs.txt
+```
+
+reports that the 190 designs of the reduced search expand to exactly the 688 designs of the
+unreduced search. So the non-existence of an OLH(12, 9) does not depend on the fourth reduction.

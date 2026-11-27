@@ -1,0 +1,20 @@
+Thu Nov 26 23:54:04 UTC 2026
+n = 12  levels = [-11, -9, -7, -5, -3, -1, 1, 3, 5, 7, 9, 11]
+|E| = 2149332   (columns orthogonal to c1, one per +/- pair)   [2.1s]
+mode = full  roots = 2149332  kernel = avx512  threads = 4  block = 512   [2.1s]
+resuming: 1217 of 4198 blocks already in the checkpoint
+search time this run: 6261.6s   dot-product tests so far: 155846272292176
+blocks done: 4198 of 4198   roots processed: 2149332 of 2149332
+largest candidate set: 52857   largest second-level set: 1964
+size  columns                 cliques (all)
+   1        2                       2149332
+   2        3                   19624997428
+   3        4                  905702096016
+   4        5                  188994927100
+   5        6                     229013234
+   6        7                        303030
+   7        8                           688
+COMPLETE: every root was searched.  Largest clique: 7  =>  maximum number of columns for n = 12: 8
+Fri Nov 27 01:38:29 UTC 2026
+
+[exited with code 0]

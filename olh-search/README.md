@@ -104,6 +104,7 @@ arithmetic before it is written.
 | n = 7, 8, 9, 11: AVX-512 kernel vs `--scalar` (full mode) | identical counts and identical number of tests |
 | n = 7, 8, 9: d4 reconstructed counts vs full counts, every size | identical |
 | n = 11: d4 reconstructed counts vs full counts, sizes 5, 6, 7 | identical (6,359,092 / 118,720 / 912) |
+| n = 12: d4 reconstructed counts vs full counts, sizes 6, 7; and the two sets of 8-column designs | identical (303,030 / 688; same 688 designs) |
 | n = 10 | `|E| = 0`, as it must be: no two orthogonal columns exist when n ≡ 2 (mod 4) |
 | n = 11: designs of the reduced search, expanded by `../runs/verify_designs.py` (plain Python) | exactly the 912 designs of the full search |
 | n = 11, 12: every saved 8-column design | passes `../check.py` |
