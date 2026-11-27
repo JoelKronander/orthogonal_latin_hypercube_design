@@ -156,32 +156,128 @@ unreduced search. So the non-existence of an OLH(12, 9) does not depend on the f
 
 This is a different kind of run from the ones above. `../ext2.c` picks a random pair of
 orthogonal base columns (the first is c1), lists every column orthogonal to both, and looks for
-7 of them that are pairwise orthogonal. Finding one gives an OLH(13, 9). **Not finding one proves
-nothing**: only a tiny random sample of the possible second columns is tried.
+7 of them that are pairwise orthogonal. Finding one gives an OLH(13, 9).
+
+**Outcome: nothing found.** 378 bases were completed in 10 hours on 4 cores, and ext2 reported
+no set of 7 pairwise orthogonal extension columns for any of them.
+
+**This proves nothing about whether an OLH(13, 9) exists.** Only 378 random choices of the second
+column were tried. It is not an exhaustive search and gives no bound of any kind.
+
+### Commands
 
 ```bash
 gcc -O3 -mavx2 -o runs/bin/ext2 ext2.c
 ```
 
+Each process is
+
+```bash
+./ext2 13 2 7 100000 <seed>
+```
+
+and the processes were started four at a time, one per core, by `n13-9col.sh`, which stops all
+of them as soon as one prints `FOUND` or when its time limit is reached:
+
 ```bash
 bash runs/n13-9col.sh "$PWD/runs/bin/ext2" /home/user/olh-live/n13 36000 101 102 103 104
 ```
 
-`n13-9col.sh` starts one process per seed, each running `ext2 13 2 7 100000 <seed>`, and stops
-all of them when one prints `FOUND` or after 36,000 s (10 h) of wall time. The logs are written
-outside the repository while the run is going and copied to `n13-9col.seed<seed>.log` here.
+```bash
+bash runs/n13-9col.sh "$PWD/runs/bin/ext2" /home/user/olh-live/n13 6900 105 106 107 108
+```
 
-Status: **in progress**, started 2026-11-27 04:23:08 UTC on the machine described above.
+```bash
+bash runs/n13-9col.sh "$PWD/runs/bin/ext2" /home/user/olh-live/n13 6900 109 110 111 112
+```
 
-The first invocation (seeds 101-104) did not reach its limit: the machine was suspended at about
-06:26 UTC, after 21 bases per seed and nothing found. The search continues in chunks of at most
-6,900 s with new seeds for every chunk (105-108, 109-112, ...), so that no base is repeated,
-until the chunks add up to 10 h of search time.
+```bash
+bash runs/n13-9col.sh "$PWD/runs/bin/ext2" /home/user/olh-live/n13 6900 113 114 115 116
+```
 
-| chunk | seeds | start (UTC) | end (UTC) | search time | bases completed per seed | found |
+```bash
+bash runs/n13-9col.sh "$PWD/runs/bin/ext2" /home/user/olh-live/n13 6900 117 118 119 120
+```
+
+```bash
+bash runs/n13-9col.sh "$PWD/runs/bin/ext2" /home/user/olh-live/n13 985 121 122 123 124
+```
+
+The logs were written outside the repository while the processes ran and copied here unchanged
+afterwards.
+
+### Machine
+
+The machine described above (4 virtual CPUs, Intel Xeon 2.10 GHz, 15 GB RAM), gcc 13.3.0.
+Each process used about 330 MB; about 15 GB was free before each start.
+
+### Timings
+
+All times are 2026-11-27, UTC.
+
+| chunk | seeds | start | end | search time | bases completed per seed | found |
 |---|---|---|---|---|---|---|
-| 1 | 101-104 | 04:23:08 | about 06:26:10 (suspended) | about 7,382 s | 21, 21, 21, 21 | nothing |
+| 1 | 101-104 | 04:23:08 | about 06:26:10 | about 7,382 s | 21, 21, 21, 21 | nothing |
 | 2 | 105-108 | 08:26:16 | 10:21:16 | 6,900 s | 17, 17, 18, 18 | nothing |
 | 3 | 109-112 | 10:21:48 | 12:16:57 | 6,909 s | 18, 18, 18, 18 | nothing |
 | 4 | 113-116 | 12:17:11 | 14:12:20 | 6,909 s | 18, 18, 18, 18 | nothing |
 | 5 | 117-120 | 14:12:37 | 16:07:46 | 6,909 s | 18, 18, 18, 18 | nothing |
+| 6 | 121-124 | 16:08:00 | 16:24:32 | 992 s | 2, 2, 2, 2 | nothing |
+| total | 24 seeds | | | 36,001 s (10.0 h) | 378 bases | nothing |
+
+* Search wall time 36,001 s (10.0 h) with four processes, i.e. 40.0 core-hours. One base took
+  about 6 minutes of one core.
+* The first invocation was meant to run the whole 10 hours, but the machine was suspended at
+  about 06:26 UTC, which killed the four processes. Its end time is the time of the last log
+  line; no later output exists. Nothing ran between 06:26 and 08:26 UTC. From 08:26 the search
+  was run in chunks of at most 6,900 s, each with four new seeds, so that no base is repeated.
+  The clock time from first start to last end is 12 h 1 min.
+* The base each process was working on when it was stopped is not counted and has no log line
+  (24 unfinished bases in all).
+* Start and end lines of the driver: `n13-9col.status.txt`.
+
+### Per seed and per base
+
+`n13-9col.seed<seed>.log` holds the output of one process, one line per completed base, exactly
+as ext2 printed it: the number of extension columns listed, the number of orthogonal pairs among
+them, the number of sets of 7 pairwise orthogonal ones, and the CPU seconds since the process
+started. The same 378 lines are collected in `n13-9col.bases.tsv`.
+
+```bash
+python3 runs/n13-9col-summary.py
+```
+
+writes that table and prints:
+
+| seed | bases completed | extension columns (min-max) | orthogonal pairs (min-max) | cliques of size 7 | CPU seconds at last completed base |
+|---|---|---|---|---|---|
+| 101 | 21 | 151,089-168,589 | 73,928,272-92,898,935 | 0 | 7,300 |
+| 102 | 21 | 151,824-157,462 | 74,977,583-80,485,555 | 0 | 7,214 |
+| 103 | 21 | 150,590-157,100 | 73,265,272-80,300,654 | 0 | 7,195 |
+| 104 | 21 | 149,492-158,644 | 72,591,463-82,261,320 | 0 | 7,180 |
+| 105 | 17 | 151,517-165,538 | 74,498,045-89,446,831 | 0 | 6,438 |
+| 106 | 17 | 153,111-164,744 | 76,097,053-88,415,666 | 0 | 6,439 |
+| 107 | 18 | 151,339-159,998 | 74,311,590-82,886,953 | 0 | 6,657 |
+| 108 | 18 | 149,217-156,837 | 71,694,487-79,978,707 | 0 | 6,515 |
+| 109 | 18 | 151,017-157,492 | 73,932,563-80,845,385 | 0 | 6,475 |
+| 110 | 18 | 150,814-157,548 | 73,778,228-80,957,424 | 0 | 6,599 |
+| 111 | 18 | 150,829-164,418 | 73,490,906-87,991,307 | 0 | 6,720 |
+| 112 | 18 | 150,898-159,651 | 73,857,859-82,867,406 | 0 | 6,629 |
+| 113 | 18 | 151,781-159,585 | 74,490,079-82,905,233 | 0 | 6,798 |
+| 114 | 18 | 148,689-158,009 | 71,455,523-81,157,163 | 0 | 6,598 |
+| 115 | 18 | 152,565-159,943 | 75,701,251-83,170,259 | 0 | 6,804 |
+| 116 | 18 | 151,177-157,370 | 73,932,970-80,814,526 | 0 | 6,664 |
+| 117 | 18 | 151,780-158,804 | 74,743,197-82,131,290 | 0 | 6,822 |
+| 118 | 18 | 149,793-157,306 | 72,647,475-80,998,183 | 0 | 6,573 |
+| 119 | 18 | 150,552-161,106 | 73,474,198-84,597,406 | 0 | 6,579 |
+| 120 | 18 | 149,949-157,167 | 72,994,821-80,703,383 | 0 | 6,685 |
+| 121 | 2 | 151,929-155,347 | 75,061,696-78,415,146 | 0 | 732 |
+| 122 | 2 | 154,164-156,584 | 76,717,926-79,574,916 | 0 | 754 |
+| 123 | 2 | 155,940-156,275 | 78,789,714-79,473,926 | 0 | 769 |
+| 124 | 2 | 153,684-153,822 | 76,530,190-76,978,852 | 0 | 737 |
+
+Over all 378 bases: 148,689 to 168,589 extension columns and 71,455,523 to 92,898,935
+orthogonal pairs per base; 0 sets of 7 pairwise orthogonal columns; no `FOUND` line and no other
+output in any log.
+
+No design file was written and `../OLH.lean` is unchanged.

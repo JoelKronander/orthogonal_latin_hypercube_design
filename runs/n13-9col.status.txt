@@ -1,0 +1,12 @@
+start 2026-11-27T04:23:08Z seeds 101 102 103 104 limit 36000s
+note: container suspended; chunk 1 (seeds 101-104) last log write 2026-11-27T06:26:10Z, no end line
+start 2026-11-27T08:26:16Z seeds 105 106 107 108 limit 6900s
+end 2026-11-27T10:21:16Z reason: time limit elapsed 6900s
+start 2026-11-27T10:21:48Z seeds 109 110 111 112 limit 6900s
+end 2026-11-27T12:16:57Z reason: time limit elapsed 6909s
+start 2026-11-27T12:17:11Z seeds 113 114 115 116 limit 6900s
+end 2026-11-27T14:12:20Z reason: time limit elapsed 6909s
+start 2026-11-27T14:12:37Z seeds 117 118 119 120 limit 6900s
+end 2026-11-27T16:07:46Z reason: time limit elapsed 6909s
+start 2026-11-27T16:08:00Z seeds 121 122 123 124 limit 985s
+end 2026-11-27T16:24:32Z reason: time limit elapsed 992s
