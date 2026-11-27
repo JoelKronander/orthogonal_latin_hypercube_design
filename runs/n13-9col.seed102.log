@@ -18,3 +18,4 @@ base 17: 154307 extension columns, 77419228 orthogonal pairs, 0 cliques of size 
 base 18: 154807 extension columns, 77831035 orthogonal pairs, 0 cliques of size 7   [6155s]
 base 19: 154238 extension columns, 77211392 orthogonal pairs, 0 cliques of size 7   [6497s]
 base 20: 156276 extension columns, 79536363 orthogonal pairs, 0 cliques of size 7   [6858s]
+base 21: 156495 extension columns, 79800980 orthogonal pairs, 0 cliques of size 7   [7214s]

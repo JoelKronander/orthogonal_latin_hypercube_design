@@ -172,3 +172,8 @@ all of them when one prints `FOUND` or after 36,000 s (10 h) of wall time. The l
 outside the repository while the run is going and copied to `n13-9col.seed<seed>.log` here.
 
 Status: **in progress**, started 2026-11-27 04:23:08 UTC on the machine described above.
+
+The first invocation (seeds 101-104) did not reach its limit: the machine was suspended at about
+06:26 UTC, after 21 bases per seed and nothing found. The search continues in chunks of at most
+6,900 s with new seeds for every chunk (105-108, 109-112, ...), so that no base is repeated,
+until the chunks add up to 10 h of search time.
