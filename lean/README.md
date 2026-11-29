@@ -26,7 +26,8 @@ whether yours is the same. With elan installed, `lean-toolchain` selects the Lea
 (`mathlib/MathlibExt/`, with its own README and licence), `OLH_circulant.lean` and
 `OLH_circulant4.lean` (Propositions 2 and 5), `OLH_lemma3.lean` (Lemma 3), `OLH_lemma1_array.lean`
 and `OLH_lemma1.lean` (Lemma 1), and `OLH_tournament.lean`, `OLH_paley.lean` and `OLH_rate.lean`
-(Theorem 7), and `OLH_maximin_converse.lean` (the converse of Proposition 6 (b)). It downloads Mathlib and its prebuilt cache,
+(Theorem 7), `OLH_maximin_converse.lean` (the converse of Proposition 6 (b)) and `OLH_rule_distance.lean`
+(the designs of Theorem 4 attain the distance bound). It downloads Mathlib and its prebuilt cache,
 about 6 GB, and writes the statements and axioms to `mathlib/Check_theorem2.txt`,
 `mathlib/Check_circulant.txt`, `mathlib/Check_lemmas.txt`, `mathlib/Check_rate.txt` and
 `mathlib/Check_distance.txt`. `mathlib/run_examples.sh` then checks that the designs of the paper are
@@ -60,6 +61,7 @@ when we compiled them.
 | Theorem 3: k\*(40) = 38; three more designs with 40 runs | `kstar_40`, `olh_40_38`, `olh_40_38_b`, `_c`, `_d` | `OLH40.lean`, `OLH40_b.lean`, `OLH40_c.lean`, `OLH40_d.lean` |
 | Proposition 6: two runs are at squared distance at most 2kS/n; the two distances of a design whose runs split into classes on which every column sums to zero | `maximin_bound`, `two_distances_olh` | `mathlib/OLH_maximin.lean` (with `OLH_groups.lean`) |
 | The converse of Proposition 6 (b): if no two runs are closer than 2kS/n, then "equal or at squared distance 2S" is an equivalence relation whose classes have n/(n − k) runs, and every column sums to zero on every class. For even n this needs 2(n − k) to divide n, so every design with 52 runs and 48 columns has two runs closer than the bound | `attains_converse`, `below_bound_of_parity`, `below_bound_sub_four`, `below_bound_52_48` | `mathlib/OLH_maximin_converse.lean` |
+| Every design of the rule of Theorem 4 attains the distance bound. Every column is a sum of contrasts χ(ε, w) with w ≠ 0, so it sums to zero over the runs with first bit 0 and over the runs with first bit 1; by Proposition 6 (b), two runs with the same first bit are at squared distance 2S and two runs with different first bits at 2S(n − 2)/n. For every k ≥ 2 such a design exists with n = 2^(2^k) | `rule_two_distances`, `rule_attains`, `rule_attained`, `rule_attains_all`, `design_two_distances` | `mathlib/OLH_rule_distance.lean` |
 | Distances between the runs, run by run: 16, 28 and 40 runs with n − 2 columns; 32, 40, 56 and 64 runs with n − 4 columns (Section 4.7) | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, each with `_both` or `_min`, `_max` | `OLH_dist.lean`, `OLH_dist40.lean`, `dist/OLH_dist4.lean` (parts in `dist/`) |
 | Distances between the runs of the design with 256 runs, from Proposition 6 and its two classes of runs | `rule256_groups`, `dist_256_254`, `dist_256_254_both` | `r256/R256_groups.lean`, `mathlib/OLH_dist256.lean` |
 | Second-order correlations, 16, 28 and 40 runs (Section 4.2) | `alias_16_le`, `alias_16_ge`, `alias_28_le`, `alias_28_ge`, `alias_40_le`, `alias_40_ge` | `OLH_alias.lean`, `OLH_alias40b.lean` (parts in `OLH_alias40*.lean`) |
@@ -135,8 +137,9 @@ section has the record of those builds, with the lake build against the official
 * `OLH_dprod.lean` and `OLH_h4.lean` (core Lean) and `mathlib/OLH_tournament.lean`, `OLH_paley.lean` and
   `OLH_rate.lean` were compiled in the same way on 29 November, and `Check_rate.lean` was run:
   `mathlib/Check_rate.txt` has its output, 14 theorems, each with the three standard axioms.
-* `mathlib/OLH_maximin_converse.lean` was compiled in the same way on 29 November, and `Check_distance.lean`
-  was run: `mathlib/Check_distance.txt` has its output, 6 theorems, each with the three standard axioms.
+* `mathlib/OLH_maximin_converse.lean` and `mathlib/OLH_rule_distance.lean` were compiled in the same way on
+  29 November, and `Check_distance.lean` was run: `mathlib/Check_distance.txt` has its output, 9 theorems,
+  each with the three standard axioms.
 * Not done with Lean 4.36.0: the lake build of `mathlib/run.sh` against the official Mathlib cache. The
   machine that compiled the files cannot reach the Mathlib cache server, so Mathlib was built from source
   there and lake was not used. lake 4.36.0 reads `mathlib/lakefile.toml` and finds the modules of

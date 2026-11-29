@@ -60,3 +60,55 @@ OLHDist.J_sq : ∀ (n k : ℕ) (x : ℕ → ℕ → ℤ) (N : ℤ),
   OLH.IsOLH 52 48 rows →
     ∃ i j, i < 52 ∧ j < 52 ∧ i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) < 2 * ↑48 * (↑52 ^ 2 - 1)
 'OLHDist.below_bound_52_48' depends on axioms: [propext, Classical.choice, Quot.sound]
+def OLHDist.halfOf : ℕ → ℕ → ℕ :=
+fun m i => if (OLHDist.run m i).headD false = true then 1 else 0
+OLHDist.design_two_distances : ∀ (d K : ℕ) (specs : List (List (ℤ × List Bool))),
+  specs.length = K →
+    K + 2 = 2 ^ (d + 1) →
+      OLH.IsOLH (2 ^ (d + 1)) K (OLH.design (d + 1) specs) →
+        (∀ s ∈ specs, ∀ a ∈ s, ∃ ε w, a.2 = ε :: w ∧ w.length = d ∧ w ≠ List.replicate d false) →
+          ∀ (i j : ℕ),
+            i < 2 ^ (d + 1) →
+              j < 2 ^ (d + 1) →
+                i ≠ j →
+                  (OLHDist.halfOf (d + 1) i = OLHDist.halfOf (d + 1) j →
+                      3 * OLH.sqdist ((OLH.design (d + 1) specs).getD i []) ((OLH.design (d + 1) specs).getD j []) =
+                        2 * ↑(2 ^ (d + 1)) * (↑(2 ^ (d + 1)) ^ 2 - 1)) ∧
+                    (OLHDist.halfOf (d + 1) i ≠ OLHDist.halfOf (d + 1) j →
+                      3 * OLH.sqdist ((OLH.design (d + 1) specs).getD i []) ((OLH.design (d + 1) specs).getD j []) =
+                        2 * ↑K * (↑(2 ^ (d + 1)) ^ 2 - 1))
+'OLHDist.design_two_distances' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHDist.rule_two_distances : ∀ (k : ℕ),
+  2 ≤ k →
+    ∀ (D : OLH.PrimData k) (i j : ℕ),
+      i < 2 ^ 2 ^ k →
+        j < 2 ^ 2 ^ k →
+          i ≠ j →
+            (OLHDist.halfOf (2 ^ k) i = OLHDist.halfOf (2 ^ k) j →
+                3 * OLH.sqdist ((OLH.ruleDesign k D).getD i []) ((OLH.ruleDesign k D).getD j []) =
+                  2 * ↑(2 ^ 2 ^ k) * (↑(2 ^ 2 ^ k) ^ 2 - 1)) ∧
+              (OLHDist.halfOf (2 ^ k) i ≠ OLHDist.halfOf (2 ^ k) j →
+                3 * OLH.sqdist ((OLH.ruleDesign k D).getD i []) ((OLH.ruleDesign k D).getD j []) =
+                  2 * ↑(2 ^ 2 ^ k - 2) * (↑(2 ^ 2 ^ k) ^ 2 - 1))
+'OLHDist.rule_two_distances' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHDist.rule_attains_all : ∀ (k : ℕ),
+  2 ≤ k →
+    ∃ rows,
+      OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 2) rows ∧
+        (∀ (i j : ℕ),
+            i < 2 ^ 2 ^ k →
+              j < 2 ^ 2 ^ k →
+                i ≠ j →
+                  3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * ↑(2 ^ 2 ^ k) * (↑(2 ^ 2 ^ k) ^ 2 - 1) ∨
+                    3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * ↑(2 ^ 2 ^ k - 2) * (↑(2 ^ 2 ^ k) ^ 2 - 1)) ∧
+          (∀ (i j : ℕ),
+              i < 2 ^ 2 ^ k →
+                j < 2 ^ 2 ^ k →
+                  i ≠ j →
+                    2 * ↑(2 ^ 2 ^ k - 2) * (↑(2 ^ 2 ^ k) ^ 2 - 1) ≤ 3 * OLH.sqdist (rows.getD i []) (rows.getD j [])) ∧
+            ∃ i j,
+              i < 2 ^ 2 ^ k ∧
+                j < 2 ^ 2 ^ k ∧
+                  i ≠ j ∧
+                    3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * ↑(2 ^ 2 ^ k - 2) * (↑(2 ^ 2 ^ k) ^ 2 - 1)
+'OLHDist.rule_attains_all' depends on axioms: [propext, Classical.choice, Quot.sound]

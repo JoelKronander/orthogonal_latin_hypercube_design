@@ -17,4 +17,4 @@ roots = ["OLH", "OLH_nine", "OLH_sixteen", "OLH_upper", "OLH_many", "OLH_product
          "OLH_symbol", "OLH_witt", "OLH_hasse_main", "OLH_hilbert", "OLH_theorem2", "OLH_corollary2",
          "OLH_corollary1", "OLH_circulant", "OLH_circulant4", "OLH_lemma3",
          "OLH_lemma1_array", "OLH_lemma1",
-         "OLH_tournament", "OLH_paley", "OLH_rate", "OLH_maximin_converse"]
+         "OLH_tournament", "OLH_paley", "OLH_rate", "OLH_maximin_converse", "OLH_rule_distance"]

@@ -18,6 +18,7 @@
 #                         matrices of order 4 * 9^j
 #   OLH_maximin_converse.lean  the converse of Proposition 6 (b): a design that attains the distance
 #                         bound has the classes of (b); no design with 52 runs and 48 columns attains it
+#   OLH_rule_distance.lean  every design of the rule of Theorem 4 attains the distance bound
 # and then prints the statements and axioms of these theorems to Check_theorem2.txt,
 # Check_circulant.txt, Check_lemmas.txt, Check_rate.txt and Check_distance.txt.  run_examples.sh then checks that the designs of the paper are designs of
 # Propositions 2 and 5.
