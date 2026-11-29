@@ -54,6 +54,7 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | Theorem 7 (b): k orthogonal columns for every multiple of 4 from 1296k³ on, from a hypothesis that states the Hadamard matrices of order 4·9^j | `growth_four_rate`, `growth_four_cubic` | `lean/mathlib/OLH_rate.lean` |
 | k orthogonal columns for every large odd n | `growth_odd_unconditional` | `lean/mathlib/OLH_dirichlet.lean` |
 | Two runs are at squared distance at most 2kS/n (Proposition 6) | `maximin_bound`, `two_distances_olh` | `lean/mathlib/OLH_maximin.lean` |
+| The converse: a design attains the bound only if its runs split into n − k classes of equal size on which every column sums to zero; so no design with 52 runs and 48 columns attains it | `attains_converse`, `below_bound_of_parity`, `below_bound_52_48` | `lean/mathlib/OLH_maximin_converse.lean` |
 | Eight designs attain this bound | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, `dist_256_254` | `lean/OLH_dist.lean`, `lean/OLH_dist40.lean`, `lean/dist/OLH_dist4.lean`, `lean/mathlib/OLH_dist256.lean` |
 
 Not in Lean: the exhaustive searches for 11 and 12 runs, and the classical theorems named in Appendix D
