@@ -25,12 +25,13 @@ whether yours is the same. With elan installed, `lean-toolchain` selects the Lea
 `OLH_corollary2.lean`, `OLH_corollary1.lean`), which use five files of the ATLAS project for the p-adic Hilbert symbol
 (`mathlib/MathlibExt/`, with its own README and licence), `OLH_circulant.lean` and
 `OLH_circulant4.lean` (Propositions 2 and 5), `OLH_lemma3.lean` (Lemma 3), `OLH_lemma1_array.lean`
-and `OLH_lemma1.lean` (Lemma 1), and `OLH_tournament.lean`, `OLH_paley.lean` and `OLH_rate.lean`
-(Theorem 7), `OLH_maximin_converse.lean` (the converse of Proposition 6 (b)) and `OLH_rule_distance.lean`
-(the designs of Theorem 4 attain the distance bound). It downloads Mathlib and its prebuilt cache,
-about 6 GB, and writes the statements and axioms to `mathlib/Check_theorem2.txt`,
-`mathlib/Check_circulant.txt`, `mathlib/Check_lemmas.txt`, `mathlib/Check_rate.txt` and
-`mathlib/Check_distance.txt`. `mathlib/run_examples.sh` then checks that the designs of the paper are
+and `OLH_lemma1.lean` (Lemma 1), and `OLH_tournament.lean`, `OLH_paley.lean`, `OLH_signs.lean` and
+`OLH_rate.lean` (Theorem 7), `OLH_corollary4.lean` (Corollary 4), `OLH_maximin_converse.lean` (the converse
+of Proposition 6 (b)), `OLH_rule_distance.lean` (the designs of Theorem 4 attain the distance bound) and
+`OLH_two_squares.lean` (the statements that use the theorem on sums of two squares). It downloads Mathlib
+and its prebuilt cache, about 6 GB, and writes the statements and axioms to `mathlib/Check_theorem2.txt`,
+`mathlib/Check_circulant.txt`, `mathlib/Check_lemmas.txt`, `mathlib/Check_rate.txt`,
+`mathlib/Check_distance.txt` and `mathlib/Check_two_squares.txt`. `mathlib/run_examples.sh` then checks that the designs of the paper are
 designs of Propositions 2 and 5; it needs the compiled files of this folder and of `fc/` (`./build.sh`). `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
 compiled files of `r256/` (`./build.sh all`). `mathlib/build_output.txt` has what the other files printed
 when we compiled them.
@@ -52,6 +53,7 @@ when we compiled them.
 | Theorem 1: if 4 divides n, a design with n − 2 columns gives an integer solution of x² + y² = 3(n² − 1)z² with z ≠ 0; Lagrange's four-square theorem | `two_squares_of_four_dvd`, `four_squares` | `OLH_law_cases.lean`, `FourSq.lean` |
 | Corollary 1: no design with n − 2 columns for every multiple of 12 and for the 79 multiples of 4 up to 400 that fail the test | `no_olh_of_prime`, `no_olh_of_twelve_dvd`, `no_olh_8` … `no_olh_400` | `OLH_law_cases.lean` |
 | The border equation of Section 4.2 | `border_shape`, `law_of_border` | `Border.lean` |
+| The statements that use the theorem on sums of two squares (`Nat.eq_sq_add_sq_iff` of Mathlib). The equation x² + y² = Nz² has a solution with z ≠ 0 exactly when every prime q ≡ 3 (mod 4) divides N to an even power, and exactly when N is a sum of two squares (the remark after Theorem 1). If 4 divides n and a design with n − 2 columns exists, 3(n² − 1) is a sum of two squares (Corollary 2, part 4). For n = 12m + 4 the equation of Theorem 1 is solvable exactly when 4m + 1 and 12m + 5 are sums of two squares (Corollary 1, part 3). The border equation has a solution exactly when the equation of Theorem 1 has one | `law_iff_even`, `law_iff_sq_add_sq`, `sq_add_sq_of_four_dvd`, `no_olh_of_not_sq_add_sq`, `law_iff_twelve`, `border_of_law`, `border_iff_law` | `mathlib/OLH_two_squares.lean` |
 | Proposition 2 as a general theorem: the design `tcb q f a b V W` from two circulant blocks with a border | `prop2` | `mathlib/OLH_circulant.lean` |
 | The designs of Theorem 3 and the eight further designs from two circulant blocks are designs of Proposition 2: each equals `tcb …` for its sequences, and conditions (i) to (iii) hold | `m15_eq_tcb`, `m15_prop2` … `m29_eq_tcb`, `m29_prop2`; `m40_eq_tcb`, `m40_prop2`, and the same for `m40b`, `m40c`, `m40d` | `mathlib/OLH_prop2_examples.lean`, `mathlib/OLH_prop2_40.lean` |
 | Proposition 5 as a general theorem: the design `gs q f z a b c d k0 k1 k2 k3` from four circulant blocks in the Goethals–Seidel array, with a border and `z` rows of zeros | `prop5` | `mathlib/OLH_circulant4.lean` |
@@ -76,20 +78,21 @@ when we compiled them.
 | Theorem 5 and the further designs from four circulant blocks (Appendix A) | `exists_olh_17_12` … `exists_olh_61_52`, `exists_olh_sub_four`, `exists_olh_sub_eight` | `OLH_fc.lean`, with one design per `fc/FC<n>*.lean` |
 | The nine further designs for 31 to 59 runs (Appendix A) | `exists_olh_31_24` … `exists_olh_59_48`, `exists_olh_sub_seven` | `OLH_fc2.lean`, with one design per `fc/FC<n>*.lean` |
 | Corollary 3: the bounds for 32, 52 and 56 runs | Theorem 5 with `no_olh_32`, `no_olh_56`, `no_saturated_of_four_dvd` | as above |
-| Lemma 2; cubes of primes; Theorem 6 from Dirichlet's theorem as a hypothesis; growth along the multiples of 4 without a rate, from the two classical inputs of the remark after Theorem 7 | `oa_isOLH`, `exists_cube`, `growth_odd`, `growth_four_of_arrays`, `growth_all` | `OLH_oa.lean`, `OLH_cube.lean`, `OLH_growth.lean` |
+| Lemma 2; cubes of primes; Theorem 6 from Dirichlet's theorem as a hypothesis; an earlier route to growth along the multiples of 4, from two classical theorems stated as hypotheses, which `mathlib/OLH_rate.lean` replaces | `oa_isOLH`, `exists_cube`, `growth_odd`, `growth_four_of_arrays`, `growth_all` | `OLH_oa.lean`, `OLH_cube.lean`, `OLH_growth.lean` |
 | Theorem 6 with no hypothesis (Dirichlet's theorem from Mathlib) | `growth_odd_unconditional` | `mathlib/OLH_dirichlet.lean` |
 | The lift in the proof of Theorem 7: an OLH(m, k) and a matrix with 3m rows and k orthogonal columns whose blocks of three rows are signed permutations of (2, 1, 0) give an OLH(4m, k) | `h4lift_isOLH`, `exists_h4lift`, `tprod_isOLH` | `OLH_h4.lean` (it imports `OLH_dprod.lean`, the direct product of two designs, which the paper does not use) |
 | Such a matrix with 3v² rows and v columns from a doubly regular tournament of order v ≥ 10 | `psi_sq`, `layer_dot`, `exists_olh_four_sq` | `mathlib/OLH_tournament.lean` |
 | The Paley tournament of a field with q ≡ 3 (mod 4) elements is doubly regular; the array of Lemma 2 over a field | `paley_isDRT`, `jacobsthal`, `oaF_isOA`, `exists_olh_sq` | `mathlib/OLH_paley.lean` |
 | Theorem 7 (a): an OLH(4q², q) for every prime power q ≡ 3 (mod 4) with q ≥ 11, with no hypothesis | `exists_olh_four_primePow` | `mathlib/OLH_rate.lean` |
-| Theorem 7 (b): k columns for every multiple of 4 from 1296k³ on, from the hypothesis `TurynSigns` (for every odd j ≥ 3, 3^j orthogonal columns of signs of length 4·9^j) | `growth_four_rate`, `growth_four_cubic` | `mathlib/OLH_rate.lean` |
+| The columns of signs for Theorem 7 (b): for v = 3^j with j ≥ 3 odd and K = 2^c ≤ v, K mutually orthogonal columns of signs of length 4v². They are Paley matrices of order v + 1 stacked on Sylvester matrices of order K; no Hadamard matrix of order 4v² is used | `exists_signs`, `pal_signs`, `syl_signs`, `orthSigns_stack`, `orthSigns_rep`, `exists_split`, `exists_paley` | `mathlib/OLH_signs.lean` |
+| Theorem 7 (b): k columns for every multiple of 4 from 1296k³ on, with no hypothesis | `growth_four_rate`, `growth_four_cubic` | `mathlib/OLH_rate.lean` |
+| Corollary 4: for every k, k columns for every large n that is not 2 modulo 4, with no hypothesis | `growth_all_unconditional` | `mathlib/OLH_corollary4.lean` |
 | Lemma 1 as a general theorem: for a prime power `q` and `d ≥ 1`, an OLH(q, p) gives an OLH(q^d, ⌊N/d⌋·p), N = (q^d − 1)/(q − 1). The fields are Mathlib's `GaloisField` and `FiniteField.Extension` | `lemma1`, `lemma1_field`, `array_isOLH` | `mathlib/OLH_lemma1.lean`, `mathlib/OLH_lemma1_array.lean` |
 | Lemma 3 as a general theorem: for `q = 2m + 1` and a list of `q` odd integers that contains `v`, `v + 2`, `−v`, `−v − 2`, the group generated by the differences `P_x − P_y` is the group of the integer vectors with entries divisible by 4 and sum zero | `lemma3`, `lemma3_iff` | `mathlib/OLH_lemma3.lean` |
 | Lemma 3: the computation for 16, 28, 40, 52 and 88 runs | `lattice_16` … `lattice_88` | `OLH_lattice.lean` |
 
-Not in Lean: the
-Hadamard matrices of order 4·9^j behind Theorem 7 (b) (Turyn 1984), the classical theorems behind the
-remark after Theorem 7, the exhaustive searches for 11 and 12 runs, and the remarks of the
+Not in Lean: the exhaustive searches for 11 and 12 runs, the density statement of Corollary 1 (Landau's
+theorem), the heuristics of Section 5 (the mean and the count), and the remarks of the
 paper that use the Hasse–Minkowski theorem (that Theorem 2 gives nothing for k ≤ n − 4, and that for
 multiples of 4 it gives exactly the bound of Theorem 1). Appendix D of the paper says what has to be
 trusted for each statement.
@@ -134,9 +137,13 @@ section has the record of those builds, with the lake build against the official
   on 29 November, after `Mathlib.FieldTheory.Finite.Extension` had been built as well, and
   `Check_lemmas.lean` was run: `mathlib/Check_lemmas.txt` has its output, 7 theorems, each with the three
   standard axioms.
-* `OLH_dprod.lean` and `OLH_h4.lean` (core Lean) and `mathlib/OLH_tournament.lean`, `OLH_paley.lean` and
-  `OLH_rate.lean` were compiled in the same way on 29 November, and `Check_rate.lean` was run:
-  `mathlib/Check_rate.txt` has its output, 14 theorems, each with the three standard axioms.
+* `OLH_dprod.lean` and `OLH_h4.lean` (core Lean) and `mathlib/OLH_tournament.lean`, `OLH_paley.lean`,
+  `OLH_signs.lean`, `OLH_rate.lean` and `OLH_corollary4.lean` were compiled in the same way on 29 November,
+  and `Check_rate.lean` was run: `mathlib/Check_rate.txt` has its output, 21 theorems, each with the three
+  standard axioms.
+* `mathlib/OLH_two_squares.lean` was compiled in the same way on 29 November, after
+  `Mathlib.NumberTheory.SumTwoSquares` had been built as well, and `Check_two_squares.lean` was run:
+  `mathlib/Check_two_squares.txt` has its output, 8 theorems, each with the three standard axioms.
 * `mathlib/OLH_maximin_converse.lean` and `mathlib/OLH_rule_distance.lean` were compiled in the same way on
   29 November, and `Check_distance.lean` was run: `mathlib/Check_distance.txt` has its output, 9 theorems,
   each with the three standard axioms.

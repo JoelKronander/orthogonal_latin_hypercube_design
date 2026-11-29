@@ -14,15 +14,18 @@
 #   OLH_lemma1.lean       with the finite fields of Mathlib
 #   OLH_tournament.lean,  Theorem 7: the lift from m to 4m runs (../OLH_h4.lean) applied to the blocks of a
 #   OLH_paley.lean,       doubly regular tournament, the Paley tournaments and the arrays of Lemma 2 over a
-#   OLH_rate.lean         finite field, and the rate 1296 k^3 from a hypothesis that states the Hadamard
-#                         matrices of order 4 * 9^j
+#   OLH_signs.lean,       finite field, the columns of signs from Paley and Sylvester matrices, and the
+#   OLH_rate.lean,        rate 1296 k^3, with no hypothesis; Corollary 4 with no hypothesis
+#   OLH_corollary4.lean
 #   OLH_maximin_converse.lean  the converse of Proposition 6 (b): a design that attains the distance
 #                         bound has the classes of (b); no design with 52 runs and 48 columns attains it
 #   OLH_rule_distance.lean  every design of the rule of Theorem 4 attains the distance bound
+#   OLH_two_squares.lean  the statements that use the theorem on sums of two squares (remark after
+#                         Theorem 1, Corollary 1 part 3, Corollary 2 part 4, the border equation)
 # and then prints the statements and axioms of these theorems to Check_theorem2.txt,
-# Check_circulant.txt, Check_lemmas.txt, Check_rate.txt and Check_distance.txt.  run_examples.sh then checks that the designs of the paper are designs of
+# Check_circulant.txt, Check_lemmas.txt, Check_rate.txt, Check_distance.txt and Check_two_squares.txt.  run_examples.sh then checks that the designs of the paper are designs of
 # Propositions 2 and 5.
-# The nineteen core-only files they import are copied here from the parent folder first.
+# The twenty-three core-only files they import are copied here from the parent folder first.
 # OLH_dist256.lean (the distances of the 256-run design) needs the files of ../r256: see run_256.sh.
 #
 # Downloads: the Lean toolchain manager elan (if missing), Lean 4.36.0, Mathlib and its prebuilt cache
@@ -31,7 +34,8 @@
 set -e
 cd "$(dirname "$0")"
 for m in OLH OLH_nine OLH_sixteen OLH_upper OLH_many OLH_product OLH_stack OLH_oa OLH_cube OLH_growth \
-         RuleSum RuleWeights RuleLatin RuleMain RulePrim OLH_dist OLH_groups OLH_dprod OLH_h4; do
+         RuleSum RuleWeights RuleLatin RuleMain RulePrim OLH_dist OLH_groups OLH_dprod OLH_h4 \
+         OLH_law FourSq OLH_law_cases Border; do
   cp "../$m.lean" .
 done
 if ! command -v lake >/dev/null 2>&1 && [ ! -x "$HOME/.elan/bin/lake" ]; then
@@ -46,6 +50,7 @@ lake env lean Check_circulant.lean > Check_circulant.txt
 lake env lean Check_lemmas.lean > Check_lemmas.txt
 lake env lean Check_rate.lean > Check_rate.txt
 lake env lean Check_distance.lean > Check_distance.txt
+lake env lean Check_two_squares.lean > Check_two_squares.txt
 echo "--- the lines that matter ---"
 grep -n "growth_odd_unconditional\|primData_exists\|rule_all\|maximin_bound\|two_distances_olh\|error" build.log || true
 echo "--- Theorem 2 and Corollary 2: git diff Check_theorem2.txt shows whether your build prints what ours printed ---"

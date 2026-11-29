@@ -51,15 +51,18 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | Lemma 1, as a general theorem: for a prime power q and d ≥ 1, an OLH(q, p) gives an OLH(q^d, ⌊N/d⌋·p) with N = (q^d − 1)/(q − 1) | `lemma1` | `lean/mathlib/OLH_lemma1.lean`, `lean/mathlib/OLH_lemma1_array.lean` |
 | Lemma 3, as a general theorem: the differences of the autocorrelation vectors generate all integer vectors with entries divisible by 4 and sum zero | `lemma3` | `lean/mathlib/OLH_lemma3.lean` |
 | Theorem 7 (a): k\*(4q²) ≥ q for every prime power q ≡ 3 (mod 4) with q ≥ 11, by a lift from m to 4m runs and the Paley tournament | `exists_olh_four_primePow`, `h4lift_isOLH`, `psi_sq`, `paley_isDRT` | `lean/mathlib/OLH_rate.lean`, `lean/OLH_h4.lean`, `lean/mathlib/OLH_tournament.lean`, `lean/mathlib/OLH_paley.lean` |
-| Theorem 7 (b): k orthogonal columns for every multiple of 4 from 1296k³ on, from a hypothesis that states the Hadamard matrices of order 4·9^j | `growth_four_rate`, `growth_four_cubic` | `lean/mathlib/OLH_rate.lean` |
+| Theorem 7 (b): k orthogonal columns for every multiple of 4 from 1296k³ on, with no hypothesis; the columns of signs come from Paley and Sylvester matrices | `growth_four_rate`, `growth_four_cubic`, `exists_signs` | `lean/mathlib/OLH_rate.lean`, `lean/mathlib/OLH_signs.lean` |
+| Corollary 4: k orthogonal columns for every large n that is not 2 modulo 4 | `growth_all_unconditional` | `lean/mathlib/OLH_corollary4.lean` |
+| The statements that use the theorem on sums of two squares (from Mathlib): the remark after Theorem 1, Corollary 1 part 3, Corollary 2 part 4, and the border equation of Section 4.2 | `law_iff_even`, `sq_add_sq_of_four_dvd`, `law_iff_twelve`, `border_iff_law` | `lean/mathlib/OLH_two_squares.lean` |
 | k orthogonal columns for every large odd n | `growth_odd_unconditional` | `lean/mathlib/OLH_dirichlet.lean` |
 | Two runs are at squared distance at most 2kS/n (Proposition 6) | `maximin_bound`, `two_distances_olh` | `lean/mathlib/OLH_maximin.lean` |
 | The converse: a design attains the bound only if its runs split into n − k classes of equal size on which every column sums to zero; so no design with 52 runs and 48 columns attains it | `attains_converse`, `below_bound_of_parity`, `below_bound_52_48` | `lean/mathlib/OLH_maximin_converse.lean` |
 | Every design of the rule of Theorem 4 attains the bound: for every k ≥ 2 there is a design with n = 2^(2^k) runs and n − 2 columns whose runs are at squared distance 2S or 2S(n − 2)/n | `rule_attains_all`, `rule_two_distances` | `lean/mathlib/OLH_rule_distance.lean` |
 | Eight designs attain this bound | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, `dist_256_254` | `lean/OLH_dist.lean`, `lean/OLH_dist40.lean`, `lean/dist/OLH_dist4.lean`, `lean/mathlib/OLH_dist256.lean` |
 
-Not in Lean: the exhaustive searches for 11 and 12 runs, and the classical theorems named in Appendix D
-of the paper. The full list is in `lean/README.md`.
+Not in Lean: the exhaustive searches for 11 and 12 runs, the density statement of Corollary 1
+(Landau's theorem), the two remarks on Theorem 2 that use the Hasse–Minkowski theorem, and the
+heuristics of Section 5. The full list is in `lean/README.md`.
 
 The p-adic Hilbert symbol behind Theorem 2 comes from five files of the ATLAS project of Meta
 (`lean/mathlib/MathlibExt/`, Apache 2.0, see the README and LICENSE there).

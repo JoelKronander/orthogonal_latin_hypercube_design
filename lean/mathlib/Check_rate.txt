@@ -67,11 +67,25 @@ constructor:
 'OLHTour.exists_olh_four_primePow' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLHTour.exists_olh_four_nine : ∀ (m : ℕ), ∃ D, OLH.IsOLH (4 * (3 ^ (2 * m + 3) * 3 ^ (2 * m + 3))) (3 ^ (2 * m + 3)) D
 'OLHTour.exists_olh_four_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
-def OLHTour.TurynSigns : Prop :=
-∀ (m : ℕ), ∃ A, OLH.IsOrthSigns (4 * (3 ^ (2 * m + 3) * 3 ^ (2 * m + 3))) (3 ^ (2 * m + 3)) A
-OLHTour.growth_four_cubic : OLHTour.TurynSigns →
-  ∀ (c : ℕ), 2 ≤ c → ∀ (n : ℕ), n % 4 = 0 → 162 * (2 ^ c) ^ 3 ≤ n → ∃ D, OLH.IsOLH n (2 ^ c) D
+@OLHTour.orthSigns_stack : ∀ {N₁ N₂ K : ℕ} {A B : ℕ → ℕ → ℤ},
+  OLH.IsOrthSigns N₁ K A → OLH.IsOrthSigns N₂ K B → OLH.IsOrthSigns (N₁ + N₂) K (OLHTour.stackSigns N₁ A B)
+'OLHTour.orthSigns_stack' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLHTour.pal_signs : ∀ {v : ℕ} {S : ℕ → ℕ → ℤ}, OLHTour.IsDRT v S → OLH.IsOrthSigns (v + 1) (v + 1) (OLHTour.pal S)
+'OLHTour.pal_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHTour.syl_signs : ∀ (c : ℕ), OLH.IsOrthSigns (2 ^ c) (2 ^ c) (OLHTour.syl c)
+'OLHTour.syl_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHTour.exists_split : ∀ (m c : ℕ),
+  2 ≤ c →
+    2 ^ c ≤ 3 ^ (2 * m + 3) → ∃ t M, t * (3 ^ (2 * m + 3) + 1) + M * 2 ^ c = 4 * (3 ^ (2 * m + 3) * 3 ^ (2 * m + 3))
+'OLHTour.exists_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLHTour.exists_paley : ∀ {q : ℕ}, IsPrimePow q → q % 4 = 3 → ∃ A, OLH.IsOrthSigns (q + 1) (q + 1) A
+'OLHTour.exists_paley' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHTour.exists_signs : ∀ (m c : ℕ),
+  2 ≤ c → 2 ^ c ≤ 3 ^ (2 * m + 3) → ∃ A, OLH.IsOrthSigns (4 * (3 ^ (2 * m + 3) * 3 ^ (2 * m + 3))) (2 ^ c) A
+'OLHTour.exists_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHTour.growth_four_cubic : ∀ (c : ℕ), 2 ≤ c → ∀ (n : ℕ), n % 4 = 0 → 162 * (2 ^ c) ^ 3 ≤ n → ∃ D, OLH.IsOLH n (2 ^ c) D
 'OLHTour.growth_four_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLHTour.growth_four_rate : OLHTour.TurynSigns →
-  ∀ (k : ℕ), 2 ≤ k → ∀ (n : ℕ), n % 4 = 0 → 1296 * k ^ 3 ≤ n → ∃ D, OLH.IsOLH n k D
+OLHTour.growth_four_rate : ∀ (k : ℕ), 2 ≤ k → ∀ (n : ℕ), n % 4 = 0 → 1296 * k ^ 3 ≤ n → ∃ D, OLH.IsOLH n k D
 'OLHTour.growth_four_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHTour.growth_all_unconditional : ∀ (K : ℕ), ∃ n₀, ∀ (n : ℕ), n % 4 ≠ 2 → n₀ ≤ n → ∃ D, OLH.IsOLH n K D
+'OLHTour.growth_all_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]

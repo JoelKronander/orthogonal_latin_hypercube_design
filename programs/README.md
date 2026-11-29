@@ -56,4 +56,5 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `growth/cube_lemma_check.py` | Builds and checks the designs of Lemma 1 in eight cases and of Lemma 2 in three. |
 | `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix C and of Corollary 2. |
 | `exhaustive/exh.c` | The C program of Appendix B: exhaustive search over all columns orthogonal to a first column. |
+| `exhaustive/classes2.py` | Counts the classes of designs with two columns by brute force over all orders of the second column: 23, 125 and 845 for 7, 8 and 9 runs (the controls of Appendix B). |
 | `exhaustive/exh_ord.c`, `listcheck.py` | Cross-checks of the Rust program `../olh-search` in its own vertex order, and of its list of designs. |

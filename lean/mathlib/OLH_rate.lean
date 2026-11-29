@@ -3,6 +3,7 @@ import Mathlib.Algebra.IsPrimePow
 import Mathlib.Tactic.GCongr
 import OLH_growth
 import OLH_paley
+import OLH_signs
 
 /-!
 # Theorem 7 with a rate: `K` orthogonal columns for every multiple of 4 from `162 K³` on
@@ -12,12 +13,7 @@ import OLH_paley
 `growth_four_rate`: for every `k ≥ 2`, every multiple of 4 that is at least `1296 k³` is the
 run size of an orthogonal Latin hypercube with `k` columns.
 
-Both are proved from one hypothesis, `TurynSigns`: for every odd `j ≥ 3` there are `3^j`
-mutually orthogonal columns of signs of length `4 · 9^j`.  A Hadamard matrix of order
-`4 · 9^j` gives them; such matrices exist for every `j ≥ 1` (Turyn 1984).  That theorem is
-not in Lean.
-
-Everything between the hypothesis and the conclusion is checked:
+Both are proved with no hypothesis.  The parts:
 
 * `exists_olh_four_primePow`: for every prime power `q ≡ 3 (mod 4)` with `q ≥ 11` there is an
   orthogonal Latin hypercube with `4 q²` runs and `q` columns.  The field with `q` elements
@@ -27,6 +23,9 @@ Everything between the hypothesis and the conclusion is checked:
 * `growth_four_base` (`OLH_growth.lean`): Propositions 1 and 4 turn a design with
   `N ≡ 4 (mod 8)` runs and `K ≤ 2^c` columns, with `K` columns of signs of length `N`, into
   designs with `K` columns for every multiple of 4 from `N 2^(c-1)` on.
+* `exists_signs` (`OLH_signs.lean`): `K = 2^c ≤ v` mutually orthogonal columns of signs of
+  length `4 v²`, from Paley matrices of order `v + 1` stacked on Sylvester matrices of order
+  `K`.  No Hadamard matrix of order `4 v²` is used.
 * `exists_pow`: an odd power `v` of 3 with `K ≤ v < 9 K`, so that `4 v² 2^(c-1) < 162 K³`.
 
 No `sorry`, no axioms beyond the three standard ones of Lean.
@@ -87,14 +86,8 @@ theorem exists_pow (K : ℕ) (hK : 4 ≤ K) : ∃ m, K ≤ 3 ^ (2 * m + 3) ∧ 3
       norm_num
     omega
 
-/-- The classical input: for every odd `j ≥ 3`, `3^j` orthogonal columns of signs of length
-`4 · 9^j` (from a Hadamard matrix of order `4 · 9^j`; Turyn 1984). -/
-def TurynSigns : Prop :=
-  ∀ m : ℕ, ∃ A : ℕ → ℕ → ℤ,
-    IsOrthSigns (4 * (3 ^ (2 * m + 3) * 3 ^ (2 * m + 3))) (3 ^ (2 * m + 3)) A
-
 /-- **Theorem 7 with a rate, for powers of 2.** -/
-theorem growth_four_cubic (hT : TurynSigns) (c : ℕ) (hc : 2 ≤ c) (n : ℕ) (h4 : n % 4 = 0)
+theorem growth_four_cubic (c : ℕ) (hc : 2 ≤ c) (n : ℕ) (h4 : n % 4 = 0)
     (hn : 162 * (2 ^ c) ^ 3 ≤ n) : ∃ D : List (List ℤ), IsOLH n (2 ^ c) D := by
   have hK4 : 4 ≤ 2 ^ c := by
     calc 4 = 2 ^ 2 := rfl
@@ -103,11 +96,9 @@ theorem growth_four_cubic (hT : TurynSigns) (c : ℕ) (hc : 2 ≤ c) (n : ℕ) (
   have hD : ∃ D : List (List ℤ),
       IsOLH (4 * (3 ^ (2 * m + 3) * 3 ^ (2 * m + 3))) (2 ^ c) D :=
     exists_fewer hm1 (exists_olh_four_nine m)
-  obtain ⟨A, hA⟩ := hT m
   have hA' : ∃ A : ℕ → ℕ → ℤ,
       IsOrthSigns (4 * (3 ^ (2 * m + 3) * 3 ^ (2 * m + 3))) (2 ^ c) A :=
-    ⟨A, fun i hi j hj => hA.1 i hi j (by omega),
-      fun j₁ h₁ j₂ h₂ hne => hA.2 j₁ (by omega) j₂ (by omega) hne⟩
+    exists_signs m c hc hm1
   have hN : (4 * (3 ^ (2 * m + 3) * 3 ^ (2 * m + 3))) % 8 = 4 := by
     have hv4 := three_pow_odd m
     have hv2 : 3 ^ (2 * m + 3) % 2 = 1 := by omega
@@ -124,7 +115,7 @@ theorem growth_four_cubic (hT : TurynSigns) (c : ℕ) (hc : 2 ≤ c) (n : ℕ) (
 
 /-- **Theorem 7 with a rate.**  `k` orthogonal columns for every multiple of 4 from
 `1296 k³` on. -/
-theorem growth_four_rate (hT : TurynSigns) (k : ℕ) (hk : 2 ≤ k) (n : ℕ) (h4 : n % 4 = 0)
+theorem growth_four_rate (k : ℕ) (hk : 2 ≤ k) (n : ℕ) (h4 : n % 4 = 0)
     (hn : 1296 * k ^ 3 ≤ n) : ∃ D : List (List ℤ), IsOLH n k D := by
   classical
   obtain ⟨c, hc, h1, h2⟩ : ∃ c, 2 ≤ c ∧ k ≤ 2 ^ c ∧ 2 ^ c ≤ 2 * k := by
@@ -140,7 +131,7 @@ theorem growth_four_rate (hT : TurynSigns) (k : ℕ) (hk : 2 ≤ k) (n : ℕ) (h
         congr 1
         omega
       exact ⟨Nat.find hex, by omega, Nat.find_spec hex, by omega⟩
-  apply exists_fewer h1 (growth_four_cubic hT c hc n h4 ?_)
+  apply exists_fewer h1 (growth_four_cubic c hc n h4 ?_)
   calc 162 * (2 ^ c) ^ 3 ≤ 162 * (2 * k) ^ 3 := by gcongr
     _ = 1296 * k ^ 3 := by ring
     _ ≤ n := hn
