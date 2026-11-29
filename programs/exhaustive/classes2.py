@@ -6,7 +6,7 @@ two columns (reordering the runs is free, because a design is stored as a set of
 
 Usage: python3 classes2.py [n ...]      (default: 7 8 9; 9 runs take about a minute)
 
-Expected: 23, 125 and 845 classes for 7, 8 and 9 runs (Appendix B of the paper).
+Expected: 23, 125 and 845 classes for 7, 8 and 9 runs (see README.md in this folder).
 """
 import itertools
 import sys

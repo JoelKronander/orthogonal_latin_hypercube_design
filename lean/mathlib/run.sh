@@ -22,8 +22,9 @@
 #   OLH_rule_distance.lean  every design of the rule of Theorem 4 attains the distance bound
 #   OLH_two_squares.lean  the statements that use the theorem on sums of two squares (remark after
 #                         Theorem 1, Corollary 1 part 3, Corollary 2 part 4, the border equation)
+#   OLH_small.lean        8 <= k*(11) <= 9 and 8 <= k*(12) <= 9
 # and then prints the statements and axioms of these theorems to Check_theorem2.txt,
-# Check_circulant.txt, Check_lemmas.txt, Check_rate.txt, Check_distance.txt and Check_two_squares.txt.  run_examples.sh then checks that the designs of the paper are designs of
+# Check_circulant.txt, Check_lemmas.txt, Check_rate.txt, Check_distance.txt, Check_two_squares.txt and Check_small.txt.  run_examples.sh then checks that the designs of the paper are designs of
 # Propositions 2 and 5.
 # The twenty-three core-only files they import are copied here from the parent folder first.
 # OLH_dist256.lean (the distances of the 256-run design) needs the files of ../r256: see run_256.sh.
@@ -51,6 +52,7 @@ lake env lean Check_lemmas.lean > Check_lemmas.txt
 lake env lean Check_rate.lean > Check_rate.txt
 lake env lean Check_distance.lean > Check_distance.txt
 lake env lean Check_two_squares.lean > Check_two_squares.txt
+lake env lean Check_small.lean > Check_small.txt
 echo "--- the lines that matter ---"
 grep -n "growth_odd_unconditional\|primData_exists\|rule_all\|maximin_bound\|two_distances_olh\|error" build.log || true
 echo "--- Theorem 2 and Corollary 2: git diff Check_theorem2.txt shows whether your build prints what ours printed ---"

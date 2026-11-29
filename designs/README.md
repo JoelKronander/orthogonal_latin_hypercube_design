@@ -7,6 +7,7 @@ n-run design are the odd or even integers −(n−1), −(n−3), …, n−1 (tw
 | File | Contents | Paper |
 |---|---|---|
 | `olh11_8.txt` | 11 runs, 8 columns | Appendix B |
+| `olh12_8.txt` | 12 runs, 8 columns, in the integer scaling; the design `d12` of `lean/OLH.lean` | Table 2 (the bound 8 ≤ k\*(12)) |
 | `designs_many.txt` | The designs from two circulant blocks with a border (15 to 29 runs, among them 16 × 14, 28 × 26 and 29 × 26) and the cyclic designs (up to 63 runs) | Section 4.2, Appendix A |
 | `olh40_38.txt`, `olh40_38_2.txt` to `olh40_38_4.txt` | Four designs with 40 runs and 38 columns | Section 4.2 |
 | `designs_fc.json` | The 29 designs from four circulant blocks with a border, 17 to 61 runs: sequences, border and full design | Section 4.5, Appendix A |

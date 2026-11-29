@@ -56,6 +56,7 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `growth/cube_lemma_check.py` | Builds and checks the designs of Lemma 1 in eight cases and of Lemma 2 in three. |
 | `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix C and of Corollary 2. |
 | `upper_bounds/butler_check.py` | The Latin hypercubes of Butler (2001) for prime n, in the form given by Wang, Xiao and Mandal (arXiv:2010.09154): for every prime from 7 to 61 their columns are correlated, with correlations up to 0.11 (Section 1.2). They are orthogonal for a trigonometric model, not in the sense of the paper. |
-| `exhaustive/exh.c` | The C program of Appendix B: exhaustive search over all columns orthogonal to a first column. |
-| `exhaustive/classes2.py` | Counts the classes of designs with two columns by brute force over all orders of the second column: 23, 125 and 845 for 7, 8 and 9 runs (the controls of Appendix B). |
+| `exhaustive/README.md` | The exhaustive searches for 11 and 12 runs (no design with 9 columns). They are outside the paper, which proves 8 ≤ k\* ≤ 9 for both run sizes. |
+| `exhaustive/exh.c` | The C program of these searches: exhaustive search over all columns orthogonal to a first column. |
+| `exhaustive/classes2.py` | Counts the classes of designs with two columns by brute force over all orders of the second column: 23, 125 and 845 for 7, 8 and 9 runs (the controls of the searches). |
 | `exhaustive/exh_ord.c`, `listcheck.py` | Cross-checks of the Rust program `../olh-search` in its own vertex order, and of its list of designs. |
