@@ -7,7 +7,11 @@
 #   OLH_corollary2.lean,  Theorem 2, Corollary 2, the upper bounds of Table 1 for odd run sizes, and
 #   OLH_corollary1.lean   the first two statements of Corollary 1 through Theorem 2
 #                         (with the five files of MathlibExt/, see MathlibExt/README.md)
-# and then prints the statements and axioms of these theorems to Check_theorem2.txt.
+#   OLH_circulant.lean,   Propositions 2 and 5 as general theorems (two and four circulant blocks
+#   OLH_circulant4.lean   with a border)
+# and then prints the statements and axioms of these theorems to Check_theorem2.txt and
+# Check_circulant.txt.  run_examples.sh then checks that the designs of the paper are designs of
+# Propositions 2 and 5.
 # The seventeen core-only files they import are copied here from the parent folder first.
 # OLH_dist256.lean (the distances of the 256-run design) needs the files of ../r256: see run_256.sh.
 #
@@ -28,6 +32,7 @@ lake update
 lake exe cache get
 lake build 2>&1 | tee build.log
 lake env lean Check_theorem2.lean > Check_theorem2.txt
+lake env lean Check_circulant.lean > Check_circulant.txt
 echo "--- the lines that matter ---"
 grep -n "growth_odd_unconditional\|primData_exists\|rule_all\|maximin_bound\|two_distances_olh\|error" build.log || true
 echo "--- Theorem 2 and Corollary 2: git diff Check_theorem2.txt shows whether your build prints what ours printed ---"

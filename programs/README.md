@@ -15,6 +15,7 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `gen_lean.py` | Writes the Lean file for a design with 40 runs (`OLH40.lean`). |
 | `circm.c` | The cyclic designs of Appendix A: exact search with a cyclic group acting on the columns. |
 | `gen_many.py` | Writes `OLH_many.lean` from `../../designs/all_designs.json`. |
+| `gen_prop2_examples.py` | Writes `lean/mathlib/OLH_prop2_examples.lean` and `OLH_prop2_40.lean`: each design from two circulant blocks is the design of Proposition 2 for its sequences. `python3 gen_prop2_examples.py ../../lean ../../lean/mathlib`. |
 
 ## `four_circulant/` (Section 4.5, Appendix A)
 
@@ -27,6 +28,7 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `fc.c`, `mitm.c`, `small.py` | Searches for the four sequences once the border is fixed (`mitm.c`: meet in the middle; `small.py`: block order at most 5). |
 | `fc2.py`, `fc_build.py`, `run7.py`, `run11.py` | Drivers: border → sequences → design → check. `run7.py` and `run11.py` expect `mitm` compiled next to them (`cc -O3 -o mitm mitm.c`). The search for the sequences is randomised: whether a run finds a design depends on the seeds and on the parameters L, m1 and trials. `python3 enum7.py 27; python3 run7.py 27` finds a design with 27 runs and 20 columns at once. |
 | `gen_fc_lean.py` | Writes the Lean files `FC<n>*.lean` for one design. |
+| `gen_prop5_examples.py` | Writes `lean/mathlib/OLH_prop5_examples.lean`: each of the 29 designs is the design of Proposition 5 for its sequences and border. `python3 gen_prop5_examples.py ../../designs/designs_fc.json ../../lean/mathlib`. |
 
 ## `rule/` (Section 4.3)
 

@@ -20,12 +20,14 @@ theorem named below. Their output is in `lean_output/`; after a build, `git diff
 whether yours is the same. With elan installed, `lean-toolchain` selects the Lean version.
 
 `mathlib/run.sh` builds the files that use Mathlib (tag v4.36.0) with lake: `OLH_dirichlet.lean`,
-`OLH_primitive.lean`, `OLH_maximin.lean`, and the seven files behind Theorem 2 and Corollary 2
+`OLH_primitive.lean`, `OLH_maximin.lean`, the seven files behind Theorem 2 and Corollary 2
 (`OLH_symbol.lean`, `OLH_witt.lean`, `OLH_hasse_main.lean`, `OLH_hilbert.lean`, `OLH_theorem2.lean`,
 `OLH_corollary2.lean`, `OLH_corollary1.lean`), which use five files of the ATLAS project for the p-adic Hilbert symbol
-(`mathlib/MathlibExt/`, with its own README and licence). It downloads Mathlib and its prebuilt cache,
-about 6 GB, and writes the statements and axioms of Theorem 2 and Corollary 2 to
-`mathlib/Check_theorem2.txt`. `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
+(`mathlib/MathlibExt/`, with its own README and licence), and `OLH_circulant.lean` and
+`OLH_circulant4.lean` (Propositions 2 and 5). It downloads Mathlib and its prebuilt cache,
+about 6 GB, and writes the statements and axioms to `mathlib/Check_theorem2.txt` and
+`mathlib/Check_circulant.txt`. `mathlib/run_examples.sh` then checks that the designs of the paper are
+designs of Propositions 2 and 5; it needs the compiled files of this folder and of `fc/` (`./build.sh`). `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
 compiled files of `r256/` (`./build.sh all`). `mathlib/build_output.txt` has what the other files printed
 when we compiled them.
 
@@ -46,6 +48,10 @@ when we compiled them.
 | Theorem 1: if 4 divides n, a design with n − 2 columns gives an integer solution of x² + y² = 3(n² − 1)z² with z ≠ 0; Lagrange's four-square theorem | `two_squares_of_four_dvd`, `four_squares` | `OLH_law_cases.lean`, `FourSq.lean` |
 | Corollary 1: no design with n − 2 columns for every multiple of 12 and for the 79 multiples of 4 up to 400 that fail the test | `no_olh_of_prime`, `no_olh_of_twelve_dvd`, `no_olh_8` … `no_olh_400` | `OLH_law_cases.lean` |
 | The border equation of Section 4.2 | `border_shape`, `law_of_border` | `Border.lean` |
+| Proposition 2 as a general theorem: the design `tcb q f a b V W` from two circulant blocks with a border | `prop2` | `mathlib/OLH_circulant.lean` |
+| The designs of Theorem 3 and the eight further designs from two circulant blocks are designs of Proposition 2: each equals `tcb …` for its sequences, and conditions (i) to (iii) hold | `m15_eq_tcb`, `m15_prop2` … `m29_eq_tcb`, `m29_prop2`; `m40_eq_tcb`, `m40_prop2`, and the same for `m40b`, `m40c`, `m40d` | `mathlib/OLH_prop2_examples.lean`, `mathlib/OLH_prop2_40.lean` |
+| Proposition 5 as a general theorem: the design `gs q f z a b c d k0 k1 k2 k3` from four circulant blocks in the Goethals–Seidel array, with a border and `z` rows of zeros | `prop5` | `mathlib/OLH_circulant4.lean` |
+| The 29 designs from four circulant blocks are designs of Proposition 5 | `fc17_eq_gs`, `olh_17_12_prop5` … `fc61_eq_gs`, `olh_61_52_prop5` | `mathlib/OLH_prop5_examples.lean` |
 | Proposition 1 (stacking) for every c | `stack_pow`, `stack_pow_iter` | `OLH_stack.lean` |
 | Theorem 3: k\*(16) = 14, k\*(28) = 26; the other designs from two circulant blocks and the cyclic designs | `kstar_16`, `kstar_28`, `olh_15_10` … `olh_53_11` | `OLH_many.lean` |
 | Theorem 3: k\*(40) = 38; three more designs with 40 runs | `kstar_40`, `olh_40_38`, `olh_40_38_b`, `_c`, `_d` | `OLH40.lean`, `OLH40_b.lean`, `OLH40_c.lean`, `OLH40_d.lean` |
@@ -68,7 +74,7 @@ when we compiled them.
 | Theorem 6 with no hypothesis (Dirichlet's theorem from Mathlib) | `growth_odd_unconditional` | `mathlib/OLH_dirichlet.lean` |
 | Lemma 3: the computation for 16, 28, 40, 52 and 88 runs | `lattice_16` … `lattice_88` | `OLH_lattice.lean` |
 
-Not in Lean: Propositions 2 and 5 as general statements, Lemma 1 in general, Lemma 3 in general, the
+Not in Lean: Lemma 1 in general, Lemma 3 in general, the
 classical theorems behind Theorem 7, the exhaustive searches for 11 and 12 runs, and the remarks of the
 paper that use the Hasse–Minkowski theorem (that Theorem 2 gives nothing for k ≤ n − 4, and that for
 multiples of 4 it gives exactly the bound of Theorem 1). Appendix D of the paper says what has to be
@@ -106,7 +112,12 @@ section has the record of those builds, with the lake build against the official
   (3,829 modules), and `Check_theorem2.lean` was run: `mathlib/Check_theorem2.txt` has its output,
   34 theorems, each with the three standard axioms. `mathlib/build_output.txt` has what the other four
   files printed.
+* `mathlib/OLH_circulant.lean`, `OLH_circulant4.lean` and the three example files
+  (`OLH_prop2_examples.lean`, `OLH_prop2_40.lean`, `OLH_prop5_examples.lean`) were compiled in the same way
+  on 29 November: `mathlib/Check_circulant.txt` and `mathlib/Check_examples.txt` have what they print,
+  8 and 44 theorems, each with the three standard axioms.
 * Not done with Lean 4.36.0: the lake build of `mathlib/run.sh` against the official Mathlib cache. The
   machine that compiled the files cannot reach the Mathlib cache server, so Mathlib was built from source
   there and lake was not used. lake 4.36.0 reads `mathlib/lakefile.toml` and finds the modules of
-  `MathlibExt/` as targets; a full `lake build` has not been run.
+  `MathlibExt/` as targets; a full `lake build` has not been run, and neither have `mathlib/run_256.sh`
+  and `mathlib/run_examples.sh`, which use the search path of the lake project.
