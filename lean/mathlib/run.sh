@@ -1,12 +1,16 @@
 #!/bin/sh
-# Builds the Lean files that use Mathlib (tag v4.24.0):
-#   OLH_dirichlet.lean   growth_odd_unconditional   (Theorem 6 with no hypothesis)
-#   OLH_primitive.lean   rule_all, kstar_rule_all   (Theorem 4 for every m = 2^k, k >= 2, with no hypothesis)
-#   OLH_maximin.lean     maximin_bound, two_distances_olh   (Proposition 6: distances between runs)
+# Builds the Lean files that use Mathlib (tag v4.36.0) with lake:
+#   OLH_dirichlet.lean    growth_odd_unconditional   (Theorem 6 with no hypothesis)
+#   OLH_primitive.lean    rule_all, kstar_rule_all   (Theorem 4 for every m = 2^k, k >= 2, with no hypothesis)
+#   OLH_maximin.lean      maximin_bound, two_distances_olh   (Proposition 6: distances between runs)
+#   OLH_symbol.lean, OLH_witt.lean, OLH_hasse_main.lean, OLH_hilbert.lean, OLH_theorem2.lean,
+#   OLH_corollary2.lean   Theorem 2, Corollary 2, the upper bounds of Table 1 for odd run sizes
+#                         (with the five files of MathlibExt/, see MathlibExt/README.md)
+# and then prints the statements and axioms of Theorem 2 and Corollary 2 to Check_theorem2.txt.
 # The seventeen core-only files they import are copied here from the parent folder first.
 # OLH_dist256.lean (the distances of the 256-run design) needs the files of ../r256: see run_256.sh.
 #
-# Downloads: the Lean toolchain manager elan (if missing), Lean 4.24.0, Mathlib and its prebuilt cache
+# Downloads: the Lean toolchain manager elan (if missing), Lean 4.36.0, Mathlib and its prebuilt cache
 # (about 6 GB on disk in this folder, ~/.elan and ~/.cache/mathlib).  Nothing else is changed.
 # Time: about 10 minutes, most of it download and the kernel checks of OLH_many.lean.
 set -e
@@ -22,5 +26,8 @@ export PATH="$HOME/.elan/bin:$PATH"
 lake update
 lake exe cache get
 lake build 2>&1 | tee build.log
+lake env lean Check_theorem2.lean > Check_theorem2.txt
 echo "--- the lines that matter ---"
 grep -n "growth_odd_unconditional\|primData_exists\|rule_all\|maximin_bound\|two_distances_olh\|error" build.log || true
+echo "--- Theorem 2 and Corollary 2: git diff Check_theorem2.txt shows whether your build prints what ours printed ---"
+grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]" Check_theorem2.txt

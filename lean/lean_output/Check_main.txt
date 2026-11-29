@@ -64,17 +64,17 @@ OLH.kstar_16 : (∃ D, OLH.IsOLH 16 14 D) ∧ ¬∃ D, OLH.IsOLH 16 15 D
 OLH.kstar_28 : (∃ D, OLH.IsOLH 28 26 D) ∧ ¬∃ D, OLH.IsOLH 28 27 D
 'OLH.kstar_28' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.dist_16 : OLH.twoDist OLH.m16 2720 2380 = true
-'OLH.dist_16' does not depend on any axioms
+'OLH.dist_16' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.dist_28 : OLH.twoDist OLH.m28 14616 13572 = true
-'OLH.dist_28' does not depend on any axioms
+'OLH.dist_28' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.alias_16_le : OLH.aliasLe 16 1360 706 OLH.t16 = true
-'OLH.alias_16_le' does not depend on any axioms
+'OLH.alias_16_le' depends on axioms: [propext]
 OLH.alias_16_ge : OLH.aliasGe 16 1360 705 OLH.t16_1 OLH.t16_0 OLH.t16_3 = true
-'OLH.alias_16_ge' does not depend on any axioms
+'OLH.alias_16_ge' depends on axioms: [propext]
 OLH.alias_28_le : OLH.aliasLe 28 7308 588 OLH.t28 = true
-'OLH.alias_28_le' does not depend on any axioms
+'OLH.alias_28_le' depends on axioms: [propext]
 OLH.alias_28_ge : OLH.aliasGe 28 7308 587 OLH.t28_23 OLH.t28_13 OLH.t28_14 = true
-'OLH.alias_28_ge' does not depend on any axioms
+'OLH.alias_28_ge' depends on axioms: [propext]
 OLHLattice.lattice_16 : OLHLattice.LatticeOK 3 3 OLHLattice.vals16 OLHLattice.rest16
 'OLHLattice.lattice_16' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLHLattice.lattice_28 : OLHLattice.LatticeOK 6 1 OLHLattice.vals28 OLHLattice.rest28

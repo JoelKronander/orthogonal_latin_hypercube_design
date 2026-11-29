@@ -9,10 +9,10 @@ OLH.olh_40_38_c : OLH.IsOLH 40 38 OLH.m40c
 OLH.olh_40_38_d : OLH.IsOLH 40 38 OLH.m40d
 'OLH.olh_40_38_d' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.dist_40 : OLH.twoDist40 OLH.m40 42640 40508 = true
-'OLH.dist_40' does not depend on any axioms
+'OLH.dist_40' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.alias_40_le : OLH.aliasLe40 40 21320 560 OLH.t40 = true
-'OLH.alias_40_le' does not depend on any axioms
+'OLH.alias_40_le' depends on axioms: [propext]
 OLH.alias_40_ge : OLH.aliasGe40 40 21320 559 OLH.t40_22 OLH.t40_19 OLH.t40_27 = true
-'OLH.alias_40_ge' does not depend on any axioms
+'OLH.alias_40_ge' depends on axioms: [propext]
 OLH.olh_16_14 : OLH.IsOLH 16 14 OLH.rule16
 'OLH.olh_16_14' depends on axioms: [propext, Classical.choice, Quot.sound]

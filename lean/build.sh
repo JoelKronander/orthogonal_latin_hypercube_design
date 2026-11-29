@@ -3,7 +3,7 @@
 # then writes the statement and the axioms of every theorem that the paper names to lean_output/.
 # `git diff lean_output` shows whether your build prints what ours printed.
 #
-# Needs Lean 4.24.0 on the PATH.  With elan installed, the file lean-toolchain selects it.
+# Needs Lean 4.36.0 on the PATH.  With elan installed, the file lean-toolchain selects it.
 #
 #   ./build.sh          everything except the 256-run design (about 45 minutes on one core)
 #   ./build.sh all      everything; the 336 files of r256/ add about two hours

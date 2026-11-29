@@ -298,7 +298,7 @@ theorem row_norm_of_saturated (n k : Nat) (rows : List (List Int)) (h : IsOLH n 
     have hle := le_lsum_of_mem rows (fun s => (a * dot r s + dot r r) * (a * dot r s + dot r r))
       (fun s _ => mul_self_nonneg' _) r hr
     rw [hsum] at hle
-    simp only at hle
+    try simp only at hle
     have hfac : a * a * (S * dot r r) + (n : Int) * (dot r r * dot r r)
         - (a * dot r r + dot r r) * (a * dot r r + dot r r)
         = dot r r * (a * (a * S - (n : Int) * dot r r)) := by grind
@@ -321,7 +321,7 @@ theorem row_norm_of_saturated (n k : Nat) (rows : List (List Int)) (h : IsOLH n 
     grind
   intro r hr
   have := lsum_eq_zero rows (fun r => a * S - (n : Int) * dot r r) key total r hr
-  simp only at this
+  try simp only at this
   rw [← ha]; omega
 
 theorem sq_mod8_of_odd (a : Int) (h : a % 2 = 1) : a * a % 8 = 1 := by
@@ -459,7 +459,7 @@ theorem row_cross_of_saturated (n k : Nat) (rows : List (List Int)) (h : IsOLH n
     grind
   have hzero := lsum_eq_single (fun s => (a * dot r s + dot r r) * (a * dot r s + dot r r)) r rows
     (fun s _ => mul_self_nonneg' _) hr hsum s hs hne
-  simp only at hzero
+  try simp only at hzero
   have hlin : a * dot r s + dot r r = 0 := by
     rcases Int.mul_eq_zero.mp hzero with h | h <;> exact h
   -- n * (a * D) = - n * g = - a * S, so a * (n * D + S) = 0

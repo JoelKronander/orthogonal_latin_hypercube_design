@@ -1,3 +1,47 @@
+Lean 4.36.0 and Mathlib v4.36.0 (since 29 November 2026)
+=========================================================
+
+plain lean 4.36.0 against Mathlib v4.36.0 (commit fc4f59e577fe) compiled from source, Linux x86-64,
+29 November 2026.  Not built with lake: the machine could not reach the Mathlib cache server.
+
+OLH_maximin.lean
+----------------
+OLHDist.maximin_bound : ∀ (n k : ℕ) (rows : List (List ℤ)),
+  OLH.IsOLH n k rows →
+    k + 2 ≤ n → ∃ i j, i < n ∧ j < n ∧ i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) ≤ 2 * ↑k * (↑n ^ 2 - 1)
+'OLHDist.maximin_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHDist.two_distances_olh : ∀ (n k g s : ℕ) (rows : List (List ℤ)) (lab : List ℕ),
+  OLH.IsOLH n k rows →
+    s * g = n →
+      k + g = n →
+        OLH.GroupsOK rows lab n k g s →
+          ∀ (i j : ℕ),
+            i < n →
+              j < n →
+                i ≠ j →
+                  (lab.getD i 0 = lab.getD j 0 →
+                      3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * ↑n * (↑n ^ 2 - 1)) ∧
+                    (lab.getD i 0 ≠ lab.getD j 0 →
+                      3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * ↑k * (↑n ^ 2 - 1))
+'OLHDist.two_distances_olh' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+OLH_primitive.lean
+------------------
+OLH.primData_exists : ∀ (k : ℕ), 2 ≤ k → Nonempty (OLH.PrimData k)
+OLH.rule_all : ∀ (k : ℕ), 2 ≤ k → ∃ rows, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 2) rows
+OLH.kstar_rule_all : ∀ (k : ℕ),
+  2 ≤ k → (∃ D, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 2) D) ∧ ¬∃ D, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 1) D
+'OLH.primData_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLH.rule_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLH.kstar_rule_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+OLH_symbol.lean, OLH_witt.lean, OLH_hasse_main.lean, OLH_hilbert.lean, OLH_theorem2.lean, OLH_corollary2.lean
+and the five files of MathlibExt/: see Check_theorem2.txt (32 theorems, each with the three standard axioms).
+
+
+Lean 4.24.0 and Mathlib v4.24.0 (until 28 November 2026)
+=========================================================
+
 OLH_dirichlet.lean
 lake build with Mathlib v4.24.0 and its prebuilt cache, macOS, 27 November 2026 (last lines of the log):
 

@@ -142,13 +142,16 @@ theorem cancel : ∀ (r d : Nat) (o : Nat → Nat → Int) (μ : Int), μ ≠ 0 
   | 0, d, o, μ, _, _ => ⟨fun f => f, 1, by decide, by intro f g _ _; simp⟩
   | r + 1, d, o, μ, hμ, ho => by
     have hrr : dotN (d + r + 1) (o r) (o r) = μ * μ := by
-      have := ho r (by omega) r (by omega); simpa using this
+      have := ho r (by omega) r (by omega)
+      rw [if_pos rfl] at this
+      exact this
     obtain ⟨T1, ν1, hν1, h1⟩ := peel (d + r) (o r) μ hμ hrr
     have orth : ∀ i, i < r → dotN (d + r + 1) (o r) (o i) = 0 := by
       intro i hi
       have := ho r (by omega) i (by omega)
       have hne : r ≠ i := by omega
-      simpa [hne] using this
+      rw [if_neg hne] at this
+      exact this
     have ho' : ∀ i, i < r → ∀ j, j < r →
         dotN (d + r) (T1 (o i)) (T1 (o j)) = if i = j then (ν1 * μ) * (ν1 * μ) else 0 := by
       intro i hi j hj

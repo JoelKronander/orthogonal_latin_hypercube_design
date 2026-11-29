@@ -27,8 +27,9 @@ cd lean/mathlib && ./run.sh           # the files that use Mathlib (downloads Ma
 cd lean/mathlib && ./run_256.sh       # the distances of the 256-run design; after the two lines above
 ```
 
-Lean 4.24.0. No file contains `sorry` or `native_decide`. Every theorem depends only on Lean's three
-standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output/` has the printed list.
+Lean 4.36.0. No file contains `sorry` or `native_decide`. Every theorem depends only on Lean's three
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output/` and
+`lean/mathlib/Check_theorem2.txt` have the printed lists.
 
 ## Main results and where they are checked
 
@@ -36,6 +37,9 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 |---|---|---|
 | k\*(n) ≤ n − 2 when 4 divides n | `no_saturated_of_four_dvd` | `lean/OLH_upper.lean` |
 | n − 2 columns only if x² + y² = 3(n² − 1)z² has a solution | `two_squares_of_four_dvd` | `lean/OLH_law_cases.lean` |
+| Theorem 2: the bound from rational quadratic forms (Hilbert symbols, Hasse invariant) | `theorem2` | `lean/mathlib/OLH_theorem2.lean` |
+| Corollary 2: n − 1 columns only for odd squares prime to 3; k\*(n) ≤ n − 3 for n ≡ 5 (mod 8) and n ≡ 19 (mod 24); k\*(n) ≤ n − 4 for n ≡ 7 (mod 8) and n ≡ 13, 17, 21 (mod 24) | `saturated_only_odd_square`, `no_olh_five_mod_eight`, `no_olh_nineteen`, `no_olh_seven_mod_eight`, `no_olh_plus` | `lean/mathlib/OLH_corollary2.lean` |
+| The upper bounds of Table 1 for the odd run sizes 5 to 61; k\*(5) = 2, k\*(7) = 3, k\*(29) = 26 | `table1_odd_bound`, `kstar_5`, `kstar_7`, `kstar_29` | `lean/mathlib/OLH_corollary2.lean` |
 | k\*(16) = 14, k\*(28) = 26 | `kstar_16`, `kstar_28` | `lean/OLH_many.lean` |
 | k\*(40) = 38 | `kstar_40` | `lean/OLH40.lean` |
 | k\*(256) = 254 | `kstar_256` | `lean/r256/R256.lean` |
@@ -46,5 +50,8 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | Two runs are at squared distance at most 2kS/n (Proposition 6) | `maximin_bound`, `two_distances_olh` | `lean/mathlib/OLH_maximin.lean` |
 | Eight designs attain this bound | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, `dist_256_254` | `lean/OLH_dist.lean`, `lean/OLH_dist40.lean`, `lean/dist/OLH_dist4.lean`, `lean/mathlib/OLH_dist256.lean` |
 
-Not in Lean: Theorem 2 (the bound from rational quadratic forms), the exhaustive searches for 11 and 12
-runs, and the classical theorems named in Appendix D of the paper. The full list is in `lean/README.md`.
+Not in Lean: the exhaustive searches for 11 and 12 runs, and the classical theorems named in Appendix D
+of the paper. The full list is in `lean/README.md`.
+
+The p-adic Hilbert symbol behind Theorem 2 comes from five files of the ATLAS project of Meta
+(`lean/mathlib/MathlibExt/`, Apache 2.0, see the README and LICENSE there).

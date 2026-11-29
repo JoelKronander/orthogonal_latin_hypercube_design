@@ -1,6 +1,6 @@
 # Lean files
 
-Lean 4.24.0. Everything outside `mathlib/` is core Lean only: no Mathlib, no lake. No file contains
+Lean 4.36.0. Everything outside `mathlib/` is core Lean only: no Mathlib, no lake. No file contains
 `sorry` or `native_decide`; the explicit designs are checked by kernel evaluation (`decide +kernel`).
 `OLH.lean` holds the definitions: a design is a list of rows of integers, and `IsOLH n k rows` says that
 it has n rows of length k, that every column is a rearrangement of the levels −(n−1), −(n−3), …, n−1,
@@ -19,10 +19,15 @@ of memory) and then runs the five files `Check_*.lean`, which print the statemen
 theorem named below. Their output is in `lean_output/`; after a build, `git diff lean_output` shows
 whether yours is the same. With elan installed, `lean-toolchain` selects the Lean version.
 
-`mathlib/run.sh` builds three files that use Mathlib (tag v4.24.0) with lake: `OLH_dirichlet.lean`,
-`OLH_primitive.lean` and `OLH_maximin.lean`. It downloads Mathlib and its prebuilt cache, about 6 GB.
-`mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the compiled files of `r256/`
-(`./build.sh all`). `mathlib/build_output.txt` has what these files printed when we compiled them.
+`mathlib/run.sh` builds the files that use Mathlib (tag v4.36.0) with lake: `OLH_dirichlet.lean`,
+`OLH_primitive.lean`, `OLH_maximin.lean`, and the six files behind Theorem 2 and Corollary 2
+(`OLH_symbol.lean`, `OLH_witt.lean`, `OLH_hasse_main.lean`, `OLH_hilbert.lean`, `OLH_theorem2.lean`,
+`OLH_corollary2.lean`), which use five files of the ATLAS project for the p-adic Hilbert symbol
+(`mathlib/MathlibExt/`, with its own README and licence). It downloads Mathlib and its prebuilt cache,
+about 6 GB, and writes the statements and axioms of Theorem 2 and Corollary 2 to
+`mathlib/Check_theorem2.txt`. `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
+compiled files of `r256/` (`./build.sh all`). `mathlib/build_output.txt` has what the other files printed
+when we compiled them.
 
 ## Which statement of the paper is where
 
@@ -30,6 +35,13 @@ whether yours is the same. With elan installed, `lean-toolchain` selects the Lea
 |---|---|---|
 | The design with 11 runs and 8 columns (Appendix B) | `exists_olh_11_8` | `OLH.lean` |
 | No design with n − 1 columns when 4 divides n (Theorem 1) or 3 divides n (Corollary 2, part 1) | `no_saturated_of_four_dvd`, `no_saturated_of_three_dvd` | `OLH_upper.lean` |
+| The Hasse invariant and the discriminant do not depend on the orthogonal basis (Serre, Chapter IV, Theorem 5), for any symbol with the five properties of the Hilbert symbol | `IsSymbol.binary`, `hasse_perm`, `exchange`, `complete` | `mathlib/OLH_symbol.lean`, `mathlib/OLH_witt.lean` |
+| The Hilbert symbol (a, b)_p with the definition of the paper, its five properties, and the local rules of Appendix C | `hilb_eq_one_iff`, `hilb_isSymbol`, `hilb_odd_units`, `hilb_odd_unit_prime`, `hilb_two_units`, `hilb_two_unit_two`, `isSquare_two_of_mod_eight`, `isSquare_odd_of_sq_mod` | `mathlib/OLH_hilbert.lean` (with `mathlib/MathlibExt/`) |
+| Theorem 2, parts 1 to 3; a design with n runs has at most n − 1 columns | `theorem2_abstract`, `theorem2`, `cols_lt_runs` | `mathlib/OLH_hasse_main.lean`, `mathlib/OLH_theorem2.lean` |
+| Corollary 2, part 1: n − 1 columns only for an odd perfect square not divisible by 3; no two orthogonal columns for n ≡ 2 (mod 4) | `saturated_only_odd_square`, `le_one_of_two_mod_four` | `mathlib/OLH_corollary2.lean` |
+| Corollary 2, parts 2, 3, 5 and 6 (part 4 is Theorem 1), and all parts as one bound for odd n | `no_olh_five_mod_eight`, `no_olh_seven_mod_eight`, `no_olh_plus`, `no_olh_nineteen`, `cor2_bound` | `mathlib/OLH_corollary2.lean` |
+| Table 1, the upper bounds for the odd run sizes 5 to 61, with the three run sizes where Theorem 2 gives one less than Corollary 2 | `table1_odd_bound`, `no_olh_33_31`, `no_olh_35_33`, `no_olh_51_49` | `mathlib/OLH_corollary2.lean` |
+| k\*(5) = 2, k\*(7) = 3, k\*(29) = 26 | `kstar_5`, `kstar_7`, `kstar_29` | `mathlib/OLH_corollary2.lean` |
 | Theorem 1: if 4 divides n, a design with n − 2 columns gives an integer solution of x² + y² = 3(n² − 1)z² with z ≠ 0; Lagrange's four-square theorem | `two_squares_of_four_dvd`, `four_squares` | `OLH_law_cases.lean`, `FourSq.lean` |
 | Corollary 1: no design with n − 2 columns for every multiple of 12 and for the 79 multiples of 4 up to 400 that fail the test | `no_olh_of_prime`, `no_olh_of_twelve_dvd`, `no_olh_8` … `no_olh_400` | `OLH_law_cases.lean` |
 | The border equation of Section 4.2 | `border_shape`, `law_of_border` | `Border.lean` |
@@ -55,9 +67,11 @@ whether yours is the same. With elan installed, `lean-toolchain` selects the Lea
 | Theorem 6 with no hypothesis (Dirichlet's theorem from Mathlib) | `growth_odd_unconditional` | `mathlib/OLH_dirichlet.lean` |
 | Lemma 3: the computation for 16, 28, 40, 52 and 88 runs | `lattice_16` … `lattice_88` | `OLH_lattice.lean` |
 
-Not in Lean: Theorem 2 and Corollary 2 beyond the multiples of 3 and 4, Propositions 2 and 5 as general
-statements, Lemma 1 in general, Lemma 3 in general, the classical theorems behind Theorem 7, and the
-exhaustive searches for 11 and 12 runs. Appendix D of the paper says what has to be trusted for each statement.
+Not in Lean: Propositions 2 and 5 as general statements, Lemma 1 in general, Lemma 3 in general, the
+classical theorems behind Theorem 7, the exhaustive searches for 11 and 12 runs, and the remarks of the
+paper that use the Hasse–Minkowski theorem (that Theorem 2 gives nothing for k ≤ n − 4, and that for
+multiples of 4 it gives exactly the bound of Theorem 1). Appendix D of the paper says what has to be
+trusted for each statement.
 
 ## Notes
 
@@ -72,29 +86,25 @@ exhaustive searches for 11 and 12 runs. Appendix D of the paper says what has to
 
 ## What was compiled where
 
-Lean 4.24.0 throughout; Linux x86-64 unless said otherwise.
+Lean 4.36.0 and Mathlib v4.36.0 since 29 November 2026; Linux x86-64. Before that the repository was on
+Lean 4.24.0 and Mathlib v4.24.0: commit `ceecf92` is the last one of that state, and its copy of this
+section has the record of those builds, with the lake build against the official Mathlib on a Mac.
 
-* The 579 files outside `mathlib/` that existed on 28 November 2026 were first compiled between 26 and
-  28 November.
-* On 28 November `./build.sh` was run on a fresh copy of this folder. The 244 files outside `r256/`
-  compiled again, and each compiled file is byte-identical to the one of the first compilation.
-* `r256/`: `R256_d.lean` (the design), `R256.lean` (the theorem) and five of the 333 part files were
-  compiled again from this folder, with byte-identical results. For the other 328 part files the compiled
-  files of the first compilation were used; their sources are byte-identical to the files here.
-  `./build.sh all` compiles all of them again.
-* Added later on 28 November and compiled from this folder with `./build.sh`: `OLH_groups.lean` and the
-  14 files of `dist/`; and `r256/R256_groups.lean`, compiled by hand. `lean_output/` is from these runs.
-* `mathlib/`, on Joel's Mac in the Linux sandbox of the Claude desktop app (aarch64), 28 November:
-  `lake build` of the project of `mathlib/lakefile.toml` against the Mathlib v4.24.0 build that
-  `lake exe cache get` had downloaded on that Mac (commit f897ebcf). It built `OLH_dirichlet.lean`,
-  `OLH_primitive.lean` and `OLH_maximin.lean` with the 17 core files they import:
-  "Build completed successfully (3300 jobs)". lake rebuilt nothing of Mathlib. The download steps of
-  `mathlib/run.sh` were not run there, because the sandbox cannot reach the Mathlib cache server; they ran
-  natively on the same Mac on 27 November for `OLH_dirichlet.lean`.
-* The compiled files do not depend on the platform: the 15 core files of the first lake project are
-  byte-identical on Linux aarch64 and on Linux x86-64, the ten of them that lake built natively on macOS
-  on 27 November are byte-identical to both, and `OLH_primitive.olean` compiled against the official
-  Mathlib build is byte-identical to the one compiled against Mathlib built from source.
-* `mathlib/OLH_dist256.lean`: compiled with plain `lean` against Mathlib v4.24.0 built from source
-  (commit f897ebcf), with the compiled files of `r256/`, on 28 November. Not yet compiled against the
-  official Mathlib build: `mathlib/run_256.sh` does that after `./build.sh all`.
+* The move to Lean 4.36.0 needed five changed lines in two files: three `simp only` steps in
+  `OLH_upper.lean` and two `simpa` steps in `OLH_law.lean`. No other source file changed.
+* On 29 November the 245 files outside `r256/` and `dist/` and the 14 files of `dist/` were compiled with
+  Lean 4.36.0 from a copy of this folder, and `Check_main`, `Check_40`, `Check_growth` and `Check_dist`
+  were run: `lean_output/` has their output. With Lean 4.36.0 some theorems that the kernel evaluates
+  print the three standard axioms where Lean 4.24.0 printed none; no theorem prints anything else.
+* `r256/` with Lean 4.36.0: in progress when this was written. `R256_d.lean`, `R256_groups.lean` and
+  16 of the 333 part files had compiled; the other files were last compiled with Lean 4.24.0.
+  `./build.sh all` compiles all of them. `lean_output/Check_256.txt` is still the output of Lean 4.24.0.
+* `mathlib/`: `OLH_maximin.lean`, `OLH_primitive.lean`, the five files of `mathlib/MathlibExt/` and the six
+  files behind Theorem 2 and Corollary 2 were compiled with plain `lean` 4.36.0 against Mathlib v4.36.0
+  (commit fc4f59e577fe) built from source on the same machine, and `Check_theorem2.lean` was run:
+  `mathlib/Check_theorem2.txt` has its output, 32 theorems, each with the three standard axioms.
+  `OLH_dirichlet.lean` and `OLH_dist256.lean` have not been compiled with Lean 4.36.0 yet: the first needs
+  more of Mathlib than was built, the second needs the compiled files of `r256/`.
+* Not done with Lean 4.36.0: the lake build of `mathlib/run.sh` against the official Mathlib cache. The
+  machine that compiled the files cannot reach the Mathlib cache server, so Mathlib was built from source
+  there and lake was not used; `mathlib/lakefile.toml` is untested in this version.

@@ -1,0 +1,122 @@
+padicHilbertSymbol : (p : ℕ) → [inst : Fact (Nat.Prime p)] → ℚ_[p]ˣ → ℚ_[p]ˣ → ℤ
+'padicHilbertSymbol.mul_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'padicHilbertSymbol.eq_formula_of_ne_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'padicHilbertSymbol.eq_formula_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+@hilb_eq_one_iff : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)] {a b : ℚ_[p]},
+  a ≠ 0 → b ≠ 0 → (hilb p a b = 1 ↔ ∃ z x y, ¬(z = 0 ∧ x = 0 ∧ y = 0) ∧ a * x ^ 2 + b * y ^ 2 = z ^ 2)
+'OLHTheorem2.hilb_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+hilb_isSymbol : ∀ (p : ℕ) [inst : Fact (Nat.Prime p)], IsSymbol (hilb p)
+'OLHTheorem2.hilb_isSymbol' depends on axioms: [propext, Classical.choice, Quot.sound]
+@IsSymbol.binary : ∀ {F : Type u_1} [inst : Field F] {h : F → F → ℤ},
+  IsSymbol h →
+    ∀ {a b c d x y t : F},
+      a ≠ 0 → b ≠ 0 → c ≠ 0 → d ≠ 0 → c = a * x ^ 2 + b * y ^ 2 → c * d = a * b * t ^ 2 → h a b = h c d
+'OLHHasse.IsSymbol.binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+@hasse_perm : ∀ {F : Type u_1} [inst : Field F] {h : F → F → ℤ},
+  IsSymbol h → ∀ {l₁ l₂ : List F}, l₁.Perm l₂ → (∀ a ∈ l₁, a ≠ 0) → hasse h l₁ = hasse h l₂
+'OLHHasse.hasse_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@exchange : ∀ {F : Type u_1} [inst : Field F] {V : Type u_2} [inst_1 : AddCommGroup V] [inst_2 : Module F V]
+  {B : V → V → F} {h : F → F → ℤ},
+  IsSymbol h →
+    IsSymBil B →
+      ∀ [CharZero F] (n : ℕ) (e : List V),
+        e.length = n →
+          Ortho B e →
+            ∀ v ∈ lspan F e,
+              B v v ≠ 0 →
+                ∃ e',
+                  Ortho B (v :: e') ∧
+                    lspan F (v :: e') = lspan F e ∧
+                      (v :: e').length = n ∧
+                        hasse h (lens B (v :: e')) = hasse h (lens B e) ∧
+                          ∃ s, s ≠ 0 ∧ (lens B (v :: e')).prod = (lens B e).prod * (s * s)
+'OLHHasse.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+@complete : ∀ {F : Type u_1} [inst : Field F] {V : Type u_2} [inst_1 : AddCommGroup V] [inst_2 : Module F V]
+  {B : V → V → F} {h : F → F → ℤ},
+  IsSymbol h →
+    IsSymBil B →
+      ∀ [CharZero F] (g e : List V),
+        Ortho B e →
+          Ortho B g →
+            (∀ x ∈ g, x ∈ lspan F e) →
+              ∃ r,
+                Ortho B (g ++ r) ∧
+                  lspan F (g ++ r) = lspan F e ∧
+                    (g ++ r).length = e.length ∧
+                      hasse h (lens B (g ++ r)) = hasse h (lens B e) ∧
+                        ∃ s, s ≠ 0 ∧ (lens B (g ++ r)).prod = (lens B e).prod * (s * s)
+'OLHHasse.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+@theorem2_abstract : ∀ {F : Type u_1} [inst : Field F] {V : Type u_2} [inst_1 : AddCommGroup V] [inst_2 : Module F V]
+  {B : V → V → F} {h : F → F → ℤ},
+  IsSymbol h →
+    IsSymBil B →
+      ∀ [CharZero F] {e : List V},
+        Ortho B e →
+          (∀ x ∈ e, B x x = 1) →
+            ∀ {u : V} {cs : List V},
+              Ortho B (u :: cs) →
+                (∀ x ∈ u :: cs, x ∈ lspan F e) →
+                  ∀ {N S : F},
+                    S ≠ 0 →
+                      B u u = N →
+                        (∀ c ∈ cs, B c c = S) →
+                          (cs.length + 1 = e.length → IsSquare (N * S ^ cs.length) ∧ RR h N S cs.length = 1) ∧
+                            (cs.length + 2 = e.length → RR h N S cs.length = 1) ∧
+                              (cs.length + 3 = e.length → IsSquare (-(N * S ^ cs.length)) → RR h N S cs.length = 1)
+'OLHHasse.theorem2_abstract' depends on axioms: [propext, Classical.choice, Quot.sound]
+@theorem2 : ∀ {n k : ℕ} {rows : List (List ℤ)},
+  OLH.IsOLH n k rows →
+    2 ≤ n →
+      (k + 1 = n → IsSquare (↑n * ↑(OLHDist.colN n) ^ k)) ∧
+        ∀ (p : ℕ) [inst : Fact (Nat.Prime p)],
+          (k + 1 = n → Rp p n k = 1) ∧
+            (k + 2 = n → Rp p n k = 1) ∧ (k + 3 = n → IsSquare (-(↑n * ↑(OLHDist.colN n) ^ k)) → Rp p n k = 1)
+'OLHTheorem2.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+@cols_lt_runs : ∀ {n k : ℕ} {rows : List (List ℤ)}, OLH.IsOLH n k rows → 2 ≤ n → k + 1 ≤ n
+'OLHTheorem2.cols_lt_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+@hilb_odd_units : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)], p ≠ 2 → ∀ {u v : ℤ}, ¬↑p ∣ u → ¬↑p ∣ v → hilb p ↑u ↑v = 1
+'OLHTheorem2.hilb_odd_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+@hilb_odd_unit_prime : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)],
+  p ≠ 2 → ∀ {u : ℤ}, ¬↑p ∣ u → hilb p ↑u ↑p = legendreSym p u
+'OLHTheorem2.hilb_odd_unit_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+@hilb_two_units : ∀ {u v : ℤ}, u % 2 = 1 → v % 2 = 1 → hilb 2 ↑u ↑v = if u % 4 = 3 ∧ v % 4 = 3 then -1 else 1
+'OLHTheorem2.hilb_two_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+@hilb_two_unit_two : ∀ {u : ℤ}, u % 2 = 1 → hilb 2 (↑u) 2 = if u % 8 = 3 ∨ u % 8 = 5 then -1 else 1
+'OLHTheorem2.hilb_two_unit_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+@isSquare_two_of_mod_eight : ∀ {u : ℤ}, u % 8 = 1 → IsSquare ↑u
+'OLHTheorem2.isSquare_two_of_mod_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+@isSquare_odd_of_sq_mod : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)],
+  p ≠ 2 → ∀ {u r : ℤ}, ¬↑p ∣ r → ↑p ∣ u - r * r → IsSquare ↑u
+'OLHTheorem2.isSquare_odd_of_sq_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+@le_one_of_two_mod_four : ∀ {n k : ℕ} {rows : List (List ℤ)}, OLH.IsOLH n k rows → n % 4 = 2 → k ≤ 1
+'OLHTheorem2.le_one_of_two_mod_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+@saturated_only_odd_square : ∀ {n : ℕ},
+  3 ≤ n → ∀ (rows : List (List ℤ)), OLH.IsOLH n (n - 1) rows → n % 2 = 1 ∧ n % 3 ≠ 0 ∧ ∃ m, n = m * m
+'OLHTheorem2.saturated_only_odd_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+@no_olh_five_mod_eight : ∀ {n : ℕ}, n % 8 = 5 → ∀ (rows : List (List ℤ)), ¬OLH.IsOLH n (n - 2) rows
+'OLHTheorem2.no_olh_five_mod_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+@no_olh_seven_mod_eight : ∀ {n : ℕ},
+  n % 8 = 7 → ∀ (rows : List (List ℤ)), ¬OLH.IsOLH n (n - 2) rows ∧ ¬OLH.IsOLH n (n - 3) rows
+'OLHTheorem2.no_olh_seven_mod_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+@no_olh_plus : ∀ {n : ℕ},
+  n % 24 = 13 ∨ n % 24 = 17 ∨ n % 24 = 21 →
+    ∀ (rows : List (List ℤ)), ¬OLH.IsOLH n (n - 2) rows ∧ ¬OLH.IsOLH n (n - 3) rows
+'OLHTheorem2.no_olh_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+@no_olh_nineteen : ∀ {n : ℕ}, n % 24 = 19 → ∀ (rows : List (List ℤ)), ¬OLH.IsOLH n (n - 2) rows
+'OLHTheorem2.no_olh_nineteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+@cor2_bound : ∀ {n k : ℕ} {D : List (List ℤ)}, 3 ≤ n → n % 2 = 1 → OLH.IsOLH n k D → k ≤ cor2Bound n
+'OLHTheorem2.cor2_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+no_olh_33_31 : ∀ (rows : List (List ℤ)), ¬OLH.IsOLH 33 31 rows
+'OLHTheorem2.no_olh_33_31' depends on axioms: [propext, Classical.choice, Quot.sound]
+no_olh_35_33 : ∀ (rows : List (List ℤ)), ¬OLH.IsOLH 35 33 rows
+'OLHTheorem2.no_olh_35_33' depends on axioms: [propext, Classical.choice, Quot.sound]
+no_olh_51_49 : ∀ (rows : List (List ℤ)), ¬OLH.IsOLH 51 49 rows
+'OLHTheorem2.no_olh_51_49' depends on axioms: [propext, Classical.choice, Quot.sound]
+@table1_odd_bound : ∀ {i k : ℕ} {D : List (List ℤ)}, i < 29 → OLH.IsOLH (2 * i + 5) k D → k ≤ table1Odd.getD i 0
+'OLHTheorem2.table1_odd_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+kstar_5 : (∃ D, OLH.IsOLH 5 2 D) ∧ ∀ (k : ℕ) (D : List (List ℤ)), OLH.IsOLH 5 k D → k ≤ 2
+'OLHTheorem2.kstar_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+kstar_7 : (∃ D, OLH.IsOLH 7 3 D) ∧ ∀ (k : ℕ) (D : List (List ℤ)), OLH.IsOLH 7 k D → k ≤ 3
+'OLHTheorem2.kstar_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+kstar_29 : (∃ D, OLH.IsOLH 29 26 D) ∧ ∀ (k : ℕ) (D : List (List ℤ)), OLH.IsOLH 29 k D → k ≤ 26
+'OLHTheorem2.kstar_29' depends on axioms: [propext, Classical.choice, Quot.sound]
