@@ -1,0 +1,47 @@
+# Orthogonal Latin hypercubes: Lean proofs, designs and search programs
+
+Files for the paper *Upper and lower bounds for the number of columns of an orthogonal Latin hypercube*
+(Joel Kronander).
+
+An orthogonal Latin hypercube OLH(n, k) is an n × k matrix in which every column is a rearrangement of the
+n equally spaced levels and every two different columns have inner product 0. k\*(n) is the largest k for
+which one exists.
+
+## What is here
+
+| Folder | Contents |
+|---|---|
+| [`lean/`](lean/) | The Lean 4 files that check the designs and part of the proofs. `lean/README.md` says which theorem of the paper is in which file and how to build. |
+| [`designs/`](designs/) | The designs of the paper as text and JSON files, and `check_designs.py`, which checks all of them with exact integers. |
+| [`programs/`](programs/) | The search and checking programs that the paper names. `programs/README.md` has one line for each. |
+| [`olh-search/`](olh-search/), [`runs/`](runs/) | The exhaustive search for 11 and 12 runs (Rust) and its logs: k\*(11) = k\*(12) = 8 (Appendix B). |
+| `OLH.lean`, `designs.txt`, `check.py`, `ext2.c`, `parallel-task.md` | The first designs with 8 columns and the brief for the exhaustive search, kept as they were. The current definitions are in `lean/OLH.lean`. |
+
+## How to check
+
+```sh
+python3 designs/check_designs.py      # every design file, exact integers, about a second
+cd lean && ./build.sh                 # the Lean files except the 256-run design, about 45 minutes
+cd lean && ./build.sh all             # everything; the 256-run design adds about two hours
+cd lean/mathlib && ./run.sh           # the two files that use Mathlib (downloads Mathlib, about 6 GB)
+```
+
+Lean 4.24.0. No file contains `sorry` or `native_decide`. Every theorem depends only on Lean's three
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`); the files `lean/Check_*.lean` print the list.
+
+## Main results and where they are checked
+
+| Result | Lean theorem | File |
+|---|---|---|
+| k\*(n) ≤ n − 2 when 4 divides n | `no_saturated_of_four_dvd` | `lean/OLH_upper.lean` |
+| n − 2 columns only if x² + y² = 3(n² − 1)z² has a solution | `two_squares_of_four_dvd` | `lean/OLH_law_cases.lean` |
+| k\*(16) = 14, k\*(28) = 26 | `kstar_16`, `kstar_28` | `lean/OLH_many.lean` |
+| k\*(40) = 38 | `kstar_40` | `lean/OLH40.lean` |
+| k\*(256) = 254 | `kstar_256` | `lean/r256/R256.lean` |
+| k\*(65536) = 65534 | `kstar_65536` | `lean/Rule65536.lean` |
+| k\*(n) = n − 2 for every n = 2^m with m ≥ 4 a power of 2 | `kstar_rule_all` | `lean/mathlib/OLH_primitive.lean` |
+| n − 4 columns for 32, 40, 52 and 56 runs | `exists_olh_32_28`, … | `lean/OLH_fc.lean` |
+| k orthogonal columns for every large odd n | `growth_odd_unconditional` | `lean/mathlib/OLH_dirichlet.lean` |
+
+Not in Lean: Theorem 2 (the bound from rational quadratic forms), the exhaustive searches for 11 and 12
+runs, and the classical theorems named in Appendix D of the paper. The full list is in `lean/README.md`.

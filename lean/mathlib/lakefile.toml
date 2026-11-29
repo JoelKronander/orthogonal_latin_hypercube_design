@@ -1,0 +1,11 @@
+name = "olh_mathlib"
+defaultTargets = ["OLHMathlib"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.24.0"
+
+[[lean_lib]]
+name = "OLHMathlib"
+roots = ["OLH", "OLH_nine", "OLH_sixteen", "OLH_upper", "OLH_many", "OLH_product", "OLH_stack", "OLH_oa", "OLH_cube", "OLH_growth", "RuleSum", "RuleWeights", "RuleLatin", "RuleMain", "RulePrim", "OLH_dirichlet", "OLH_primitive"]

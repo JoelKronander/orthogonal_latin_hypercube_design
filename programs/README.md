@@ -1,0 +1,49 @@
+# Programs
+
+The programs that found or checked the designs, as they were run. Python 3 with NumPy; the C programs
+state their compile command in their first lines. None of them is needed to check a design: the Lean
+files in `../lean` and `../designs/check_designs.py` do that.
+
+## `two_circulant/` (Section 4.2)
+
+| File | What it does |
+|---|---|
+| `tcb.py` | Two circulant blocks with a border: lists the admissible splits of the levels and meets in the middle between the two sequences. `python3 tcb.py 16 7` finds a design with 16 runs and 14 columns at once. |
+| `sieve.c` | The search that found the designs with 40 runs and 38 columns: meet in the middle, cut into residue classes modulo 9. |
+| `brute.c` | Reference count for `sieve.c` at 16 and 28 runs. |
+| `check_solution.py` | Exact check of the solutions that `sieve.c` prints; writes the design files. |
+| `gen_lean.py` | Writes the Lean file for a design with 40 runs (`OLH40.lean`). |
+| `circm.c` | The cyclic designs of Appendix A: exact search with a cyclic group acting on the columns. |
+| `gen_many.py` | Writes `OLH_many.lean` from `../../designs/all_designs.json`. |
+
+## `four_circulant/` (Section 4.4, Appendix A)
+
+| File | What it does |
+|---|---|
+| `border.py`, `border8.py` | Borders with four and with eight rows. |
+| `border6.py`, `enum6all.py`, `enum6v.py` | Borders with six rows: the search that finds none for n ≡ 3 (mod 4), 19 ≤ n ≤ 63. |
+| `enum7.py`, `enum7s.py`, `enumf.py` | Borders with seven rows (and with any odd number of rows) when the level 0 lies inside a sequence. |
+| `comp11.py` | The border with eleven rows for 59 runs. |
+| `fc.c`, `mitm.c`, `small.py` | Searches for the four sequences once the border is fixed (`mitm.c`: meet in the middle; `small.py`: block order at most 5). |
+| `fc2.py`, `fc_build.py`, `run7.py`, `run11.py` | Drivers: border → sequences → design → check. `run7.py` and `run11.py` expect `mitm` compiled next to them (`cc -O3 -o mitm mitm.c`). The search for the sequences is randomised: whether a run finds a design depends on the seeds and on the parameters L, m1 and trials. `python3 enum7.py 27; python3 run7.py 27` finds a design with 27 runs and 20 columns at once. |
+| `gen_fc_lean.py` | Writes the Lean files `FC<n>*.lean` for one design. |
+
+## `rule/` (Section 4.6)
+
+| File | What it does |
+|---|---|
+| `rule.py` | The rule of Theorem 7. `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
+| `cyc.py` | The same rule in the cyclic form that the Lean proof uses. |
+| `cito.py` | The complex variant for other powers of two. `python3 cito.py 6 3000` finds the design with 64 runs and 60 columns. |
+| `sanity256.py` | The checks of the 256-run design quoted in Section 4.6 (run `rule.py 8` first). |
+| `gen_rule_lean.py` | Writes the Lean files `R<n>*.lean` for a design. |
+
+## Other folders
+
+| File | What it does |
+|---|---|
+| `products/gen_prod.py` | Builds and checks the eight product designs of Proposition 3 named in Appendix D. |
+| `growth/cube_lemma_check.py` | Builds and checks the designs of Lemma 1 in eight cases and of Lemma 2 in three. |
+| `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix C and of Corollary 2. |
+| `exhaustive/exh.c` | The C program of Appendix B: exhaustive search over all columns orthogonal to a first column. |
+| `exhaustive/exh_ord.c`, `listcheck.py` | Cross-checks of the Rust program `../olh-search` in its own vertex order, and of its list of designs. |
