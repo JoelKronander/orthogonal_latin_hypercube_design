@@ -15,4 +15,4 @@ name = "OLHMathlib"
 roots = ["OLH", "OLH_nine", "OLH_sixteen", "OLH_upper", "OLH_many", "OLH_product", "OLH_stack", "OLH_oa", "OLH_cube", "OLH_growth", "RuleSum", "RuleWeights", "RuleLatin", "RuleMain", "RulePrim", "OLH_dist", "OLH_groups",
          "OLH_dirichlet", "OLH_primitive", "OLH_maximin",
          "OLH_symbol", "OLH_witt", "OLH_hasse_main", "OLH_hilbert", "OLH_theorem2", "OLH_corollary2",
-         "OLH_corollary1", "OLH_circulant", "OLH_circulant4"]
+         "OLH_corollary1", "OLH_circulant", "OLH_circulant4", "OLH_lemma3"]
