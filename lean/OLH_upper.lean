@@ -19,7 +19,7 @@ Applied to `q = r` this bounds `r . r`; summing the bound over all runs gives eq
 `n - 1` columns.
 
 This file does NOT contain the general upper bound from rational quadratic forms (Hilbert symbols
-and Hasse invariants); that part is not formalised.
+and Hasse invariants); that part is in `mathlib/OLH_theorem2.lean` and `mathlib/OLH_corollary2.lean`.
 
 Core Lean 4 only, checked with Lean 4.24.0.  No `sorry`, no `native_decide`.
 -/
