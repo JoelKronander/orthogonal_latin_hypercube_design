@@ -20,20 +20,21 @@ theorem named below. Their output is in `lean_output/`; after a build, `git diff
 whether yours is the same. With elan installed, `lean-toolchain` selects the Lean version.
 
 `mathlib/run.sh` builds the files that use Mathlib (tag v4.36.0) with lake: `OLH_dirichlet.lean`,
-`OLH_primitive.lean`, `OLH_maximin.lean`, the seven files behind Theorem 2 and Corollary 2
+`OLH_primitive.lean`, `OLH_maximin.lean`, the seven files behind Proposition 6 and Theorem 1 (b)
 (`OLH_symbol.lean`, `OLH_witt.lean`, `OLH_hasse_main.lean`, `OLH_hilbert.lean`, `OLH_theorem2.lean`,
 `OLH_corollary2.lean`, `OLH_corollary1.lean`), which use five files of the ATLAS project for the p-adic Hilbert symbol
 (`mathlib/MathlibExt/`, with its own README and licence), `OLH_circulant.lean` and
-`OLH_circulant4.lean` (Propositions 2 and 5), `OLH_lemma3.lean` (Lemma 3), `OLH_lemma1_array.lean`
-and `OLH_lemma1.lean` (Lemma 1), and `OLH_tournament.lean`, `OLH_paley.lean`, `OLH_signs.lean` and
-`OLH_rate.lean` (Theorem 7), `OLH_corollary4.lean` (Corollary 4), `OLH_maximin_converse.lean` (the converse
-of Proposition 6 (b)), `OLH_rule_distance.lean` (the designs of Theorem 4 attain the distance bound) and
+`OLH_circulant4.lean` (Propositions 1 and 2), `OLH_lemma3.lean`, `OLH_lemma1_array.lean` and
+`OLH_lemma1.lean` (two lemmas that are no longer in the paper), `OLH_tournament.lean`, `OLH_paley.lean`,
+`OLH_signs.lean` and `OLH_rate.lean` (Theorem 4 (b) and (c)), `OLH_corollary4.lean` (Theorem 4 (a)),
+`OLH_maximin_converse.lean` (the converse in Theorem 5, and Corollary 1), `OLH_rule_distance.lean` (the
+designs of Theorem 3 attain the distance bound) and
 `OLH_two_squares.lean` (the statements that use the theorem on sums of two squares) and `OLH_small.lean`
 (the bounds for 11 and 12 runs). It downloads Mathlib
 and its prebuilt cache, about 6 GB, and writes the statements and axioms to `mathlib/Check_theorem2.txt`,
 `mathlib/Check_circulant.txt`, `mathlib/Check_lemmas.txt`, `mathlib/Check_rate.txt`,
 `mathlib/Check_distance.txt`, `mathlib/Check_two_squares.txt` and `mathlib/Check_small.txt`. `mathlib/run_examples.sh` then checks that the designs of the paper are
-designs of Propositions 2 and 5; it needs the compiled files of this folder and of `fc/` (`./build.sh`). `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
+designs of Propositions 1 and 2; it needs the compiled files of this folder and of `fc/` (`./build.sh`). `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
 compiled files of `r256/` (`./build.sh all`). `mathlib/build_output.txt` has what the other files printed
 when we compiled them.
 
@@ -43,61 +44,64 @@ when we compiled them.
 |---|---|---|
 | The design with 11 runs and 8 columns (Appendix B) | `exists_olh_11_8` | `OLH.lean` |
 | 8 ≤ k\*(11) ≤ 9 and 8 ≤ k\*(12) ≤ 9: a design with 8 columns exists (`exists_olh_11_8`, `exists_olh_12_8`), and no design has more than 9 columns (`table1_odd_bound` for 11 runs, `no_olh_12` for 12) | `kstar_11_bounds`, `kstar_12_bounds` | `mathlib/OLH_small.lean` |
-| No design with n − 1 columns when 4 divides n (Theorem 1) or 3 divides n (Corollary 2, part 1) | `no_saturated_of_four_dvd`, `no_saturated_of_three_dvd` | `OLH_upper.lean` |
+| No design with n − 1 columns when 4 divides n or 3 divides n (part of Theorem 1), in core Lean | `no_saturated_of_four_dvd`, `no_saturated_of_three_dvd` | `OLH_upper.lean` |
 | The Hasse invariant and the discriminant do not depend on the orthogonal basis (Serre, Chapter IV, Theorem 5), for any symbol with the five properties of the Hilbert symbol | `IsSymbol.binary`, `hasse_perm`, `exchange`, `complete` | `mathlib/OLH_symbol.lean`, `mathlib/OLH_witt.lean` |
 | The Hilbert symbol (a, b)_p with the definition of the paper, its five properties, and the local rules of Appendix C | `hilb_eq_one_iff`, `hilb_isSymbol`, `hilb_odd_units`, `hilb_odd_unit_prime`, `hilb_two_units`, `hilb_two_unit_two`, `isSquare_two_of_mod_eight`, `isSquare_odd_of_sq_mod` | `mathlib/OLH_hilbert.lean` (with `mathlib/MathlibExt/`) |
-| Theorem 2, parts 1 to 3; a design with n runs has at most n − 1 columns | `theorem2_abstract`, `theorem2`, `cols_lt_runs` | `mathlib/OLH_hasse_main.lean`, `mathlib/OLH_theorem2.lean` |
-| Corollary 2, part 1: n − 1 columns only for an odd perfect square not divisible by 3; no two orthogonal columns for n ≡ 2 (mod 4) | `saturated_only_odd_square`, `le_one_of_two_mod_four` | `mathlib/OLH_corollary2.lean` |
-| Corollary 2, parts 2, 3, 5 and 6 (part 4 is Theorem 1), and all parts as one bound for odd n | `no_olh_five_mod_eight`, `no_olh_seven_mod_eight`, `no_olh_plus`, `no_olh_nineteen`, `cor2_bound` | `mathlib/OLH_corollary2.lean` |
-| Table 1, the upper bounds for the odd run sizes 5 to 61, with the three run sizes where Theorem 2 gives one less than Corollary 2 | `table1_odd_bound`, `no_olh_33_31`, `no_olh_35_33`, `no_olh_51_49` | `mathlib/OLH_corollary2.lean` |
-| k\*(5) = 2, k\*(7) = 3, k\*(29) = 26 | `kstar_5`, `kstar_7`, `kstar_29` | `mathlib/OLH_corollary2.lean` |
-| Corollary 1, first statement for every odd power of the prime, and second statement (no design with n − 2 columns for n ≡ 0 or 8 modulo 12), through Theorem 2 | `no_olh_of_prime_odd_power`, `no_olh_zero_or_eight_mod_twelve` | `mathlib/OLH_corollary1.lean` |
-| Theorem 1: if 4 divides n, a design with n − 2 columns gives an integer solution of x² + y² = 3(n² − 1)z² with z ≠ 0; Lagrange's four-square theorem | `two_squares_of_four_dvd`, `four_squares` | `OLH_law_cases.lean`, `FourSq.lean` |
-| Corollary 1: no design with n − 2 columns for every multiple of 12 and for the 79 multiples of 4 up to 400 that fail the test | `no_olh_of_prime`, `no_olh_of_twelve_dvd`, `no_olh_8` … `no_olh_400` | `OLH_law_cases.lean` |
-| The border equation of Section 4.2 | `border_shape`, `law_of_border` | `Border.lean` |
-| The statements that use the theorem on sums of two squares (`Nat.eq_sq_add_sq_iff` of Mathlib). The equation x² + y² = Nz² has a solution with z ≠ 0 exactly when every prime q ≡ 3 (mod 4) divides N to an even power, and exactly when N is a sum of two squares (the remark after Theorem 1). If 4 divides n and a design with n − 2 columns exists, 3(n² − 1) is a sum of two squares (Corollary 2, part 4). For n = 12m + 4 the equation of Theorem 1 is solvable exactly when 4m + 1 and 12m + 5 are sums of two squares (Corollary 1, part 3). The border equation has a solution exactly when the equation of Theorem 1 has one | `law_iff_even`, `law_iff_sq_add_sq`, `sq_add_sq_of_four_dvd`, `no_olh_of_not_sq_add_sq`, `law_iff_twelve`, `border_of_law`, `border_iff_law` | `mathlib/OLH_two_squares.lean` |
-| Proposition 2 as a general theorem: the design `tcb q f a b V W` from two circulant blocks with a border | `prop2` | `mathlib/OLH_circulant.lean` |
-| The designs of Theorem 3 and the eight further designs from two circulant blocks are designs of Proposition 2: each equals `tcb …` for its sequences, and conditions (i) to (iii) hold | `m15_eq_tcb`, `m15_prop2` … `m29_eq_tcb`, `m29_prop2`; `m40_eq_tcb`, `m40_prop2`, and the same for `m40b`, `m40c`, `m40d` | `mathlib/OLH_prop2_examples.lean`, `mathlib/OLH_prop2_40.lean` |
-| Proposition 5 as a general theorem: the design `gs q f z a b c d k0 k1 k2 k3` from four circulant blocks in the Goethals–Seidel array, with a border and `z` rows of zeros | `prop5` | `mathlib/OLH_circulant4.lean` |
-| The 29 designs from four circulant blocks are designs of Proposition 5 | `fc17_eq_gs`, `olh_17_12_prop5` … `fc61_eq_gs`, `olh_61_52_prop5` | `mathlib/OLH_prop5_examples.lean` |
-| Proposition 1 (stacking) for every c | `stack_pow`, `stack_pow_iter` | `OLH_stack.lean` |
-| Theorem 3: k\*(16) = 14, k\*(28) = 26; the other designs from two circulant blocks and the cyclic designs | `kstar_16`, `kstar_28`, `olh_15_10` … `olh_53_11` | `OLH_many.lean` |
-| Theorem 3: k\*(40) = 38; three more designs with 40 runs | `kstar_40`, `olh_40_38`, `olh_40_38_b`, `_c`, `_d` | `OLH40.lean`, `OLH40_b.lean`, `OLH40_c.lean`, `OLH40_d.lean` |
-| Proposition 6: two runs are at squared distance at most 2kS/n; the two distances of a design whose runs split into classes on which every column sums to zero | `maximin_bound`, `two_distances_olh` | `mathlib/OLH_maximin.lean` (with `OLH_groups.lean`) |
-| The converse of Proposition 6 (b): if no two runs are closer than 2kS/n, then "equal or at squared distance 2S" is an equivalence relation whose classes have n/(n − k) runs, and every column sums to zero on every class. For even n this needs 2(n − k) to divide n, so every design with 52 runs and 48 columns has two runs closer than the bound | `attains_converse`, `below_bound_of_parity`, `below_bound_sub_four`, `below_bound_52_48` | `mathlib/OLH_maximin_converse.lean` |
-| Every design of the rule of Theorem 4 attains the distance bound. Every column is a sum of contrasts χ(ε, w) with w ≠ 0, so it sums to zero over the runs with first bit 0 and over the runs with first bit 1; by Proposition 6 (b), two runs with the same first bit are at squared distance 2S and two runs with different first bits at 2S(n − 2)/n. For every k ≥ 2 such a design exists with n = 2^(2^k) | `rule_two_distances`, `rule_attains`, `rule_attained`, `rule_attains_all`, `design_two_distances` | `mathlib/OLH_rule_distance.lean` |
-| Distances between the runs, run by run: 16, 28 and 40 runs with n − 2 columns; 32, 40, 56 and 64 runs with n − 4 columns (Section 4.7) | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, each with `_both` or `_min`, `_max` | `OLH_dist.lean`, `OLH_dist40.lean`, `dist/OLH_dist4.lean` (parts in `dist/`) |
-| Distances between the runs of the design with 256 runs, from Proposition 6 and its two classes of runs | `rule256_groups`, `dist_256_254`, `dist_256_254_both` | `r256/R256_groups.lean`, `mathlib/OLH_dist256.lean` |
-| Second-order correlations, 16, 28 and 40 runs (Section 4.2) | `alias_16_le`, `alias_16_ge`, `alias_28_le`, `alias_28_ge`, `alias_40_le`, `alias_40_ge` | `OLH_alias.lean`, `OLH_alias40b.lean` (parts in `OLH_alias40*.lean`) |
-| Theorem 4 for 16 runs, entry by entry | `olh_16_14` | `r16/R16.lean` |
+| Proposition 6, parts 1 to 3; a design with n runs has at most n − 1 columns | `theorem2_abstract`, `theorem2`, `cols_lt_runs` | `mathlib/OLH_hasse_main.lean`, `mathlib/OLH_theorem2.lean` |
+| Theorem 1 (b), first statement: n − 1 columns only for an odd perfect square not divisible by 3; no two orthogonal columns for n ≡ 2 (mod 4) | `saturated_only_odd_square`, `le_one_of_two_mod_four` | `mathlib/OLH_corollary2.lean` |
+| Theorem 1 (b), the classes modulo 8 and modulo 24, and all of it as one bound for odd n | `no_olh_five_mod_eight`, `no_olh_seven_mod_eight`, `no_olh_plus`, `no_olh_nineteen`, `cor2_bound` | `mathlib/OLH_corollary2.lean` |
+| Table 2, the upper bounds for the odd run sizes 5 to 61, with the three run sizes where Proposition 6 gives one less than Theorem 1 (b) | `table1_odd_bound`, `no_olh_33_31`, `no_olh_35_33`, `no_olh_51_49` | `mathlib/OLH_corollary2.lean` |
+| k\*(5) = 2, k\*(7) = 3, and k\*(29) = 26 (Theorem 2 (a)) | `kstar_5`, `kstar_7`, `kstar_29` | `mathlib/OLH_corollary2.lean` |
+| Theorem 1 (a), last statement: no design with n − 2 columns when a prime p ≡ 3 (mod 4) divides 3(n² − 1) to an odd power, and none for n ≡ 0 or 8 modulo 12; through Proposition 6 | `no_olh_of_prime_odd_power`, `no_olh_zero_or_eight_mod_twelve` | `mathlib/OLH_corollary1.lean` |
+| Theorem 1 (a): if 4 divides n, a design with n − 2 columns gives an integer solution of x² + y² = 3(n² − 1)z² with z ≠ 0; Lagrange's four-square theorem | `two_squares_of_four_dvd`, `four_squares` | `OLH_law_cases.lean`, `FourSq.lean` |
+| The remarks on Theorem 1: no design with n − 2 columns for every multiple of 12 and for the 79 multiples of 4 up to 400 that fail the test, directly from Theorem 1 (a) | `no_olh_of_prime`, `no_olh_of_twelve_dvd`, `no_olh_8` … `no_olh_400` | `OLH_law_cases.lean` |
+| The border equation of Section 4.1 | `border_shape`, `law_of_border` | `Border.lean` |
+| The statements that use the theorem on sums of two squares (`Nat.eq_sq_add_sq_iff` of Mathlib). The equation x² + y² = Nz² has a solution with z ≠ 0 exactly when every prime q ≡ 3 (mod 4) divides N to an even power, and exactly when N is a sum of two squares (the criterion in Theorem 1 (a)). If 4 divides n and a design with n − 2 columns exists, 3(n² − 1) is a sum of two squares. For n = 12m + 4 the equation of Theorem 1 is solvable exactly when 4m + 1 and 12m + 5 are sums of two squares (the remarks on Theorem 1). The border equation has a solution exactly when the equation of Theorem 1 has one | `law_iff_even`, `law_iff_sq_add_sq`, `sq_add_sq_of_four_dvd`, `no_olh_of_not_sq_add_sq`, `law_iff_twelve`, `border_of_law`, `border_iff_law` | `mathlib/OLH_two_squares.lean` |
+| Proposition 1 as a general theorem: the design `tcb q f a b V W` from two circulant blocks with a border | `prop2` | `mathlib/OLH_circulant.lean` |
+| The designs of Theorem 2 (a) and the eight further designs from two circulant blocks are designs of Proposition 1: each equals `tcb …` for its sequences, and conditions (i) to (iii) hold | `m15_eq_tcb`, `m15_prop2` … `m29_eq_tcb`, `m29_prop2`; `m40_eq_tcb`, `m40_prop2`, and the same for `m40b`, `m40c`, `m40d` | `mathlib/OLH_prop2_examples.lean`, `mathlib/OLH_prop2_40.lean` |
+| Proposition 2 as a general theorem: the design `gs q f z a b c d k0 k1 k2 k3` from four circulant blocks in the Goethals–Seidel array, with a border and `z` rows of zeros | `prop5` | `mathlib/OLH_circulant4.lean` |
+| The 29 designs from four circulant blocks are designs of Proposition 2 | `fc17_eq_gs`, `olh_17_12_prop5` … `fc61_eq_gs`, `olh_61_52_prop5` | `mathlib/OLH_prop5_examples.lean` |
+| Proposition 4 (stacking) for every c | `stack_pow`, `stack_pow_iter` | `OLH_stack.lean` |
+| Theorem 2 (a): k\*(16) = 14, k\*(28) = 26; the other designs from two circulant blocks and the cyclic designs | `kstar_16`, `kstar_28`, `olh_15_10` … `olh_53_11` | `OLH_many.lean` |
+| Theorem 2 (a): k\*(40) = 38; three more designs with 40 runs | `kstar_40`, `olh_40_38`, `olh_40_38_b`, `_c`, `_d` | `OLH40.lean`, `OLH40_b.lean`, `OLH40_c.lean`, `OLH40_d.lean` |
+| Theorem 5: two runs are at squared distance at most 2kS/n; the two distances of a design whose runs split into classes on which every column sums to zero | `maximin_bound`, `two_distances_olh` | `mathlib/OLH_maximin.lean` (with `OLH_groups.lean`) |
+| The converse in Theorem 5, and Corollary 1: if no two runs are closer than 2kS/n, then "equal or at squared distance 2S" is an equivalence relation whose classes have n/(n − k) runs, and every column sums to zero on every class. For even n this needs 2(n − k) to divide n, so every design with 52 runs and 48 columns has two runs closer than the bound | `attains_converse`, `below_bound_of_parity`, `below_bound_sub_four`, `below_bound_52_48` | `mathlib/OLH_maximin_converse.lean` |
+| Every design of the rule of Theorem 3 attains the distance bound. Every column is a sum of contrasts χ(ε, w) with w ≠ 0, so it sums to zero over the runs with first bit 0 and over the runs with first bit 1; by Theorem 5, two runs with the same first bit are at squared distance 2S and two runs with different first bits at 2S(n − 2)/n. For every k ≥ 2 such a design exists with n = 2^(2^k) | `rule_two_distances`, `rule_attains`, `rule_attained`, `rule_attains_all`, `design_two_distances` | `mathlib/OLH_rule_distance.lean` |
+| Distances between the runs, run by run: 16, 28 and 40 runs with n − 2 columns; 32, 40, 56 and 64 runs with n − 4 columns (Section 4.4) | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, each with `_both` or `_min`, `_max` | `OLH_dist.lean`, `OLH_dist40.lean`, `dist/OLH_dist4.lean` (parts in `dist/`) |
+| Distances between the runs of the design with 256 runs, from Theorem 5 and its two classes of runs | `rule256_groups`, `dist_256_254`, `dist_256_254_both` | `r256/R256_groups.lean`, `mathlib/OLH_dist256.lean` |
+| Second-order correlations, 16, 28 and 40 runs (Section 4.1) | `alias_16_le`, `alias_16_ge`, `alias_28_le`, `alias_28_ge`, `alias_40_le`, `alias_40_ge` | `OLH_alias.lean`, `OLH_alias40b.lean` (parts in `OLH_alias40*.lean`) |
+| Theorem 3 for 16 runs, entry by entry | `olh_16_14` | `r16/R16.lean` |
 | The design with 64 runs and 60 columns, entry by entry | `olh_64_60` | `r64/R64.lean` |
-| Theorem 4 for 256 runs, entry by entry; k\*(256) = 254 | `olh_256_254`, `kstar_256` | `r256/R256.lean` |
-| Theorem 4 for every m, given the field data `PrimData k` | `ruleDesign_isOLH`, `rule_general` | `RuleMain.lean` (with `RuleSum.lean`, `RuleWeights.lean`, `RuleLatin.lean`) |
-| Theorem 4 for 16, 256 and 65536 runs from the general proof; k\*(65536) = 65534 | `exists_olh_rule_16`, `exists_olh_rule_256`, `exists_olh_rule_65536`, `kstar_65536` | `Rule16.lean`, `Rule256.lean`, `Rule65536.lean` (with `RuleRegister.lean`, `Rule65536_reg.lean`) |
-| Theorem 4 for every m = 2^k, k ≥ 2, with no hypothesis (finite fields from Mathlib) | `rule_all`, `kstar_rule_all` | `mathlib/OLH_primitive.lean` (with `RulePrim.lean`) |
-| Proposition 4 (product), for a given matrix of signs | `prod_isOLH` | `OLH_product.lean` |
+| Theorem 3 for 256 runs, entry by entry; k\*(256) = 254 | `olh_256_254`, `kstar_256` | `r256/R256.lean` |
+| Theorem 3 for every m, given the field data `PrimData k` | `ruleDesign_isOLH`, `rule_general` | `RuleMain.lean` (with `RuleSum.lean`, `RuleWeights.lean`, `RuleLatin.lean`) |
+| Theorem 3 for 16, 256 and 65536 runs from the general proof; k\*(65536) = 65534 | `exists_olh_rule_16`, `exists_olh_rule_256`, `exists_olh_rule_65536`, `kstar_65536` | `Rule16.lean`, `Rule256.lean`, `Rule65536.lean` (with `RuleRegister.lean`, `Rule65536_reg.lean`) |
+| Theorem 3 for every m = 2^k, k ≥ 2, with no hypothesis (finite fields from Mathlib) | `rule_all`, `kstar_rule_all` | `mathlib/OLH_primitive.lean` (with `RulePrim.lean`) |
+| Proposition 5 (product), for a given matrix of signs | `prod_isOLH` | `OLH_product.lean` |
 | Six products checked directly | `olh_48_18`, `olh_56_26`, `olh_72_18`, `olh_84_26`, `olh_140_26`, `olh_196_16` | `Prod48.lean` … `Prod196.lean` |
-| Theorem 5 and the further designs from four circulant blocks (Appendix A) | `exists_olh_17_12` … `exists_olh_61_52`, `exists_olh_sub_four`, `exists_olh_sub_eight` | `OLH_fc.lean`, with one design per `fc/FC<n>*.lean` |
+| Theorem 2 (b) and the further designs from four circulant blocks (Appendix A) | `exists_olh_17_12` … `exists_olh_61_52`, `exists_olh_sub_four`, `exists_olh_sub_eight` | `OLH_fc.lean`, with one design per `fc/FC<n>*.lean` |
 | The nine further designs for 31 to 59 runs (Appendix A) | `exists_olh_31_24` … `exists_olh_59_48`, `exists_olh_sub_seven` | `OLH_fc2.lean`, with one design per `fc/FC<n>*.lean` |
-| Corollary 3: the bounds for 32, 52 and 56 runs | Theorem 5 with `no_olh_32`, `no_olh_56`, `no_saturated_of_four_dvd` | as above |
-| Lemma 2; cubes of primes; Theorem 6 from Dirichlet's theorem as a hypothesis; an earlier route to growth along the multiples of 4, from two classical theorems stated as hypotheses, which `mathlib/OLH_rate.lean` replaces | `oa_isOLH`, `exists_cube`, `growth_odd`, `growth_four_of_arrays`, `growth_all` | `OLH_oa.lean`, `OLH_cube.lean`, `OLH_growth.lean` |
-| Theorem 6 with no hypothesis (Dirichlet's theorem from Mathlib) | `growth_odd_unconditional` | `mathlib/OLH_dirichlet.lean` |
-| The lift in the proof of Theorem 7: an OLH(m, k) and a matrix with 3m rows and k orthogonal columns whose blocks of three rows are signed permutations of (2, 1, 0) give an OLH(4m, k) | `h4lift_isOLH`, `exists_h4lift`, `tprod_isOLH` | `OLH_h4.lean` (it imports `OLH_dprod.lean`, the direct product of two designs, which the paper does not use) |
+| Theorem 2 (b): the bounds for 32, 52 and 56 runs | the designs above with `no_olh_32`, `no_olh_56`, `no_saturated_of_four_dvd` | as above |
+| Lemma 2; Lemma 1 (cubes of primes); Theorem 4 (a) for odd n from Dirichlet's theorem as a hypothesis; an earlier route to growth along the multiples of 4, from two classical theorems stated as hypotheses, which `mathlib/OLH_rate.lean` replaces | `oa_isOLH`, `exists_cube`, `growth_odd`, `growth_four_of_arrays`, `growth_all` | `OLH_oa.lean`, `OLH_cube.lean`, `OLH_growth.lean` |
+| Theorem 4 (a) for odd n with no hypothesis (Dirichlet's theorem from Mathlib) | `growth_odd_unconditional` | `mathlib/OLH_dirichlet.lean` |
+| The lift in the proof of Theorem 4: an OLH(m, k) and a matrix with 3m rows and k orthogonal columns whose blocks of three rows are signed permutations of (2, 1, 0) give an OLH(4m, k) | `h4lift_isOLH`, `exists_h4lift`, `tprod_isOLH` | `OLH_h4.lean` (it imports `OLH_dprod.lean`, the direct product of two designs, which the paper does not use) |
 | Such a matrix with 3v² rows and v columns from a doubly regular tournament of order v ≥ 10 | `psi_sq`, `layer_dot`, `exists_olh_four_sq` | `mathlib/OLH_tournament.lean` |
 | The Paley tournament of a field with q ≡ 3 (mod 4) elements is doubly regular; the array of Lemma 2 over a field | `paley_isDRT`, `jacobsthal`, `oaF_isOA`, `exists_olh_sq` | `mathlib/OLH_paley.lean` |
-| Theorem 7 (a): an OLH(4q², q) for every prime power q ≡ 3 (mod 4) with q ≥ 11, with no hypothesis | `exists_olh_four_primePow` | `mathlib/OLH_rate.lean` |
-| The columns of signs for Theorem 7 (b): for v = 3^j with j ≥ 3 odd and K = 2^c ≤ v, K mutually orthogonal columns of signs of length 4v². They are Paley matrices of order v + 1 stacked on Sylvester matrices of order K; no Hadamard matrix of order 4v² is used | `exists_signs`, `pal_signs`, `syl_signs`, `orthSigns_stack`, `orthSigns_rep`, `exists_split`, `exists_paley` | `mathlib/OLH_signs.lean` |
-| Theorem 7 (b): k columns for every multiple of 4 from 1296k³ on, with no hypothesis | `growth_four_rate`, `growth_four_cubic` | `mathlib/OLH_rate.lean` |
-| Corollary 4: for every k, k columns for every large n that is not 2 modulo 4, with no hypothesis | `growth_all_unconditional` | `mathlib/OLH_corollary4.lean` |
-| Lemma 1 as a general theorem: for a prime power `q` and `d ≥ 1`, an OLH(q, p) gives an OLH(q^d, ⌊N/d⌋·p), N = (q^d − 1)/(q − 1). The fields are Mathlib's `GaloisField` and `FiniteField.Extension` | `lemma1`, `lemma1_field`, `array_isOLH` | `mathlib/OLH_lemma1.lean`, `mathlib/OLH_lemma1_array.lean` |
-| Lemma 3 as a general theorem: for `q = 2m + 1` and a list of `q` odd integers that contains `v`, `v + 2`, `−v`, `−v − 2`, the group generated by the differences `P_x − P_y` is the group of the integer vectors with entries divisible by 4 and sum zero | `lemma3`, `lemma3_iff` | `mathlib/OLH_lemma3.lean` |
-| Lemma 3: the computation for 16, 28, 40, 52 and 88 runs | `lattice_16` … `lattice_88` | `OLH_lattice.lean` |
+| Theorem 4 (b): an OLH(4q², q) for every prime power q ≡ 3 (mod 4) with q ≥ 11, with no hypothesis | `exists_olh_four_primePow` | `mathlib/OLH_rate.lean` |
+| The columns of signs for Theorem 4 (c): for v = 3^j with j ≥ 3 odd and K = 2^c ≤ v, K mutually orthogonal columns of signs of length 4v². They are Paley matrices of order v + 1 stacked on Sylvester matrices of order K; no Hadamard matrix of order 4v² is used | `exists_signs`, `pal_signs`, `syl_signs`, `orthSigns_stack`, `orthSigns_rep`, `exists_split`, `exists_paley` | `mathlib/OLH_signs.lean` |
+| Theorem 4 (c): k columns for every multiple of 4 from 1296k³ on, with no hypothesis | `growth_four_rate`, `growth_four_cubic` | `mathlib/OLH_rate.lean` |
+| Theorem 4 (a): for every k, k columns for every large n that is not 2 modulo 4, with no hypothesis | `growth_all_unconditional` | `mathlib/OLH_corollary4.lean` |
+| No longer in the paper (it was Lemma 1 of earlier drafts; the paper now needs only cubes of primes): for a prime power `q` and `d ≥ 1`, an OLH(q, p) gives an OLH(q^d, ⌊N/d⌋·p), N = (q^d − 1)/(q − 1). The fields are Mathlib's `GaloisField` and `FiniteField.Extension` | `lemma1`, `lemma1_field`, `array_isOLH` | `mathlib/OLH_lemma1.lean`, `mathlib/OLH_lemma1_array.lean` |
+| No longer in the paper (it was Lemma 3 of earlier drafts): for `q = 2m + 1` and a list of `q` odd integers that contains `v`, `v + 2`, `−v`, `−v − 2`, the group generated by the differences `P_x − P_y` is the group of the integer vectors with entries divisible by 4 and sum zero | `lemma3`, `lemma3_iff` | `mathlib/OLH_lemma3.lean` |
+| The same statement, computed for 16, 28, 40, 52 and 88 runs | `lattice_16` … `lattice_88` | `OLH_lattice.lean` |
 
-Not in Lean: the density statement of Corollary 1 (Landau's
-theorem), the heuristics of Section 5 (the mean and the count), and the remarks of the
-paper that use the Hasse–Minkowski theorem (that Theorem 2 gives nothing for k ≤ n − 4, and that for
-multiples of 4 it gives exactly the bound of Theorem 1). Appendix D of the paper says what has to be
-trusted for each statement. The exhaustive searches for 11 and 12 runs, which find no design with 9
+Not in Lean: the density statement in the remarks on Theorem 1 (Landau's theorem), and the two remarks
+of Appendix C that use the Hasse–Minkowski theorem (that Proposition 6 gives nothing for k ≤ n − 4, and
+that for multiples of 4 it gives exactly the bound of Theorem 1 (a)). Three computational remarks of the
+paper, which no proof uses, are not in Lean either: the search over borders of six rows (Section 4.1,
+`../programs/four_circulant/border6.py`, `enum6all.py`, `enum6v.py`), the projections and second-order
+correlations of the design with 256 runs (Section 4.2, `../programs/rule/sanity256.py`), and the
+numerical check of Appendix C (`../programs/upper_bounds/appC_check.py`). Appendix D of the paper says
+what has to be trusted for each statement. The exhaustive searches for 11 and 12 runs, which find no design with 9
 columns, are computations outside the paper: see `../programs/exhaustive/README.md`.
 
 ## Notes
@@ -105,11 +109,40 @@ columns, are computations outside the paper: see `../programs/exhaustive/README.
 * Three names are defined twice: `m40` (`OLH40.lean`, `OLH_many.lean`), `olh_16_14` (`OLH_many.lean`,
   `r16/R16.lean`) and `prime_dvd_mul` (`FourSq.lean`, `OLH_cube.lean`). No file imports both members of
   a pair, and this is why there are four `Check_*.lean` files and not one.
-* The comments inside some Lean files give theorem and section numbers of earlier drafts of the paper.
-  The table above is the current map.
+* The comments inside the Lean files, and some file and theorem names (`OLH_theorem2.lean`,
+  `OLH_corollary1.lean`, `OLH_corollary2.lean`, `OLH_corollary4.lean`, `OLH_lemma1.lean`, `OLH_lemma3.lean`,
+  `prop2`, `prop5`, `table1_odd_bound`), give theorem and section numbers of earlier drafts of the paper.
+  The table above is the current map, and the section "Numbering" below translates the old numbers.
 * The files of `fc/`, `r16/`, `r64/` and `r256/` are written by the generators in `../programs`
   (`gen_fc_lean.py`, `gen_rule_lean.py`): the design, then its columns in groups, then the statement.
   The files of `dist/` and `r256/R256_groups.lean` are written by `../programs/distances`.
+
+## Numbering
+
+The paper was shortened to five theorems on 29 November 2026. Comments and names in the Lean files use
+the numbers of the drafts before that. The statements themselves did not change.
+
+| In comments and names | Current paper |
+|---|---|
+| Theorem 1 (two-squares law), Corollary 1 | Theorem 1 (a) and the remarks on it |
+| Theorem 2 (`theorem2`) | Proposition 6 (Appendix C) |
+| Corollary 2 | Theorem 1 (b); its part 4 is Theorem 1 (a) |
+| Theorem 3 (16, 28, 29 and 40 runs) | Theorem 2 (a) |
+| Theorem 5 (n − 4 columns), Corollary 3 | Theorem 2 (b) |
+| Theorem 4 (the rule) | Theorem 3 |
+| Theorem 6, Corollary 4 | Theorem 4 (a) |
+| Theorem 7 (a), (b) | Theorem 4 (b), (c) |
+| Proposition 6 (distances), Corollary 5 | Theorem 5, Corollary 1 |
+| Proposition 1 (stacking) | Proposition 4 |
+| Proposition 2 (`prop2`, two circulant blocks) | Proposition 1 |
+| Proposition 4 (product) | Proposition 5 |
+| Proposition 5 (`prop5`, four circulant blocks) | Proposition 2 |
+| Lemma 1 (`lemma1`, q^d runs) | not in the paper; Lemma 1 is now `exists_cube` |
+| Lemma 3 (`lemma3`) | not in the paper |
+| Table 1 (`table1_odd_bound`) | Table 2 |
+| Sections 4.2 and 4.5; 4.3; 4.1, 4.4 and 4.6; 4.7 | Sections 4.1; 4.2; 4.3; 4.4 |
+
+`../programs/removed_from_paper.md` has the text that was cut.
 
 ## What was compiled where
 
@@ -127,7 +160,7 @@ section has the record of those builds, with the lake build against the official
   output is the same as with Lean 4.24.0. Two or three files were compiled at the same time here, so the
   times of `build.sh` were not measured in one run.
 * `mathlib/`: `OLH_dirichlet.lean`, `OLH_primitive.lean`, `OLH_maximin.lean`, `OLH_dist256.lean`, the five
-  files of `mathlib/MathlibExt/` and the seven files behind Theorem 2 and Corollary 2 were compiled with
+  files of `mathlib/MathlibExt/` and the seven files behind Proposition 6 and Theorem 1 (b) were compiled with
   plain `lean` 4.36.0 against Mathlib v4.36.0 (commit fc4f59e577fe) built from source on the same machine
   (3,829 modules), and `Check_theorem2.lean` was run: `mathlib/Check_theorem2.txt` has its output,
   34 theorems, each with the three standard axioms. `mathlib/build_output.txt` has what the other four

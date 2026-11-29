@@ -4,7 +4,7 @@ The programs that found or checked the designs, as they were run. Python 3 with 
 state their compile command in their first lines. None of them is needed to check a design: the Lean
 files in `../lean` and `../designs/check_designs.py` do that.
 
-## `two_circulant/` (Section 4.2)
+## `two_circulant/` (Section 4.1)
 
 | File | What it does |
 |---|---|
@@ -13,11 +13,11 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `brute.c` | Reference count for `sieve.c` at 16 and 28 runs. |
 | `check_solution.py` | Exact check of the solutions that `sieve.c` prints; writes the design files. |
 | `gen_lean.py` | Writes the Lean file for a design with 40 runs (`OLH40.lean`). |
-| `circm.c` | The cyclic designs of Appendix A: exact search with a cyclic group acting on the columns. |
+| `circm.c` | The cyclic designs (no longer in the paper, see `removed_from_paper.md`): exact search with a cyclic group acting on the columns. |
 | `gen_many.py` | Writes `OLH_many.lean` from `../../designs/all_designs.json`. |
-| `gen_prop2_examples.py` | Writes `lean/mathlib/OLH_prop2_examples.lean` and `OLH_prop2_40.lean`: each design from two circulant blocks is the design of Proposition 2 for its sequences. `python3 gen_prop2_examples.py ../../lean ../../lean/mathlib`. |
+| `gen_prop2_examples.py` | Writes `lean/mathlib/OLH_prop2_examples.lean` and `OLH_prop2_40.lean`: each design from two circulant blocks is the design of Proposition 1 for its sequences. `python3 gen_prop2_examples.py ../../lean ../../lean/mathlib`. |
 
-## `four_circulant/` (Section 4.5, Appendix A)
+## `four_circulant/` (Section 4.1, Appendix A)
 
 | File | What it does |
 |---|---|
@@ -28,23 +28,23 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `fc.c`, `mitm.c`, `small.py` | Searches for the four sequences once the border is fixed (`mitm.c`: meet in the middle; `small.py`: block order at most 5). |
 | `fc2.py`, `fc_build.py`, `run7.py`, `run11.py` | Drivers: border → sequences → design → check. `run7.py` and `run11.py` expect `mitm` compiled next to them (`cc -O3 -o mitm mitm.c`). The search for the sequences is randomised: whether a run finds a design depends on the seeds and on the parameters L, m1 and trials. `python3 enum7.py 27; python3 run7.py 27` finds a design with 27 runs and 20 columns at once. |
 | `gen_fc_lean.py` | Writes the Lean files `FC<n>*.lean` for one design. |
-| `gen_prop5_examples.py` | Writes `lean/mathlib/OLH_prop5_examples.lean`: each of the 29 designs is the design of Proposition 5 for its sequences and border. `python3 gen_prop5_examples.py ../../designs/designs_fc.json ../../lean/mathlib`. |
+| `gen_prop5_examples.py` | Writes `lean/mathlib/OLH_prop5_examples.lean`: each of the 29 designs is the design of Proposition 2 for its sequences and border. `python3 gen_prop5_examples.py ../../designs/designs_fc.json ../../lean/mathlib`. |
 
-## `rule/` (Section 4.3)
+## `rule/` (Section 4.2)
 
 | File | What it does |
 |---|---|
-| `rule.py` | The rule of Theorem 4. `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
+| `rule.py` | The rule of Theorem 3. `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
 | `cyc.py` | The same rule in the cyclic form that the Lean proof uses. |
 | `cito.py` | The complex variant for other powers of two. `python3 cito.py 6 3000` finds the design with 64 runs and 60 columns. |
-| `sanity256.py` | The checks of the 256-run design quoted in Section 4.3 (run `rule.py 8` first). |
+| `sanity256.py` | The checks of the 256-run design quoted in Section 4.2 (run `rule.py 8` first). |
 | `gen_rule_lean.py` | Writes the Lean files `R<n>*.lean` for a design. |
 
-## `distances/` (Section 4.7)
+## `distances/` (Section 4.4)
 
 | File | What it does |
 |---|---|
-| `distances.py` | The smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Proposition 6; lists the designs that attain it and their classes of runs. |
+| `distances.py` | The smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; lists the designs that attain it and their classes of runs. |
 | `gen_dist4_lean.py` | Writes the Lean files of `../lean/dist` (the designs with n − 4 columns for 32, 40, 56 and 64 runs). |
 | `gen_groups256_lean.py` | Writes `../lean/r256/R256_groups.lean` (the two classes of runs of the design with 256 runs). |
 
@@ -52,9 +52,9 @@ files in `../lean` and `../designs/check_designs.py` do that.
 
 | File | What it does |
 |---|---|
-| `products/gen_prod.py` | Builds and checks the eight product designs of Proposition 4 named in Appendix D. |
-| `growth/cube_lemma_check.py` | Builds and checks the designs of Lemma 1 in eight cases and of Lemma 2 in three. |
-| `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix C and of Corollary 2. |
+| `products/gen_prod.py` | Builds and checks the eight product designs of Proposition 5 named in Appendix D. |
+| `growth/cube_lemma_check.py` | Builds and checks the designs with q^d runs of the general cube lemma (no longer in the paper, see `removed_from_paper.md`) in eight cases, and the designs of Lemma 2 in three. |
+| `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix C and of Theorem 1 (b). |
 | `upper_bounds/butler_check.py` | The Latin hypercubes of Butler (2001) for prime n, in the form given by Wang, Xiao and Mandal (arXiv:2010.09154): for every prime from 7 to 61 their columns are correlated, with correlations up to 0.11 (Section 1.2). They are orthogonal for a trigonometric model, not in the sense of the paper. |
 | `exhaustive/README.md` | The exhaustive searches for 11 and 12 runs (no design with 9 columns). They are outside the paper, which proves 8 ≤ k\* ≤ 9 for both run sizes. |
 | `exhaustive/exh.c` | The C program of these searches: exhaustive search over all columns orthogonal to a first column. |
