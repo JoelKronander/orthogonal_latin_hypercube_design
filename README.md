@@ -1,7 +1,7 @@
 # Orthogonal Latin hypercubes: Lean proofs, designs and search programs
 
-Files for the paper *Upper and lower bounds for the number of columns of an orthogonal Latin hypercube*
-(Joel Kronander).
+Files for the paper *On the maximum number of columns of an orthogonal Latin hypercube: a two-squares
+bound and designs that attain it* (Joel Kronander).
 
 An orthogonal Latin hypercube OLH(n, k) is an n × k matrix in which every column is a rearrangement of the
 n equally spaced levels and every two different columns have inner product 0. k\*(n) is the largest k for
