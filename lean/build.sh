@@ -6,14 +6,14 @@
 # Needs Lean 4.24.0 on the PATH.  With elan installed, the file lean-toolchain selects it.
 #
 #   ./build.sh          everything except the 256-run design (about 45 minutes on one core)
-#   ./build.sh all      everything; the 335 files of r256/ add about two hours
+#   ./build.sh all      everything; the 336 files of r256/ add about two hours
 #   ./build.sh clean    removes the compiled files
 #
 # One file at a time on purpose: some files need up to 3.6 GB of memory.
 # A file is skipped when its .olean is newer than its source, so an interrupted build can be resumed.
 set -e
 cd "$(dirname "$0")"
-export LEAN_PATH=.:fc:r16:r64:r256
+export LEAN_PATH=.:fc:r16:r64:r256:dist
 mode=${1:-quick}
 if [ "$mode" = clean ]; then
   find . -name '*.olean' -delete -o -name '*.ilean' -delete
@@ -27,7 +27,7 @@ while read -r f; do
     lean --root="$(dirname "$f")" -o "$o" "$f"      # --root: the module is named after the file alone
   fi
 done < build_order.txt
-checks="Check_main Check_40 Check_growth"
+checks="Check_main Check_40 Check_growth Check_dist"
 [ "$mode" = all ] && checks="$checks Check_256"
 mkdir -p lean_output
 for c in $checks; do

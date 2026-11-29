@@ -38,6 +38,14 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `sanity256.py` | The checks of the 256-run design quoted in Section 4.3 (run `rule.py 8` first). |
 | `gen_rule_lean.py` | Writes the Lean files `R<n>*.lean` for a design. |
 
+## `distances/` (Section 4.7)
+
+| File | What it does |
+|---|---|
+| `distances.py` | The smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Proposition 6; lists the designs that attain it and their classes of runs. |
+| `gen_dist4_lean.py` | Writes the Lean files of `../lean/dist` (the designs with n − 4 columns for 32, 40, 56 and 64 runs). |
+| `gen_groups256_lean.py` | Writes `../lean/r256/R256_groups.lean` (the two classes of runs of the design with 256 runs). |
+
 ## Other folders
 
 | File | What it does |

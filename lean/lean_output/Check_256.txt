@@ -2,3 +2,5 @@ OLH.olh_256_254 : OLH.IsOLH 256 254 OLH.rule256
 'OLH.olh_256_254' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.kstar_256 : (∃ D, OLH.IsOLH 256 254 D) ∧ ¬∃ D, OLH.IsOLH 256 255 D
 'OLH.kstar_256' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.rule256_groups : OLH.GroupsOK OLH.rule256 OLH.lab256 256 254 2 128
+'OLH.rule256_groups' depends on axioms: [propext, Quot.sound]

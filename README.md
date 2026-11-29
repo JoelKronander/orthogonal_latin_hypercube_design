@@ -1,7 +1,7 @@
 # Orthogonal Latin hypercubes: Lean proofs, designs and search programs
 
-Files for the paper *On the maximum number of columns of an orthogonal Latin hypercube: a two-squares
-bound and designs that attain it* (Joel Kronander).
+Files for the paper *On the maximum number of columns of an orthogonal Latin hypercube: upper bounds
+and designs that attain them* (Joel Kronander).
 
 An orthogonal Latin hypercube OLH(n, k) is an n × k matrix in which every column is a rearrangement of the
 n equally spaced levels and every two different columns have inner product 0. k\*(n) is the largest k for
@@ -23,7 +23,8 @@ which one exists.
 python3 designs/check_designs.py      # every design file, exact integers, about a second
 cd lean && ./build.sh                 # the Lean files except the 256-run design, about 45 minutes
 cd lean && ./build.sh all             # everything; the 256-run design adds about two hours
-cd lean/mathlib && ./run.sh           # the two files that use Mathlib (downloads Mathlib, about 6 GB)
+cd lean/mathlib && ./run.sh           # the files that use Mathlib (downloads Mathlib, about 6 GB)
+cd lean/mathlib && ./run_256.sh       # the distances of the 256-run design; after the two lines above
 ```
 
 Lean 4.24.0. No file contains `sorry` or `native_decide`. Every theorem depends only on Lean's three
@@ -42,6 +43,8 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | k\*(n) = n − 2 for every n = 2^m with m ≥ 4 a power of 2 | `kstar_rule_all` | `lean/mathlib/OLH_primitive.lean` |
 | n − 4 columns for 32, 40, 52 and 56 runs | `exists_olh_32_28`, … | `lean/OLH_fc.lean` |
 | k orthogonal columns for every large odd n | `growth_odd_unconditional` | `lean/mathlib/OLH_dirichlet.lean` |
+| Two runs are at squared distance at most 2kS/n (Proposition 6) | `maximin_bound`, `two_distances_olh` | `lean/mathlib/OLH_maximin.lean` |
+| Eight designs attain this bound | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, `dist_256_254` | `lean/OLH_dist.lean`, `lean/OLH_dist40.lean`, `lean/dist/OLH_dist4.lean`, `lean/mathlib/OLH_dist256.lean` |
 
 Not in Lean: Theorem 2 (the bound from rational quadratic forms), the exhaustive searches for 11 and 12
 runs, and the classical theorems named in Appendix D of the paper. The full list is in `lean/README.md`.
