@@ -1,0 +1,391 @@
+OLH.exists_olh_11_8 : ∃ D, OLH.IsOLH 11 8 D
+'OLH.exists_olh_11_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_saturated_of_four_dvd : ∀ (n : Nat), 0 < n → n % 4 = 0 → ∀ (rows : List (List Int)), ¬OLH.IsOLH n (n - 1) rows
+'OLH.no_saturated_of_four_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_saturated_of_three_dvd : ∀ (n : Nat), 2 ≤ n → n % 3 = 0 → ∀ (rows : List (List Int)), ¬OLH.IsOLH n (n - 1) rows
+'OLH.no_saturated_of_three_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.stack_pow : ∀ (c n k : Nat), 1 ≤ c → k ≤ 2 ^ c → (∃ D, OLH.IsOLH n k D) → ∃ D, OLH.IsOLH (n + 2 ^ (c + 1)) k D
+'OLH.stack_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.stack_pow_iter : ∀ (c n k : Nat),
+  1 ≤ c → k ≤ 2 ^ c → (∃ D, OLH.IsOLH n k D) → ∀ (t : Nat), ∃ D, OLH.IsOLH (n + 2 ^ (c + 1) * t) k D
+'OLH.stack_pow_iter' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_15_10 : OLH.IsOLH 15 10 OLH.m15
+'OLH.olh_15_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_16_14 : OLH.IsOLH 16 14 OLH.m16
+'OLH.olh_16_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_17_10 : OLH.IsOLH 17 10 OLH.m17
+'OLH.olh_17_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_19_14 : OLH.IsOLH 19 14 OLH.m19
+'OLH.olh_19_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_20_10 : OLH.IsOLH 20 10 OLH.m20
+'OLH.olh_20_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_21_9 : OLH.IsOLH 21 9 OLH.m21
+'OLH.olh_21_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_23_18 : OLH.IsOLH 23 18 OLH.m23
+'OLH.olh_23_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_24_18 : OLH.IsOLH 24 18 OLH.m24
+'OLH.olh_24_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_25_18 : OLH.IsOLH 25 18 OLH.m25
+'OLH.olh_25_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_27_22 : OLH.IsOLH 27 22 OLH.m27
+'OLH.olh_27_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_28_26 : OLH.IsOLH 28 26 OLH.m28
+'OLH.olh_28_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_29_26 : OLH.IsOLH 29 26 OLH.m29
+'OLH.olh_29_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_31_11 : OLH.IsOLH 31 11 OLH.m31
+'OLH.olh_31_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_32_10 : OLH.IsOLH 32 10 OLH.m32
+'OLH.olh_32_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_33_10 : OLH.IsOLH 33 10 OLH.m33
+'OLH.olh_33_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_35_11 : OLH.IsOLH 35 11 OLH.m35
+'OLH.olh_35_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_36_11 : OLH.IsOLH 36 11 OLH.m36
+'OLH.olh_36_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_37_11 : OLH.IsOLH 37 11 OLH.m37
+'OLH.olh_37_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_39_11 : OLH.IsOLH 39 11 OLH.m39
+'OLH.olh_39_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_40_11 : OLH.IsOLH 40 11 OLH.m40
+'OLH.olh_40_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_41_11 : OLH.IsOLH 41 11 OLH.m41
+'OLH.olh_41_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_43_10 : OLH.IsOLH 43 10 OLH.m43
+'OLH.olh_43_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_44_10 : OLH.IsOLH 44 10 OLH.m44
+'OLH.olh_44_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_45_11 : OLH.IsOLH 45 11 OLH.m45
+'OLH.olh_45_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_53_11 : OLH.IsOLH 53 11 OLH.m53
+'OLH.olh_53_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.kstar_16 : (∃ D, OLH.IsOLH 16 14 D) ∧ ¬∃ D, OLH.IsOLH 16 15 D
+'OLH.kstar_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.kstar_28 : (∃ D, OLH.IsOLH 28 26 D) ∧ ¬∃ D, OLH.IsOLH 28 27 D
+'OLH.kstar_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.dist_16 : OLH.twoDist OLH.m16 2720 2380 = true
+'OLH.dist_16' does not depend on any axioms
+OLH.dist_28 : OLH.twoDist OLH.m28 14616 13572 = true
+'OLH.dist_28' does not depend on any axioms
+OLH.alias_16_le : OLH.aliasLe 16 1360 706 OLH.t16 = true
+'OLH.alias_16_le' does not depend on any axioms
+OLH.alias_16_ge : OLH.aliasGe 16 1360 705 OLH.t16_1 OLH.t16_0 OLH.t16_3 = true
+'OLH.alias_16_ge' does not depend on any axioms
+OLH.alias_28_le : OLH.aliasLe 28 7308 588 OLH.t28 = true
+'OLH.alias_28_le' does not depend on any axioms
+OLH.alias_28_ge : OLH.aliasGe 28 7308 587 OLH.t28_23 OLH.t28_13 OLH.t28_14 = true
+'OLH.alias_28_ge' does not depend on any axioms
+OLHLattice.lattice_16 : OLHLattice.LatticeOK 3 3 OLHLattice.vals16 OLHLattice.rest16
+'OLHLattice.lattice_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHLattice.lattice_28 : OLHLattice.LatticeOK 6 1 OLHLattice.vals28 OLHLattice.rest28
+'OLHLattice.lattice_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHLattice.lattice_40 : OLHLattice.LatticeOK 9 1 OLHLattice.vals40 OLHLattice.rest40
+'OLHLattice.lattice_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHLattice.lattice_52 : OLHLattice.LatticeOK 12 1 OLHLattice.vals52 OLHLattice.rest52
+'OLHLattice.lattice_52' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHLattice.lattice_88 : OLHLattice.LatticeOK 21 1 OLHLattice.vals88 OLHLattice.rest88
+'OLHLattice.lattice_88' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.four_squares : ∀ (n : Nat), OLH.Sum4 ↑n
+'OLH.four_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_8 : ¬∃ D, OLH.IsOLH 8 6 D
+'OLH.no_olh_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_12 : ¬∃ D, OLH.IsOLH 12 10 D
+'OLH.no_olh_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_20 : ¬∃ D, OLH.IsOLH 20 18 D
+'OLH.no_olh_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_24 : ¬∃ D, OLH.IsOLH 24 22 D
+'OLH.no_olh_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_32 : ¬∃ D, OLH.IsOLH 32 30 D
+'OLH.no_olh_32' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_36 : ¬∃ D, OLH.IsOLH 36 34 D
+'OLH.no_olh_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_44 : ¬∃ D, OLH.IsOLH 44 42 D
+'OLH.no_olh_44' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_48 : ¬∃ D, OLH.IsOLH 48 46 D
+'OLH.no_olh_48' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_56 : ¬∃ D, OLH.IsOLH 56 54 D
+'OLH.no_olh_56' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_60 : ¬∃ D, OLH.IsOLH 60 58 D
+'OLH.no_olh_60' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_64 : ¬∃ D, OLH.IsOLH 64 62 D
+'OLH.no_olh_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_68 : ¬∃ D, OLH.IsOLH 68 66 D
+'OLH.no_olh_68' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_72 : ¬∃ D, OLH.IsOLH 72 70 D
+'OLH.no_olh_72' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_76 : ¬∃ D, OLH.IsOLH 76 74 D
+'OLH.no_olh_76' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_80 : ¬∃ D, OLH.IsOLH 80 78 D
+'OLH.no_olh_80' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_84 : ¬∃ D, OLH.IsOLH 84 82 D
+'OLH.no_olh_84' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_92 : ¬∃ D, OLH.IsOLH 92 90 D
+'OLH.no_olh_92' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_96 : ¬∃ D, OLH.IsOLH 96 94 D
+'OLH.no_olh_96' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_100 : ¬∃ D, OLH.IsOLH 100 98 D
+'OLH.no_olh_100' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_104 : ¬∃ D, OLH.IsOLH 104 102 D
+'OLH.no_olh_104' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_108 : ¬∃ D, OLH.IsOLH 108 106 D
+'OLH.no_olh_108' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_116 : ¬∃ D, OLH.IsOLH 116 114 D
+'OLH.no_olh_116' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_120 : ¬∃ D, OLH.IsOLH 120 118 D
+'OLH.no_olh_120' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_128 : ¬∃ D, OLH.IsOLH 128 126 D
+'OLH.no_olh_128' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_132 : ¬∃ D, OLH.IsOLH 132 130 D
+'OLH.no_olh_132' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_140 : ¬∃ D, OLH.IsOLH 140 138 D
+'OLH.no_olh_140' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_144 : ¬∃ D, OLH.IsOLH 144 142 D
+'OLH.no_olh_144' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_152 : ¬∃ D, OLH.IsOLH 152 150 D
+'OLH.no_olh_152' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_156 : ¬∃ D, OLH.IsOLH 156 154 D
+'OLH.no_olh_156' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_160 : ¬∃ D, OLH.IsOLH 160 158 D
+'OLH.no_olh_160' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_164 : ¬∃ D, OLH.IsOLH 164 162 D
+'OLH.no_olh_164' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_168 : ¬∃ D, OLH.IsOLH 168 166 D
+'OLH.no_olh_168' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_172 : ¬∃ D, OLH.IsOLH 172 170 D
+'OLH.no_olh_172' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_176 : ¬∃ D, OLH.IsOLH 176 174 D
+'OLH.no_olh_176' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_180 : ¬∃ D, OLH.IsOLH 180 178 D
+'OLH.no_olh_180' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_188 : ¬∃ D, OLH.IsOLH 188 186 D
+'OLH.no_olh_188' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_192 : ¬∃ D, OLH.IsOLH 192 190 D
+'OLH.no_olh_192' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_200 : ¬∃ D, OLH.IsOLH 200 198 D
+'OLH.no_olh_200' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_204 : ¬∃ D, OLH.IsOLH 204 202 D
+'OLH.no_olh_204' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_208 : ¬∃ D, OLH.IsOLH 208 206 D
+'OLH.no_olh_208' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_212 : ¬∃ D, OLH.IsOLH 212 210 D
+'OLH.no_olh_212' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_216 : ¬∃ D, OLH.IsOLH 216 214 D
+'OLH.no_olh_216' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_224 : ¬∃ D, OLH.IsOLH 224 222 D
+'OLH.no_olh_224' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_228 : ¬∃ D, OLH.IsOLH 228 226 D
+'OLH.no_olh_228' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_232 : ¬∃ D, OLH.IsOLH 232 230 D
+'OLH.no_olh_232' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_236 : ¬∃ D, OLH.IsOLH 236 234 D
+'OLH.no_olh_236' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_240 : ¬∃ D, OLH.IsOLH 240 238 D
+'OLH.no_olh_240' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_248 : ¬∃ D, OLH.IsOLH 248 246 D
+'OLH.no_olh_248' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_252 : ¬∃ D, OLH.IsOLH 252 250 D
+'OLH.no_olh_252' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_260 : ¬∃ D, OLH.IsOLH 260 258 D
+'OLH.no_olh_260' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_264 : ¬∃ D, OLH.IsOLH 264 262 D
+'OLH.no_olh_264' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_272 : ¬∃ D, OLH.IsOLH 272 270 D
+'OLH.no_olh_272' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_276 : ¬∃ D, OLH.IsOLH 276 274 D
+'OLH.no_olh_276' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_280 : ¬∃ D, OLH.IsOLH 280 278 D
+'OLH.no_olh_280' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_284 : ¬∃ D, OLH.IsOLH 284 282 D
+'OLH.no_olh_284' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_288 : ¬∃ D, OLH.IsOLH 288 286 D
+'OLH.no_olh_288' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_296 : ¬∃ D, OLH.IsOLH 296 294 D
+'OLH.no_olh_296' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_300 : ¬∃ D, OLH.IsOLH 300 298 D
+'OLH.no_olh_300' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_308 : ¬∃ D, OLH.IsOLH 308 306 D
+'OLH.no_olh_308' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_312 : ¬∃ D, OLH.IsOLH 312 310 D
+'OLH.no_olh_312' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_316 : ¬∃ D, OLH.IsOLH 316 314 D
+'OLH.no_olh_316' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_320 : ¬∃ D, OLH.IsOLH 320 318 D
+'OLH.no_olh_320' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_324 : ¬∃ D, OLH.IsOLH 324 322 D
+'OLH.no_olh_324' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_328 : ¬∃ D, OLH.IsOLH 328 326 D
+'OLH.no_olh_328' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_332 : ¬∃ D, OLH.IsOLH 332 330 D
+'OLH.no_olh_332' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_336 : ¬∃ D, OLH.IsOLH 336 334 D
+'OLH.no_olh_336' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_340 : ¬∃ D, OLH.IsOLH 340 338 D
+'OLH.no_olh_340' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_344 : ¬∃ D, OLH.IsOLH 344 342 D
+'OLH.no_olh_344' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_348 : ¬∃ D, OLH.IsOLH 348 346 D
+'OLH.no_olh_348' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_356 : ¬∃ D, OLH.IsOLH 356 354 D
+'OLH.no_olh_356' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_360 : ¬∃ D, OLH.IsOLH 360 358 D
+'OLH.no_olh_360' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_368 : ¬∃ D, OLH.IsOLH 368 366 D
+'OLH.no_olh_368' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_372 : ¬∃ D, OLH.IsOLH 372 370 D
+'OLH.no_olh_372' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_380 : ¬∃ D, OLH.IsOLH 380 378 D
+'OLH.no_olh_380' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_384 : ¬∃ D, OLH.IsOLH 384 382 D
+'OLH.no_olh_384' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_388 : ¬∃ D, OLH.IsOLH 388 386 D
+'OLH.no_olh_388' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_392 : ¬∃ D, OLH.IsOLH 392 390 D
+'OLH.no_olh_392' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_396 : ¬∃ D, OLH.IsOLH 396 394 D
+'OLH.no_olh_396' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_400 : ¬∃ D, OLH.IsOLH 400 398 D
+'OLH.no_olh_400' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.two_squares_of_four_dvd : ∀ (n : Nat),
+  0 < n →
+    n % 4 = 0 →
+      ∀ (rows : List (List Int)),
+        OLH.IsOLH n (n - 2) rows → ∃ x y z, z ≠ 0 ∧ x * x + y * y = 3 * (↑n * ↑n - 1) * (z * z)
+'OLH.two_squares_of_four_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_of_prime : ∀ (n : Nat),
+  0 < n →
+    n % 4 = 0 →
+      ∀ (p : Nat),
+        1 < p →
+          (∀ (r : Nat), r < p → ∀ (s : Nat), s < p → r * s % p = 0 → r = 0 ∨ s = 0) →
+            (∀ (r : Nat), r < p → ∀ (s : Nat), s < p → (r * r + s * s) % p = 0 → r = 0 ∧ s = 0) →
+              ∀ (K : Int), 3 * (↑n * ↑n - 1) = ↑p * K → K % ↑p ≠ 0 → ¬∃ D, OLH.IsOLH n (n - 2) D
+'OLH.no_olh_of_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.no_olh_of_twelve_dvd : ∀ (n : Nat), 0 < n → n % 12 = 0 → ¬∃ D, OLH.IsOLH n (n - 2) D
+'OLH.no_olh_of_twelve_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.border_shape : ∀ (n u r : Nat),
+  n % 4 = 0 → 3 * (u * u + r * r) + 2 = 2 * (n * n) → u % 2 = 1 ∧ r % 2 = 1 ∧ u ≠ r ∧ u < n ∧ r < n
+'OLH.border_shape' depends on axioms: [propext, Quot.sound]
+OLH.law_of_border : ∀ (n u r : Int),
+  3 * (u * u + r * r) = 2 * (n * n - 1) → ∃ x y z, z ≠ 0 ∧ x * x + y * y = 3 * (n * n - 1) * (z * z)
+'OLH.law_of_border' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.prod_isOLH : ∀ {n₁ m k : Nat} {L : List (List Int)} {A : Nat → Nat → Int},
+  OLH.IsOLH n₁ k L → OLH.IsOrthSigns n₁ k A → OLH.IsOLH (n₁ * m) k (OLH.prodOLH n₁ m k L A)
+'OLH.prod_isOLH' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_48_18 : OLH.IsOLH 48 18 OLH.p48
+'OLH.olh_48_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_56_26 : OLH.IsOLH 56 26 OLH.p56
+'OLH.olh_56_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_72_18 : OLH.IsOLH 72 18 OLH.p72
+'OLH.olh_72_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_84_26 : OLH.IsOLH 84 26 OLH.p84
+'OLH.olh_84_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_140_26 : OLH.IsOLH 140 26 OLH.p140
+'OLH.olh_140_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_196_16 : OLH.IsOLH 196 16 OLH.p196
+'OLH.olh_196_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_17_12 : ∃ D, OLH.IsOLH 17 12 D
+'OLH.exists_olh_17_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_20_12 : ∃ D, OLH.IsOLH 20 12 D
+'OLH.exists_olh_20_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_21_12 : ∃ D, OLH.IsOLH 21 12 D
+'OLH.exists_olh_21_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_25_16 : ∃ D, OLH.IsOLH 25 16 D
+'OLH.exists_olh_25_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_29_24 : ∃ D, OLH.IsOLH 29 24 D
+'OLH.exists_olh_29_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_32_28 : ∃ D, OLH.IsOLH 32 28 D
+'OLH.exists_olh_32_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_33_28 : ∃ D, OLH.IsOLH 33 28 D
+'OLH.exists_olh_33_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_36_28 : ∃ D, OLH.IsOLH 36 28 D
+'OLH.exists_olh_36_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_37_28 : ∃ D, OLH.IsOLH 37 28 D
+'OLH.exists_olh_37_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_40_36 : ∃ D, OLH.IsOLH 40 36 D
+'OLH.exists_olh_40_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_41_36 : ∃ D, OLH.IsOLH 41 36 D
+'OLH.exists_olh_41_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_44_36 : ∃ D, OLH.IsOLH 44 36 D
+'OLH.exists_olh_44_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_45_36 : ∃ D, OLH.IsOLH 45 36 D
+'OLH.exists_olh_45_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_48_40 : ∃ D, OLH.IsOLH 48 40 D
+'OLH.exists_olh_48_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_49_40 : ∃ D, OLH.IsOLH 49 40 D
+'OLH.exists_olh_49_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_52_48 : ∃ D, OLH.IsOLH 52 48 D
+'OLH.exists_olh_52_48' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_56_52 : ∃ D, OLH.IsOLH 56 52 D
+'OLH.exists_olh_56_52' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_57_52 : ∃ D, OLH.IsOLH 57 52 D
+'OLH.exists_olh_57_52' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_60_52 : ∃ D, OLH.IsOLH 60 52 D
+'OLH.exists_olh_60_52' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_61_52 : ∃ D, OLH.IsOLH 61 52 D
+'OLH.exists_olh_61_52' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_sub_four : ∀ (n : Nat), n = 32 ∨ n = 40 ∨ n = 52 ∨ n = 56 → ∃ D, OLH.IsOLH n (n - 4) D
+'OLH.exists_olh_sub_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_sub_eight : ∀ (n : Nat), n = 20 ∨ n = 36 ∨ n = 44 ∨ n = 48 ∨ n = 60 → ∃ D, OLH.IsOLH n (n - 8) D
+'OLH.exists_olh_sub_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_31_24 : ∃ D, OLH.IsOLH 31 24 D
+'OLH.exists_olh_31_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_35_28 : ∃ D, OLH.IsOLH 35 28 D
+'OLH.exists_olh_35_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_39_32 : ∃ D, OLH.IsOLH 39 32 D
+'OLH.exists_olh_39_32' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_43_36 : ∃ D, OLH.IsOLH 43 36 D
+'OLH.exists_olh_43_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_47_40 : ∃ D, OLH.IsOLH 47 40 D
+'OLH.exists_olh_47_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_51_44 : ∃ D, OLH.IsOLH 51 44 D
+'OLH.exists_olh_51_44' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_53_44 : ∃ D, OLH.IsOLH 53 44 D
+'OLH.exists_olh_53_44' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_55_48 : ∃ D, OLH.IsOLH 55 48 D
+'OLH.exists_olh_55_48' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_59_48 : ∃ D, OLH.IsOLH 59 48 D
+'OLH.exists_olh_59_48' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_sub_seven : ∀ (n : Nat),
+  n = 31 ∨ n = 35 ∨ n = 39 ∨ n = 43 ∨ n = 47 ∨ n = 51 ∨ n = 55 → ∃ D, OLH.IsOLH n (n - 7) D
+'OLH.exists_olh_sub_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.olh_64_60 : OLH.IsOLH 64 60 OLH.rule64
+'OLH.olh_64_60' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.ruleDesign_isOLH : ∀ (k : Nat),
+  1 ≤ k → ∀ (D : OLH.PrimData k), OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 2) (OLH.ruleDesign k D)
+'OLH.ruleDesign_isOLH' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.rule_general : ∀ (k : Nat), 1 ≤ k → ∀ (D : OLH.PrimData k), ∃ rows, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 2) rows
+'OLH.rule_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_rule_16 : ∃ rows, OLH.IsOLH 16 14 rows
+'OLH.exists_olh_rule_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.kstar_rule_16 : (∃ D, OLH.IsOLH 16 14 D) ∧ ¬∃ D, OLH.IsOLH 16 15 D
+'OLH.kstar_rule_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_rule_256 : ∃ rows, OLH.IsOLH 256 254 rows
+'OLH.exists_olh_rule_256' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.kstar_rule_256 : (∃ D, OLH.IsOLH 256 254 D) ∧ ¬∃ D, OLH.IsOLH 256 255 D
+'OLH.kstar_rule_256' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_rule_65536 : ∃ rows, OLH.IsOLH 65536 65534 rows
+'OLH.exists_olh_rule_65536' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.kstar_65536 : (∃ D, OLH.IsOLH 65536 65534 D) ∧ ¬∃ D, OLH.IsOLH 65536 65535 D
+'OLH.kstar_65536' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.primData_of_field : ∀ (k : Nat),
+  1 ≤ k →
+    ∀ (d Q : Nat),
+      d = 2 ^ k - 1 →
+        Q = 2 ^ d - 1 →
+          ∀ {K : Type u_1} (zero : K) (add : K → K → K) (mulg : K → K) (pw : Nat → K) (co : Nat → K → Bool) (m : Nat),
+            add zero zero = zero →
+              (∀ (x y : K), mulg (add x y) = add (mulg x) (mulg y)) →
+                (∀ (j : Nat), mulg (pw j) = pw (j + 1)) →
+                  (∀ (i : Nat) (x y : K), i < d → co i (add x y) = (co i x ^^ co i y)) →
+                    (∀ (i j : Nat), i < d → j < d → co i (pw j) = decide (i = j)) →
+                      (∀ (x y : K), (∀ (i : Nat), i < d → co i x = co i y) → x = y) →
+                        (∀ (a b : Nat), pw a = pw b ↔ a % Q = b % Q) →
+                          add (pw (m + 1)) (pw m) = pw 0 → Nonempty (OLH.PrimData k)
+'OLH.primData_of_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.rule_of_field : ∀ (k : Nat), 1 ≤ k → Nonempty (OLH.PrimData k) → ∃ rows, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 2) rows
+'OLH.rule_of_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.kstar_of_field : ∀ (k : Nat),
+  1 ≤ k →
+    Nonempty (OLH.PrimData k) →
+      (∃ D, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 2) D) ∧ ¬∃ D, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 1) D
+'OLH.kstar_of_field' depends on axioms: [propext, Classical.choice, Quot.sound]

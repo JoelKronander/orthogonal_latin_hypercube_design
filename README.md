@@ -27,7 +27,7 @@ cd lean/mathlib && ./run.sh           # the two files that use Mathlib (download
 ```
 
 Lean 4.24.0. No file contains `sorry` or `native_decide`. Every theorem depends only on Lean's three
-standard axioms (`propext`, `Classical.choice`, `Quot.sound`); the files `lean/Check_*.lean` print the list.
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output/` has the printed list.
 
 ## Main results and where they are checked
 

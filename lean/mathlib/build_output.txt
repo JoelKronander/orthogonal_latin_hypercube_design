@@ -1,0 +1,19 @@
+OLH_dirichlet.lean
+lake build with Mathlib v4.24.0 and its prebuilt cache, macOS, 27 November 2026 (last lines of the log):
+
+ℹ [3290/3291] Built OLH_dirichlet (23s)
+info: OLH_dirichlet.lean:40:0: OLH.growth_odd_unconditional : ∀ (K : ℕ), ∃ n₀, ∀ (n : ℕ), n % 2 = 1 → n₀ ≤ n → ∃ D, OLH.IsOLH n K D
+info: OLH_dirichlet.lean:41:0: 'OLH.growth_odd_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3291 jobs).
+
+
+OLH_primitive.lean
+plain lean 4.24.0 against Mathlib v4.24.0 (commit f897ebcf) compiled from source, Linux x86-64, 28 November 2026:
+
+OLH.primData_exists : ∀ (k : ℕ), 2 ≤ k → Nonempty (OLH.PrimData k)
+OLH.rule_all : ∀ (k : ℕ), 2 ≤ k → ∃ rows, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 2) rows
+OLH.kstar_rule_all : ∀ (k : ℕ),
+  2 ≤ k → (∃ D, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 2) D) ∧ ¬∃ D, OLH.IsOLH (2 ^ 2 ^ k) (2 ^ 2 ^ k - 1) D
+'OLH.primData_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLH.rule_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLH.kstar_rule_all' depends on axioms: [propext, Classical.choice, Quot.sound]

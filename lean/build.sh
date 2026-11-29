@@ -24,7 +24,7 @@ while read -r f; do
   o="${f%.lean}.olean"
   if [ ! -f "$o" ] || [ "$f" -nt "$o" ]; then
     echo "lean $f"
-    lean -o "$o" "$f"
+    lean --root="$(dirname "$f")" -o "$o" "$f"      # --root: the module is named after the file alone
   fi
 done < build_order.txt
 checks="Check_main Check_40 Check_growth"

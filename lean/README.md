@@ -16,10 +16,12 @@ and that every two different columns have inner product 0.
 
 `build.sh` compiles the files of `build_order.txt` one at a time with `lean -o` (some need up to 3.6 GB
 of memory) and then runs the four files `Check_*.lean`, which print the statement and the axioms of every
-theorem named below, into `lean_output/`. With elan installed, `lean-toolchain` selects the Lean version.
+theorem named below. Their output is in `lean_output/`; after a build, `git diff lean_output` shows
+whether yours is the same. With elan installed, `lean-toolchain` selects the Lean version.
 
 `mathlib/run.sh` builds the two files that use Mathlib (tag v4.24.0) with lake. It downloads Mathlib and
-its prebuilt cache, about 6 GB.
+its prebuilt cache, about 6 GB. `mathlib/build_output.txt` has what the two files printed when we
+compiled them.
 
 ## Which statement of the paper is where
 
@@ -66,8 +68,20 @@ statement, Lemma 1 in general, the classical theorems behind Theorem 6, and the 
 
 ## What was compiled where
 
-* All files outside `mathlib/`: compiled with Lean 4.24.0 on Linux x86-64 between 26 and 28 November 2026,
-  in the working folders these files were copied from.
-* `mathlib/OLH_dirichlet.lean`: compiled with lake and Mathlib v4.24.0 on macOS (27 November 2026).
+Lean 4.24.0 throughout; Linux x86-64 unless said otherwise.
+
+* All 579 files outside `mathlib/` were first compiled between 26 and 28 November 2026.
+* On 28 November `./build.sh` was run on a fresh copy of this folder. The 244 files outside `r256/`
+  compiled again, and each compiled file is byte-identical to the one of the first compilation.
+  `lean_output/Check_main.txt`, `Check_40.txt` and `Check_growth.txt` are from this run.
+* `r256/`: `R256_d.lean` (the design), `R256.lean` (the theorem) and five of the 333 part files were
+  compiled again from this folder, with byte-identical results. For the other 328 part files the compiled
+  files of the first compilation were used; their sources are byte-identical to the files here.
+  `lean_output/Check_256.txt` is from this run. `./build.sh all` compiles all of them again.
+* `mathlib/OLH_dirichlet.lean`: compiled with lake, Mathlib v4.24.0 and its prebuilt cache on macOS
+  (27 November 2026).
 * `mathlib/OLH_primitive.lean`: compiled with plain `lean` against Mathlib v4.24.0 built from source
-  (commit f897ebcf). Not yet built through `mathlib/run.sh` with the prebuilt Mathlib cache.
+  (commit f897ebcf), again from this folder on 28 November. Not yet built with lake and the prebuilt
+  Mathlib cache.
+* The lake project in `mathlib/` joins the two projects in which these files were first compiled. Here
+  it was run only on its core modules; `mathlib/run.sh` with the Mathlib cache has not been run yet.
