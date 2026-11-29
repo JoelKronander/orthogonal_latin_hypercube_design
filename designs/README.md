@@ -9,11 +9,11 @@ n-run design are the odd or even integers −(n−1), −(n−3), …, n−1 (tw
 | `olh11_8.txt` | 11 runs, 8 columns | Appendix B |
 | `designs_many.txt` | The designs from two circulant blocks with a border (15 to 29 runs, among them 16 × 14, 28 × 26 and 29 × 26) and the cyclic designs (up to 63 runs) | Section 4.2, Appendix A |
 | `olh40_38.txt`, `olh40_38_2.txt` to `olh40_38_4.txt` | Four designs with 40 runs and 38 columns | Section 4.2 |
-| `designs_fc.json` | The 29 designs from four circulant blocks with a border, 17 to 61 runs: sequences, border and full design | Section 4.4, Appendix A |
-| `olh16_14_rule.txt`, `olh256_254_rule.txt` | The designs of Theorem 7 for 16 and 256 runs (output of `programs/rule/rule.py`) | Section 4.6 |
-| `olh64_60_rule.txt` | 64 runs, 60 columns, from the complex variant of the rule (output of `programs/rule/cito.py 6`) | Section 4.6 |
+| `designs_fc.json` | The 29 designs from four circulant blocks with a border, 17 to 61 runs: sequences, border and full design | Section 4.5, Appendix A |
+| `olh16_14_rule.txt`, `olh256_254_rule.txt` | The designs of Theorem 4 for 16 and 256 runs (output of `programs/rule/rule.py`) | Section 4.3 |
+| `olh64_60_rule.txt` | 64 runs, 60 columns, from the complex variant of the rule (output of `programs/rule/cito.py 6`) | Section 4.3 |
 | `all_designs.json` | Every design that the cyclic and the two-circulant searches kept, by "n,k"; input of `gen_many.py` and `gen_prod.py` | |
 
 `python3 check_designs.py` checks all of them with exact integer arithmetic: every column is a
 rearrangement of the levels and every two columns are orthogonal. For `designs_fc.json` it also rebuilds
-each design from its sequences and border by the formulas of Section 4.4 and compares.
+each design from its sequences and border by the formulas of Section 4.5 and compares.

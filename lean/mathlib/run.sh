@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the two Lean files that use Mathlib (tag v4.24.0):
-#   OLH_dirichlet.lean   growth_odd_unconditional   (Theorem 5 with no hypothesis)
-#   OLH_primitive.lean   rule_all, kstar_rule_all   (Theorem 7 for every m = 2^k, k >= 2, with no hypothesis)
+#   OLH_dirichlet.lean   growth_odd_unconditional   (Theorem 6 with no hypothesis)
+#   OLH_primitive.lean   rule_all, kstar_rule_all   (Theorem 4 for every m = 2^k, k >= 2, with no hypothesis)
 # The fifteen core-only files they import are copied here from the parent folder first.
 #
 # Downloads: the Lean toolchain manager elan (if missing), Lean 4.24.0, Mathlib and its prebuilt cache

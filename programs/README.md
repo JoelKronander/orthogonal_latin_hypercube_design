@@ -16,7 +16,7 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `circm.c` | The cyclic designs of Appendix A: exact search with a cyclic group acting on the columns. |
 | `gen_many.py` | Writes `OLH_many.lean` from `../../designs/all_designs.json`. |
 
-## `four_circulant/` (Section 4.4, Appendix A)
+## `four_circulant/` (Section 4.5, Appendix A)
 
 | File | What it does |
 |---|---|
@@ -28,21 +28,21 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `fc2.py`, `fc_build.py`, `run7.py`, `run11.py` | Drivers: border → sequences → design → check. `run7.py` and `run11.py` expect `mitm` compiled next to them (`cc -O3 -o mitm mitm.c`). The search for the sequences is randomised: whether a run finds a design depends on the seeds and on the parameters L, m1 and trials. `python3 enum7.py 27; python3 run7.py 27` finds a design with 27 runs and 20 columns at once. |
 | `gen_fc_lean.py` | Writes the Lean files `FC<n>*.lean` for one design. |
 
-## `rule/` (Section 4.6)
+## `rule/` (Section 4.3)
 
 | File | What it does |
 |---|---|
-| `rule.py` | The rule of Theorem 7. `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
+| `rule.py` | The rule of Theorem 4. `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
 | `cyc.py` | The same rule in the cyclic form that the Lean proof uses. |
 | `cito.py` | The complex variant for other powers of two. `python3 cito.py 6 3000` finds the design with 64 runs and 60 columns. |
-| `sanity256.py` | The checks of the 256-run design quoted in Section 4.6 (run `rule.py 8` first). |
+| `sanity256.py` | The checks of the 256-run design quoted in Section 4.3 (run `rule.py 8` first). |
 | `gen_rule_lean.py` | Writes the Lean files `R<n>*.lean` for a design. |
 
 ## Other folders
 
 | File | What it does |
 |---|---|
-| `products/gen_prod.py` | Builds and checks the eight product designs of Proposition 3 named in Appendix D. |
+| `products/gen_prod.py` | Builds and checks the eight product designs of Proposition 4 named in Appendix D. |
 | `growth/cube_lemma_check.py` | Builds and checks the designs of Lemma 1 in eight cases and of Lemma 2 in three. |
 | `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix C and of Corollary 2. |
 | `exhaustive/exh.c` | The C program of Appendix B: exhaustive search over all columns orthogonal to a first column. |

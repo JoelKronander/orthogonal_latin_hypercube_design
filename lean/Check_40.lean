@@ -6,7 +6,7 @@ import OLH_dist40
 import OLH_alias40b
 import R16
 /-!
-The designs with 40 runs and the 16-run design of Theorem 7 (their names clash with names in OLH_many.lean).
+The designs with 40 runs and the 16-run design of Theorem 4 (their names clash with names in OLH_many.lean).
 For every theorem: its statement and the axioms it depends on.
 Expected axioms: `propext`, `Classical.choice`, `Quot.sound` and no others.
 -/

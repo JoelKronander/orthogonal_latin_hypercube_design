@@ -2,7 +2,7 @@ import OLH_oa
 import OLH_cube
 import OLH_growth
 /-!
-Lemma 2, cubes of primes and the growth theorems (Section 4.5).
+Lemma 2, cubes of primes and the growth theorems (Section 4.6).
 For every theorem: its statement and the axioms it depends on.
 Expected axioms: `propext`, `Classical.choice`, `Quot.sound` and no others.
 -/

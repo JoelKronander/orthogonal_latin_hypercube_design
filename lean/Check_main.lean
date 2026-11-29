@@ -24,7 +24,7 @@ import Rule256
 import Rule65536
 import RulePrim
 /-!
-Everything except the designs with 40 and 256 runs, the 16-run design of Theorem 7 and the growth theorems.
+Everything except the designs with 40 and 256 runs, the 16-run design of Theorem 4 and the growth theorems.
 For every theorem: its statement and the axioms it depends on.
 Expected axioms: `propext`, `Classical.choice`, `Quot.sound` and no others.
 -/

@@ -1,6 +1,6 @@
 import R256
 /-!
-The design with 256 runs and 254 columns of Theorem 7, checked entry by entry.
+The design with 256 runs and 254 columns of Theorem 4, checked entry by entry.
 For every theorem: its statement and the axioms it depends on.
 Expected axioms: `propext`, `Classical.choice`, `Quot.sound` and no others.
 -/
