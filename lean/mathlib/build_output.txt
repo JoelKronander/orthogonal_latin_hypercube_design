@@ -35,8 +35,9 @@ OLH.kstar_rule_all : ∀ (k : ℕ),
 'OLH.rule_all' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OLH.kstar_rule_all' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-OLH_symbol.lean, OLH_witt.lean, OLH_hasse_main.lean, OLH_hilbert.lean, OLH_theorem2.lean, OLH_corollary2.lean
-and the five files of MathlibExt/: see Check_theorem2.txt (32 theorems, each with the three standard axioms).
+OLH_symbol.lean, OLH_witt.lean, OLH_hasse_main.lean, OLH_hilbert.lean, OLH_theorem2.lean, OLH_corollary2.lean,
+OLH_corollary1.lean and the five files of MathlibExt/: see Check_theorem2.txt (34 theorems, each with the
+three standard axioms).
 
 
 Lean 4.24.0 and Mathlib v4.24.0 (until 28 November 2026)

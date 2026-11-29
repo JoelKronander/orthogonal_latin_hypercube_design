@@ -4,9 +4,10 @@
 #   OLH_primitive.lean    rule_all, kstar_rule_all   (Theorem 4 for every m = 2^k, k >= 2, with no hypothesis)
 #   OLH_maximin.lean      maximin_bound, two_distances_olh   (Proposition 6: distances between runs)
 #   OLH_symbol.lean, OLH_witt.lean, OLH_hasse_main.lean, OLH_hilbert.lean, OLH_theorem2.lean,
-#   OLH_corollary2.lean   Theorem 2, Corollary 2, the upper bounds of Table 1 for odd run sizes
+#   OLH_corollary2.lean,  Theorem 2, Corollary 2, the upper bounds of Table 1 for odd run sizes, and
+#   OLH_corollary1.lean   the first two statements of Corollary 1 through Theorem 2
 #                         (with the five files of MathlibExt/, see MathlibExt/README.md)
-# and then prints the statements and axioms of Theorem 2 and Corollary 2 to Check_theorem2.txt.
+# and then prints the statements and axioms of these theorems to Check_theorem2.txt.
 # The seventeen core-only files they import are copied here from the parent folder first.
 # OLH_dist256.lean (the distances of the 256-run design) needs the files of ../r256: see run_256.sh.
 #

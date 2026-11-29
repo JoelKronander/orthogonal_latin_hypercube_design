@@ -20,9 +20,9 @@ theorem named below. Their output is in `lean_output/`; after a build, `git diff
 whether yours is the same. With elan installed, `lean-toolchain` selects the Lean version.
 
 `mathlib/run.sh` builds the files that use Mathlib (tag v4.36.0) with lake: `OLH_dirichlet.lean`,
-`OLH_primitive.lean`, `OLH_maximin.lean`, and the six files behind Theorem 2 and Corollary 2
+`OLH_primitive.lean`, `OLH_maximin.lean`, and the seven files behind Theorem 2 and Corollary 2
 (`OLH_symbol.lean`, `OLH_witt.lean`, `OLH_hasse_main.lean`, `OLH_hilbert.lean`, `OLH_theorem2.lean`,
-`OLH_corollary2.lean`), which use five files of the ATLAS project for the p-adic Hilbert symbol
+`OLH_corollary2.lean`, `OLH_corollary1.lean`), which use five files of the ATLAS project for the p-adic Hilbert symbol
 (`mathlib/MathlibExt/`, with its own README and licence). It downloads Mathlib and its prebuilt cache,
 about 6 GB, and writes the statements and axioms of Theorem 2 and Corollary 2 to
 `mathlib/Check_theorem2.txt`. `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
@@ -42,6 +42,7 @@ when we compiled them.
 | Corollary 2, parts 2, 3, 5 and 6 (part 4 is Theorem 1), and all parts as one bound for odd n | `no_olh_five_mod_eight`, `no_olh_seven_mod_eight`, `no_olh_plus`, `no_olh_nineteen`, `cor2_bound` | `mathlib/OLH_corollary2.lean` |
 | Table 1, the upper bounds for the odd run sizes 5 to 61, with the three run sizes where Theorem 2 gives one less than Corollary 2 | `table1_odd_bound`, `no_olh_33_31`, `no_olh_35_33`, `no_olh_51_49` | `mathlib/OLH_corollary2.lean` |
 | k\*(5) = 2, k\*(7) = 3, k\*(29) = 26 | `kstar_5`, `kstar_7`, `kstar_29` | `mathlib/OLH_corollary2.lean` |
+| Corollary 1, first statement for every odd power of the prime, and second statement (no design with n − 2 columns for n ≡ 0 or 8 modulo 12), through Theorem 2 | `no_olh_of_prime_odd_power`, `no_olh_zero_or_eight_mod_twelve` | `mathlib/OLH_corollary1.lean` |
 | Theorem 1: if 4 divides n, a design with n − 2 columns gives an integer solution of x² + y² = 3(n² − 1)z² with z ≠ 0; Lagrange's four-square theorem | `two_squares_of_four_dvd`, `four_squares` | `OLH_law_cases.lean`, `FourSq.lean` |
 | Corollary 1: no design with n − 2 columns for every multiple of 12 and for the 79 multiples of 4 up to 400 that fail the test | `no_olh_of_prime`, `no_olh_of_twelve_dvd`, `no_olh_8` … `no_olh_400` | `OLH_law_cases.lean` |
 | The border equation of Section 4.2 | `border_shape`, `law_of_border` | `Border.lean` |
@@ -99,10 +100,10 @@ section has the record of those builds, with the lake build against the official
 * `r256/` with Lean 4.36.0: in progress when this was written. `R256_d.lean`, `R256_groups.lean` and
   16 of the 333 part files had compiled; the other files were last compiled with Lean 4.24.0.
   `./build.sh all` compiles all of them. `lean_output/Check_256.txt` is still the output of Lean 4.24.0.
-* `mathlib/`: `OLH_maximin.lean`, `OLH_primitive.lean`, the five files of `mathlib/MathlibExt/` and the six
+* `mathlib/`: `OLH_maximin.lean`, `OLH_primitive.lean`, the five files of `mathlib/MathlibExt/` and the seven
   files behind Theorem 2 and Corollary 2 were compiled with plain `lean` 4.36.0 against Mathlib v4.36.0
   (commit fc4f59e577fe) built from source on the same machine, and `Check_theorem2.lean` was run:
-  `mathlib/Check_theorem2.txt` has its output, 32 theorems, each with the three standard axioms.
+  `mathlib/Check_theorem2.txt` has its output, 34 theorems, each with the three standard axioms.
   `OLH_dirichlet.lean` and `OLH_dist256.lean` have not been compiled with Lean 4.36.0 yet: the first needs
   more of Mathlib than was built, the second needs the compiled files of `r256/`.
 * Not done with Lean 4.36.0: the lake build of `mathlib/run.sh` against the official Mathlib cache. The

@@ -1,8 +1,8 @@
-import OLH_corollary2
+import OLH_corollary1
 
 /-!
 Prints the statement and the axioms of every theorem behind Theorem 2 and Corollary 2 of the
-paper.  Every theorem should depend on `propext`, `Classical.choice` and `Quot.sound` only.
+paper, and of the two statements of Corollary 1 that are proved through Theorem 2.  Every theorem should depend on `propext`, `Classical.choice` and `Quot.sound` only.
 -/
 
 open OLHHasse OLHTheorem2
@@ -80,3 +80,9 @@ open OLHHasse OLHTheorem2
 #print axioms kstar_7
 #check @kstar_29
 #print axioms kstar_29
+
+-- Corollary 1 through Theorem 2 (run sizes divisible by 4)
+#check @no_olh_of_prime_odd_power
+#print axioms no_olh_of_prime_odd_power
+#check @no_olh_zero_or_eight_mod_twelve
+#print axioms no_olh_zero_or_eight_mod_twelve

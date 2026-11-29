@@ -120,3 +120,14 @@ kstar_7 : (∃ D, OLH.IsOLH 7 3 D) ∧ ∀ (k : ℕ) (D : List (List ℤ)), OLH.
 'OLHTheorem2.kstar_7' depends on axioms: [propext, Classical.choice, Quot.sound]
 kstar_29 : (∃ D, OLH.IsOLH 29 26 D) ∧ ∀ (k : ℕ) (D : List (List ℤ)), OLH.IsOLH 29 k D → k ≤ 26
 'OLHTheorem2.kstar_29' depends on axioms: [propext, Classical.choice, Quot.sound]
+@no_olh_of_prime_odd_power : ∀ {n : ℕ},
+  4 ≤ n →
+    n % 4 = 0 →
+      ∀ {q e w : ℕ},
+        Nat.Prime q →
+          q % 4 = 3 →
+            3 * (n * n - 1) = q ^ (2 * e + 1) * w → ¬q ∣ w → ∀ (rows : List (List ℤ)), ¬OLH.IsOLH n (n - 2) rows
+'OLHTheorem2.no_olh_of_prime_odd_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+@no_olh_zero_or_eight_mod_twelve : ∀ {n : ℕ},
+  4 ≤ n → n % 12 = 0 ∨ n % 12 = 8 → ∀ (rows : List (List ℤ)), ¬OLH.IsOLH n (n - 2) rows
+'OLHTheorem2.no_olh_zero_or_eight_mod_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
