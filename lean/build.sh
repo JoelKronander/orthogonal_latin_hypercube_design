@@ -5,8 +5,8 @@
 #
 # Needs Lean 4.36.0 on the PATH.  With elan installed, the file lean-toolchain selects it.
 #
-#   ./build.sh          everything except the 256-run design (about 45 minutes on one core)
-#   ./build.sh all      everything; the 336 files of r256/ add about two hours
+#   ./build.sh          everything except the 256-run design (about 30 minutes on one core)
+#   ./build.sh all      everything; the 336 files of r256/ add about an hour and a half
 #   ./build.sh clean    removes the compiled files
 #
 # One file at a time on purpose: some files need up to 3.6 GB of memory.

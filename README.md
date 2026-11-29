@@ -21,8 +21,8 @@ which one exists.
 
 ```sh
 python3 designs/check_designs.py      # every design file, exact integers, about a second
-cd lean && ./build.sh                 # the Lean files except the 256-run design, about 45 minutes
-cd lean && ./build.sh all             # everything; the 256-run design adds about two hours
+cd lean && ./build.sh                 # the Lean files except the 256-run design, about 30 minutes
+cd lean && ./build.sh all             # everything; the 256-run design adds about an hour and a half
 cd lean/mathlib && ./run.sh           # the files that use Mathlib (downloads Mathlib, about 6 GB)
 cd lean/mathlib && ./run_256.sh       # the distances of the 256-run design; after the two lines above
 ```

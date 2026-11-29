@@ -9,8 +9,8 @@ and that every two different columns have inner product 0.
 ## Building
 
 ```sh
-./build.sh          # everything except r256/, about 45 minutes on one core
-./build.sh all      # also the 256-run design: 336 files, about two more hours
+./build.sh          # everything except r256/, about 30 minutes on one core
+./build.sh all      # also the 256-run design: 336 files, about an hour and a half more
 ./build.sh clean
 ```
 
@@ -97,15 +97,16 @@ section has the record of those builds, with the lake build against the official
   Lean 4.36.0 from a copy of this folder, and `Check_main`, `Check_40`, `Check_growth` and `Check_dist`
   were run: `lean_output/` has their output. With Lean 4.36.0 some theorems that the kernel evaluates
   print the three standard axioms where Lean 4.24.0 printed none; no theorem prints anything else.
-* `r256/` with Lean 4.36.0: in progress when this was written. `R256_d.lean`, `R256_groups.lean` and
-  16 of the 333 part files had compiled; the other files were last compiled with Lean 4.24.0.
-  `./build.sh all` compiles all of them. `lean_output/Check_256.txt` is still the output of Lean 4.24.0.
-* `mathlib/`: `OLH_maximin.lean`, `OLH_primitive.lean`, the five files of `mathlib/MathlibExt/` and the seven
-  files behind Theorem 2 and Corollary 2 were compiled with plain `lean` 4.36.0 against Mathlib v4.36.0
-  (commit fc4f59e577fe) built from source on the same machine, and `Check_theorem2.lean` was run:
-  `mathlib/Check_theorem2.txt` has its output, 34 theorems, each with the three standard axioms.
-  `OLH_dirichlet.lean` and `OLH_dist256.lean` have not been compiled with Lean 4.36.0 yet: the first needs
-  more of Mathlib than was built, the second needs the compiled files of `r256/`.
+* `r256/`: all 336 files were compiled with Lean 4.36.0 on 29 November, and `Check_256` was run; its
+  output is the same as with Lean 4.24.0. Two or three files were compiled at the same time here, so the
+  times of `build.sh` were not measured in one run.
+* `mathlib/`: `OLH_dirichlet.lean`, `OLH_primitive.lean`, `OLH_maximin.lean`, `OLH_dist256.lean`, the five
+  files of `mathlib/MathlibExt/` and the seven files behind Theorem 2 and Corollary 2 were compiled with
+  plain `lean` 4.36.0 against Mathlib v4.36.0 (commit fc4f59e577fe) built from source on the same machine
+  (3,829 modules), and `Check_theorem2.lean` was run: `mathlib/Check_theorem2.txt` has its output,
+  34 theorems, each with the three standard axioms. `mathlib/build_output.txt` has what the other four
+  files printed.
 * Not done with Lean 4.36.0: the lake build of `mathlib/run.sh` against the official Mathlib cache. The
   machine that compiled the files cannot reach the Mathlib cache server, so Mathlib was built from source
-  there and lake was not used; `mathlib/lakefile.toml` is untested in this version.
+  there and lake was not used. lake 4.36.0 reads `mathlib/lakefile.toml` and finds the modules of
+  `MathlibExt/` as targets; a full `lake build` has not been run.
