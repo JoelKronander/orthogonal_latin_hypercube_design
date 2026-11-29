@@ -12,10 +12,14 @@
 #   OLH_lemma3.lean       Lemma 3 as a general theorem (no congruence obstruction)
 #   OLH_lemma1_array.lean,  Lemma 1 as a general theorem (from q runs to q^d runs, q a prime power),
 #   OLH_lemma1.lean       with the finite fields of Mathlib
+#   OLH_tournament.lean,  Theorem 7: the lift from m to 4m runs (../OLH_h4.lean) applied to the blocks of a
+#   OLH_paley.lean,       doubly regular tournament, the Paley tournaments and the arrays of Lemma 2 over a
+#   OLH_rate.lean         finite field, and the rate 1296 k^3 from a hypothesis that states the Hadamard
+#                         matrices of order 4 * 9^j
 # and then prints the statements and axioms of these theorems to Check_theorem2.txt,
-# Check_circulant.txt and Check_lemmas.txt.  run_examples.sh then checks that the designs of the paper are designs of
+# Check_circulant.txt, Check_lemmas.txt and Check_rate.txt.  run_examples.sh then checks that the designs of the paper are designs of
 # Propositions 2 and 5.
-# The seventeen core-only files they import are copied here from the parent folder first.
+# The nineteen core-only files they import are copied here from the parent folder first.
 # OLH_dist256.lean (the distances of the 256-run design) needs the files of ../r256: see run_256.sh.
 #
 # Downloads: the Lean toolchain manager elan (if missing), Lean 4.36.0, Mathlib and its prebuilt cache
@@ -24,7 +28,7 @@
 set -e
 cd "$(dirname "$0")"
 for m in OLH OLH_nine OLH_sixteen OLH_upper OLH_many OLH_product OLH_stack OLH_oa OLH_cube OLH_growth \
-         RuleSum RuleWeights RuleLatin RuleMain RulePrim OLH_dist OLH_groups; do
+         RuleSum RuleWeights RuleLatin RuleMain RulePrim OLH_dist OLH_groups OLH_dprod OLH_h4; do
   cp "../$m.lean" .
 done
 if ! command -v lake >/dev/null 2>&1 && [ ! -x "$HOME/.elan/bin/lake" ]; then
@@ -37,6 +41,7 @@ lake build 2>&1 | tee build.log
 lake env lean Check_theorem2.lean > Check_theorem2.txt
 lake env lean Check_circulant.lean > Check_circulant.txt
 lake env lean Check_lemmas.lean > Check_lemmas.txt
+lake env lean Check_rate.lean > Check_rate.txt
 echo "--- the lines that matter ---"
 grep -n "growth_odd_unconditional\|primData_exists\|rule_all\|maximin_bound\|two_distances_olh\|error" build.log || true
 echo "--- Theorem 2 and Corollary 2: git diff Check_theorem2.txt shows whether your build prints what ours printed ---"

@@ -25,6 +25,8 @@ OLH_alias40b.lean
 OLH_product.lean
 OLH_oa.lean
 OLH_cube.lean
+OLH_dprod.lean
+OLH_h4.lean
 OLH_dist.lean
 OLH_dist40.lean
 OLH_groups.lean

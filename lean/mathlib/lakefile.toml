@@ -12,8 +12,9 @@ name = "MathlibExt"
 
 [[lean_lib]]
 name = "OLHMathlib"
-roots = ["OLH", "OLH_nine", "OLH_sixteen", "OLH_upper", "OLH_many", "OLH_product", "OLH_stack", "OLH_oa", "OLH_cube", "OLH_growth", "RuleSum", "RuleWeights", "RuleLatin", "RuleMain", "RulePrim", "OLH_dist", "OLH_groups",
+roots = ["OLH", "OLH_nine", "OLH_sixteen", "OLH_upper", "OLH_many", "OLH_product", "OLH_stack", "OLH_oa", "OLH_cube", "OLH_growth", "RuleSum", "RuleWeights", "RuleLatin", "RuleMain", "RulePrim", "OLH_dist", "OLH_groups", "OLH_dprod", "OLH_h4",
          "OLH_dirichlet", "OLH_primitive", "OLH_maximin",
          "OLH_symbol", "OLH_witt", "OLH_hasse_main", "OLH_hilbert", "OLH_theorem2", "OLH_corollary2",
          "OLH_corollary1", "OLH_circulant", "OLH_circulant4", "OLH_lemma3",
-         "OLH_lemma1_array", "OLH_lemma1"]
+         "OLH_lemma1_array", "OLH_lemma1",
+         "OLH_tournament", "OLH_paley", "OLH_rate"]
