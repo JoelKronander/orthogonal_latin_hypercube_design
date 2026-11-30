@@ -1,0 +1,21 @@
+name = "olh_mathlib"
+defaultTargets = ["OLHMathlib"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# Five files of the ATLAS project (Meta), unchanged: the p-adic Hilbert symbol.  See MathlibExt/README.md.
+[[lean_lib]]
+name = "MathlibExt"
+
+[[lean_lib]]
+name = "OLHMathlib"
+roots = ["OLH", "OLH_nine", "OLH_sixteen", "OLH_upper", "OLH_many", "OLH_product", "OLH_stack", "OLH_oa", "OLH_cube", "OLH_growth", "RuleSum", "RuleWeights", "RuleLatin", "RuleMain", "RulePrim", "RulePlus", "OLH_dist", "OLH_groups", "OLH_dprod", "OLH_h4", "OLH_law", "FourSq", "OLH_law_cases", "Border",
+         "OLH_dirichlet", "OLH_primitive", "OLH_maximin",
+         "OLH_symbol", "OLH_witt", "OLH_hasse_main", "OLH_hilbert", "OLH_theorem2", "OLH_corollary2",
+         "OLH_corollary1", "OLH_circulant", "OLH_circulant4", "OLH_lemma3",
+         "OLH_lemma1_array", "OLH_lemma1",
+         "OLH_tournament", "OLH_paley", "OLH_signs", "OLH_rate", "OLH_corollary4", "OLH_maximin_converse", "OLH_rule_distance",
+         "OLH_two_squares", "OLH_small", "OLH_pow2", "OLH_pow2_distance", "OLH_couple"]

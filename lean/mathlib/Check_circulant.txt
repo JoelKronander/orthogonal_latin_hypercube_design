@@ -1,0 +1,50 @@
+tcb : ℕ → ℕ → (ℕ → ℤ) → (ℕ → ℤ) → (ℕ → ℤ) → (ℕ → ℤ) → List (List ℤ)
+prop2 : ∀ (q f : ℕ) (a b V W : ℕ → ℤ),
+  (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map V (List.range f)).Perm
+      (levels (q + q + f)) →
+    (List.map a (List.range q) ++ List.map b (List.range q) ++ List.map W (List.range f)).Perm (levels (q + q + f)) →
+      (∀ (s : ℕ), 1 ≤ s → s ≤ q / 2 → pcc q a a s + pcc q b b s = -(List.map (fun r => V r * V r) (List.range f)).sum) →
+        (List.map (fun r => V r * W r) (List.range f)).sum = 0 → IsOLH (q + q + f) (q + q) (tcb q f a b V W)
+'OLHCirc.prop2' depends on axioms: [propext, Classical.choice, Quot.sound]
+gs : ℕ → ℕ → ℕ → (ℕ → ℤ) → (ℕ → ℤ) → (ℕ → ℤ) → (ℕ → ℤ) → (ℕ → ℤ) → (ℕ → ℤ) → (ℕ → ℤ) → (ℕ → ℤ) → List (List ℤ)
+prop5 : ∀ (q f z : ℕ) (a b c d k0 k1 k2 k3 : ℕ → ℤ) (rho : ℤ),
+  (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map (fun t => -c t) (List.range q) ++
+              List.map (fun t => -d t) (List.range q) ++
+            List.map k0 (List.range f) ++
+          List.map (fun x => 0) (List.range z)).Perm
+      (levels (q + q + q + q + f + z)) →
+    (List.map a (List.range q) ++ List.map b (List.range q) ++ List.map c (List.range q) ++
+                List.map (fun t => -d t) (List.range q) ++
+              List.map k1 (List.range f) ++
+            List.map (fun x => 0) (List.range z)).Perm
+        (levels (q + q + q + q + f + z)) →
+      (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map c (List.range q) ++
+                  List.map d (List.range q) ++
+                List.map k2 (List.range f) ++
+              List.map (fun x => 0) (List.range z)).Perm
+          (levels (q + q + q + q + f + z)) →
+        (List.map a (List.range q) ++ List.map b (List.range q) ++ List.map (fun t => -c t) (List.range q) ++
+                    List.map d (List.range q) ++
+                  List.map k3 (List.range f) ++
+                List.map (fun x => 0) (List.range z)).Perm
+            (levels (q + q + q + q + f + z)) →
+          (List.map (fun r => k0 r * k1 r) (List.range f)).sum = 0 →
+            (List.map (fun r => k0 r * k2 r) (List.range f)).sum = 0 →
+              (List.map (fun r => k0 r * k3 r) (List.range f)).sum = 0 →
+                (List.map (fun r => k1 r * k2 r) (List.range f)).sum = 0 →
+                  (List.map (fun r => k1 r * k3 r) (List.range f)).sum = 0 →
+                    (List.map (fun r => k2 r * k3 r) (List.range f)).sum = 0 →
+                      (List.map (fun r => k0 r * k0 r) (List.range f)).sum = rho →
+                        (List.map (fun r => k1 r * k1 r) (List.range f)).sum = rho →
+                          (List.map (fun r => k2 r * k2 r) (List.range f)).sum = rho →
+                            (List.map (fun r => k3 r * k3 r) (List.range f)).sum = rho →
+                              (∀ (s : ℕ),
+                                  1 ≤ s → s ≤ q / 2 → pcc q a a s + pcc q b b s + pcc q c c s + pcc q d d s = -rho) →
+                                IsOLH (q + q + q + q + f + z) (q + q + q + q) (gs q f z a b c d k0 k1 k2 k3)
+'OLHCirc.prop5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLHCirc.sum_rr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLHCirc.sum_ss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLHCirc.sum_rs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLHCirc.sum_sr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLHCirc.conv_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLHCirc.pac_symm' depends on axioms: [propext, Classical.choice, Quot.sound]

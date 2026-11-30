@@ -1,0 +1,4 @@
+OLH.kstar_11_bounds : (∃ D, OLH.IsOLH 11 8 D) ∧ ∀ (k : ℕ) (D : List (List ℤ)), OLH.IsOLH 11 k D → k ≤ 9
+'OLH.kstar_11_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.kstar_12_bounds : (∃ D, OLH.IsOLH 12 8 D) ∧ ∀ (k : ℕ) (D : List (List ℤ)), OLH.IsOLH 12 k D → k ≤ 9
+'OLH.kstar_12_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
