@@ -25,6 +25,8 @@ import Rule65536
 import RulePrim
 import RulePlus
 import RulePlusSmall
+import Doubling
+import DoublingRule
 /-!
 Everything except the designs with 40 and 256 runs, the 16-run design of Theorem 4 and the growth theorems.
 For every theorem: its statement and the axioms it depends on.
@@ -390,6 +392,18 @@ Expected axioms: `propext`, `Classical.choice`, `Quot.sound` and no others.
 #print axioms OLH.rule_adj
 #check @OLH.rule_plus
 #print axioms OLH.rule_plus
+#check @OLH.adjF_step
+#print axioms OLH.adjF_step
+#check @OLH.doubling
+#print axioms OLH.doubling
+#check @OLH.half_columns_doubling
+#print axioms OLH.half_columns_doubling
+#check @OLH.adjF_of_adj
+#print axioms OLH.adjF_of_adj
+#check @OLH.rule_adj_prim
+#print axioms OLH.rule_adj_prim
+#check @OLH.rule_doubling
+#print axioms OLH.rule_doubling
 #check @OLH.half_columns
 #print axioms OLH.half_columns
 #check @OLH.exists_olh_rule_32_28

@@ -404,6 +404,23 @@ OLH.rule_adj : ∀ (h d Q : Nat),
 OLH.rule_plus : ∀ (k t : Nat),
   1 ≤ k → ∀ (D : OLH.PrimData k), ∃ rows, OLH.IsOLH (2 ^ (2 ^ k + t)) (2 ^ (2 ^ k + t) - 2 ^ (t + 1)) rows
 'OLH.rule_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.adjF_step : ∀ (n : Nat) (P D : List OLH.SCol),
+  OLH.AdjF n P D → OLH.AdjF (n + n) (OLH.dstep (↑n) n P D) (OLH.dstep (-↑n) n D P)
+'OLH.adjF_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.doubling : ∀ (n K t : Nat) (P D : List OLH.SCol),
+  OLH.AdjF n P D → P.length = K → D.length = K → ∃ rows, OLH.IsOLH (2 ^ t * n) (2 ^ t * K) rows
+'OLH.doubling' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.half_columns_doubling : ∀ (t : Nat), ∃ rows, OLH.IsOLH (2 ^ t * 2) (2 ^ t) rows
+'OLH.half_columns_doubling' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.adjF_of_adj : ∀ (m : Nat) (P D : List OLH.MCol),
+  OLH.Adj m P D → OLH.AdjF (2 ^ m) (List.map (OLH.toF m) P) (List.map (OLH.toF m) D)
+'OLH.adjF_of_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.rule_adj_prim : ∀ (k : Nat),
+  1 ≤ k → ∀ (D : OLH.PrimData k), ∃ P Dd, OLH.Adj (2 ^ k) P Dd ∧ P.length = 2 ^ 2 ^ k - 2 ∧ Dd.length = 2 ^ 2 ^ k - 2
+'OLH.rule_adj_prim' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.rule_doubling : ∀ (k t : Nat),
+  1 ≤ k → ∀ (D : OLH.PrimData k), ∃ rows, OLH.IsOLH (2 ^ (2 ^ k + t)) (2 ^ (2 ^ k + t) - 2 ^ (t + 1)) rows
+'OLH.rule_doubling' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.half_columns : ∀ (t : Nat), ∃ rows, OLH.IsOLH (2 ^ (1 + t)) (2 ^ t) rows
 'OLH.half_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.exists_olh_rule_32_28 : ∃ rows, OLH.IsOLH 32 28 rows

@@ -222,6 +222,8 @@ RuleWeights.lean
 RuleLatin.lean
 RuleMain.lean
 RulePlus.lean
+Doubling.lean
+DoublingRule.lean
 RuleRegister.lean
 Rule16.lean
 Rule256.lean
