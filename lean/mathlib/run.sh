@@ -27,6 +27,8 @@
 #                         2^m - 2 columns exactly when m is a power of 2
 #   OLH_pow2_distance.lean  every design of the rule with doubling steps (Theorem 3 (b)) attains the
 #                         distance bound: 2^(t+1) classes of runs, two distances
+#   OLH_couple.lean       the coupling of Lin, Mukerjee and Tang: an orthogonal array with s^2 rows and an orthogonal
+#                         Latin hypercube with s runs and p columns give s^2 runs and 2pf columns
 # and then prints the statements and axioms of these theorems to Check_theorem2.txt,
 # Check_circulant.txt, Check_lemmas.txt, Check_rate.txt, Check_distance.txt, Check_two_squares.txt, Check_small.txt, Check_pow2.txt and Check_pow2_distance.txt.  run_examples.sh then checks that the designs of the paper are designs of
 # Propositions 2 and 5.

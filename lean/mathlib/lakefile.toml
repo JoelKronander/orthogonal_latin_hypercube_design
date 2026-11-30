@@ -18,4 +18,4 @@ roots = ["OLH", "OLH_nine", "OLH_sixteen", "OLH_upper", "OLH_many", "OLH_product
          "OLH_corollary1", "OLH_circulant", "OLH_circulant4", "OLH_lemma3",
          "OLH_lemma1_array", "OLH_lemma1",
          "OLH_tournament", "OLH_paley", "OLH_signs", "OLH_rate", "OLH_corollary4", "OLH_maximin_converse", "OLH_rule_distance",
-         "OLH_two_squares", "OLH_small", "OLH_pow2", "OLH_pow2_distance"]
+         "OLH_two_squares", "OLH_small", "OLH_pow2", "OLH_pow2_distance", "OLH_couple"]

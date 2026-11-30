@@ -1,0 +1,21 @@
+@couple_isOLH : ∀ {s k p : ℕ} {B : ℕ → ℕ → ℕ} {L : List (List ℤ)},
+  IsOA s k B →
+    IsOLH s p L → IsOLH (s * s) (p * (2 * (k / 2))) (mkRows (s * s) (p * (2 * (k / 2))) (cplEntry s (2 * (k / 2)) B L))
+'OLHCouple.couple_isOLH' depends on axioms: [propext, Classical.choice, Quot.sound]
+@exists_couple_primePow : ∀ {q p : ℕ},
+  IsPrimePow q → (∃ L, IsOLH q p L) → ∃ D, IsOLH (q * q) (p * (2 * ((q + 1) / 2))) D
+'OLHCouple.exists_couple_primePow' depends on axioms: [propext, Classical.choice, Quot.sound]
+exists_olh_121_96 : ∃ D, IsOLH 121 96 D
+'OLHCouple.exists_olh_121_96' depends on axioms: [propext, Classical.choice, Quot.sound]
+exists_olh_289_216 : ∃ D, IsOLH 289 216 D
+'OLHCouple.exists_olh_289_216' depends on axioms: [propext, Classical.choice, Quot.sound]
+exists_olh_361_280 : ∃ D, IsOLH 361 280 D
+'OLHCouple.exists_olh_361_280' depends on axioms: [propext, Classical.choice, Quot.sound]
+exists_olh_529_432 : ∃ D, IsOLH 529 432 D
+'OLHCouple.exists_olh_529_432' depends on axioms: [propext, Classical.choice, Quot.sound]
+exists_olh_625_468 : ∃ D, IsOLH 625 468 D
+'OLHCouple.exists_olh_625_468' depends on axioms: [propext, Classical.choice, Quot.sound]
+exists_olh_729_616 : ∃ D, IsOLH 729 616 D
+'OLHCouple.exists_olh_729_616' depends on axioms: [propext, Classical.choice, Quot.sound]
+exists_olh_841_780 : ∃ D, IsOLH 841 780 D
+'OLHCouple.exists_olh_841_780' depends on axioms: [propext, Classical.choice, Quot.sound]

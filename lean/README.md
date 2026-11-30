@@ -30,11 +30,11 @@ whether yours is the same. With elan installed, `lean-toolchain` selects the Lea
 `OLH_maximin_converse.lean` (the converse in Theorem 5, and Corollary 1), `OLH_rule_distance.lean` (the
 designs of Theorem 3 (a) attain the distance bound) and
 `OLH_two_squares.lean` (the statements that use the theorem on sums of two squares), `OLH_small.lean`
-(the bounds for 11 and 12 runs) and `OLH_pow2.lean` (Theorem 3 (b) and (c)) and `OLH_pow2_distance.lean` (the designs of Theorem 3 (b) attain the distance bound). It downloads Mathlib
+(the bounds for 11 and 12 runs) and `OLH_pow2.lean` (Theorem 3 (b) and (c)) and `OLH_pow2_distance.lean` (the designs of Theorem 3 (b) attain the distance bound), `OLH_couple.lean` and `OLH_couple_examples.lean` (the coupling for squares). It downloads Mathlib
 and its prebuilt cache, about 6 GB, and writes the statements and axioms to `mathlib/Check_theorem2.txt`,
 `mathlib/Check_circulant.txt`, `mathlib/Check_lemmas.txt`, `mathlib/Check_rate.txt`,
 `mathlib/Check_distance.txt`, `mathlib/Check_two_squares.txt`, `mathlib/Check_small.txt`, `mathlib/Check_pow2.txt` and `mathlib/Check_pow2_distance.txt`. `mathlib/run_examples.sh` then checks that the designs of the paper are
-designs of Propositions 1 and 2; it needs the compiled files of this folder and of `fc/` (`./build.sh`). `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
+designs of Propositions 1 and 2, compiles `OLH_couple_examples.lean` and writes `mathlib/Check_couple.txt`; it needs the compiled files of this folder and of `fc/` (`./build.sh`). `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
 compiled files of `r256/` (`./build.sh all`). `mathlib/build_output.txt` has what the other files printed
 when we compiled them.
 
@@ -68,6 +68,8 @@ when we compiled them.
 | The converse in Theorem 5, and Corollary 1: if no two runs are closer than 2kS/n, then "equal or at squared distance 2S" is an equivalence relation whose classes have n/(n − k) runs, and every column sums to zero on every class. For even n this needs 2(n − k) to divide n, so every design with 52 runs and 48 columns has two runs closer than the bound | `attains_converse`, `below_bound_of_parity`, `below_bound_sub_four`, `below_bound_52_48` | `mathlib/OLH_maximin_converse.lean` |
 | Every design of the rule of Theorem 3 (a) attains the distance bound. Every column is a sum of contrasts χ(ε, w) with w ≠ 0, so it sums to zero over the runs with first bit 0 and over the runs with first bit 1; by Theorem 5, two runs with the same first bit are at squared distance 2S and two runs with different first bits at 2S(n − 2)/n. For every k ≥ 2 such a design exists with n = 2^(2^k) | `rule_two_distances`, `rule_attains`, `rule_attained`, `rule_attains_all`, `design_two_distances` | `mathlib/OLH_rule_distance.lean` |
 | Every design of Theorem 3 (b) attains the distance bound. A step of `RulePlus.lean` puts one more bit in front of every functional, so after t steps every functional is `pre ++ w` with `pre` of length t + 1 and w ≠ 0; every column then sums to zero on each of the 2^(t+1) classes of runs with the same first t + 1 bits, and by Theorem 5 two runs of the same class are at squared distance 2S and two runs of different classes at 2kS/n. For every k ≥ 2 and t ≥ 0 | `sufSys_step`, `sufSys_iter`, `class_sum`, `design_class_distances`, `adj_two_distances`, `rule_plus_two_distances`, `pow_two_attains_all` | `mathlib/OLH_pow2_distance.lean` |
+| Squares: the coupling of Lin, Mukerjee and Tang (2009) with a general base design. `oa_isOLH` (Lemma 4) is the case of a single column. For a prime power q the array is `oaF` over the field with q elements | `couple_isOLH`, `exists_couple_primePow` | `mathlib/OLH_couple.lean` |
+| The coupling with the designs with 11, 17, 19, 23, 25, 27 and 29 runs as base | `exists_olh_121_96`, `exists_olh_289_216`, `exists_olh_361_280`, `exists_olh_529_432`, `exists_olh_625_468`, `exists_olh_729_616`, `exists_olh_841_780` | `mathlib/OLH_couple_examples.lean` |
 | Distances between the runs, run by run: 16, 28 and 40 runs with n − 2 columns; 32, 40, 56 and 64 runs with n − 4 columns (Section 4.4) | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, each with `_both` or `_min`, `_max` | `OLH_dist.lean`, `OLH_dist40.lean`, `dist/OLH_dist4.lean` (parts in `dist/`) |
 | Distances between the runs of the design with 256 runs, from Theorem 5 and its two classes of runs | `rule256_groups`, `dist_256_254`, `dist_256_254_both` | `r256/R256_groups.lean`, `mathlib/OLH_dist256.lean` |
 | Second-order correlations, 16, 28 and 40 runs (Section 4.1) | `alias_16_le`, `alias_16_ge`, `alias_28_le`, `alias_28_ge`, `alias_40_le`, `alias_40_ge` | `OLH_alias.lean`, `OLH_alias40b.lean` (parts in `OLH_alias40*.lean`) |
@@ -201,6 +203,9 @@ section has the record of those builds, with the lake build against the official
 * `mathlib/OLH_pow2_distance.lean` was compiled in the same way on 29 November, and `Check_pow2_distance.lean`
   was run: `mathlib/Check_pow2_distance.txt` has its output, 7 theorems, none with an axiom beyond the three
   standard ones.
+* `mathlib/OLH_couple.lean` and `mathlib/OLH_couple_examples.lean` were compiled in the same way on 29 November,
+  and `Check_couple.lean` was run: `mathlib/Check_couple.txt` has its output, 9 theorems, each with the three
+  standard axioms.
 * Not done with Lean 4.36.0: the lake build of `mathlib/run.sh` against the official Mathlib cache. The
   machine that compiled the files cannot reach the Mathlib cache server, so Mathlib was built from source
   there and lake was not used. lake 4.36.0 reads `mathlib/lakefile.toml` and finds the modules of

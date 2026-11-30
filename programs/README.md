@@ -57,6 +57,7 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | File | What it does |
 |---|---|
 | `products/gen_prod.py` | Builds and checks the eight product designs of Lemma 2 named in Appendix D. |
+| `growth/couple.py` | The coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base (`lean/mathlib/OLH_couple.lean`): builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them with exact integer arithmetic. `python3 couple.py 11 out.txt` writes one of them. |
 | `growth/cube_lemma_check.py` | Builds and checks the designs with q^d runs of the general cube lemma (no longer in the paper, see `removed_from_paper.md`) in eight cases, and the designs of Lemma 4 in three. |
 | `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix B and of Theorem 1 (b). |
 | `upper_bounds/butler_check.py` | The Latin hypercubes of Butler (2001) for prime n, in the form given by Wang, Xiao and Mandal (arXiv:2010.09154): for every prime from 7 to 61 their columns are correlated, with correlations up to 0.11 (Section 1.2). They are orthogonal for a trigonometric model, not in the sense of the paper. |

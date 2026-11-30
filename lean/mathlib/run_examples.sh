@@ -8,6 +8,9 @@
 # Run it after  ../build.sh  (the compiled design files of .. and ../fc) and after  ./run.sh  (Mathlib,
 # OLH_circulant.lean and OLH_circulant4.lean).  It uses plain `lean` with the search path of the lake
 # project, and writes what the files print to Check_examples.txt: 44 theorems with their axioms.
+# Then it compiles OLH_couple_examples.lean (the coupling of OLH_couple.lean with the designs with 11 to 29 runs
+# as base: 121 runs and 96 columns, ..., 841 runs and 780 columns) and writes the statements and axioms of
+# OLH_couple.lean and of these seven designs to Check_couple.txt.
 set -e
 cd "$(dirname "$0")"
 export PATH="$HOME/.elan/bin:$PATH"
@@ -16,3 +19,7 @@ for f in OLH_prop2_examples OLH_prop2_40 OLH_prop5_examples; do
   echo "== $f.lean"
   LEAN_PATH="$P:..:../fc" lean "$f.lean"
 done | tee Check_examples.txt
+echo "== OLH_couple_examples.lean"
+LEAN_PATH="$P:..:../fc" lean -o OLH_couple_examples.olean OLH_couple_examples.lean
+LEAN_PATH="$P:.:..:../fc" lean Check_couple.lean > Check_couple.txt
+cat Check_couple.txt
