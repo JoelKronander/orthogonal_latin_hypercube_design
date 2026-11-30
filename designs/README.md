@@ -13,6 +13,7 @@ n-run design are the odd or even integers −(n−1), −(n−3), …, n−1 (tw
 | `designs_fc.json` | The 29 designs from four circulant blocks with a border, 17 to 61 runs: sequences, border and full design | Section 4.1, Appendix A |
 | `olh16_14_rule.txt`, `olh256_254_rule.txt` | The designs of Theorem 3 for 16 and 256 runs (output of `programs/rule/rule.py`) | Section 4.2 |
 | `olh64_60_rule.txt` | 64 runs, 60 columns, from the complex variant of the rule (output of `programs/rule/cito.py 6`) | Section 4.2 |
+| `olh32_28_rule.txt`, `olh128_112_rule.txt`, `olh512_508_rule.txt` | 32 runs and 28 columns, 128 and 112, 512 and 508: the rule with one or three more factors (output of `programs/rule/rule_plus.py 2 1`, `2 3` and `3 1`) | not yet in the paper |
 | `all_designs.json` | Every design that the cyclic and the two-circulant searches kept, by "n,k"; input of `gen_many.py` and `gen_prod.py` | |
 
 `python3 check_designs.py` checks all of them with exact integer arithmetic: every column is a

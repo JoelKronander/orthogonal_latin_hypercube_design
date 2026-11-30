@@ -20,7 +20,7 @@ which one exists.
 ## How to check
 
 ```sh
-python3 designs/check_designs.py      # every design file, exact integers, about a second
+python3 designs/check_designs.py      # every design file, exact integers, a few seconds
 cd lean && ./build.sh                 # the Lean files except the 256-run design, about 30 minutes
 cd lean && ./build.sh all             # everything; the 256-run design adds about an hour and a half
 cd lean/mathlib && ./run.sh           # the files that use Mathlib (downloads Mathlib, about 6 GB)
@@ -60,6 +60,23 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | Theorem 5 and Corollary 1, the converse: a design attains the bound only if its runs split into n − k classes of equal size on which every column sums to zero; so no design with 52 runs and 48 columns attains it | `attains_converse`, `below_bound_of_parity`, `below_bound_52_48` | `lean/mathlib/OLH_maximin_converse.lean` |
 | Every design of the rule of Theorem 3 attains the bound: for every k ≥ 2 there is a design with n = 2^(2^k) runs and n − 2 columns whose runs are at squared distance 2S or 2S(n − 2)/n | `rule_attains_all`, `rule_two_distances` | `lean/mathlib/OLH_rule_distance.lean` |
 | Eight designs attain this bound | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, `dist_256_254` | `lean/OLH_dist.lean`, `lean/OLH_dist40.lean`, `lean/dist/OLH_dist4.lean`, `lean/mathlib/OLH_dist256.lean` |
+
+### Powers of two: more factors (29 November 2026, not yet in the paper)
+
+The rule of Theorem 3 gives n − 2 columns for n = 2^m runs when m is a power of 2. A step that adds one
+two-level factor and doubles the number of columns extends it to every m ≥ 4.
+
+| Statement | Lean theorem | File |
+|---|---|---|
+| For every k ≥ 2 and every t ≥ 0 there is an orthogonal Latin hypercube with n = 2^(2^k + t) runs and n − 2^(t+1) columns | `rule_plus_all` | `lean/mathlib/OLH_pow2.lean` (with `lean/RulePlus.lean`) |
+| The same from the field data `PrimData k`, in core Lean; 32 runs and 28 columns, 64 and 56, 128 and 112, 512 and 508, 1024 and 1016, 131072 and 131068 | `rule_plus`, `exists_olh_rule_32_28`, … | `lean/RulePlus.lean`, `lean/RulePlusSmall.lean` |
+| For every m ≥ 4 there is a design with n = 2^m runs and n − c columns with c² ≤ 2n | `pow_two_all` | `lean/mathlib/OLH_pow2.lean` |
+| 3(4^m − 1) is a sum of two squares exactly when m is a power of 2; so for m ≥ 2 a design with 2^m runs and 2^m − 2 columns exists exactly when m is a power of 2 | `pow_two_law`, `olh_pow_two_iff` | `lean/mathlib/OLH_pow2.lean` |
+| For n = 2^(2^k + 1), k ≥ 2 (32, 512, 131072, … runs): a design with n − 4 columns exists and none with n − 2, so k\*(n) is n − 4 or n − 3 | `pow_two_plus_one` | `lean/mathlib/OLH_pow2.lean` |
+| The same step applied to one factor: 2^(t+1) runs and 2^t columns, the number of columns of Sun, Liu and Lin (2009) | `half_columns` | `lean/RulePlus.lean` |
+
+`programs/rule/rule_plus.py` builds these designs definition by definition as the Lean file does, and
+`designs/olh32_28_rule.txt`, `olh128_112_rule.txt` and `olh512_508_rule.txt` are three of them.
 
 Not in Lean: the density statement in the remarks on Theorem 1 (Landau's theorem), the two remarks of
 Appendix C that use the Hasse–Minkowski theorem, and three computational remarks that no proof uses (the

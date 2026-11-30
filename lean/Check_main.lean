@@ -23,6 +23,8 @@ import Rule16
 import Rule256
 import Rule65536
 import RulePrim
+import RulePlus
+import RulePlusSmall
 /-!
 Everything except the designs with 40 and 256 runs, the 16-run design of Theorem 4 and the growth theorems.
 For every theorem: its statement and the axioms it depends on.
@@ -380,6 +382,28 @@ Expected axioms: `propext`, `Classical.choice`, `Quot.sound` and no others.
 #print axioms OLH.exists_olh_rule_65536
 #check @OLH.kstar_65536
 #print axioms OLH.kstar_65536
+#check @OLH.adj_step
+#print axioms OLH.adj_step
+#check @OLH.adj_plus
+#print axioms OLH.adj_plus
+#check @OLH.rule_adj
+#print axioms OLH.rule_adj
+#check @OLH.rule_plus
+#print axioms OLH.rule_plus
+#check @OLH.half_columns
+#print axioms OLH.half_columns
+#check @OLH.exists_olh_rule_32_28
+#print axioms OLH.exists_olh_rule_32_28
+#check @OLH.exists_olh_rule_64_56
+#print axioms OLH.exists_olh_rule_64_56
+#check @OLH.exists_olh_rule_128_112
+#print axioms OLH.exists_olh_rule_128_112
+#check @OLH.exists_olh_rule_512_508
+#print axioms OLH.exists_olh_rule_512_508
+#check @OLH.exists_olh_rule_1024_1016
+#print axioms OLH.exists_olh_rule_1024_1016
+#check @OLH.exists_olh_rule_131072
+#print axioms OLH.exists_olh_rule_131072
 #check @OLH.primData_of_field
 #print axioms OLH.primData_of_field
 #check @OLH.rule_of_field

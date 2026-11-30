@@ -367,6 +367,57 @@ OLH.exists_olh_rule_65536 : ∃ rows, OLH.IsOLH 65536 65534 rows
 'OLH.exists_olh_rule_65536' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.kstar_65536 : (∃ D, OLH.IsOLH 65536 65534 D) ∧ ¬∃ D, OLH.IsOLH 65536 65535 D
 'OLH.kstar_65536' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.adj_step : ∀ (m : Nat) (P D : List OLH.MCol),
+  OLH.Adj m P D → OLH.Adj (m + 1) (OLH.stepG (2 ^ m) P D) (OLH.stepG (-2 ^ m) D P)
+'OLH.adj_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.adj_plus : ∀ (m K t : Nat) (P D : List OLH.MCol),
+  OLH.Adj m P D → P.length = K → D.length = K → ∃ rows, OLH.IsOLH (2 ^ (m + t)) (2 ^ t * K) rows
+'OLH.adj_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.rule_adj : ∀ (h d Q : Nat),
+  1 ≤ h →
+    d + 1 = 2 * h →
+      ∀ (v : Nat → List Bool) (κ : Nat) (U : List Bool → List Bool),
+        (∀ (j : Nat), (v j).length = d) →
+          (∀ (j : Nat), j < d → v j = OLH.unitv d j) →
+            (∀ (a b : Nat), v a = v b ↔ a % Q = b % Q) →
+              (∀ (j : Nat), OLH.vxor (v (κ + 1 + j)) (v (κ + j)) = v (h + j)) →
+                (∀ (ξ : List Bool), ξ.length = d → (U ξ).length = d) →
+                  (∀ (ξ ξ' : List Bool), ξ.length = d → ξ'.length = d → U ξ = U ξ' → ξ = ξ') →
+                    (∀ (j : Nat) (ξ : List Bool), ξ.length = d → OLH.bdot (v (j + 1)) ξ = OLH.bdot (v j) (U ξ)) →
+                      ∀ (A B : List (Int × Nat)),
+                        A.length = h →
+                          B.length = h →
+                            (∀ (i : Nat), i < h → ∃ w, (w, i) ∈ A) →
+                              (∀ (e : Nat), e < h → ∃ w, (w, e) ∈ B) →
+                                (∀ (a : Int × Nat), a ∈ A → a.snd < h) →
+                                  (∀ (a : Int × Nat), a ∈ B → a.snd < h) →
+                                    (List.map Int.natAbs (List.map Prod.fst A ++ List.map Prod.fst B)).Perm
+                                        (OLH.pows (2 * h)) →
+                                      (∀ (j j' : Nat),
+                                          j < Q →
+                                            j' < Q →
+                                              j ≠ j' →
+                                                OLH.ipG (OLH.cong Q j j') A A + OLH.ipG (OLH.cong Q j j') B B = 0) →
+                                        OLH.Adj (2 * h) (OLH.ruleSys v h κ Q A B (h - 1) 0)
+                                          (OLH.ruleSys v h κ Q A (OLH.rv h B) 0 (h - 1))
+'OLH.rule_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.rule_plus : ∀ (k t : Nat),
+  1 ≤ k → ∀ (D : OLH.PrimData k), ∃ rows, OLH.IsOLH (2 ^ (2 ^ k + t)) (2 ^ (2 ^ k + t) - 2 ^ (t + 1)) rows
+'OLH.rule_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.half_columns : ∀ (t : Nat), ∃ rows, OLH.IsOLH (2 ^ (1 + t)) (2 ^ t) rows
+'OLH.half_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_rule_32_28 : ∃ rows, OLH.IsOLH 32 28 rows
+'OLH.exists_olh_rule_32_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_rule_64_56 : ∃ rows, OLH.IsOLH 64 56 rows
+'OLH.exists_olh_rule_64_56' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_rule_128_112 : ∃ rows, OLH.IsOLH 128 112 rows
+'OLH.exists_olh_rule_128_112' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_rule_512_508 : ∃ rows, OLH.IsOLH 512 508 rows
+'OLH.exists_olh_rule_512_508' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_rule_1024_1016 : ∃ rows, OLH.IsOLH 1024 1016 rows
+'OLH.exists_olh_rule_1024_1016' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.exists_olh_rule_131072 : ∃ rows, OLH.IsOLH 131072 131068 rows
+'OLH.exists_olh_rule_131072' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.primData_of_field : ∀ (k : Nat),
   1 ≤ k →
     ∀ (d Q : Nat),

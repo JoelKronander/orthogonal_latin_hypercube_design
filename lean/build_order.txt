@@ -221,11 +221,13 @@ RuleSum.lean
 RuleWeights.lean
 RuleLatin.lean
 RuleMain.lean
+RulePlus.lean
 RuleRegister.lean
 Rule16.lean
 Rule256.lean
 Rule65536_reg.lean
 Rule65536.lean
+RulePlusSmall.lean
 RulePrim.lean
 r16/R16_d.lean
 r16/R16_p0.lean

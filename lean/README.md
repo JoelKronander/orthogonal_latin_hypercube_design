@@ -29,11 +29,11 @@ whether yours is the same. With elan installed, `lean-toolchain` selects the Lea
 `OLH_signs.lean` and `OLH_rate.lean` (Theorem 4 (b) and (c)), `OLH_corollary4.lean` (Theorem 4 (a)),
 `OLH_maximin_converse.lean` (the converse in Theorem 5, and Corollary 1), `OLH_rule_distance.lean` (the
 designs of Theorem 3 attain the distance bound) and
-`OLH_two_squares.lean` (the statements that use the theorem on sums of two squares) and `OLH_small.lean`
-(the bounds for 11 and 12 runs). It downloads Mathlib
+`OLH_two_squares.lean` (the statements that use the theorem on sums of two squares), `OLH_small.lean`
+(the bounds for 11 and 12 runs) and `OLH_pow2.lean` (powers of two, not yet in the paper). It downloads Mathlib
 and its prebuilt cache, about 6 GB, and writes the statements and axioms to `mathlib/Check_theorem2.txt`,
 `mathlib/Check_circulant.txt`, `mathlib/Check_lemmas.txt`, `mathlib/Check_rate.txt`,
-`mathlib/Check_distance.txt`, `mathlib/Check_two_squares.txt` and `mathlib/Check_small.txt`. `mathlib/run_examples.sh` then checks that the designs of the paper are
+`mathlib/Check_distance.txt`, `mathlib/Check_two_squares.txt`, `mathlib/Check_small.txt` and `mathlib/Check_pow2.txt`. `mathlib/run_examples.sh` then checks that the designs of the paper are
 designs of Propositions 1 and 2; it needs the compiled files of this folder and of `fc/` (`./build.sh`). `mathlib/run_256.sh` then compiles `OLH_dist256.lean`, which also needs the
 compiled files of `r256/` (`./build.sh all`). `mathlib/build_output.txt` has what the other files printed
 when we compiled them.
@@ -76,6 +76,11 @@ when we compiled them.
 | Theorem 3 for every m, given the field data `PrimData k` | `ruleDesign_isOLH`, `rule_general` | `RuleMain.lean` (with `RuleSum.lean`, `RuleWeights.lean`, `RuleLatin.lean`) |
 | Theorem 3 for 16, 256 and 65536 runs from the general proof; k\*(65536) = 65534 | `exists_olh_rule_16`, `exists_olh_rule_256`, `exists_olh_rule_65536`, `kstar_65536` | `Rule16.lean`, `Rule256.lean`, `Rule65536.lean` (with `RuleRegister.lean`, `Rule65536_reg.lean`) |
 | Theorem 3 for every m = 2^k, k ≥ 2, with no hypothesis (finite fields from Mathlib) | `rule_all`, `kstar_rule_all` | `mathlib/OLH_primitive.lean` (with `RulePrim.lean`) |
+| Not yet in the paper: one more factor. Two systems of marked columns are adjoint when the coefficient of the mark of c′ in c equals the coefficient of the mark of c in c′; from an adjoint pair for m factors, `stepG` gives one for m + 1 factors with twice as many columns. The rule and the rule with the second weight sequence reversed are an adjoint pair | `adj_step`, `adj_plus`, `rule_adj` | `RulePlus.lean` |
+| Not yet in the paper: 2^(2^k + t) runs and 2^(2^k + t) − 2^(t+1) columns, for every k ≥ 1 and t, given the field data `PrimData k`; 2^(t+1) runs and 2^t columns from one factor | `rule_plus`, `half_columns` | `RulePlus.lean` |
+| Not yet in the paper: 32 runs and 28 columns, 64 and 56, 128 and 112, 512 and 508, 1024 and 1016, 131072 and 131068, from the registers of `Rule16.lean`, `Rule256.lean` and `Rule65536.lean` | `exists_olh_rule_32_28`, `exists_olh_rule_64_56`, `exists_olh_rule_128_112`, `exists_olh_rule_512_508`, `exists_olh_rule_1024_1016`, `exists_olh_rule_131072` | `RulePlusSmall.lean` |
+| Not yet in the paper: the same for every k ≥ 2 and t with no hypothesis; for every m ≥ 4 a design with 2^m runs and 2^m − c columns, c² ≤ 2 · 2^m | `rule_plus_all`, `pow_two_all` | `mathlib/OLH_pow2.lean` |
+| Not yet in the paper: 3(4^m − 1) is a sum of two squares exactly when m is a power of 2 (m ≥ 1); for m ≥ 2 a design with 2^m runs and 2^m − 2 columns exists exactly when m is a power of 2; for n = 2^(2^k + 1), k ≥ 2, a design with n − 4 columns exists and none with n − 2 | `pow_two_law`, `no_olh_pow_two`, `olh_pow_two_iff`, `pow_two_plus_one` | `mathlib/OLH_pow2.lean` |
 | Proposition 5 (product), for a given matrix of signs | `prod_isOLH` | `OLH_product.lean` |
 | Six products checked directly | `olh_48_18`, `olh_56_26`, `olh_72_18`, `olh_84_26`, `olh_140_26`, `olh_196_16` | `Prod48.lean` … `Prod196.lean` |
 | Theorem 2 (b) and the further designs from four circulant blocks (Appendix A) | `exists_olh_17_12` … `exists_olh_61_52`, `exists_olh_sub_four`, `exists_olh_sub_eight` | `OLH_fc.lean`, with one design per `fc/FC<n>*.lean` |
@@ -183,6 +188,10 @@ section has the record of those builds, with the lake build against the official
 * `mathlib/OLH_maximin_converse.lean` and `mathlib/OLH_rule_distance.lean` were compiled in the same way on
   29 November, and `Check_distance.lean` was run: `mathlib/Check_distance.txt` has its output, 9 theorems,
   each with the three standard axioms.
+* `RulePlus.lean` and `RulePlusSmall.lean` (core Lean) and `mathlib/OLH_pow2.lean` were compiled in the
+  same way on 29 November. `Check_main` was run again: its output is the output of before with the 22
+  lines of the eleven new theorems added. `Check_pow2.lean` was run: `mathlib/Check_pow2.txt` has its
+  output, 6 theorems, each with the three standard axioms.
 * Not done with Lean 4.36.0: the lake build of `mathlib/run.sh` against the official Mathlib cache. The
   machine that compiled the files cannot reach the Mathlib cache server, so Mathlib was built from source
   there and lake was not used. lake 4.36.0 reads `mathlib/lakefile.toml` and finds the modules of
