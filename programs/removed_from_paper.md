@@ -111,3 +111,31 @@ Corollary 2.
 | Table 1 (all run sizes up to 61) | Table 2, in Appendix A |
 | Table 2 (verification) | Table 3 |
 | – | Table 1, the short table of Section 1.1 |
+
+## Later on 29 November 2026: the doubling step, and what moved
+
+Section 4.2 now has the doubling step (Proposition 4) and Theorem 3 with the parts (a), (b) and (c).
+To keep the paper to the designs that carry a theorem, three things moved; nothing was unproved.
+
+* **Printed sequences.** Appendix A prints only the designs of Theorem 2 (16, 28, 29 and 40 runs from two
+  circulant blocks, 52 and 56 runs from four) and the design with 11 runs. The sequences and borders of
+  the other 8 + 25 designs from circulant blocks, as the paper printed them before, are in
+  `designs/sequences.txt`; the full designs are in `designs/designs_many.txt` and `designs/designs_fc.json`,
+  and their Lean theorems are unchanged (`lean/OLH_many.lean`, `lean/OLH_fc.lean`, `lean/OLH_fc2.lean`).
+* **Theorem 2 (b) for 32 and 40 runs.** The designs with n − 4 columns for 32 and 40 runs from four
+  circulant blocks (`exists_olh_32_28`, `exists_olh_40_36`) are no longer in the statement of Theorem 2.
+  For 32 runs, Theorem 3 (b) gives the same 28 columns by a rule; for 40 runs Theorem 2 (a) has 38.
+  Both designs are still named in Section 4.4, because they attain the distance bound (`dist_32_28`,
+  `dist_40_36`).
+* **The proof of Theorem 4** is in Appendix C, with its tools as Lemmas 1 to 4.
+
+| Before | Now |
+|---|---|
+| Proposition 4 (stacking) | Lemma 1 (Appendix C) |
+| Proposition 5 (product) | Lemma 2 (Appendix C) |
+| Lemma 1 (cubes of primes) | Lemma 3 (Appendix C) |
+| Lemma 2 (orthogonal arrays) | Lemma 4 (Appendix C) |
+| Proposition 6 (quadratic forms, Appendix C) | Proposition 5 (Appendix B) |
+| Appendix B (the design with 11 runs) | part of Appendix A |
+| Theorem 3 | Theorem 3 (a) |
+| – | Proposition 4 (doubling), Theorem 3 (b) and (c) |

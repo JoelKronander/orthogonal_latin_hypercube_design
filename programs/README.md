@@ -34,11 +34,12 @@ files in `../lean` and `../designs/check_designs.py` do that.
 
 | File | What it does |
 |---|---|
-| `rule.py` | The rule of Theorem 3. `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
+| `rule.py` | The rule of Theorem 3 (a). `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
 | `cyc.py` | The same rule in the cyclic form that the Lean proof uses. |
-| `rule_plus.py` | The rule with t more factors (not yet in the paper): n = 2^(2^k + t) runs and n − 2^(t+1) columns, built definition by definition as in `lean/RulePlus.lean`. `python3 rule_plus.py 2 1` builds and checks 32 runs and 28 columns, `2 3` 128 and 112, `3 1` 512 and 508, `3 2` 1024 and 1016; a third argument names a file for the design. |
+| `rule_plus.py` | Theorem 3 (b), with the doubling step in the form of contrasts (one more factor at each step): n = 2^(2^k + t) runs and n − 2^(t+1) columns, built definition by definition as in `lean/RulePlus.lean`. `python3 rule_plus.py 2 1` builds and checks 32 runs and 28 columns, `2 3` 128 and 112, `3 1` 512 and 508, `3 2` 1024 and 1016; a third argument names a file for the design. |
 | `cito.py` | The complex variant for other powers of two. `python3 cito.py 6 3000` finds the design with 64 runs and 60 columns. |
-| `doubling.py` | The doubling step as a statement about matrices (`lean/Doubling.lean`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs (`lean/DoublingRule.lean`). |
+| `doubling_rule.py` | The start of the doubling step in the notation of Section 4.2: builds X, Y, S and T as in the proof of Theorem 3 (b) for 16 and 256 runs, applies the steps (to 128 and to 512 runs) and checks the hypotheses of Proposition 4 at every step. |
+| `doubling.py` | Proposition 4, the doubling step as a statement about matrices (`lean/Doubling.lean`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs (`lean/DoublingRule.lean`). |
 | `pow2_variants.py` | Computations only, no proof and not in Lean: weighted complementary sequences in 4 × 4 and 8 × 8 arrangements, with shifts found at random. They give 60 columns for 64 runs and 120 for 128 runs, where the rule with more factors (`rule_plus.py`) gives 56 and 112; with the argument `big` also 4092 columns for 4096 runs, and the two conditions (no design is built) for 2^17 and 2^24 runs with n − 4 columns. |
 | `sanity256.py` | The checks of the 256-run design quoted in Section 4.2 (run `rule.py 8` first). |
 | `gen_rule_lean.py` | Writes the Lean files `R<n>*.lean` for a design. |
@@ -55,9 +56,9 @@ files in `../lean` and `../designs/check_designs.py` do that.
 
 | File | What it does |
 |---|---|
-| `products/gen_prod.py` | Builds and checks the eight product designs of Proposition 5 named in Appendix D. |
-| `growth/cube_lemma_check.py` | Builds and checks the designs with q^d runs of the general cube lemma (no longer in the paper, see `removed_from_paper.md`) in eight cases, and the designs of Lemma 2 in three. |
-| `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix C and of Theorem 1 (b). |
+| `products/gen_prod.py` | Builds and checks the eight product designs of Lemma 2 named in Appendix D. |
+| `growth/cube_lemma_check.py` | Builds and checks the designs with q^d runs of the general cube lemma (no longer in the paper, see `removed_from_paper.md`) in eight cases, and the designs of Lemma 4 in three. |
+| `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix B and of Theorem 1 (b). |
 | `upper_bounds/butler_check.py` | The Latin hypercubes of Butler (2001) for prime n, in the form given by Wang, Xiao and Mandal (arXiv:2010.09154): for every prime from 7 to 61 their columns are correlated, with correlations up to 0.11 (Section 1.2). They are orthogonal for a trigonometric model, not in the sense of the paper. |
 | `exhaustive/README.md` | The exhaustive searches for 11 and 12 runs (no design with 9 columns). They are outside the paper, which proves 8 ≤ k\* ≤ 9 for both run sizes. |
 | `exhaustive/exh.c` | The C program of these searches: exhaustive search over all columns orthogonal to a first column. |

@@ -38,18 +38,18 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 |---|---|---|
 | Theorem 1 (a): k\*(n) ≤ n − 2 when 4 divides n | `no_saturated_of_four_dvd` | `lean/OLH_upper.lean` |
 | Theorem 1 (a): n − 2 columns only if x² + y² = 3(n² − 1)z² has a solution | `two_squares_of_four_dvd` | `lean/OLH_law_cases.lean` |
-| Proposition 6 (Appendix C): the conditions from rational quadratic forms (Hilbert symbols, Hasse invariant) | `theorem2` | `lean/mathlib/OLH_theorem2.lean` |
+| Proposition 5 (Appendix B): the conditions from rational quadratic forms (Hilbert symbols, Hasse invariant) | `theorem2` | `lean/mathlib/OLH_theorem2.lean` |
 | Theorem 1 (b): n − 1 columns only for odd squares prime to 3; k\*(n) ≤ n − 3 for n ≡ 5 (mod 8) and n ≡ 19 (mod 24); k\*(n) ≤ n − 4 for n ≡ 7 (mod 8) and n ≡ 13, 17, 21 (mod 24) | `saturated_only_odd_square`, `no_olh_five_mod_eight`, `no_olh_nineteen`, `no_olh_seven_mod_eight`, `no_olh_plus` | `lean/mathlib/OLH_corollary2.lean` |
 | The upper bounds of Table 2 for the odd run sizes 5 to 61; k\*(5) = 2, k\*(7) = 3, k\*(29) = 26 | `table1_odd_bound`, `kstar_5`, `kstar_7`, `kstar_29` | `lean/mathlib/OLH_corollary2.lean` |
 | Theorem 2 (a): k\*(16) = 14, k\*(28) = 26 | `kstar_16`, `kstar_28` | `lean/OLH_many.lean` |
 | Theorem 2 (a): k\*(40) = 38 | `kstar_40` | `lean/OLH40.lean` |
 | k\*(256) = 254 | `kstar_256` | `lean/r256/R256.lean` |
 | k\*(65536) = 65534 | `kstar_65536` | `lean/Rule65536.lean` |
-| Theorem 3: k\*(n) = n − 2 for every n = 2^m with m ≥ 4 a power of 2 | `kstar_rule_all` | `lean/mathlib/OLH_primitive.lean` |
-| Theorem 2 (b): n − 4 columns for 32, 40, 52 and 56 runs | `exists_olh_32_28`, … | `lean/OLH_fc.lean` |
+| Theorem 3 (a): k\*(n) = n − 2 for every n = 2^m with m ≥ 4 a power of 2 | `kstar_rule_all` | `lean/mathlib/OLH_primitive.lean` |
+| Theorem 2 (b): n − 4 columns for 52 and 56 runs; the same construction gives n − 4 columns for 32 and 40 runs (`designs/designs_fc.json`) | `exists_olh_52_48`, `exists_olh_56_52`, `exists_olh_32_28`, `exists_olh_40_36` | `lean/OLH_fc.lean` |
 | Propositions 1 and 2: the constructions from two and from four circulant blocks, as general theorems; every design of the paper from these constructions is an instance | `prop2`, `prop5`, `m16_eq_tcb`, `fc32_eq_gs`, … | `lean/mathlib/OLH_circulant.lean`, `lean/mathlib/OLH_circulant4.lean`, `lean/mathlib/OLH_prop2_examples.lean`, `lean/mathlib/OLH_prop2_40.lean`, `lean/mathlib/OLH_prop5_examples.lean` |
-| Lemma 1: k\*(q³) ≥ ⌊q/3⌋ for every prime q | `exists_cube` | `lean/OLH_cube.lean` |
-| Lemma 2: an orthogonal array of strength two with s² rows gives an orthogonal Latin hypercube with s² runs | `oa_isOLH` | `lean/OLH_oa.lean` |
+| Lemma 3 (Appendix C): k\*(q³) ≥ ⌊q/3⌋ for every prime q | `exists_cube` | `lean/OLH_cube.lean` |
+| Lemma 4 (Appendix C): an orthogonal array of strength two with s² rows gives an orthogonal Latin hypercube with s² runs | `oa_isOLH` | `lean/OLH_oa.lean` |
 | Theorem 4 (b): k\*(4q²) ≥ q for every prime power q ≡ 3 (mod 4) with q ≥ 11, by a lift from m to 4m runs and the Paley tournament | `exists_olh_four_primePow`, `h4lift_isOLH`, `psi_sq`, `paley_isDRT` | `lean/mathlib/OLH_rate.lean`, `lean/OLH_h4.lean`, `lean/mathlib/OLH_tournament.lean`, `lean/mathlib/OLH_paley.lean` |
 | Theorem 4 (c): k orthogonal columns for every multiple of 4 from 1296k³ on, with no hypothesis; the columns of signs come from Paley and Sylvester matrices | `growth_four_rate`, `growth_four_cubic`, `exists_signs` | `lean/mathlib/OLH_rate.lean`, `lean/mathlib/OLH_signs.lean` |
 | Theorem 4 (a): k orthogonal columns for every large n that is not 2 modulo 4 | `growth_all_unconditional` | `lean/mathlib/OLH_corollary4.lean` |
@@ -58,36 +58,41 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | Theorem 4 (a) for odd n: k orthogonal columns for every large odd n | `growth_odd_unconditional` | `lean/mathlib/OLH_dirichlet.lean` |
 | Theorem 5: two runs are at squared distance at most 2kS/n | `maximin_bound`, `two_distances_olh` | `lean/mathlib/OLH_maximin.lean` |
 | Theorem 5 and Corollary 1, the converse: a design attains the bound only if its runs split into n − k classes of equal size on which every column sums to zero; so no design with 52 runs and 48 columns attains it | `attains_converse`, `below_bound_of_parity`, `below_bound_52_48` | `lean/mathlib/OLH_maximin_converse.lean` |
-| Every design of the rule of Theorem 3 attains the bound: for every k ≥ 2 there is a design with n = 2^(2^k) runs and n − 2 columns whose runs are at squared distance 2S or 2S(n − 2)/n | `rule_attains_all`, `rule_two_distances` | `lean/mathlib/OLH_rule_distance.lean` |
+| Every design of the rule of Theorem 3 (a) attains the bound: for every k ≥ 2 there is a design with n = 2^(2^k) runs and n − 2 columns whose runs are at squared distance 2S or 2S(n − 2)/n | `rule_attains_all`, `rule_two_distances` | `lean/mathlib/OLH_rule_distance.lean` |
 | Eight designs attain this bound | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, `dist_256_254` | `lean/OLH_dist.lean`, `lean/OLH_dist40.lean`, `lean/dist/OLH_dist4.lean`, `lean/mathlib/OLH_dist256.lean` |
 
-### Powers of two: more factors (29 November 2026, not yet in the paper)
+### Powers of two: the doubling step (Proposition 4, Theorem 3 (b) and (c))
 
-The rule of Theorem 3 gives n − 2 columns for n = 2^m runs when m is a power of 2. A step that adds one
-two-level factor and doubles the number of columns extends it to every m ≥ 4.
+The rule of Theorem 3 (a) gives n − 2 columns for n = 2^m runs when m is a power of 2. The doubling step
+of Proposition 4, which doubles the numbers of runs and of columns, extends it to every m ≥ 4.
 
 | Statement | Lean theorem | File |
 |---|---|---|
-| For every k ≥ 2 and every t ≥ 0 there is an orthogonal Latin hypercube with n = 2^(2^k + t) runs and n − 2^(t+1) columns | `rule_plus_all` | `lean/mathlib/OLH_pow2.lean` (with `lean/RulePlus.lean`) |
-| The same from the field data `PrimData k`, in core Lean; 32 runs and 28 columns, 64 and 56, 128 and 112, 512 and 508, 1024 and 1016, 131072 and 131068 | `rule_plus`, `exists_olh_rule_32_28`, … | `lean/RulePlus.lean`, `lean/RulePlusSmall.lean` |
-| For every m ≥ 4 there is a design with n = 2^m runs and n − c columns with c² ≤ 2n | `pow_two_all` | `lean/mathlib/OLH_pow2.lean` |
-| 3(4^m − 1) is a sum of two squares exactly when m is a power of 2; so for m ≥ 2 a design with 2^m runs and 2^m − 2 columns exists exactly when m is a power of 2 | `pow_two_law`, `olh_pow_two_iff` | `lean/mathlib/OLH_pow2.lean` |
-| For n = 2^(2^k + 1), k ≥ 2 (32, 512, 131072, … runs): a design with n − 4 columns exists and none with n − 2, so k\*(n) is n − 4 or n − 3 | `pow_two_plus_one` | `lean/mathlib/OLH_pow2.lean` |
-| The same step applied to one factor: 2^(t+1) runs and 2^t columns, the number of columns of Sun, Liu and Lin (2009) | `half_columns` | `lean/RulePlus.lean` |
+| Proposition 4: if X, Y are orthogonal Latin hypercubes with n runs and S, T sign matrices with orthogonal columns such that S splits X, T splits Y and XᵀT = SᵀY, then (X + nS, Y − nT; X − nS, −Y − nT) is an orthogonal Latin hypercube with 2n runs, and the hypotheses hold again; from two runs this gives 2^(t+1) runs and 2^t columns | `adjF_step`, `doubling`, `half_columns_doubling` | `lean/Doubling.lean` |
+| Theorem 3 (b): for every k ≥ 2 and every t ≥ 0 there is an orthogonal Latin hypercube with n = 2^(2^k + t) runs and n − 2^(t+1) columns | `rule_plus_all` | `lean/mathlib/OLH_pow2.lean` (with `lean/RulePlus.lean`) |
+| The rule satisfies the hypotheses of Proposition 4; Theorem 3 (b) through Proposition 4, from the field data `PrimData k` | `adjF_of_adj`, `rule_adj_prim`, `rule_doubling` | `lean/DoublingRule.lean` |
+| Theorem 3 (b) with the doubling step in the form of contrasts, from the field data `PrimData k`, in core Lean; 32 runs and 28 columns, 64 and 56, 128 and 112, 512 and 508, 1024 and 1016, 131072 and 131068 | `rule_plus`, `exists_olh_rule_32_28`, … | `lean/RulePlus.lean`, `lean/RulePlusSmall.lean` |
+| Theorem 3 (b), last statement: for every m ≥ 4 there is a design with n = 2^m runs and n − c columns with c² ≤ 2n | `pow_two_all` | `lean/mathlib/OLH_pow2.lean` |
+| Theorem 3 (c): 3(4^m − 1) is a sum of two squares exactly when m is a power of 2; so for m ≥ 2 a design with 2^m runs and 2^m − 2 columns exists exactly when m is a power of 2 | `pow_two_law`, `olh_pow_two_iff` | `lean/mathlib/OLH_pow2.lean` |
+| Theorem 3 (c): for n = 2^(2^k + 1), k ≥ 2 (32, 512, 131072, … runs): a design with n − 4 columns exists and none with n − 2, so k\*(n) is n − 4 or n − 3 | `pow_two_plus_one` | `lean/mathlib/OLH_pow2.lean` |
+| The step in the form of contrasts applied to one factor: 2^(t+1) runs and 2^t columns, the number of columns of Sun, Liu and Lin (2009) | `half_columns` | `lean/RulePlus.lean` |
 
-`programs/rule/rule_plus.py` builds these designs definition by definition as the Lean file does, and
+`programs/rule/rule_plus.py` builds these designs definition by definition as `lean/RulePlus.lean` does, and
 `designs/olh32_28_rule.txt`, `olh128_112_rule.txt` and `olh512_508_rule.txt` are three of them.
+`programs/rule/doubling_rule.py` builds the matrices X, Y, S and T of the proof of Theorem 3 (b) in the
+notation of the paper and checks the hypotheses of Proposition 4 at every step, from 16 and from 256 runs.
 
 Not in Lean: the density statement in the remarks on Theorem 1 (Landau's theorem), the two remarks of
-Appendix C that use the Hasse–Minkowski theorem, and three computational remarks that no proof uses (the
+Appendix B that use the Hasse–Minkowski theorem, and three computational remarks that no proof uses (the
 search over borders of six rows, the projections and second-order correlations of the design with 256
-runs, and the numerical check of Appendix C). The full list is in `lean/README.md`.
+runs, and the numerical check of Appendix B). The full list is in `lean/README.md`.
 
-The numbers are those of the paper as of 29 November 2026 (five theorems). Comments and file names in
+The numbers are those of the paper as of 29 November 2026 (five theorems, five propositions, and four
+lemmas in Appendix C). Comments and file names in
 `lean/` still carry the numbers of earlier drafts; `lean/README.md` has the map from the old numbers to
 the new ones, and `programs/removed_from_paper.md` has the text that was cut from the paper, with the
 Lean theorems that still prove it. The exhaustive searches for 11 and 12
 runs are computations outside the paper (`programs/exhaustive/README.md`).
 
-The p-adic Hilbert symbol behind Proposition 6 and Theorem 1 (b) comes from five files of the ATLAS project of Meta
+The p-adic Hilbert symbol behind Proposition 5 and Theorem 1 (b) comes from five files of the ATLAS project of Meta
 (`lean/mathlib/MathlibExt/`, Apache 2.0, see the README and LICENSE there).

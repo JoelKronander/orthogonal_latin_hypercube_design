@@ -20,15 +20,16 @@ def step(X, Y, S, T):
     n = X.shape[0]
     return (np.block([[X + n * S, Y - n * T], [X - n * S, -Y - n * T]]), np.block([[Y - n * T, X + n * S], [Y + n * T, -X + n * S]]),
             np.block([[S, T], [S, -T]]), np.block([[T, S], [T, -S]]))
-print('start with 2 runs, 1 column')
-Q = tuple(np.array([[1], [-1]]) for _ in range(4))
-for _ in range(6):
-    print('  ', Q[0].shape, hyp(*Q)); Q = step(*Q)
-for k in (2, 3):
-    m, P, D = rp.pair(k)
-    X = rp.design(m, P); Y = rp.design(m, D)
-    S = rp.design(m, [([(1, r)], r) for s, r in P]); T = rp.design(m, [([(1, r)], r) for s, r in D])
-    print('start with the rule,', X.shape)
-    Q = (X, Y, S, T)
-    for _ in range(3 if k == 2 else 2):
+if __name__ == "__main__":
+    print('start with 2 runs, 1 column')
+    Q = tuple(np.array([[1], [-1]]) for _ in range(4))
+    for _ in range(6):
         print('  ', Q[0].shape, hyp(*Q)); Q = step(*Q)
+    for k in (2, 3):
+        m, P, D = rp.pair(k)
+        X = rp.design(m, P); Y = rp.design(m, D)
+        S = rp.design(m, [([(1, r)], r) for s, r in P]); T = rp.design(m, [([(1, r)], r) for s, r in D])
+        print('start with the rule,', X.shape)
+        Q = (X, Y, S, T)
+        for _ in range(3 if k == 2 else 2):
+            print('  ', Q[0].shape, hyp(*Q)); Q = step(*Q)
