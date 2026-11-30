@@ -7,11 +7,12 @@ of revision 1529; the map to the current numbers is at the end.
 What was cut and why:
 
 * Section 5, "Why we believe it": two facts and a heuristic count. The count is a heuristic, and the
-  mean and the count were never formally verified. Lemma 3, which the first fact rests on, is proved in
-  Lean and stays in the repository.
+  mean and the count were never formally verified. Lemma 3, which the first fact rests on, was proved in
+  Lean (`lean/mathlib/OLH_lemma3.lean`, removed later that day; see the end of this file).
 * Lemma 1 in its general form (q^d runs for a prime power q). The paper now states only the case of
   cubes of primes, which is all that the growth theorem uses and which is in core Lean (`exists_cube`).
-  The general form is still proved in `lean/mathlib/OLH_lemma1.lean`.
+  The general form was proved in `lean/mathlib/OLH_lemma1.lean` (removed later that day; see the end of
+  this file).
 * The cyclic designs of Appendix A. The designs from circulant blocks have more columns at every run
   size up to 61; the cyclic designs stay in `designs/designs_many.txt` and are checked in Lean.
 * The description of the variant of the rule for 64 runs. The design stays in the paper and in
@@ -30,13 +31,13 @@ A count predicts many solutions. It models the squared Fourier coefficients of r
 
 The count is a heuristic, not a proof: it cannot exclude an obstruction of another kind that the known cases do not show. If the conjecture is true, Theorem 1 determines exactly which multiples of 4 reach n − 2 columns. The analogous question for Hadamard matrices, whether Legendre pairs exist for every odd length (Kotsireas et al. 2023), is open.
 
-## Lemma 3 (Lean: `lemma3` in `lean/mathlib/OLH_lemma3.lean`)
+## Lemma 3 (Lean: `lemma3` in `lean/mathlib/OLH_lemma3.lean`, in the repository up to commit cf5db55)
 
 Lemma 3 (no congruence obstruction). Let q = 2m + 1 ≥ 5, let v ≥ 1 be odd, and let a be a list of q odd integers that contains v, v + 2, −v and −v − 2. For an arrangement x of a let P_x be the vector (P_x(1), …, P_x(m)). Then the integer combinations of the differences P_x − P_y, over all arrangements x and y of a, are exactly the integer vectors whose entries are divisible by 4 and add up to zero.
 
 Proof. Write x_t = 2k_t + 1. Then P_x(s) = 4 Σ_t k_t k_(t+s) + 2 Σ_t x_t − q, and P_x(1) + … + P_x(m) = ((Σ_t x_t)² − Σ_t x_t²)/2. The sums Σ_t x_t and Σ_t x_t² are the same for all arrangements, so every difference has entries that are divisible by 4 and add up to zero. For the converse let e_1, …, e_m be the unit vectors and let 2 ≤ s ≤ m. Take an arrangement x with −v − 2 and −v at the positions 0 and 1 and with v and v + 2 at the positions s and s + 1. Let x′ be x with the entries at 0 and 1 exchanged, x″ with the entries at s and s + 1 exchanged, and x‴ with both pairs exchanged. The vector D = P_x‴ − P_x′ − P_x″ + P_x is a combination of differences. Every term of P_x is a product of two entries of x, so D keeps only the products of an entry at position 0 or 1 with an entry at position s or s + 1. These four pairs of positions are s, s + 1, s − 1 and s places apart, and for s = m they are m, m, m − 1 and m places apart. With (x_0 − x_1)(x_s − x_(s+1)) = 4 this gives D = 4(2e_s − e_(s−1) − e_(s+1)) for s < m and D = 4(e_m − e_(m−1)) for s = m. The sum of these vectors from s to m is 4(e_s − e_(s−1)), and the vectors 4(e_s − e_(s−1)) with s = 2, …, m span all integer vectors whose entries are divisible by 4 and add up to zero. ∎
 
-## Lemma 1 in its general form (Lean: `lemma1` in `lean/mathlib/OLH_lemma1.lean`)
+## Lemma 1 in its general form (Lean: `lemma1` in `lean/mathlib/OLH_lemma1.lean`, in the repository up to commit cf5db55)
 
 Lemma 1. Let q be a prime power and d ≥ 2, and put N = (q^d − 1)/(q − 1). Then k*(q^d) ≥ ⌊N/d⌋ · k*(q).
 
@@ -139,3 +140,82 @@ To keep the paper to the designs that carry a theorem, three things moved; nothi
 | Appendix B (the design with 11 runs) | part of Appendix A |
 | Theorem 3 | Theorem 3 (a) |
 | – | Proposition 4 (doubling), Theorem 3 (b) and (c) |
+
+## Later on 29 November 2026: shorter proofs
+
+Four proofs of the paper were replaced by shorter ones that rest on known theorems. The statements did
+not change, and the Lean proofs of the repository still follow the longer arguments below, except where
+noted. Revision 1790 of the manuscript is the last one with this text; the numbers are those of the
+current paper.
+
+* **Theorem 5 (distances).** The paper now projects the unit vectors onto the space orthogonal to the
+  columns and to the all-ones vector and applies Jung's theorem. The proof below is a direct
+  computation, and it is the one that is formalised (`lean/mathlib/OLH_maximin.lean`,
+  `lean/mathlib/OLH_maximin_converse.lean`). The program `programs/distances/jung.py` checks the steps of
+  the new proof on every design of the repository.
+* **Theorem 1 (a), n − 2 columns.** The paper now derives it from Proposition 5. The elementary proof
+  below is the one in core Lean (`two_squares_of_four_dvd` in `lean/OLH_law_cases.lean`, with
+  `lean/OLH_law.lean` and `lean/FourSq.lean`); the proof through Proposition 5 is `law_of_four_dvd_hasse` in
+  `lean/mathlib/OLH_theorem1a.lean`.
+* **Theorem 3 (a), orthogonality.** The paper now writes the coefficient matrix as the array of
+  Proposition 1 without a border (`programs/rule/blocks.py` checks this for 16 and 256 runs). The
+  argument below compares the coefficients of two columns contrast by contrast; the Lean proof
+  (`ruleDesign_isOLH` in `lean/RuleMain.lean`) is of this kind.
+* **Lemmas 2 and 4 (Appendix C).** The paper now quotes Lin, Bingham, Sitter and Tang (2010, Theorem 1)
+  and Lin, Mukerjee and Tang (2009). The proofs below are short and are the ones in Lean (`prod_isOLH`
+  in `lean/OLH_product.lean`, `oa_isOLH` in `lean/OLH_oa.lean`).
+* **Appendix B, multiples of 4.** The remark that used the Hasse–Minkowski theorem was replaced by a
+  direct one.
+
+### Theorem 5: the direct proof
+
+Proof. Let x\_1, …, x\_n be the runs. Write b\_ij for the inner product of x\_i and x\_j, and e\_ij = b\_ii + b\_jj − 2b\_ij for their squared distance. The columns are mutually orthogonal, have squared length S and sum to zero. So Σ\_j b\_ij = 0 for every i, Σ\_i b\_ii = kS, and Σ\_r b\_ri b\_rj = S b\_ij for all i and j. By the last identity, Σ\_r (b\_ri − b\_rj)² = S e\_ij. The terms r = i and r = j of this sum add up to at least e\_ij²/2, so e\_ij ≤ 2S. The three identities also give Σ e\_ij = 2nkS and Σ e\_ij² = 2n Σ\_i b\_ii² + 2k²S² + 4kS², where the sums without an index run over all i and j. Since n Σ\_i b\_ii² ≥ (Σ\_i b\_ii)² = k²S², this gives Σ e\_ij² ≥ 4k(k + 1)S².
+
+(1) The bound. Let m be the smallest e\_ij with i ≠ j. Then (e\_ij − m)(2S − e\_ij) ≥ 0 for all i ≠ j. Summing over these pairs gives Σ e\_ij² ≤ 4nkS² − 2n(n − 1 − k)Sm. With the lower bound for Σ e\_ij² this is n(n − 1 − k)m ≤ 2(n − 1 − k)kS, and n − 1 − k is positive.
+
+(2) The classes give the two distances. Suppose that the runs split into classes as in the theorem, and put s = n/(n − k). Let σ\_ij be 1 when i and j are in the same class and 0 otherwise, let δ\_ij be 1 when i = j and 0 otherwise, and put R\_ij = sS δ\_ij − S σ\_ij − s b\_ij. Every column sums to zero on every class, so Σ\_j σ\_ij b\_ij = 0, and with the identities above Σ\_j R\_ij² = sS R\_ii for every i. So no R\_ii is negative. Their sum is nS(s − 1) − skS = 0, so every R\_ii is zero, and then every R\_ij is zero. This says b\_ij = S(δ\_ij − σ\_ij/s), and the two distances follow.
+
+(3) The converse. If no e\_ij with i ≠ j is below 2kS/n, both inequalities used in step 1 are equalities. So b\_ii = kS/n for every i, and (e\_ij − 2kS/n)(2S − e\_ij) = 0 for all i ≠ j. Let σ\_ij be 1 when i = j or e\_ij = 2S, and 0 otherwise. Because e\_ij = b\_ii + b\_jj − 2b\_ij, this says n b\_ij = nS δ\_ij − (n − k)S σ\_ij. Then Σ\_j b\_ij = 0 gives (n − k) Σ\_j σ\_ij = n, and Σ\_r b\_ri b\_rj = S b\_ij gives (n − k) Σ\_r σ\_ir σ\_rj = n σ\_ij, so σ\_ij = σ\_jl = 1 implies σ\_il = 1. Hence the runs split into classes of n/(n − k) runs, with σ\_ij = 1 exactly for two runs of the same class. The columns are orthogonal with squared length S, so Σ\_j b\_ij x\_j = S x\_i, and with the formula for b\_ij this is Σ\_j σ\_ij x\_j = 0: every column sums to zero on every class. ∎
+
+### Theorem 1 (a): the elementary proof for n − 2 columns
+
+Now suppose that a design with n − 2 columns exists.
+
+1. The n − 2 columns and the all-ones vector e are n − 1 mutually orthogonal vectors in ℤⁿ, because every column sums to zero. The columns have squared length S and e has squared length n.
+2. By Lagrange's theorem S = h₀² + h₁² + h₂² + h₃². The four vectors (h₀, h₁, h₂, h₃), (−h₁, h₀, h₃, −h₂), (−h₂, −h₃, h₀, h₁) and (−h₃, h₂, −h₁, h₀) are mutually orthogonal with squared length S. Take the first n − 4 columns four at a time and combine each group with these coefficients. The result is n − 4 mutually orthogonal vectors of squared length S², all orthogonal to the last two columns and to e. This step needs n − 4 to be divisible by 4.
+3. A vector o in ℤᵈ⁺¹ whose squared length is a square μ² can be removed together with one dimension. Reflect o onto μ or −μ times the last unit vector, and multiply by an integer c ≠ 0 that clears the denominator. Every vector orthogonal to o is sent to a vector with last coordinate 0, and all inner products between such vectors are multiplied by c². Doing this n − 4 times removes the vectors of step 2.
+4. Three mutually orthogonal vectors p, q, r remain in ℤ⁴. Their squared lengths are ν²S, ν²S and ν²n for an integer ν ≠ 0.
+5. Read p, q, r as quaternions, and let u and s be the imaginary parts of q p̄ and r p̄. By Euler's four-square identity, u and s are orthogonal vectors in ℤ³ with |u|² = (ν²S)² and |s|² = ν⁴Sn. If u₁ = u₂ = 0, then s₃ = 0 and |s|² = s₁² + s₂². Otherwise (s₁u₂ − s₂u₁)² + (s₃ν²S)² = |s|²(u₁² + u₂²), and multiplying both sides by u₁² + u₂² gives two squares whose sum is nS times a non-zero square. In both cases x² + y² = nS z² with z ≠ 0, and 9nS = 3n²(n² − 1).
+
+By the classical theorem on sums of two squares, the equation has such a solution exactly when every prime p ≡ 3 (mod 4) divides 3(n² − 1) to an even power. When 12 divides n, the prime 3 divides 3(n² − 1) exactly once. When n ≡ 8 (mod 12), the number n − 1 ≡ 3 (mod 4) is prime to 3 and to n + 1, so some prime p ≡ 3 (mod 4) divides it, and with it 3(n² − 1), to an odd power. ∎
+
+### Theorem 3 (a): orthogonality of the coefficient vectors, contrast by contrast
+
+The columns u(g) and u(g′) share the contrasts (0, y) with g τ^(−e) = g′ τ^(−e′) and the contrasts (1, y) with g γ τ^e = g′ γ τ^e′. So the inner product of their coefficient vectors is the sum, over the j with τ^j = g/g′, of the coefficient of z^j in p(z) p(1/z) + q(z) q(1/z). For g ≠ g′ every such j is non-zero, and the sum is zero. The same holds for v(g) and v(g′). For u(g) and v(g′) the contrasts (0, y) contribute the sum of p\_e q\_e′ over the pairs with e − e′ = j, and the contrasts (1, y) contribute the negative of the same sum, for every j with τ^j = g γ/g′.
+
+### Lemma 2 (product): proof
+
+Proof. Every level of a design with n₁m runs is mλ + β for exactly one level λ of the n₁-run design and one level β of the m-run design. The levels β are symmetric about zero, so in each column every such pair occurs once, whatever the signs in A. The inner product of two different columns j and j′ is (Aⱼ · Aⱼ′) Σβ² + m (Aⱼ · Lⱼ′ + Lⱼ · Aⱼ′) Σβ + m³ (Lⱼ · Lⱼ′). The first and last terms vanish by orthogonality, and the middle term vanishes because Σβ = 0. ∎
+
+This is the case of a single column in the second factor of the Kronecker construction of Lin, Bingham, Sitter and Tang (2010).
+
+### Lemma 4: proof
+
+Proof. N(s) mutually orthogonal Latin squares give an orthogonal array with s² rows, N(s) + 2 columns and the symbols 0, …, s − 1, in which every ordered pair of symbols occurs exactly once in every two columns. Replace the symbol t by the level 2t − (s − 1). Then every column has sum zero, all columns have the same squared length, and two different columns are orthogonal, because every pair of levels occurs once. Group 2⌊(N(s) + 2)/2⌋ of the columns into pairs (a, b), and replace each pair by the two columns sa + b and −a + sb. In a row where a has the symbol t and b the symbol t′, their entries are 2(st + t′) − (s² − 1) and 2(st′ + (s − 1 − t)) − (s² − 1). As (t, t′) runs through all pairs, each of them runs through the levels for s² runs. The two new columns of a pair have inner product −s a·a + s b·b + (s² − 1) a·b = 0, and columns from different pairs are orthogonal because the old columns are. ∎
+
+This is the construction of Lin, Mukerjee and Tang (2009) with a single Latin column as base. It needs no orthogonal Latin hypercube with s runs, so it also works for s ≡ 2 (mod 4).
+
+### Appendix B: multiples of 4
+
+Multiples of 4. For n ≡ 0 (mod 4) and k = n − 2, R\_p = (N, −1)\_p. That (N, −1)\_p = 1 means that x² + y² = Nz² has a non-zero solution in the p-adic numbers, and by the Hasse–Minkowski theorem this holds for every p exactly when the equation has a non-zero rational solution, since N is positive (Serre 1973, Chapter IV). So R\_p = +1 for every p exactly when the equation of Theorem 1 (a) has a solution. Part 3 of Proposition 5 excludes nothing for these n: there −δ is −N up to squares, which is 3 modulo 8 and so not a 2-adic square, and at an odd prime p where it is a square R\_p = (−1, −1)\_p = +1. So for multiples of 4 Proposition 5 gives exactly the bound of Theorem 1 (a), which has the elementary proof of Section 3.
+
+### Lean files removed on the same day
+
+Commit cf5db55 is the last one that has these files; `git show cf5db55:lean/<file>` prints them.
+
+| File | What it proved | Why it went |
+|---|---|---|
+| `lean/OLH_nine.lean`, `lean/OLH_sixteen.lean` | Stacking: 32 more runs for a design with at most 9, and at most 16, columns | `lean/OLH_stack.lean` proves the step for every power of two (Lemma 1); `lean/OLH_many.lean` now uses it |
+| `lean/Prod48.lean` … `lean/Prod196.lean` (seven files) | Six product designs, checked entry by entry | Lemma 2 is proved in general (`prod_isOLH`), and `lean/mathlib/OLH_multiples.lean` gives every multiple of 16 and of 28 |
+| `lean/mathlib/OLH_lemma1.lean`, `lean/mathlib/OLH_lemma1_array.lean` | The general cube lemma (q^d runs), cut from the paper earlier | Not used by the paper; the two small lemmas that `OLH_maximin_converse.lean` took from it moved there |
+| `lean/mathlib/OLH_lemma3.lean`, `lean/OLH_lattice.lean` | No congruence obstruction for the equations of Proposition 1, cut from the paper earlier | Not used by the paper |

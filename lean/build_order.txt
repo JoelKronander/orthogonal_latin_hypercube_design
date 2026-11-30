@@ -6,8 +6,8 @@ OLH40.lean
 OLH40_b.lean
 OLH40_c.lean
 OLH40_d.lean
-OLH_nine.lean
-OLH_sixteen.lean
+OLH_product.lean
+OLH_stack.lean
 OLH_many.lean
 OLH_alias.lean
 OLH_alias40.lean
@@ -22,7 +22,6 @@ OLH_alias40_p7.lean
 OLH_alias40_p8.lean
 OLH_alias40_p9.lean
 OLH_alias40b.lean
-OLH_product.lean
 OLH_oa.lean
 OLH_cube.lean
 OLH_dprod.lean
@@ -205,18 +204,9 @@ fc/FC59_p3.lean
 fc/FC59_p4.lean
 fc/FC59.lean
 OLH_fc2.lean
-OLH_stack.lean
 OLH_growth.lean
-OLH_lattice.lean
 OLH_law.lean
 OLH_law_cases.lean
-Prod48.lean
-Prod56.lean
-Prod72.lean
-Prod84.lean
-Prod140.lean
-Prod196a.lean
-Prod196.lean
 RuleSum.lean
 RuleWeights.lean
 RuleLatin.lean

@@ -14,7 +14,7 @@ X33=np.vstack([2*X16, X17*2]).tolist()          # X17 is already doubled (even -
 check(X33,33); best[33]=(10,X33,'16-run design on top of 17-run design')
 bases=[15,16,17,19,20,21,23,24,25,27,28,29,31,32,33,35,36,37,39,40,41,43,44,45,53]
 def lean(M): return "[\n"+",\n".join("  ["+", ".join(str(int(v)) for v in r)+"]" for r in M)+"\n]"
-src='''import OLH_sixteen
+src='''import OLH_stack
 import OLH_upper
 
 /-!
@@ -29,11 +29,26 @@ Many columns.
 * `exists_olh_9`: nine orthogonal columns for every run size n >= 15 with n not congruent to 2 mod 4.
 * `exists_olh_10`: ten orthogonal columns for the same run sizes except n = 21.
 
-The two general statements use the 32-run stacking step of `OLH_sixteen.lean`.
-Core Lean 4 only, checked with Lean 4.24.0.  No `sorry`, no `native_decide`.
+The two general statements use the stacking step of `OLH_stack.lean` (Lemma 1 of the paper) with `c = 4`,
+which adds 32 runs to a design with at most 16 columns.
+Core Lean 4 only, checked with Lean 4.36.0.  No `sorry`, no `native_decide`.
 -/
 
 namespace OLH
+
+/-- Keeping the first `k` entries of every row does not change column `j < k`. -/
+theorem col_map_take (rows : List (List Int)) (k j : Nat) (hj : j < k) :
+    col (rows.map (List.take k)) j = col rows j := by
+  simp only [col, List.map_map]
+  apply List.map_congr_left
+  intro r _
+  simp [List.getD_eq_getElem?_getD, hj]
+
+/-- If `k ≤ 16` columns are possible with `n0` runs, they are possible with `n0 + 32 t` runs, for every `t`:
+`stack_pow_iter` with `c = 4`. -/
+theorem exists_family_le16 (k n0 : Nat) (hk : k ≤ 16) (h : ∃ D : List (List Int), IsOLH n0 k D) (t : Nat) :
+    ∃ D : List (List Int), IsOLH (n0 + 32 * t) k D :=
+  stack_pow_iter 4 n0 k (by decide) hk h t
 
 /-- Keeping the first `j` columns of a design keeps it an orthogonal Latin hypercube. -/
 theorem isOLH_take (n k j : Nat) (hjk : j ≤ k) (rows : List (List Int)) (h : IsOLH n k rows) :

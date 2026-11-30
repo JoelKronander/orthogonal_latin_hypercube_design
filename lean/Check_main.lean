@@ -4,17 +4,10 @@ import OLH_stack
 import OLH_many
 import OLH_dist
 import OLH_alias
-import OLH_lattice
 import FourSq
 import OLH_law_cases
 import Border
 import OLH_product
-import Prod48
-import Prod56
-import Prod72
-import Prod84
-import Prod140
-import Prod196
 import OLH_fc
 import OLH_fc2
 import R64
@@ -108,16 +101,6 @@ Expected axioms: `propext`, `Classical.choice`, `Quot.sound` and no others.
 #print axioms OLH.alias_28_le
 #check @OLH.alias_28_ge
 #print axioms OLH.alias_28_ge
-#check @OLHLattice.lattice_16
-#print axioms OLHLattice.lattice_16
-#check @OLHLattice.lattice_28
-#print axioms OLHLattice.lattice_28
-#check @OLHLattice.lattice_40
-#print axioms OLHLattice.lattice_40
-#check @OLHLattice.lattice_52
-#print axioms OLHLattice.lattice_52
-#check @OLHLattice.lattice_88
-#print axioms OLHLattice.lattice_88
 #check @OLH.four_squares
 #print axioms OLH.four_squares
 #check @OLH.no_olh_8
@@ -290,18 +273,6 @@ Expected axioms: `propext`, `Classical.choice`, `Quot.sound` and no others.
 #print axioms OLH.law_of_border
 #check @OLH.prod_isOLH
 #print axioms OLH.prod_isOLH
-#check @OLH.olh_48_18
-#print axioms OLH.olh_48_18
-#check @OLH.olh_56_26
-#print axioms OLH.olh_56_26
-#check @OLH.olh_72_18
-#print axioms OLH.olh_72_18
-#check @OLH.olh_84_26
-#print axioms OLH.olh_84_26
-#check @OLH.olh_140_26
-#print axioms OLH.olh_140_26
-#check @OLH.olh_196_16
-#print axioms OLH.olh_196_16
 #check @OLH.exists_olh_17_12
 #print axioms OLH.exists_olh_17_12
 #check @OLH.exists_olh_20_12

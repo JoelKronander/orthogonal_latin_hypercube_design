@@ -19,8 +19,8 @@ them. This finds every design in normal form once.
 
 **11 runs.** No design has 9 columns. There are 912 designs with 8 columns in normal form. They
 fall into 57 classes under reordering of runs, reordering of columns and negation of columns,
-each with 16 normal forms. Two programs, written independently in C (`exh.c`) and in Rust
-(`../../olh-search`), were each run to completion and give the same counts and the same list
+each with 16 normal forms. Two programs, written independently in C (`exh.c`) and in Rust,
+were each run to completion and give the same counts and the same list
 of 912 designs.
 
 **12 runs.** No design has 9 columns. There are 688 designs with 8 columns in normal form, in
@@ -44,8 +44,8 @@ centre and found none with 8 columns.
 
 **Files.** `exh.c`: the C program. `exh_ord.c`, `listcheck.py`: cross-checks of the Rust
 program in its own vertex order, and of its list of designs. `classes2.py`: the classes of
-designs with two columns by brute force. The Rust program and its logs are in `../../olh-search`
-and `../../runs`.
+designs with two columns by brute force. The Rust program and its logs are no longer in the
+repository; they are in its history up to commit 43dee8f.
 
 **Two facts that narrow the question for 11 runs** (checked numerically, not in Lean). For a
 prime number p of runs, the columns in centred levels and the all-ones vector are mutually

@@ -1,9 +1,9 @@
-"""Distances between the runs of every design of ../../designs (Section 4.7 of the paper).
+"""Distances between the runs of every design of ../../designs (Section 4.4 of the paper).
 
     python3 distances.py
 
 Integer scaling; S = n(n^2 - 1)/3 is the squared length of a column.  For every design the script prints the
-smallest squared distance between two runs and the bound 2kS/n of Proposition 6, and it stops with an error
+smallest squared distance between two runs and the bound 2kS/n of Theorem 5, and it stops with an error
 if a design with k <= n - 2 columns exceeds the bound.  The designs that attain the bound are listed with
 their classes of runs: two runs are in the same class when their squared distance is 2S.
 Exact integer arithmetic (NumPy int64).
@@ -71,4 +71,4 @@ if __name__ == '__main__':
             zero = all((X[[i for i in range(n) if lab[i] == c]].sum(0) == 0).all() for c in range(g))
             line += f"  ATTAINED; distances {sorted(set(vals.tolist()))}; {g} classes of sizes {sizes}; column sums zero on every class: {zero}"
         print(line)
-    print(f"{count} designs; none exceeds the bound of Proposition 6")
+    print(f"{count} designs; none exceeds the bound of Theorem 5")

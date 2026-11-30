@@ -14,8 +14,6 @@ which one exists.
 | [`lean/`](lean/) | The Lean 4 files that check the designs and part of the proofs. `lean/README.md` says which theorem of the paper is in which file and how to build. |
 | [`designs/`](designs/) | The designs of the paper as text and JSON files, and `check_designs.py`, which checks all of them with exact integers. |
 | [`programs/`](programs/) | The search and checking programs that the paper names. `programs/README.md` has one line for each. |
-| [`olh-search/`](olh-search/), [`runs/`](runs/) | The exhaustive search for 11 and 12 runs (Rust) and its logs: no design with 9 columns, so k\*(11) = k\*(12) = 8. Not formally verified and not among the results of the paper, which proves 8 ≤ k\* ≤ 9 for both; see `programs/exhaustive/README.md`. |
-| `OLH.lean`, `designs.txt`, `check.py`, `ext2.c`, `parallel-task.md` | The first designs with 8 columns and the brief for the exhaustive search, kept as they were. The current definitions are in `lean/OLH.lean`. |
 
 ## How to check
 
@@ -37,7 +35,8 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | Result | Lean theorem | File |
 |---|---|---|
 | Theorem 1 (a): k\*(n) ≤ n − 2 when 4 divides n | `no_saturated_of_four_dvd` | `lean/OLH_upper.lean` |
-| Theorem 1 (a): n − 2 columns only if x² + y² = 3(n² − 1)z² has a solution | `two_squares_of_four_dvd` | `lean/OLH_law_cases.lean` |
+| Theorem 1 (a): n − 2 columns only if x² + y² = 3(n² − 1)z² has a solution. By the proof of the paper, through Proposition 5 | `law_of_four_dvd_hasse`, `no_olh_of_prime_odd_power` | `lean/mathlib/OLH_theorem1a.lean`, `lean/mathlib/OLH_corollary1.lean` |
+| The same statement by an elementary proof in core Lean (Lagrange's four-square theorem and quaternions; written out in `programs/removed_from_paper.md`) | `two_squares_of_four_dvd` | `lean/OLH_law_cases.lean` |
 | Proposition 5 (Appendix B): the conditions from rational quadratic forms (Hilbert symbols, Hasse invariant) | `theorem2` | `lean/mathlib/OLH_theorem2.lean` |
 | Theorem 1 (b): n − 1 columns only for odd squares prime to 3; k\*(n) ≤ n − 3 for n ≡ 5 (mod 8) and n ≡ 19 (mod 24); k\*(n) ≤ n − 4 for n ≡ 7 (mod 8) and n ≡ 13, 17, 21 (mod 24) | `saturated_only_odd_square`, `no_olh_five_mod_eight`, `no_olh_nineteen`, `no_olh_seven_mod_eight`, `no_olh_plus` | `lean/mathlib/OLH_corollary2.lean` |
 | The upper bounds of Table 2 for the odd run sizes 5 to 61; k\*(5) = 2, k\*(7) = 3, k\*(29) = 26 | `table1_odd_bound`, `kstar_5`, `kstar_7`, `kstar_29` | `lean/mathlib/OLH_corollary2.lean` |
@@ -48,6 +47,7 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | Theorem 3 (a): k\*(n) = n − 2 for every n = 2^m with m ≥ 4 a power of 2 | `kstar_rule_all` | `lean/mathlib/OLH_primitive.lean` |
 | Theorem 2 (b): n − 4 columns for 52 and 56 runs; the same construction gives n − 4 columns for 32 and 40 runs (`designs/designs_fc.json`) | `exists_olh_52_48`, `exists_olh_56_52`, `exists_olh_32_28`, `exists_olh_40_36` | `lean/OLH_fc.lean` |
 | Propositions 1 and 2: the constructions from two and from four circulant blocks, as general theorems; every design of the paper from these constructions is an instance | `prop2`, `prop5`, `m16_eq_tcb`, `fc32_eq_gs`, … | `lean/mathlib/OLH_circulant.lean`, `lean/mathlib/OLH_circulant4.lean`, `lean/mathlib/OLH_prop2_examples.lean`, `lean/mathlib/OLH_prop2_40.lean`, `lean/mathlib/OLH_prop5_examples.lean` |
+| Lemma 2 (Appendix C): the product, and with it 14 columns for every multiple of 16 and 26 columns for every multiple of 28 | `prod_isOLH`, `exists_olh_mul_16`, `exists_olh_mul_28` | `lean/OLH_product.lean`, `lean/mathlib/OLH_multiples.lean` |
 | Lemma 3 (Appendix C): k\*(q³) ≥ ⌊q/3⌋ for every prime q | `exists_cube` | `lean/OLH_cube.lean` |
 | Lemma 4 (Appendix C): an orthogonal array of strength two with s² rows gives an orthogonal Latin hypercube with s² runs | `oa_isOLH` | `lean/OLH_oa.lean` |
 | Theorem 4 (b): k\*(4q²) ≥ q for every prime power q ≡ 3 (mod 4) with q ≥ 11, by a lift from m to 4m runs and the Paley tournament | `exists_olh_four_primePow`, `h4lift_isOLH`, `psi_sq`, `paley_isDRT` | `lean/mathlib/OLH_rate.lean`, `lean/OLH_h4.lean`, `lean/mathlib/OLH_tournament.lean`, `lean/mathlib/OLH_paley.lean` |
@@ -56,7 +56,7 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | 11 and 12 runs: a design with 8 columns exists and none has more than 9 | `kstar_11_bounds`, `kstar_12_bounds` | `lean/mathlib/OLH_small.lean` |
 | The statements that use the theorem on sums of two squares (from Mathlib): the criterion in Theorem 1 (a), the remark on n = 12m + 4, and the border equation of Section 4.1 | `law_iff_even`, `sq_add_sq_of_four_dvd`, `law_iff_twelve`, `border_iff_law` | `lean/mathlib/OLH_two_squares.lean` |
 | Theorem 4 (a) for odd n: k orthogonal columns for every large odd n | `growth_odd_unconditional` | `lean/mathlib/OLH_dirichlet.lean` |
-| Theorem 5: two runs are at squared distance at most 2kS/n | `maximin_bound`, `two_distances_olh` | `lean/mathlib/OLH_maximin.lean` |
+| Theorem 5: two runs are at squared distance at most 2kS/n. The paper proves it with Jung's theorem; the Lean proof is a direct computation (written out in `programs/removed_from_paper.md`) | `maximin_bound`, `two_distances_olh` | `lean/mathlib/OLH_maximin.lean` |
 | Theorem 5 and Corollary 1, the converse: a design attains the bound only if its runs split into n − k classes of equal size on which every column sums to zero; so no design with 52 runs and 48 columns attains it | `attains_converse`, `below_bound_of_parity`, `below_bound_52_48` | `lean/mathlib/OLH_maximin_converse.lean` |
 | Every design of the rule of Theorem 3 (a) attains the bound: for every k ≥ 2 there is a design with n = 2^(2^k) runs and n − 2 columns whose runs are at squared distance 2S or 2S(n − 2)/n | `rule_attains_all`, `rule_two_distances` | `lean/mathlib/OLH_rule_distance.lean` |
 | Every design of Theorem 3 (b) attains the bound: for every k ≥ 2 and t ≥ 0 there is a design with n = 2^(2^k + t) runs and n − 2^(t+1) columns whose runs split into 2^(t+1) classes, at squared distance 2S within a class and 2S(n − 2^(t+1))/n between classes | `pow_two_attains_all`, `rule_plus_two_distances`, `design_class_distances` | `lean/mathlib/OLH_pow2_distance.lean` |
@@ -84,8 +84,8 @@ of Proposition 4, which doubles the numbers of runs and of columns, extends it t
 `programs/rule/doubling_rule.py` builds the matrices X, Y, S and T of the proof of Theorem 3 (b) in the
 notation of the paper and checks the hypotheses of Proposition 4 at every step, from 16 and from 256 runs.
 
-Not in Lean: the density statement in the remarks on Theorem 1 (Landau's theorem), the two remarks of
-Appendix B that use the Hasse–Minkowski theorem, and three computational remarks that no proof uses (the
+Not in Lean: the density statement in the remarks on Theorem 1 (Landau's theorem), two remarks of
+Appendix B on what Proposition 5 cannot exclude, and three computational remarks that no proof uses (the
 search over borders of six rows, the projections and second-order correlations of the design with 256
 runs, and the numerical check of Appendix B). The full list is in `lean/README.md`.
 

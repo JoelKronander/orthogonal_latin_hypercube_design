@@ -75,16 +75,6 @@ OLH.alias_28_le : OLH.aliasLe 28 7308 588 OLH.t28 = true
 'OLH.alias_28_le' depends on axioms: [propext]
 OLH.alias_28_ge : OLH.aliasGe 28 7308 587 OLH.t28_23 OLH.t28_13 OLH.t28_14 = true
 'OLH.alias_28_ge' depends on axioms: [propext]
-OLHLattice.lattice_16 : OLHLattice.LatticeOK 3 3 OLHLattice.vals16 OLHLattice.rest16
-'OLHLattice.lattice_16' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLHLattice.lattice_28 : OLHLattice.LatticeOK 6 1 OLHLattice.vals28 OLHLattice.rest28
-'OLHLattice.lattice_28' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLHLattice.lattice_40 : OLHLattice.LatticeOK 9 1 OLHLattice.vals40 OLHLattice.rest40
-'OLHLattice.lattice_40' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLHLattice.lattice_52 : OLHLattice.LatticeOK 12 1 OLHLattice.vals52 OLHLattice.rest52
-'OLHLattice.lattice_52' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLHLattice.lattice_88 : OLHLattice.LatticeOK 21 1 OLHLattice.vals88 OLHLattice.rest88
-'OLHLattice.lattice_88' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.four_squares : ∀ (n : Nat), OLH.Sum4 ↑n
 'OLH.four_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.no_olh_8 : ¬∃ D, OLH.IsOLH 8 6 D
@@ -271,18 +261,6 @@ OLH.law_of_border : ∀ (n u r : Int),
 @OLH.prod_isOLH : ∀ {n₁ m k : Nat} {L : List (List Int)} {A : Nat → Nat → Int},
   OLH.IsOLH n₁ k L → OLH.IsOrthSigns n₁ k A → OLH.IsOLH (n₁ * m) k (OLH.prodOLH n₁ m k L A)
 'OLH.prod_isOLH' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.olh_48_18 : OLH.IsOLH 48 18 OLH.p48
-'OLH.olh_48_18' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.olh_56_26 : OLH.IsOLH 56 26 OLH.p56
-'OLH.olh_56_26' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.olh_72_18 : OLH.IsOLH 72 18 OLH.p72
-'OLH.olh_72_18' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.olh_84_26 : OLH.IsOLH 84 26 OLH.p84
-'OLH.olh_84_26' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.olh_140_26 : OLH.IsOLH 140 26 OLH.p140
-'OLH.olh_140_26' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.olh_196_16 : OLH.IsOLH 196 16 OLH.p196
-'OLH.olh_196_16' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.exists_olh_17_12 : ∃ D, OLH.IsOLH 17 12 D
 'OLH.exists_olh_17_12' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.exists_olh_20_12 : ∃ D, OLH.IsOLH 20 12 D
