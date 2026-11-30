@@ -7,6 +7,9 @@
 #   T: chi(1, g c) for u~(g),           chi(0, g tau^(1-h) / c) for v~(g)
 # Checked: X, Y are orthogonal Latin hypercubes, the columns of S and of T are orthogonal, S splits X, T splits Y,
 # X^T T = S^T Y, and the same after every step.  (Proved in general in lean/Doubling.lean and lean/DoublingRule.lean.)
+# Also checked (Section 4.4): the runs of X split into n - k classes of consecutive runs, each a class of the design
+# before the step in the upper or in the lower half; every column sums to zero on every class; two runs of the same
+# class are at squared distance 2S and two runs of different classes at 2kS/n.  (lean/mathlib/OLH_pow2_distance.lean.)
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,10 +35,19 @@ def start(m):
     T = np.array([chi(1, K.mul(g, c)) for g in G] + [chi(0, K.mul(g, K.mul(ci, K.pow(ti, h - 1)))) for g in G]).T
     return X, Y, S, T
 
+def distances(X, size):
+    """classes = blocks of `size` consecutive runs; returns (columns sum to zero on classes, same-class = 2S, other = 2kS/n)"""
+    n, k = X.shape; S = n * (n * n - 1) // 3
+    cls = np.arange(n) // size
+    zero = not X.reshape(n // size, size, k).sum(axis=1).any()
+    G = X @ X.T; d = np.diag(G); E = d[:, None] + d[None, :] - 2 * G
+    same = cls[:, None] == cls[None, :]; off = ~np.eye(n, dtype=bool)
+    return zero, bool((E[same & off] == 2 * S).all()), bool((n * E[~same] == 2 * k * S).all())
+
 if __name__ == "__main__":
     for m, steps in ((4, 3), (8, 1)):
         Q = start(m)
         print("start: the design of Theorem 3 (a),", Q[0].shape)
         for i in range(steps + 1):
-            print("  ", Q[0].shape, hyp(*Q))
+            print("  ", Q[0].shape, hyp(*Q), " classes of", (1 << (m - 1)), "runs:", distances(Q[0], 1 << (m - 1)))
             if i < steps: Q = step(*Q)

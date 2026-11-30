@@ -59,6 +59,7 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`); `lean/lean_output
 | Theorem 5: two runs are at squared distance at most 2kS/n | `maximin_bound`, `two_distances_olh` | `lean/mathlib/OLH_maximin.lean` |
 | Theorem 5 and Corollary 1, the converse: a design attains the bound only if its runs split into n − k classes of equal size on which every column sums to zero; so no design with 52 runs and 48 columns attains it | `attains_converse`, `below_bound_of_parity`, `below_bound_52_48` | `lean/mathlib/OLH_maximin_converse.lean` |
 | Every design of the rule of Theorem 3 (a) attains the bound: for every k ≥ 2 there is a design with n = 2^(2^k) runs and n − 2 columns whose runs are at squared distance 2S or 2S(n − 2)/n | `rule_attains_all`, `rule_two_distances` | `lean/mathlib/OLH_rule_distance.lean` |
+| Every design of Theorem 3 (b) attains the bound: for every k ≥ 2 and t ≥ 0 there is a design with n = 2^(2^k + t) runs and n − 2^(t+1) columns whose runs split into 2^(t+1) classes, at squared distance 2S within a class and 2S(n − 2^(t+1))/n between classes | `pow_two_attains_all`, `rule_plus_two_distances`, `design_class_distances` | `lean/mathlib/OLH_pow2_distance.lean` |
 | Eight designs attain this bound | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, `dist_256_254` | `lean/OLH_dist.lean`, `lean/OLH_dist40.lean`, `lean/dist/OLH_dist4.lean`, `lean/mathlib/OLH_dist256.lean` |
 
 ### Powers of two: the doubling step (Proposition 4, Theorem 3 (b) and (c))

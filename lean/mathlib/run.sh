@@ -25,8 +25,10 @@
 #   OLH_small.lean        8 <= k*(11) <= 9 and 8 <= k*(12) <= 9
 #   OLH_pow2.lean         powers of two: 2^(2^k + t) runs and 2^(2^k + t) - 2^(t+1) columns with no hypothesis;
 #                         2^m - 2 columns exactly when m is a power of 2
+#   OLH_pow2_distance.lean  every design of the rule with doubling steps (Theorem 3 (b)) attains the
+#                         distance bound: 2^(t+1) classes of runs, two distances
 # and then prints the statements and axioms of these theorems to Check_theorem2.txt,
-# Check_circulant.txt, Check_lemmas.txt, Check_rate.txt, Check_distance.txt, Check_two_squares.txt, Check_small.txt and Check_pow2.txt.  run_examples.sh then checks that the designs of the paper are designs of
+# Check_circulant.txt, Check_lemmas.txt, Check_rate.txt, Check_distance.txt, Check_two_squares.txt, Check_small.txt, Check_pow2.txt and Check_pow2_distance.txt.  run_examples.sh then checks that the designs of the paper are designs of
 # Propositions 2 and 5.
 # The twenty-four core-only files they import are copied here from the parent folder first.
 # OLH_dist256.lean (the distances of the 256-run design) needs the files of ../r256: see run_256.sh.
@@ -56,6 +58,7 @@ lake env lean Check_distance.lean > Check_distance.txt
 lake env lean Check_two_squares.lean > Check_two_squares.txt
 lake env lean Check_small.lean > Check_small.txt
 lake env lean Check_pow2.lean > Check_pow2.txt
+lake env lean Check_pow2_distance.lean > Check_pow2_distance.txt
 echo "--- the lines that matter ---"
 grep -n "growth_odd_unconditional\|primData_exists\|rule_all\|maximin_bound\|two_distances_olh\|error" build.log || true
 echo "--- Theorem 2 and Corollary 2: git diff Check_theorem2.txt shows whether your build prints what ours printed ---"
