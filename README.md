@@ -14,8 +14,6 @@ which one exists.
 | [`lean/`](lean/) | The Lean 4 files that check the designs and part of the proofs. `lean/README.md` says which theorem of the paper is in which file and how to build. |
 | [`designs/`](designs/) | The designs of the paper as text and JSON files, and `check_designs.py`, which checks all of them with exact integers. |
 | [`programs/`](programs/) | The search and checking programs that the paper names. `programs/README.md` has one line for each. |
-| [`olh-search/`](olh-search/), [`runs/`](runs/) | The exhaustive search for 11 and 12 runs (Rust) and its logs: no design with 9 columns, so k\*(11) = k\*(12) = 8. Not formally verified and not among the results of the paper, which proves 8 ≤ k\* ≤ 9 for both; see `programs/exhaustive/README.md`. |
-| `OLH.lean`, `designs.txt`, `check.py`, `ext2.c`, `parallel-task.md` | The first designs with 8 columns and the brief for the exhaustive search, kept as they were. The current definitions are in `lean/OLH.lean`. |
 
 ## How to check
 

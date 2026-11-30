@@ -1,4 +1,4 @@
-// Cross-check of another program's exhaustive search (olh-search, mode full) on a range of
+// Cross-check of another program's exhaustive search (a Rust program, mode full) on a range of
 // starting columns, using that program's vertex order:
 //   E = columns orthogonal to the sorted column, representative of each +/- pair = the one whose
 //   first non-zero entry is negative, in lexicographic order.

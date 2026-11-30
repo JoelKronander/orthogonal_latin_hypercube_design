@@ -66,4 +66,4 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `exhaustive/README.md` | The exhaustive searches for 11 and 12 runs (no design with 9 columns). They are outside the paper, which proves 8 ≤ k\* ≤ 9 for both run sizes. |
 | `exhaustive/exh.c` | The C program of these searches: exhaustive search over all columns orthogonal to a first column. |
 | `exhaustive/classes2.py` | Counts the classes of designs with two columns by brute force over all orders of the second column: 23, 125 and 845 for 7, 8 and 9 runs (the controls of the searches). |
-| `exhaustive/exh_ord.c`, `listcheck.py` | Cross-checks of the Rust program `../olh-search` in its own vertex order, and of its list of designs. |
+| `exhaustive/exh_ord.c`, `listcheck.py` | Cross-checks of a second, independent search program in its own vertex order, and of its list of designs. That program (Rust) and its logs are no longer in the repository; they are in its history up to commit 43dee8f. |
