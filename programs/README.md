@@ -42,6 +42,7 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `doubling.py` | Proposition 4, the doubling step as a statement about matrices (`lean/Doubling.lean`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs (`lean/DoublingRule.lean`). |
 | `pow2_variants.py` | Computations only, no proof and not in Lean: weighted complementary sequences in 4 × 4 and 8 × 8 arrangements, with shifts found at random. They give 60 columns for 64 runs and 120 for 128 runs, where the rule with more factors (`rule_plus.py`) gives 56 and 112; with the argument `big` also 4092 columns for 4096 runs, and the two conditions (no design is built) for 2^17 and 2^24 runs with n − 4 columns. |
 | `sanity256.py` | The checks of the 256-run design quoted in Section 4.2 (run `rule.py 8` first). |
+| `blocks.py` | The proof of Theorem 3 (a) in the paper: the coefficient matrix of the rule is the array of Proposition 1 without a border, with circulant blocks A = p(T⁻¹) and B = M_(1/γ) q(T⁻¹), and AAᵀ + BBᵀ is (4^m − 1)/3 times the identity. `python3 blocks.py 4` and `python3 blocks.py 8` check it for 16 and 256 runs. |
 | `gen_rule_lean.py` | Writes the Lean files `R<n>*.lean` for a design. |
 
 ## `distances/` (Section 4.4)
@@ -49,6 +50,7 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | File | What it does |
 |---|---|
 | `distances.py` | The smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; lists the designs that attain it and their classes of runs. |
+| `jung.py` | The steps of the proof of Theorem 5 in the paper (projection onto the space orthogonal to the columns and the all-ones vector, the bound that Jung's theorem gives, the case of equality), checked with exact arithmetic on every design of `../designs` with at most n − 2 columns: 170 designs, 17 of which attain the bound. Jung's theorem itself is not checked. |
 | `gen_dist4_lean.py` | Writes the Lean files of `../lean/dist` (the designs with n − 4 columns for 32, 40, 56 and 64 runs). |
 | `gen_groups256_lean.py` | Writes `../lean/r256/R256_groups.lean` (the two classes of runs of the design with 256 runs). |
 
@@ -56,7 +58,7 @@ files in `../lean` and `../designs/check_designs.py` do that.
 
 | File | What it does |
 |---|---|
-| `products/gen_prod.py` | Builds and checks the eight product designs of Lemma 2 named in Appendix D. |
+| `products/gen_prod.py` | Builds eight product designs of Lemma 2 (Appendix D) and checks them with integer arithmetic. The Lean files that it used to write were removed: Lemma 2 is proved in general (`lean/OLH_product.lean`, `lean/mathlib/OLH_multiples.lean`). |
 | `growth/couple.py` | The coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base (`lean/mathlib/OLH_couple.lean`): builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them with exact integer arithmetic. `python3 couple.py 11 out.txt` writes one of them. |
 | `growth/cube_lemma_check.py` | Builds and checks the designs with q^d runs of the general cube lemma (no longer in the paper, see `removed_from_paper.md`) in eight cases, and the designs of Lemma 4 in three. |
 | `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix B and of Theorem 1 (b). |

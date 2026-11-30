@@ -89,3 +89,7 @@ OLHTour.growth_four_rate : ∀ (k : ℕ), 2 ≤ k → ∀ (n : ℕ), n % 4 = 0 �
 'OLHTour.growth_four_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLHTour.growth_all_unconditional : ∀ (K : ℕ), ∃ n₀, ∀ (n : ℕ), n % 4 ≠ 2 → n₀ ≤ n → ∃ D, OLH.IsOLH n K D
 'OLHTour.growth_all_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHTour.exists_olh_mul_16 : ∀ (m : ℕ), ∃ D, OLH.IsOLH (16 * m) 14 D
+'OLHTour.exists_olh_mul_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLHTour.exists_olh_mul_28 : ∀ (m : ℕ), ∃ D, OLH.IsOLH (28 * m) 26 D
+'OLHTour.exists_olh_mul_28' depends on axioms: [propext, Classical.choice, Quot.sound]

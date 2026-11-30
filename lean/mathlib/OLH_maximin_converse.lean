@@ -2,10 +2,10 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
-import OLH_lemma1_array
+import OLH_maximin
 
 /-!
-# Proposition 6: the designs that attain the distance bound
+# Theorem 5: the designs that attain the distance bound
 
 `OLH_maximin.lean` proves that two runs of an orthogonal Latin hypercube with `n` runs and
 `k ≤ n - 2` columns are at squared distance at most `2kS/n` (`maximin_bound`), and that the
@@ -37,6 +37,28 @@ No `sorry`, no axioms beyond the three standard ones of Lean.
 open Finset
 
 namespace OLHDist
+
+/-! ## An entry of a design as a level -/
+
+/-- The entry in row `u`, column `j` of a design with `q` runs is the level `2 (half q rows j u) - (q - 1)`. -/
+def half (q : ℕ) (rows : List (List ℤ)) (j u : ℕ) : ℕ :=
+  ((ent rows u j + ((q : ℤ) - 1)) / 2).toNat
+
+theorem ent_eq {q p : ℕ} {rows : List (List ℤ)} (h : OLH.IsOLH q p rows) {j u : ℕ} (hj : j < p)
+    (hu : u < q) :
+    ent rows u j = 2 * (half q rows j u : ℤ) - ((q : ℤ) - 1) ∧ half q rows j u < q := by
+  obtain ⟨hlen, _, hperm, _⟩ := h
+  have hp := hperm j hj
+  rw [col_eq rows q hlen j] at hp
+  have hmem : ent rows u j ∈ OLH.levels q :=
+    hp.subset (List.mem_map.mpr ⟨u, List.mem_range.mpr hu, rfl⟩)
+  rw [levels_eq] at hmem
+  obtain ⟨i, hi, hie⟩ := List.mem_map.mp hmem
+  have hi' := List.mem_range.mp hi
+  have hie' : 2 * (i : ℤ) - ((q : ℤ) - 1) = ent rows u j := hie
+  unfold half
+  rw [← hie']
+  constructor <;> omega
 
 section converse
 
@@ -524,9 +546,9 @@ theorem below_bound_of_parity (hn2 : n % 2 = 0) (hk1 : 1 ≤ k) (hk : k < n)
   have hodd : ∀ j ∈ range n, (2 : ℤ) ∣
       J k (ent rows) (colN n) 0 j * ent rows j 0 - J k (ent rows) (colN n) 0 j := by
     intro j hj
-    have he := (OLHLemma1.ent_eq h (j := 0) (u := j) (by omega) (mem_range.mp hj)).1
+    have he := (ent_eq h (j := 0) (u := j) (by omega) (mem_range.mp hj)).1
     rw [he, hm]
-    exact ⟨J k (ent rows) (colN n) 0 j * ((OLHLemma1.half n rows 0 j : ℤ) - m), by ring⟩
+    exact ⟨J k (ent rows) (colN n) 0 j * ((half n rows 0 j : ℤ) - m), by ring⟩
   have h2 := Finset.dvd_sum hodd
   rw [Finset.sum_sub_distrib, hz, zero_sub] at h2
   obtain ⟨c, hc⟩ := (dvd_neg).mp h2

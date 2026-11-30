@@ -1,5 +1,6 @@
 import OLH_rate
 import OLH_corollary4
+import OLH_multiples
 
 /-!
 Statements and axioms of the lift, of ψ(v²) ≥ v, of the columns of signs, of Theorem 7 with a
@@ -51,3 +52,7 @@ Run by `run.sh`; the output is `Check_rate.txt`.
 #print axioms OLHTour.growth_four_rate
 #check @OLHTour.growth_all_unconditional
 #print axioms OLHTour.growth_all_unconditional
+#check @OLHTour.exists_olh_mul_16
+#print axioms OLHTour.exists_olh_mul_16
+#check @OLHTour.exists_olh_mul_28
+#print axioms OLHTour.exists_olh_mul_28
