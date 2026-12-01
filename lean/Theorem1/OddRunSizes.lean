@@ -3,6 +3,7 @@ import Mathlib.Data.Nat.Prime.Int
 import Mathlib.Data.Rat.Lemmas
 import Theorem1.Proposition5
 import Theorem1.Saturated
+import Theorem1.SumOfTwoSquares
 
 /-!
 # Theorem 1 (b): the upper bounds from Proposition 5 for the other run sizes
@@ -278,74 +279,6 @@ theorem Rp_odd_minus {n : ℕ} (hn : 3 ≤ n) (hn4 : n % 4 = 3) (hp4 : p % 4 = 3
   rw [Rp_eq p n (n - 2) hn2, ite_eq_left (by omega), ite_eq_right (by omega),
     hZ_colN_eq hp2 hn2 h9 hW hpnn, v2, v3]
   norm_num
-
-/-! ## A prime `≡ 3 (mod 4)` to an odd power -/
-
-theorem pow_mod_four_one {q a : ℕ} (hq : q % 4 = 1 ∨ (q % 4 = 3 ∧ a % 2 = 0)) :
-    q ^ a % 4 = 1 := by
-  rcases hq with h | ⟨h, ha⟩
-  · rw [Nat.pow_mod, h, one_pow]
-    norm_num
-  · obtain ⟨b, rfl⟩ : ∃ b, a = 2 * b := ⟨a / 2, by omega⟩
-    have h2 : q ^ 2 % 4 = 1 := by
-      rw [Nat.pow_mod, h]
-    rw [pow_mul, Nat.pow_mod, h2, one_pow]
-    norm_num
-
-/-- A number `≡ 3 (mod 4)` is divisible to an odd power by a prime `≡ 3 (mod 4)`. -/
-theorem exists_prime_three_mod_four : ∀ Q : ℕ, Q % 4 = 3 →
-    ∃ q e w : ℕ, q.Prime ∧ q % 4 = 3 ∧ Q = q ^ (2 * e + 1) * w ∧ ¬ q ∣ w := by
-  intro Q
-  induction Q using Nat.strong_induction_on with
-  | _ Q ih =>
-    intro hQ
-    have hQ1 : Q ≠ 1 := by omega
-    have hQ0 : Q ≠ 0 := by omega
-    have hq := Nat.minFac_prime hQ1
-    have hqd := Nat.minFac_dvd Q
-    obtain ⟨a, w, hw, hQw⟩ := Nat.exists_eq_pow_mul_and_not_dvd hQ0 Q.minFac hq.ne_one
-    have ha : a ≠ 0 := by
-      rintro rfl
-      rw [pow_zero, one_mul] at hQw
-      rw [← hQw] at hw
-      exact hw hqd
-    have hq2 : Q.minFac % 2 = 1 := by
-      rcases hq.eq_two_or_odd with h2 | h2
-      · exfalso
-        rw [h2] at hqd
-        omega
-      · exact h2
-    by_cases hgood : Q.minFac % 4 = 3 ∧ a % 2 = 1
-    · refine ⟨Q.minFac, a / 2, w, hq, hgood.1, ?_, hw⟩
-      have : 2 * (a / 2) + 1 = a := by omega
-      rw [this]
-      exact hQw
-    · have hpow : Q.minFac ^ a % 4 = 1 := pow_mod_four_one (by omega)
-      have hw4 : w % 4 = 3 := by
-        have h1 : Q % 4 = (Q.minFac ^ a % 4) * (w % 4) % 4 := by
-          conv_lhs => rw [hQw]
-          exact Nat.mul_mod _ _ _
-        rw [hpow, one_mul] at h1
-        omega
-      have hwlt : w < Q := by
-        have h2 : 2 ≤ Q.minFac ^ a := le_trans hq.two_le (Nat.le_self_pow ha _)
-        have hw0 : 0 < w := by omega
-        calc w < 2 * w := by omega
-          _ ≤ Q.minFac ^ a * w := Nat.mul_le_mul_right w h2
-          _ = Q := hQw.symm
-      obtain ⟨r, e, w', hr, hr4, hwe, hrw'⟩ := ih w hwlt hw4
-      have hrq : r ≠ Q.minFac := by
-        intro h
-        apply hw
-        rw [← h, hwe]
-        exact dvd_mul_of_dvd_left (dvd_pow_self r (by omega)) w'
-      refine ⟨r, e, Q.minFac ^ a * w', hr, hr4, ?_, ?_⟩
-      · conv_lhs => rw [hQw, hwe]
-        ring
-      · intro hdiv
-        rcases (Nat.Prime.dvd_mul hr).mp hdiv with h1 | h1
-        · exact hrq ((Nat.prime_dvd_prime_iff_eq hr hq).mp (hr.dvd_of_dvd_pow h1))
-        · exact hrw' h1
 
 /-! ## The factorisation of `9 S` for `n ≡ 13, 17, 21` and `19 (mod 24)` -/
 

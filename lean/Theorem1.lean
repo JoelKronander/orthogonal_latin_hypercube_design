@@ -13,9 +13,11 @@ for every `n ≡ 0` or `8 (mod 12)`.
 3.  Moreover `k*(n) ≤ n − 3` if `n ≡ 5 (mod 8)` or `n ≡ 19 (mod 24)`, and `k*(n) ≤ n − 4` if
 `n ≡ 7 (mod 8)` or `n ≡ 13, 17` or `21 (mod 24)`.
 
-The proof is the one of the paper: Proposition 5 (the invariants of rational quadratic forms), with the
-p-adic Hilbert symbol from the five ATLAS files in `MathlibExt/` and the theorem on sums of two squares
-from Mathlib.  The files are in `Theorem1/`.
+The proofs are those of the paper.  The condition of (a) is proved as in Section 3, with Lagrange's
+theorem on sums of four squares, reflections, and the theorem on sums of two squares from Mathlib
+(`Theorem1/Cancellation.lean`, `Theorem1/SumOfTwoSquares.lean`); it does not use Proposition 5.  Part (b)
+is proved from Proposition 5 (the invariants of rational quadratic forms), with the p-adic Hilbert symbol
+from the five ATLAS files in `MathlibExt/`.  The files are in `Theorem1/`.
 -/
 
 namespace OLH
@@ -64,7 +66,7 @@ and `n − 2` columns exists, then `3(n² − 1)` is a sum of two squares. -/
 theorem theorem1_a_sum_of_two_squares {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) (h : HasOLH n (n - 2)) :
     ∃ a b : ℕ, 3 * (n * n - 1) = a ^ 2 + b ^ 2 := by
   obtain ⟨D, hD⟩ := h
-  exact sq_add_sq_of_four_dvd_hasse hn h4 D hD
+  exact sq_add_sq_of_four_dvd n (by omega) h4 D hD
 
 /-- **Theorem 1 (a), the equivalent conditions.**  A positive integer `N` is a sum of two squares
 exactly when every prime `q ≡ 3 (mod 4)` divides it to an even power, and exactly when
