@@ -30,7 +30,7 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes about ten minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 104 theorems of the files above and the axioms it
+`Check.lean` prints the statement of each of the 105 theorems of the files above and the axioms it
 depends on. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
@@ -44,6 +44,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | … and a design with n − 2 columns exists only if 3(n² − 1) is a sum of two squares | `theorem1_a_sum_of_two_squares` | `Theorem1/Cancellation.lean` (the proof of Section 3: Lagrange's four squares and reflections) and `Theorem1/SumOfTwoSquares.lean`; Proposition 5 is not used |
 | … the three equivalent forms of this condition | `theorem1_a_equivalent` | `Theorem1/SumOfTwoSquares.lean` |
 | … k\*(n) ≤ n − 3 for n ≡ 0 or 8 (mod 12) | `theorem1_a_mod_twelve` | `Theorem1/MultiplesOfFour.lean` |
+| 52 runs: k\*(52) = 50, by a design of the form of Proposition 1 (not yet in the paper's statement of Theorem 2) | `theorem2_52` | `Designs/TwoCirculant52.lean`, `Theorem2/Examples1_52.lean` |
 | **Theorem 1 (b)** | `theorem1_b` | `Theorem1/OddRunSizes.lean` (Proposition 5); the class n ≡ 7 (mod 8) in `Theorem1/ThreeSquares.lean` (cancellation and three squares, without Proposition 5) |
 | **Proposition 5** (Appendix B) | `proposition5`, with `hilbert_symbol` for the definition of the symbol | `Theorem1/Proposition5.lean`, with `Symbol.lean`, `Witt.lean`, `HasseMain.lean`, `Hilbert.lean` |
 | **Proposition 1**: two circulant blocks with a border | `proposition1` | `Theorem2/Proposition1.lean` |

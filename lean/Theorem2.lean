@@ -1,3 +1,4 @@
+import Theorem2.Examples1_52
 import Theorem1
 import Theorem2.Examples1
 import Theorem2.Examples1_40
@@ -83,5 +84,10 @@ theorem theorem2_b : HasOLH 52 48 ∧ HasOLH 56 52 ∧ ColsLe 52 50 ∧ ColsLe 5
   ⟨⟨fc52, olh_52_48_four_circulant⟩, ⟨fc56, olh_56_52_four_circulant⟩,
    theorem1_a (n := 52) (by norm_num) (by norm_num),
    theorem1_a_mod_twelve (n := 56) (by norm_num) (Or.inr (by norm_num))⟩
+
+/-- **52 runs.**  `k*(52) = 50`: the design `m52` of the form of Proposition 1 (two circulant blocks of
+order 25 and the border (11, 41), (41, −11)) has 50 columns, and Theorem 1 (a) excludes 51. -/
+theorem theorem2_52 : KStar 52 50 :=
+  ⟨⟨m52, m52_two_circulant⟩, theorem1_a (n := 52) (by norm_num) (by norm_num)⟩
 
 end OLH

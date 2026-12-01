@@ -38,6 +38,8 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.proposition2
 #check @OLH.theorem2_a
 #print axioms OLH.theorem2_a
+#check @OLH.theorem2_52
+#print axioms OLH.theorem2_52
 #check @OLH.theorem2_b
 #print axioms OLH.theorem2_b
 

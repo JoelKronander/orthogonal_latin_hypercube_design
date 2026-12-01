@@ -82,6 +82,8 @@ OLH.proposition2 : ∀ (q f z : ℕ) (a b c d k0 k1 k2 k3 : ℕ → ℤ) (rho : 
 'OLH.proposition2' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.theorem2_a : OLH.KStar 16 14 ∧ OLH.KStar 28 26 ∧ OLH.KStar 29 26 ∧ OLH.KStar 40 38
 'OLH.theorem2_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.theorem2_52 : OLH.KStar 52 50
+'OLH.theorem2_52' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.theorem2_b : OLH.HasOLH 52 48 ∧ OLH.HasOLH 56 52 ∧ OLH.ColsLe 52 50 ∧ OLH.ColsLe 56 53
 'OLH.theorem2_b' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.proposition3_levels : ∀ (m : ℕ) (s : List (ℤ × List Bool)),
