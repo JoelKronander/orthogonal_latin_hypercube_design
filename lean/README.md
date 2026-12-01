@@ -30,7 +30,7 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes about ten minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 103 theorems of the files above and the axioms it
+`Check.lean` prints the statement of each of the 105 theorems of the files above and the axioms it
 depends on. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
@@ -51,7 +51,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | **Theorem 2 (a)**: k\*(16) = 14, k\*(28) = 26, k\*(29) = 26, k\*(40) = 38 | `theorem2_a` | `Theorem2/Examples1.lean`, `Examples1_40.lean` for the designs; Theorem 1 for the bounds |
 | **Theorem 2 (b)**: 48 ≤ k\*(52) ≤ 50 and 52 ≤ k\*(56) ≤ 53 | `theorem2_b` | `Theorem2/Examples2.lean`; Theorem 1 |
 | **Proposition 3** | `proposition3_levels`, `proposition3_inner_product` | `Theorem3/Latin.lean`, `Theorem3/Sum.lean` |
-| **Proposition 4** (doubling) | `proposition4_step`, `proposition4` | `Theorem3/Doubling.lean` |
+| **Proposition 4** (doubling, for marked columns) | `proposition4_step`, `proposition4` | `Theorem3/Plus.lean` |
 | **Theorem 3 (a)**: k\*(n) = n − 2 for n = 2^m, m ≥ 4 a power of 2 | `theorem3_a` | `Theorem3/Rule.lean`, with `Weights.lean`, `FieldModel.lean`, `Field.lean` |
 | **Theorem 3 (b)**: n − 2^(t+1) columns for n = 2^(2^k + t); k\*(n) ≥ n − √(2n) | `theorem3_b`, `theorem3_b_sqrt` | `Theorem3/Plus.lean`, `Theorem3/PowersOfTwo.lean` |
 | **Theorem 3 (c)** | `theorem3_c`, `theorem3_c_plus_one` | `Theorem3/PowersOfTwo.lean` |
@@ -84,10 +84,12 @@ should show nothing. No theorem depends on an axiom other than the three standar
 * **Theorem 2.** Each design is given by its sequences and its border, and Lean checks conditions (i)
   to (iii) of Proposition 1 or 2 for it. The designs are also in `Designs/` as lists of rows, and Lean
   checks that the two agree.
-* **Theorem 3.** (a) follows the paper, with the finite field from Mathlib. (b) is proved with the
-  doubling step written for contrasts: one step puts one more factor in front of every contrast
-  (`Theorem3/Plus.lean`). Proposition 4, the step as a statement about matrices, is proved separately
-  and for arbitrary designs; Lean does not derive (b) from it.
+* **Theorem 3.** As in the paper. (a): the orthogonality of the columns is checked contrast by
+  contrast, for a primitive element of the finite field from Mathlib. (b): Proposition 4, the doubling
+  step for marked columns, applied t times to the rule and to the rule with the second weight sequence
+  reversed (`Theorem3/Plus.lean`). The doubling step for arbitrary designs, as a statement about
+  matrices, is a remark (`doubling_matrix_step`, `doubling_matrix` in `Remarks.lean`, proved in
+  `Theorem3/Doubling.lean`).
 * **Theorem 4.** The proof is the one of Appendix B.2. Dirichlet's theorem on primes in arithmetic
   progressions and the finite fields are from Mathlib.
 * **Theorem 5.** The bound is proved directly from the inner products of the runs, without Jung's
@@ -107,7 +109,7 @@ which are taken from the literature; Conjecture 1 and the open questions.
 | `OLH/` | `Lists.lean`: sums and inner products of lists. `Entries.lean`: a design as a function of row and column. |
 | `Theorem1/` | `Cancellation.lean` (inner products, reflections, the quaternion map), `Reduction.lean` (the cancellation step and the reduction lemma), `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)), `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (at most n − 1 columns; n − 1 columns for odd n), `OddRunSizes.lean` (Theorem 1 (b) as one bound, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
 | `Theorem2/` | `Proposition1.lean`, `Proposition2.lean`, and the designs as designs of these propositions: `Examples1.lean`, `Examples1_40.lean`, `Examples2.lean`. `Blocks.lean`: two runs of the same circulant block are at squared distance 2S (the remark of Section 5) |
-| `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 3), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `Plus.lean`, `PowersOfTwo.lean` (Theorem 3 (b) and (c)), `Doubling.lean` (Proposition 4) |
+| `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 3), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `Plus.lean` (Proposition 4 and Theorem 3 (b)), `PowersOfTwo.lean` (Theorem 3 (b) and (c)), `Doubling.lean` (the doubling step in matrix form, a remark) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |
 | `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `Rule.lean`, `PowersOfTwo.lean` (the designs of Theorem 3 attain the bound) |
 | `Theorem6/` | `TwoClasses.lean` (Theorem 6), `ModP.lean` (the remark on the runs modulo a prime), `General.lean` (not in the paper: what the proof gives when (n² − 1)/3 is not squarefree, and the case of 28 runs), `OddRuns.lean` (not in the paper: the same argument for odd n, and the case of 11 runs) |

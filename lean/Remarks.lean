@@ -94,6 +94,23 @@ theorem doubling_from_two_runs (t : Nat) :
     ∃ rows : List (List Int), IsOLH (2 ^ t * 2) (2 ^ t) rows :=
   half_columns_doubling t
 
+/-! ## Section 4.2: the doubling step in matrix form, for arbitrary designs -/
+
+/-- **The doubling step in matrix form, one step.**  `AdjF n P D` says that `P` and `D` are lists of
+columns `(x, s)` with `n` runs: the columns `x` form two orthogonal Latin hypercubes `X` and `Y`, the
+sign columns `s` of each list are mutually orthogonal, no two runs with the same sign in `s` have
+opposite entries in `x`, and `XᵀT = SᵀY`.  The step gives the same for `2n` runs, with the columns
+`(X + nS, Y − nT; X − nS, −Y − nT)` and `(Y − nT, X + nS; Y + nT, −X + nS)`. -/
+theorem doubling_matrix_step (n : Nat) (P D : List SCol) (h : AdjF n P D) :
+    AdjF (n + n) (dstep n n P D) (dstep (-(n : Int)) n D P) :=
+  adjF_step n P D h
+
+/-- **The doubling step in matrix form.**  After `t` steps: an orthogonal Latin hypercube with `2^t n`
+runs and `2^t K` columns. -/
+theorem doubling_matrix (n K t : Nat) (P D : List SCol) (h : AdjF n P D) (hP : P.length = K)
+    (hD : D.length = K) : HasOLH (2 ^ t * n) (2 ^ t * K) :=
+  doubling n K t P D h hP hD
+
 /-! ## Section 4.3 and Appendix B.2: multiples of 16 and of 28, and squares -/
 
 /-- Lemma 2 with the design of Theorem 2: 14 columns for every multiple of 16. -/

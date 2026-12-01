@@ -11,11 +11,12 @@ Then there is an orthogonal Latin hypercube with `n` runs and `n − 2^(t+1)` co
 and `n − 2` columns exists if and only if `m` is a power of 2.  So `n − 4 ≤ k*(n) ≤ n − 3` when
 `m = 2^k + 1` with `k ≥ 2`.
 
-The formal proof of (a) checks the orthogonality of the columns contrast by contrast
-(`Theorem3/Rule.lean`), with the finite field from Mathlib (`Theorem3/Field.lean`).  The formal proof of
-(b) is the doubling step in the form of contrasts: one step puts one more factor in front of every
-contrast (`Theorem3/Plus.lean`).  Proposition 4, the doubling step as a statement about matrices, is
-proved separately (`Theorem3/Doubling.lean`).  (c) uses Theorem 1 (a).
+The proofs are those of the paper.  (a): the orthogonality of the columns is checked contrast by
+contrast (`Theorem3/Rule.lean`), for a primitive element of the field given by Mathlib
+(`Theorem3/Field.lean`).  (b): Proposition 4, the doubling step for marked columns, applied `t` times to
+the rule and the rule with the second weight sequence reversed (`Theorem3/Plus.lean`).  (c) uses
+Theorem 1 (a).  The doubling step for arbitrary designs, as a statement about matrices, is a remark
+(`doubling_matrix` in `Remarks.lean`, proved in `Theorem3/Doubling.lean`).
 -/
 
 namespace OLH
@@ -38,20 +39,24 @@ theorem proposition3_inner_product (n : Nat) (s s' : List (Int × List Bool))
     dot ((allBits n).map (colval s)) ((allBits n).map (colval s')) = (2 : Int) ^ n * ipG eqB s s' :=
   dot_colval n s s' hs hs'
 
-/-- **Proposition 4 (doubling), one step.**  `AdjF n P D` says that `P` and `D` are lists of columns
-`(x, s)` with `n` runs: the columns `x` form two orthogonal Latin hypercubes `X` and `Y`, the sign
-columns `s` of each list are mutually orthogonal and split their columns, and `XᵀT = SᵀY`.  The step
-gives the same for `2n` runs, with the columns `(X + nS, Y − nT; X − nS, −Y − nT)` and
-`(Y − nT, X + nS; Y + nT, −X + nS)`. -/
-theorem proposition4_step (n : Nat) (P D : List SCol) (h : AdjF n P D) :
-    AdjF (n + n) (dstep n n P D) (dstep (-(n : Int)) n D P) :=
-  adjF_step n P D h
+/-- **Proposition 4 (doubling), one step.**  A marked column is a column of the kind of Proposition 3,
+a list of pairs (weight, contrast), together with one of its contrasts, the mark.  `Adj m P D` says that
+`P` and `D` are lists of marked columns for `m` factors that are adjoint: in each list the columns are
+of the kind of Proposition 3 and contain their marks, different columns are orthogonal and have
+different marks, and the mark of a column `c'` of `D` has the same coefficient in a column `c` of `P`
+as the mark of `c` has in `c'`.  The step adds one factor, written first.  A column `c` of `P` with the
+mark `r` becomes `c(0, ·) + 2^m χ(1, r)` with the mark `(0, r)`, and a column `c'` of `D` with the mark
+`s` becomes `−2^m χ(0, s) + c'(1, ·)` with the mark `(1, s)` (`stepG (2^m) P D`).  The same with `P` and
+`D` exchanged and `−2^m` in place of `2^m` gives the second list, and the two lists are adjoint. -/
+theorem proposition4_step (m : Nat) (P D : List MCol) (h : Adj m P D) :
+    Adj (m + 1) (stepG (2 ^ m) P D) (stepG (-(2 ^ m)) D P) :=
+  adj_step m P D h
 
-/-- **Proposition 4 (doubling).**  After `t` steps: an orthogonal Latin hypercube with `2^t n` runs and
-`2^t K` columns. -/
-theorem proposition4 (n K t : Nat) (P D : List SCol) (h : AdjF n P D) (hP : P.length = K)
-    (hD : D.length = K) : HasOLH (2 ^ t * n) (2 ^ t * K) :=
-  doubling n K t P D h hP hD
+/-- **Proposition 4 (doubling).**  After `t` steps, adjoint lists of `K` marked columns for `m` factors
+give an orthogonal Latin hypercube with `2^(m+t)` runs and `2^t K` columns. -/
+theorem proposition4 (m K t : Nat) (P D : List MCol) (h : Adj m P D) (hP : P.length = K)
+    (hD : D.length = K) : HasOLH (2 ^ (m + t)) (2 ^ t * K) :=
+  adj_plus m K t P D h hP hD
 
 /-- **Theorem 3 (a).**  For `n = 2^m` with `m = 2^j`, `j ≥ 2`: `k*(n) = n − 2`. -/
 theorem theorem3_a (j : ℕ) (hj : 2 ≤ j) : KStar (2 ^ 2 ^ j) (2 ^ 2 ^ j - 2) := by

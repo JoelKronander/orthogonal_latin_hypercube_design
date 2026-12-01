@@ -174,6 +174,10 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.second_order_40_le
 #check @OLH.second_order_40_ge
 #print axioms OLH.second_order_40_ge
+#check @OLH.doubling_matrix_step
+#print axioms OLH.doubling_matrix_step
+#check @OLH.doubling_matrix
+#print axioms OLH.doubling_matrix
 #check @OLH.doubling_from_two_runs
 #print axioms OLH.doubling_from_two_runs
 #check @OLH.multiples_of_16
