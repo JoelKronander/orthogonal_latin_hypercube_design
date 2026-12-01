@@ -8,7 +8,7 @@ vectors of `ℚ³` with squared lengths `S n` and `S` (`orth_pair_three`).  With
 they form an orthogonal basis, so `g_i² + S (a_i² + n b_i²) = S² n` for every coordinate `i`.  When a prime
 `q ≡ 3 (mod 4)` divides `n − 1` and divides `S` to an odd power, these three equations and
 `a · a = S n` have no rational solution, by descent modulo `q` (`no_rep_nineteen`, `no_orth_pair`).
-For `n ≡ 19 (mod 24)` such a prime exists.  Proposition 5 is not used.
+For `n ≡ 19 (mod 24)` such a prime exists.
 -/
 
 open Finset

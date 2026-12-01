@@ -1,10 +1,15 @@
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Data.Rat.Lemmas
 import OLH.Entries
 import Theorem1.Saturated
 
 /-!
-# Theorem 1 (b): `n − 1` columns for odd `n`
+# At most `n − 1` columns, and `n − 1` columns for odd `n`
+
+`cols_lt_runs`: a design with `n ≥ 2` runs has at most `n − 1` columns.  With `n` columns the square
+matrix `M` of the design has `Mᵀ M = S · 1`, so `det M ≠ 0`; but the all-ones vector times `M` is zero,
+because every column sums to zero.
 
 If an orthogonal Latin hypercube with an odd number `n` of runs and `n − 1` columns exists, then `n` is
 a perfect square (`saturated_square_det`).  The columns and the all-ones vector are the columns of an
@@ -87,7 +92,54 @@ theorem saturated_square_det {n : ℕ} (hn : 3 ≤ n) (hodd : n % 2 = 1) (rows :
   obtain ⟨m, hm⟩ := Rat.isSquare_natCast_iff.mp hq
   exact ⟨m, hm⟩
 
+/-- The square matrix of the first `n` columns of a design with `n` runs. -/
+def colMatrix (n : ℕ) (rows : List (List ℤ)) : Matrix (Fin n) (Fin n) ℤ :=
+  Matrix.of fun i j => ent rows i j
+
 end OLHDist
+
+namespace OLHForms
+
+open OLHDist
+
+/-- A design with `n ≥ 2` runs has at most `n - 1` columns. -/
+theorem cols_lt_runs {n k : ℕ} {rows : List (List Int)} (hd : OLH.IsOLH n k rows) (hn : 2 ≤ n) :
+    k + 1 ≤ n := by
+  by_contra hk
+  obtain ⟨D, hD⟩ := OLH.exists_fewer (show n ≤ k by omega) ⟨rows, hd⟩
+  have horth := olh_orth hD
+  have hsum := olh_sum hD
+  have hS := colN_pos n hn
+  have hgram : (colMatrix n D).transpose * colMatrix n D = Matrix.diagonal (fun _ => colN n) := by
+    ext j j'
+    rw [Matrix.mul_apply, Matrix.diagonal_apply]
+    have e : ∀ i : Fin n, (colMatrix n D).transpose j i * colMatrix n D i j'
+        = (fun i : ℕ => ent D i j * ent D i j') i := fun i => rfl
+    rw [Finset.sum_congr rfl (fun i _ => e i),
+      Fin.sum_univ_eq_sum_range (fun i : ℕ => ent D i j * ent D i j') n,
+      horth j (mem_range.mpr j.isLt) j' (mem_range.mpr j'.isLt)]
+    by_cases e : j = j'
+    · subst e; simp
+    · have e' : (j : ℕ) ≠ j' := fun h => e (Fin.ext h)
+      simp [e, e']
+  have hdet : (colMatrix n D).det ≠ 0 := by
+    intro h0
+    have h1 := congrArg Matrix.det hgram
+    rw [Matrix.det_mul, Matrix.det_transpose, h0, Matrix.det_diagonal, Finset.prod_const,
+      mul_zero] at h1
+    exact pow_ne_zero _ hS.ne' h1.symm
+  have hv : Matrix.vecMul (fun _ : Fin n => (1 : ℤ)) (colMatrix n D) = 0 := by
+    ext j
+    have e : ∀ i : Fin n, (1 : ℤ) * colMatrix n D i j = (fun i : ℕ => ent D i j) i :=
+      fun i => one_mul _
+    show ∑ i : Fin n, (1 : ℤ) * colMatrix n D i j = 0
+    rw [Finset.sum_congr rfl (fun i _ => e i), Fin.sum_univ_eq_sum_range (fun i : ℕ => ent D i j) n,
+      hsum j (mem_range.mpr j.isLt)]
+  have h0 := Matrix.eq_zero_of_vecMul_eq_zero hdet hv
+  have h1 := congrFun h0 ⟨0, by omega⟩
+  exact one_ne_zero h1
+
+end OLHForms
 
 namespace OLHForms
 

@@ -16,10 +16,6 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 -- Theorem1.lean
 #check @OLH.cols_le_pred
 #print axioms OLH.cols_le_pred
-#check @OLH.hilbert_symbol
-#print axioms OLH.hilbert_symbol
-#check @OLH.proposition5
-#print axioms OLH.proposition5
 #check @OLH.theorem1_a
 #print axioms OLH.theorem1_a
 #check @OLH.theorem1_a_sum_of_two_squares

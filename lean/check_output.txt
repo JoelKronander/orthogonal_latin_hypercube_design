@@ -1,17 +1,5 @@
 @OLH.cols_le_pred : ∀ {n : ℕ}, 2 ≤ n → OLH.ColsLe n (n - 1)
 'OLH.cols_le_pred' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.hilbert_symbol : ∀ {p : ℕ} [inst : Fact (Nat.Prime p)] {a b : ℚ_[p]},
-  a ≠ 0 → b ≠ 0 → (OLHForms.hilb p a b = 1 ↔ ∃ z x y, ¬(z = 0 ∧ x = 0 ∧ y = 0) ∧ a * x ^ 2 + b * y ^ 2 = z ^ 2)
-'OLH.hilbert_symbol' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.proposition5 : ∀ {n k : ℕ} {rows : List (List ℤ)},
-  OLH.IsOLH n k rows →
-    2 ≤ n →
-      (k + 1 = n → IsSquare (↑n * ↑(OLHDist.colN n) ^ k)) ∧
-        ∀ (p : ℕ) [inst : Fact (Nat.Prime p)],
-          (k + 1 = n → OLHForms.Rp p n k = 1) ∧
-            (k + 2 = n → OLHForms.Rp p n k = 1) ∧
-              (k + 3 = n → IsSquare (-(↑n * ↑(OLHDist.colN n) ^ k)) → OLHForms.Rp p n k = 1)
-'OLH.proposition5' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.theorem1_a : ∀ {n : ℕ}, 4 ≤ n → n % 4 = 0 → OLH.ColsLe n (n - 2)
 'OLH.theorem1_a' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.theorem1_a_sum_of_two_squares : ∀ {n : ℕ},

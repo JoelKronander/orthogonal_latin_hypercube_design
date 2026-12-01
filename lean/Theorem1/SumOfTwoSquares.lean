@@ -22,7 +22,6 @@ solution of `x² + y² = 3(n² − 1)z²` with `z ≠ 0`.  Mathlib has the theor
 * `exists_prime_three_mod_four`: a number `≡ 3 (mod 4)` is divisible to an odd power by a prime
   `≡ 3 (mod 4)`.
 
-Nothing here uses Proposition 5.
 -/
 
 namespace OLH

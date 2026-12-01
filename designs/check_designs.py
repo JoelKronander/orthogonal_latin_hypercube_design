@@ -42,7 +42,7 @@ def neg(M): return [[-x for x in r] for r in M]
 def mul(A, B): return [[sum(A[i][l] * B[l][j] for l in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
 
 def four_circulant(e):
-    """The design of Proposition 5 from the sequences a, b, c, d and the border K."""
+    """The design of Proposition 2 from the sequences a, b, c, d and the border K."""
     n, q = e['n'], e['block_order']
     a, b, c, d = e['sequences']
     A, B, C, D = circ(a), circ(b), circ(c), circ(d)

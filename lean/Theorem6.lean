@@ -14,7 +14,7 @@ inner product `−2S/n`, and two runs of different classes are orthogonal.
 
 Here `S = n(n² − 1)/3` is the squared length of a column, so `S/n = (n² − 1)/3`.  The statements are
 written without fractions: `3 d = 2n(n² − 1)` is `d = 2S`, and `3 d = 2(n − 2)(n² − 1)` is
-`d = 2S(n − 2)/n`.  The two classes are given by signs `e i = ±1`.  The proof is the one of Appendix C
+`d = 2S(n − 2)/n`.  The two classes are given by signs `e i = ±1`.  The proof is the one of Appendix B
 of the paper; it is in `Theorem6/TwoClasses.lean`.
 What the same proof gives when `(n² − 1)/3` is not squarefree, for example for 28 runs, is in
 `Theorem6/General.lean`, and the same argument for odd `n` in `Theorem6/OddRuns.lean`; neither is in the

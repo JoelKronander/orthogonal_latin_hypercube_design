@@ -30,8 +30,8 @@ only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound
 
 | Result | Lean theorem | File |
 |---|---|---|
-| Theorem 1: the upper bounds; Proposition 5 | `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b`, `proposition5` | `lean/Theorem1.lean` |
-| Theorem 2: k\*(16) = 14, k\*(28) = 26, k\*(29) = 26, k\*(40) = 38; 48 ≤ k\*(52) ≤ 50 and 52 ≤ k\*(56) ≤ 53; Propositions 1 and 2 | `theorem2_a`, `theorem2_b`, `proposition1`, `proposition2` | `lean/Theorem2.lean` |
+| Theorem 1: the upper bounds | `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b` | `lean/Theorem1.lean` |
+| Theorem 2: k\*(16) = 14, k\*(28) = 26, k\*(29) = 26, k\*(40) = 38, k\*(52) = 50; 52 ≤ k\*(56) ≤ 53; Propositions 1 and 2 | `theorem2_a`, `theorem2_b`, `proposition1`, `proposition2` | `lean/Theorem2.lean` |
 | Theorem 3: the powers of two; Propositions 3 and 4 | `theorem3_a`, `theorem3_b`, `theorem3_b_sqrt`, `theorem3_c`, `theorem3_c_plus_one`, `proposition3_levels`, `proposition3_inner_product`, `proposition4` | `lean/Theorem3.lean` |
 | Theorem 4: growth; Lemmas 1 to 4 | `theorem4_a`, `theorem4_b`, `theorem4_c`, `lemma1` to `lemma4` | `lean/Theorem4.lean` |
 | Theorem 5: the distances between runs; Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1` | `lean/Theorem5.lean` |
@@ -39,10 +39,9 @@ only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound
 | Table 2 and the designs of Appendix A | `table2_designs`, `table2_upper_bounds`, `table2_known_values` | `lean/Designs.lean` |
 | The remarks of the paper that are checked | | `lean/Remarks.lean` |
 
-Not in Lean: the density statement in the remarks on Theorem 1 (Landau's theorem), two remarks of
-Appendix B on what Proposition 5 cannot exclude, three computational remarks that no proof uses (the
-search over borders of six rows, the projections and second-order correlations of the design with 256
-runs, and the numerical check of Appendix B), and the numbers taken from the literature in Table 2.
+Not in Lean: the density statement in the remarks on Theorem 1 (Landau's theorem), two computational
+remarks that no proof uses (the search over borders of six rows, and the projections and second-order
+correlations of the design with 256 runs), and the numbers taken from the literature in Table 2.
 The exhaustive searches for 11 and 12 runs are computations outside the paper
 (`programs/exhaustive/README.md`).
 
@@ -50,5 +49,7 @@ The exhaustive searches for 11 and 12 runs are computations outside the paper
 folder `lean/` also had second proofs of several results and designs that the paper no longer uses;
 they are in the history of the repository up to commit `904efdf`.
 
-The p-adic Hilbert symbol behind Proposition 5 comes from five files of the ATLAS project of Meta
-(`lean/MathlibExt/`, Apache 2.0, see the README and LICENSE there).
+Until 1 December 2026 the paper had a Proposition 5, the condition from the Hasse invariants of
+rational quadratic forms, proved in Lean with the p-adic Hilbert symbol of the ATLAS project. Theorem 1
+no longer needs it, and it was removed; it is in the history of the repository up to commit `1400225`,
+and its text is in `programs/removed_from_paper.md`.

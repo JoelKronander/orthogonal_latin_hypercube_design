@@ -280,3 +280,73 @@ Most of what went is said elsewhere in the paper. What is no longer in it:
 * Appendix D: the longer first paragraph, which went through the statements one by one. Table 3 has its
   content.
 * References: Owen (1992a, 1992b, 1994), which the text no longer cited.
+
+## 1 December 2026: Proposition 5 and Appendix B
+
+Theorem 1 is now proved in Section 3 with a determinant, Lagrange's four-square theorem and cancellation
+by reflections. Proposition 5, the condition from the Hasse invariants of rational quadratic forms, was
+then used only for the upper bounds at 33, 35 and 51 runs, and it was taken out of the paper together
+with Appendix B. The upper bounds of Table 2 at 33, 35 and 51 runs are now those of Theorem 1 (b):
+31, 33 and 49, one more than before. The later appendices were renamed: the proofs of Theorems 3 to 6
+are Appendix B, and the formal verification is Appendix C.
+
+In Lean, Proposition 5 (`proposition5`, `hilbert_symbol`), the files `Theorem1/Symbol.lean`,
+`Witt.lean`, `HasseMain.lean`, `Hilbert.lean`, `Proposition5.lean` and the five files of the ATLAS
+project in `lean/MathlibExt/` are in the repository up to commit `1400225`; so are the evaluations of
+R_p for the classes of Theorem 1 (b) (up to commit `36f247b`) and the programs
+`programs/upper_bounds/appC_check.py` and `thm2.py`.
+
+The text below is Appendix B of revision 2027 of the manuscript, the last one in which it also proved
+Theorem 1 (b).
+
+### Appendix B. Quadratic forms and the proof of Theorem 1 (b)
+
+This appendix states what the invariants of rational quadratic forms say about an orthogonal Latin hypercube (Proposition 5) and derives Theorem 1 (b) from it. Throughout, p is a prime, S = n(n² − 1)/3 is the squared length of a column in the integer scaling, and N = 3(n² − 1). The Hilbert symbol (a, b)_p is +1 if ax² + by² = z² has a non-zero solution in the p-adic numbers, and −1 otherwise; where p is fixed it is written (a, b). The symbol is symmetric, it is multiplicative in each argument, it depends only on the classes of a and b modulo squares, and (a, −a) = 1, so that (a, a) = (a, −1) (Serre 1973, Chapter III). For given n and k put
+
+```latex
+\delta = n\,S^{k}, \qquad R_p = (S,-1)_p^{\,k(k-1)/2}\;(S^{k},-n)_p\;(n,-1)_p .
+```
+
+**Proposition 5.** Suppose an OLH(n, k) exists.
+
+- If k = n − 1, then δ is the square of a rational number, and R_p = +1 for every prime p.
+
+- If k = n − 2, then R_p = +1 for every prime p.
+
+- If k = n − 3, then R_p = +1 for every prime p for which −δ is a square in the p-adic numbers.
+
+**Proof.** The k columns and the all-ones vector are mutually orthogonal in Q^n, with squared lengths S and n. Let W be the orthogonal complement of their span; its dimension is d = n − 1 − k. So Q^n, with the sum of squares as quadratic form, is the orthogonal sum of a line of length n, k lines of length S, and W. The discriminant and the Hasse invariants of a quadratic space do not depend on the orthogonal basis used to compute them (Serre 1973, Chapter IV). Computed in the standard basis of Q^n, the discriminant is 1 and the Hasse invariant is +1 at every prime. Computed from the decomposition, they give: the discriminant of W is δ up to squares, and the Hasse invariant of W at p is R_p, as is computed below. If d = 0, then W is zero, so δ is a square and R_p = +1. If d = 1, the Hasse invariant of a line is +1. If d = 2, write W with lengths a and b, where ab is δ up to squares; its Hasse invariant is (a, b)_p = (a, −ab)_p, which is +1 when −ab is a p-adic square. ∎
+
+For k ≤ n − 4 the argument gives nothing, because positive definite spaces W of dimension 3 or more exist with every positive discriminant and every choice of Hasse invariants whose product is +1, a condition that the R_p always meet.
+
+**The Hasse invariant of W.** A quadratic space with an orthogonal basis of lengths a₁, …, a_m has the discriminant a₁ ⋯ a_m and the Hasse invariant ε, the product of the symbols (a_i, a_j) over all pairs i, j with i smaller than j. For an orthogonal sum of spaces U and V with discriminants d(U) and d(V), the discriminant is d(U) d(V) and the Hasse invariant is ε(U) ε(V) (d(U), d(V)). Let U be the span of the all-ones vector and the k columns, which have the lengths n, S, …, S. Then d(U) = n S^k = δ and ε(U) = (n, S)^k (S, S)^(k(k−1)/2) = (n, S)^k (S, −1)^(k(k−1)/2). The space Q^n has discriminant 1 and Hasse invariant 1, and it is the orthogonal sum of U and W. So d(W) is δ up to squares, and 1 = ε(U) ε(W) (δ, δ), which gives ε(W) = ε(U) (δ, −1) = (n, S)^k (S, −1)^(k(k−1)/2) (n, −1) (S, −1)^k. Since (S^k, −n) = (S, −1)^k (S, n)^k, this is R_p.
+
+**Reduction.** S = n(n² − 1)/3 = nN/9, so S is nN up to squares. The parities of k and of k(k − 1)/2 depend on n modulo 4, and the rules above give the following values.
+
+- n ≡ 1 (mod 4), k = n − 2. Here k and k(k − 1)/2 are odd, so R_p = (S, −1)(S, −n)(n, −1) = (S, n)(n, −1) = (n, −S) = (n, −nN) = (n, N).
+
+- n ≡ 1 (mod 4), k = n − 3. Here k is even and k(k − 1)/2 is odd, so R_p = (S, −1)(n, −1) = (nS, −1) = (N, −1), and δ is n up to squares.
+
+- n ≡ 3 (mod 4), k = n − 2. Here k is odd and k(k − 1)/2 is even, so R_p = (S, −n)(n, −1) = (nN, −n)(n, −1) = (N, −n)(n, −1).
+
+- n ≡ 3 (mod 4), k = n − 3. Here k and k(k − 1)/2 are even, so R_p = (n, −1), and δ is n up to squares.
+
+- n ≡ 0 (mod 4), k = n − 2. Here k is even and k(k − 1)/2 is odd, so R_p = (S, −1)(n, −1) = (nS, −1) = (N, −1).
+
+- n ≡ 0 (mod 4), k = n − 3. Here k is odd and k(k − 1)/2 is even, so R_p = (S, −n)(n, −1) = (N, −n)(n, −1), and δ is nS, which is N up to squares.
+
+**Local rules.** Let p be odd and let u and v be integers prime to p. Then (u, v)_p = 1, and (u, pv)_p is the Legendre symbol of u modulo p; so if p divides b to an odd power and does not divide a, then (a, b)_p is the Legendre symbol of a. For odd u and v, (u, v)_2 = −1 exactly when u ≡ v ≡ 3 (mod 4), and (u, 2)_2 = −1 exactly when u ≡ 3 or 5 (mod 8). An odd integer is a 2-adic square exactly when it is 1 modulo 8, and an integer prime to an odd p is a p-adic square exactly when it is a square modulo p.
+
+**Proof of Theorem 1 (b).** The values of R_p are those of the reduction above, and the symbols are worked out with the local rules. None of the n in steps 2 to 4 is a square, so step 1 excludes n − 1 columns for them.
+
+(1) By part 1 of Proposition 5, a design with n − 1 columns needs δ to be the square of a rational number. For odd n, S^(n−1) is a square, so δ is a square only if n is. For the factor 3: with n − 1 columns, the columns and the all-ones vector form an orthogonal basis, so for two different runs the sum over the columns of the products of their entries is −S/n = −(n² − 1)/3. This sum is an integer, so 3 does not divide n.
+
+(2) The classes n ≡ 5 and n ≡ 7 (mod 8) are treated in Section 3.
+
+(3) The classes n ≡ 13, 17 and 21 (mod 24) are treated in Section 3.
+
+(4) For n ≡ 3 (mod 4) and k = n − 2, R_p = (N, −n)_p (n, −1)_p. For n ≡ 19 (mod 24), n − 1 = 2a with 3a ≡ 3 (mod 4), so a prime p ≡ 3 (mod 4) divides 3(n − 1) to an odd power. It does not divide n(n + 1), so it divides N to an odd power, and −n ≡ −1 (mod p). So (N, −n)_p is the Legendre symbol of −1 modulo p, which is −1, and (n, −1)_p = 1, and R_p = −1. ∎
+
+**Three more run sizes.** At 33, 35 and 51 runs Proposition 5 excludes n − 2 columns, which Theorem 1 (b) does not: R_p = −1 for p = 3 at 33 and at 51 runs, and for p = 5 at 35 runs. So k*(33) ≤ 30, k*(35) ≤ 32 and k*(51) ≤ 48.
+
+**A numerical check.** The six reductions were compared with the definition of R_p for every n ≢ 2 (mod 4) up to 3,000, both values of k, and every prime that divides 6n(n² − 1) or is at most 13: 39,352 comparisons, no difference. The local evaluations of steps 2, 3 and 4 were confirmed for every n up to 20,000. The program is `appC_check.py`.

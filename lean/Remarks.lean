@@ -94,7 +94,7 @@ theorem doubling_from_two_runs (t : Nat) :
     ∃ rows : List (List Int), IsOLH (2 ^ t * 2) (2 ^ t) rows :=
   half_columns_doubling t
 
-/-! ## Section 4.3 and Appendix C.2: multiples of 16 and of 28, and squares -/
+/-! ## Section 4.3 and Appendix B.2: multiples of 16 and of 28, and squares -/
 
 /-- Lemma 2 with the design of Theorem 2: 14 columns for every multiple of 16. -/
 theorem multiples_of_16 (m : ℕ) : ∃ D : List (List ℤ), IsOLH (16 * m) 14 D :=
