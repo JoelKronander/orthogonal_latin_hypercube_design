@@ -74,19 +74,21 @@ theorem dot_refl (m : ℕ) (d x y : ℕ → ℚ) (hd : dot m d d ≠ 0) :
 
 /-! ## Cancellation -/
 
-/-- **Cancellation.**  If `v_0, …, v_(k−1)` in `ℚ^(p+k)` are orthonormal and `a` is orthogonal to them,
-then some `a'` in `ℚ^p` has the same squared length as `a`. -/
-theorem cancel (k : ℕ) : ∀ (p : ℕ) (v : ℕ → ℕ → ℚ) (a : ℕ → ℚ),
+/-- **Cancellation.**  If `v_0, …, v_(k−1)` in `ℚ^(p+k)` are orthonormal and `a`, `b` are orthogonal to
+them, then some `a'`, `b'` in `ℚ^p` have the same inner products as `a`, `b`. -/
+theorem cancel2 (k : ℕ) : ∀ (p : ℕ) (v : ℕ → ℕ → ℚ) (a b : ℕ → ℚ),
     (∀ i, i < k → ∀ j, j < k → dot (p + k) (v i) (v j) = if i = j then 1 else 0) →
     (∀ i, i < k → dot (p + k) (v i) a = 0) →
-    ∃ a' : ℕ → ℚ, dot p a' a' = dot (p + k) a a := by
+    (∀ i, i < k → dot (p + k) (v i) b = 0) →
+    ∃ a' b' : ℕ → ℚ, dot p a' a' = dot (p + k) a a ∧ dot p b' b' = dot (p + k) b b ∧
+      dot p a' b' = dot (p + k) a b := by
   induction k with
-  | zero => intro p v a _ _; exact ⟨a, rfl⟩
+  | zero => intro p v a b _ _ _; exact ⟨a, b, rfl, rfl, rfl⟩
   | succ k ih =>
-    intro p v a hv ha
+    intro p v a b hv ha hb
     obtain ⟨m, hm⟩ : ∃ m, m = p + k := ⟨_, rfl⟩
     have hm1 : p + (k + 1) = m + 1 := by omega
-    rw [hm1] at hv ha ⊢
+    rw [hm1] at hv ha hb ⊢
     obtain ⟨u, hu⟩ : ∃ u, u = v k := ⟨_, rfl⟩
     have huu : dot (m + 1) u u = 1 := by
       have := hv k (Nat.lt_succ_self k) k (Nat.lt_succ_self k)
@@ -154,15 +156,30 @@ theorem cancel (k : ℕ) : ∀ (p : ℕ) (v : ℕ → ℕ → ℚ) (a : ℕ → 
       rw [ite_eq_right (by omega)] at this
       rw [hu]; exact this
     have hak : dot (m + 1) u a = 0 := by rw [hu]; exact ha k (Nat.lt_succ_self k)
-    obtain ⟨a', ha'⟩ := ih p (fun i => refl (m + 1) d (v i)) (refl (m + 1) d a)
+    have hbk : dot (m + 1) u b = 0 := by rw [hu]; exact hb k (Nat.lt_succ_self k)
+    obtain ⟨a', b', ha', hb', hab'⟩ := ih p (fun i => refl (m + 1) d (v i)) (refl (m + 1) d a)
+      (refl (m + 1) d b)
       (fun i hi j hj => by
         rw [← hm, hdrop (v i) (v j) (hvk i hi)]
         exact hv i (Nat.lt_succ_of_lt hi) j (Nat.lt_succ_of_lt hj))
       (fun i hi => by
         rw [← hm, hdrop (v i) a (hvk i hi)]
         exact ha i (Nat.lt_succ_of_lt hi))
-    refine ⟨a', ?_⟩
-    rw [ha', ← hm, hdrop a a hak]
+      (fun i hi => by
+        rw [← hm, hdrop (v i) b (hvk i hi)]
+        exact hb i (Nat.lt_succ_of_lt hi))
+    refine ⟨a', b', ?_, ?_, ?_⟩
+    · rw [ha', ← hm, hdrop a a hak]
+    · rw [hb', ← hm, hdrop b b hbk]
+    · rw [hab', ← hm, hdrop a b hak]
+
+/-- **Cancellation**, for one vector. -/
+theorem cancel (k : ℕ) (p : ℕ) (v : ℕ → ℕ → ℚ) (a : ℕ → ℚ)
+    (hv : ∀ i, i < k → ∀ j, j < k → dot (p + k) (v i) (v j) = if i = j then 1 else 0)
+    (ha : ∀ i, i < k → dot (p + k) (v i) a = 0) :
+    ∃ a' : ℕ → ℚ, dot p a' a' = dot (p + k) a a := by
+  obtain ⟨a', _, h, _, _⟩ := cancel2 k p v a a hv ha ha
+  exact ⟨a', h⟩
 
 /-! ## Blocks of four coordinates -/
 

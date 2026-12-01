@@ -1,4 +1,5 @@
 import Theorem1.Criterion
+import Theorem1.ThreeSquares
 
 /-!
 # Theorem 1 (upper bounds) and Proposition 5
@@ -15,8 +16,9 @@ for every `n ≡ 0` or `8 (mod 12)`.
 
 The proofs are those of the paper.  The condition of (a) is proved as in Section 3, with Lagrange's
 theorem on sums of four squares, reflections, and the theorem on sums of two squares from Mathlib
-(`Theorem1/Cancellation.lean`, `Theorem1/SumOfTwoSquares.lean`); it does not use Proposition 5.  Part (b)
-is proved from Proposition 5 (the invariants of rational quadratic forms), with the p-adic Hilbert symbol
+(`Theorem1/Cancellation.lean`, `Theorem1/SumOfTwoSquares.lean`); it does not use Proposition 5.  For `n ≡ 7 (mod 8)` part (b) is
+proved in the same way, with three squares in place of two (`Theorem1/ThreeSquares.lean`).  The rest of
+part (b) is proved from Proposition 5 (the invariants of rational quadratic forms), with the p-adic Hilbert symbol
 from the five ATLAS files in `MathlibExt/`.  The files are in `Theorem1/`.
 -/
 
@@ -113,7 +115,7 @@ theorem theorem1_b {n : ℕ} (hn : 3 ≤ n) :
     have e : n - 4 + 1 = n - 3 := by omega
     rw [e] at hD
     rcases h with h | h | h | h
-    · exact (no_olh_seven_mod_eight h D).2 hD
+    · exact OLHCancel.no_olh_seven_mod_eight_three h D hD
     · exact (no_olh_plus (Or.inl h) D).2 hD
     · exact (no_olh_plus (Or.inr (Or.inl h)) D).2 hD
     · exact (no_olh_plus (Or.inr (Or.inr h)) D).2 hD
