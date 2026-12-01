@@ -1,0 +1,16 @@
+name = "olh"
+defaultTargets = ["Paper"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# Five files of the ATLAS project (Meta), unchanged: the p-adic Hilbert symbol.  See MathlibExt/README.md.
+[[lean_lib]]
+name = "MathlibExt"
+
+# The paper.  `lake build` compiles these nine files and everything they import.
+[[lean_lib]]
+name = "Paper"
+roots = ["OLH", "Theorem1", "Theorem2", "Theorem3", "Theorem4", "Theorem5", "Theorem6", "Designs", "Remarks"]

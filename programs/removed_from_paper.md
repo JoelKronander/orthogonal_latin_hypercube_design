@@ -1,5 +1,13 @@
 # Text taken out of the paper on 29 November 2026
 
+**Note of 30 November 2026.** The folder `lean/` now has one statement and one proof for each result of
+the paper. The Lean file names in this file are those of 29 November; `git show 904efdf:lean/<file>`
+prints them. Of what this file describes, the following is no longer in Lean: the elementary proof of
+Theorem 1 (a) below (`FourSq.lean`, `OLH_law.lean`, `OLH_law_cases.lean`) and the cyclic designs. The
+designs from circulant blocks are now checked through Propositions 1 and 2 (`lean/Theorem2/`). The
+proofs of Lemmas 2 and 4, of Theorem 5 and of Theorem 3 (a) are now in `lean/Theorem4/Product.lean`,
+`lean/Theorem4/OrthogonalArray.lean`, `lean/Theorem5/` and `lean/Theorem3/Rule.lean`.
+
 On 29 November 2026 the paper was shortened to five theorems. Revision 1529 of the manuscript is the
 last one with the text below, and the numbers of theorems, propositions and sections in it are those
 of revision 1529; the map to the current numbers is at the end.

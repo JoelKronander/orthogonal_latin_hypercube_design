@@ -1,3 +1,4 @@
+.lake/
 *.olean
 *.ilean
-build_log*.txt
+build.log

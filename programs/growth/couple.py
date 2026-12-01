@@ -8,7 +8,7 @@
 # Design: for every column l of L and every pair (c0, c1) of columns of the array (c0 = 2g, c1 = 2g + 1), the two columns
 #     n a + b   and   -a + n b,     a_i = L[B[i][c0]][l],   b_i = L[B[i][c1]][l].
 # It has n^2 runs and 2 p floor(k/2) columns.  For p = 1 and L the column of levels this is Lemma 4 of the paper.
-# Proved in general in lean/mathlib/OLH_couple.lean (couple_isOLH).
+# Proved in general in lean/Remarks/Couple.lean (couple_isOLH).
 import json, os, re, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))

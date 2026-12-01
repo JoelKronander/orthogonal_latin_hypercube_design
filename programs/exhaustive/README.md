@@ -1,7 +1,7 @@
 # The exhaustive searches for 11 and 12 runs
 
 The paper proves 8 ≤ k\*(11) ≤ 9 and 8 ≤ k\*(12) ≤ 9 (`kstar_11_bounds` and `kstar_12_bounds`
-in `lean/mathlib/OLH_small.lean`). The searches described here find no design with 9 columns
+in `lean/Designs/Small.lean`). The searches described here find no design with 9 columns
 for 11 or for 12 runs, so they give k\*(11) = k\*(12) = 8. They are computations and are not
 formally verified, and they are not among the results of the paper. This text was Appendix B
 of the paper until 29 November 2026.
