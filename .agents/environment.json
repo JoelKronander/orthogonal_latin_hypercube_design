@@ -1,3 +1,1 @@
-{
-  "install": "set -euo pipefail; touch \"$HOME/.bashrc\"; sed -i '/case \\$- in/,/esac/d' \"$HOME/.bashrc\" 2>/dev/null || true; python3 -m pip install --no-input numpy; TOOLCHAIN=\"$(tr -d '[:space:]' < lean/lean-toolchain)\"; if [ ! -x \"$HOME/.elan/bin/elan\" ]; then curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain \"$TOOLCHAIN\"; else \"$HOME/.elan/bin/elan\" toolchain install \"$TOOLCHAIN\" && \"$HOME/.elan/bin/elan\" default \"$TOOLCHAIN\"; fi; grep -qxF 'export PATH=\"$HOME/.elan/bin:$PATH\"' \"$HOME/.bashrc\" || echo 'export PATH=\"$HOME/.elan/bin:$PATH\"' >> \"$HOME/.bashrc\""
-}
+
