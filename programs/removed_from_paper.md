@@ -350,3 +350,39 @@ For k ≤ n − 4 the argument gives nothing, because positive definite spaces W
 **Three more run sizes.** At 33, 35 and 51 runs Proposition 5 excludes n − 2 columns, which Theorem 1 (b) does not: R_p = −1 for p = 3 at 33 and at 51 runs, and for p = 5 at 35 runs. So k*(33) ≤ 30, k*(35) ≤ 32 and k*(51) ≤ 48.
 
 **A numerical check.** The six reductions were compared with the definition of R_p for every n ≢ 2 (mod 4) up to 3,000, both values of k, and every prime that divides 6n(n² − 1) or is at most 13: 39,352 comparisons, no difference. The local evaluations of steps 2, 3 and 4 were confirmed for every n up to 20,000. The program is `appC_check.py`.
+
+## 1 December 2026: Proposition 4 in matrix form, and the first proof of Theorem 3 (a)
+
+The printed proofs of Theorem 3 (a) and (b) now follow the formal ones. Proposition 4 is stated for
+marked columns of the kind of Proposition 3 (`proposition4_step`, `proposition4` in `lean/Theorem3.lean`),
+and the proof of Theorem 3 (a) compares the columns contrast by contrast, for a primitive element τ.
+The statement of the doubling step for arbitrary designs is kept in the paper as the remark "The step
+in matrix form" and in Lean as `doubling_matrix_step` and `doubling_matrix` (`lean/Remarks.lean`). Its
+printed proof and the proof of Theorem 3 (a) with circulant matrices were taken out; they are below,
+from revision 2080 of the manuscript. In that revision τ was any element of K in no proper subfield.
+
+**Doubling.** The second tool makes a design with 2n runs and twice as many columns out of two designs with n runs. Let n be even, and let x be a column of a Latin hypercube with n runs in the integer scaling. A column s with entries ±1 *splits* x if no two runs with the same sign in s have opposite entries in x. Then each sign occurs n/2 times, and the runs with either sign carry one level of each pair ±l. A matrix S with entries ±1 splits a design X with the same number of columns if each column of S splits the corresponding column of X.
+
+**Proposition 4 (doubling).** Let X and Y be orthogonal Latin hypercubes with n runs and k columns, in the integer scaling, and let S and T be n × k matrices with entries ±1 whose columns are mutually orthogonal. Suppose that S splits X, that T splits Y, and that XᵀT = SᵀY. Then
+
+```
+X′ =    X + nS     Y - nT
+X - nS    -Y - nT
+```
+
+is an orthogonal Latin hypercube with 2n runs and 2k columns. Moreover X′ and
+
+```
+Y′ =    Y - nT     X + nS          S′ =    S     T          T′ =    T     S
+Y + nT    -X + nS                  S    -T                  T    -S
+```
+
+satisfy the hypotheses again, so the step can be repeated. The proof, a computation with these blocks, is in Appendix B.
+
+**Proof of Proposition 4.** Write x, y, s and t for corresponding columns of X, Y, S and T. A column of X′ of the first kind has the entries x_i + n s_i and x_i − n s_i, which are x_i + n and x_i − n for every run i, and these are the 2n levels. A column of the second kind has the entries y_i − n t_i and −y_i − n t_i. Because t splits y, the numbers y_i and −y_i over the runs with t_i = 1 are the n levels, and so are those over the runs with t_i = −1, so the entries are again the 2n levels. The matrix X′ᵀX′ has the diagonal blocks 2XᵀX + 2n²SᵀS and 2YᵀY + 2n²TᵀT, which are multiples of the identity, and the off-diagonal block 2n(SᵀY − XᵀT) = 0. So X′ is an orthogonal Latin hypercube.
+
+Replacing (X, Y, S, T) by (Y, X, −T, −S), which satisfy the hypotheses as well, turns X′ into Y′ and S′ into −T′. So Y′ is an orthogonal Latin hypercube too, and it remains to check S′ and the last hypothesis. The columns of S′ are orthogonal because those of S and of T are. Two entries of a column of X′ at runs with the same sign in S′ add up to x_i + x_j ± 2n, to ±(y_i + y_j) ± 2n, to x_i + x_j with s_i = s_j, or to y_i − y_j with i ≠ j. None of these is zero, because the entries of X and Y are smaller than n in absolute value, s splits x, and the entries of y are different. So S′ splits X′. Finally, X′ᵀT′ and S′ᵀY′ both have the blocks 2XᵀT = 2SᵀY and 2nSᵀS in the first row, and −2nTᵀT and 2YᵀS = 2TᵀX in the second. ∎
+
+**Proof of Theorem 3.** (a) By Proposition 3 two things have to be shown. First, the coefficient vectors are mutually orthogonal. Order the non-zero elements of K as the powers of a generator of its multiplicative group. For a non-zero c in K let M_c be the matrix of the map y → cy on these elements: its entry in row y and column g is 1 when y = cg and 0 otherwise. The M_c are circulant permutation matrices, M_c M_c′ = M_cc′, and the transpose of M_c is M_(1/c). Put T = M_τ. Let the rows of the coefficient matrix belong to the contrasts (0, y) and then (1, y), and its columns to the u(g) and then the v(g). By the definition of the columns, its upper half consists of the blocks A = p(T⁻¹) and B = M_(1/γ) q(T⁻¹), and its lower half of −Bᵀ = −M_γ q(T) and Aᵀ = p(T). So the coefficient matrix is the array of Proposition 1 without the border, with circulant blocks of order 2^(m−1) − 1. As in the proof of that proposition, the blocks commute with each other and with their transposes, so the off-diagonal blocks of the Gram matrix vanish and both diagonal blocks are AAᵀ + BBᵀ = p(T⁻¹) p(T) + q(T⁻¹) q(T). By the identity for p and q this is (4^m − 1)/3 times the identity matrix.
+
+For the sign columns take one contrast of each column: in S, χ(1, g γ τ^(h−1)) for u(g) and χ(0, g/γ) for v(g); in T, χ(1, g γ) for ũ(g) and χ(0, g τ^(1−h)/γ) for ṽ(g). The columns of S are different contrasts, so they are mutually orthogonal, and so are those of T. A contrast of a column splits it, because two runs with opposite entries differ in every contrast of the column: an odd number is ±1 ± 2 ± … ± 2^(m₀−1) in only one way.
