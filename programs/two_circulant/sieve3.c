@@ -5,9 +5,10 @@
 //        P_a(s) + P_b(s) = -(u^2 + r^2)   for s = 1, ..., h = (q-1)/2,                              (*)
 // where P_x(s) = sum_t x[t] x[t+s].  The method is the same: meet in the middle inside a class.  For n = 52 a
 // class modulo 9 holds 10^13 arrangements of each side, too many to store, so a class here fixes
-//        P_a(s) modulo 27 for s = 1..j   and modulo 9 for s = j+1..h-1        (default j = h-1),
+//        P_a(s) modulo 27 for s = 1..j   and modulo 9 for s = j+1..h-1,
 // and (*) then fixes the same for P_b.  Every solution lies in exactly one class, and a class is searched
-// completely.  For n = 52 and j = 11 a class holds about 6 * 10^7 arrangements of each side.
+// completely.  j is chosen so that a class fits in 1 GB per thread: for n = 52 that is j = 10, and a class
+// holds about 2 * 10^8 arrangements of each side, of which 2 % are stored (see (5)).
 //
 // Listing a class costs about one step per member, because each digit in base 3 enters linearly:
 //   write x[t] = y[t] + 3^k d[t] with y[t] = x[t] mod 3^k.  Then, modulo 3^(k+1),
@@ -22,20 +23,22 @@
 //   (4) Two values of one side with the same residue modulo 27 differ by 54, so they come in pairs (v, v - 54);
 //       a pattern modulo 27 leaves 2^p arrangements, p the number of such pairs.  P is a quadratic function of the
 //       p signs.  The hash of a key is linear in the key (sum_s K(s) c_s modulo 2^64, then mixed), so it is a
-//       quadratic function of the signs as well, and a binary tree over the signs gives the hash of every
-//       arrangement with a few additions of 64-bit numbers; the keys themselves are never formed.
+//       quadratic function of the signs as well.  The signs are run through in Gray code, one sign changing at
+//       a time, so the hash of the next arrangement costs a few additions of 64-bit numbers; the keys
+//       themselves are never formed.
 //   An arrangement and its mirror image have the same P, so only arrangements with x[1] < x[q-1] are kept.
 //   (5) Spectral test.  With w a q-th root of unity other than 1 and x(w) = sum_t x[t] w^t, (*) gives
 //           |a(w)|^2 + |b(w)|^2 = n(n^2 - 1)/3,
-//       so an arrangement with |x(w)|^2 > n(n^2 - 1)/3 for some w is in no solution and is dropped (about 5 in 6
-//       for n = 52).  x(w) is linear in the signs of (4) and is carried down the same tree in single precision;
-//       the bound is taken 0.01% larger, far more than the rounding error.  -p 0 switches the test off.
+//       so an arrangement with |x(w)|^2 > n(n^2 - 1)/3 for some w is in no solution and is dropped (99% of side a
+//       and 87% of side b for n = 52).  x(w) is linear in the signs of (4).  It is kept in 16-bit integers,
+//       64 x(w) rounded, which add without rounding and modulo 2^16: a value in the allowed range is never
+//       lost, and the bound is raised by more than the rounding of the terms.  -p 0 switches the test off.
 //   The hashes are stored and matched as in sieve.c; a hit is confirmed with exact integers.
 //
 // Build:  cc -O3 -DN=52 -o sieve52 sieve3.c -lpthread -lm      (add -march=native on Linux x86; -DCHECK tests
 //         every arrangement against the definition, for small n)
 // Run:    ./sieve52 -t <threads> [-B u,r -A v1,...,vh | -s seed] [-d class modulo 3] [-j lags] [-c first class]
-//                   [-n classes] [-9 id] [-p 0] [-T seconds] [-m GB per thread] [-q]
+//                   [-n classes] [-9 id] [-p 0] [-P file] [-e x] [-T seconds] [-m GB per thread] [-q]
 //         -B and -A give the border and the values of a (b gets the others); without them -s chooses both as
 //            sieve.c does.
 //         -d is the class modulo 3 of a, a number below 3^(h-1) (digit s-1 in base 3 is P_a(s) mod 3).  Without
@@ -43,9 +46,15 @@
 //            sides, and prints it; give it with -d the next time to save half of the set-up.
 //         -c and -n choose the classes inside it; -9 id takes the class modulo 9 that sieve.c numbers id (its
 //            "id" column), all 3^j classes of it.
-//         -j 0 gives the classes of sieve.c.
-// Memory: 16 bytes for every arrangement of a class that passes the spectral test, with a margin; about 0.25 GB
-//         per thread for n = 52.
+//         -j fixes the third digits on that many lags; larger classes (smaller j) are a little faster and need
+//            more memory.  -j 0 gives the classes of sieve.c.
+//         -P file keeps the patterns modulo 3 of the chosen class in a file, and reads them from it the next time.
+//         -e x passes over the second digits whose classes are smaller than x times the average (measured by
+//            a b / (a + b) for the numbers a, b of patterns modulo 9).  The expected number of solutions of a
+//            class grows with a b and the work with a + b, so larger classes give more per unit of work; the
+//            sizes vary by about 5 % for n = 52.  The classes keep their numbers.
+// Memory: 16 bytes for every arrangement of a class that passes the spectral test, with a margin; about 0.75 GB
+//         per thread for n = 52 (a third of that with -j 11).
 // Output: one line per class, and lines "SOLUTION n=.. u=.. r=.. a=[..] b=[..]", also added to solutions_n<N>.txt.
 #include <stdio.h>
 #include <stdlib.h>
@@ -103,16 +112,21 @@ static inline int dig(f3v v, int s) { return (int)((v >> (4 * s)) & 15); }
 static f3v unpack3(uint64_t idx, int n) { f3v v = 0; for (int s = 0; s < n; s++) { v |= (f3v)(idx % 3) << (4 * s); idx /= 3; } return v; }
 
 static int pow3[J + 2];
-static int jj = J;                  // lags on which the third digit is fixed
+static int jj = -1;                 // lags on which the third digit is fixed (-j; chosen by the memory if not given)
 static f3v jmask, Jmask;
 static uint64_t ncls;               // classes inside the class modulo 3: 3^J * 3^jj
 static int U, R, Tneg;              // the border and -(u^2 + r^2)
 static uint64_t hc[H + 8], hcd[H + 1], hT;  // hash multipliers: by lag - 1, by distance; hash of the constant -(u^2+r^2)
 static int nb, bu[64], br[64];
 static f3v trev[1 << J], tfwd[1 << J];
-typedef struct { float re[FW], im[FW]; } spec_t __attribute__((aligned(64)));
-static spec_t Wt[Q];                // Wt[t]: w^(k t) for the frequencies k = 1..H
-static float psd_lim; static int use_psd = 1;
+#define DM 27                       // two values with the same residue modulo 27 are m + 27 and m - 27
+typedef struct __attribute__((aligned(64))) { int16_t v[2 * FW]; } spec_t;     // SC x(w^k), k = 1..H: re, im, re, im, ...
+static int32_t Wi[Q][2 * FW];       // 2^14 w^(k t), rounded
+static spec_t Dt[Q][Q];             // SC * 27 * (w^(k p) - w^(k q)), rounded
+static int SC, SCsh, use_psd = 1;   // the scale and 14 - log2(SC)
+static int32_t LIMI;                // bound for SC^2 |x(w)|^2
+static double keep_lim;             // CHECK: what is kept is below this
+static uint64_t Hd[Q][Q];           // hash multiplier of the lag between two positions
 static uint32_t i8[8][256];
 static inline uint32_t index3(f3v v) { uint32_t r = 0; for (int k = 0; k < (J + 1) / 2; k++) r += i8[k][(v >> (8 * k)) & 255]; return r; }
 
@@ -142,9 +156,7 @@ static void setup_tables(void) {
         for (int k = 0; k < J; k++) if (w >> k & 1) { a |= (f3v)1 << (4 * (J - 1 - k)); b |= (f3v)1 << (4 * k); }
         trev[w] = a; tfwd[w] = b;
     }
-    memset(Wt, 0, sizeof Wt);
-    for (int t = 0; t < Q; t++) for (int k = 1; k <= H; k++) { const double an = 2 * acos(-1.0) * (double)((k * t) % Q) / Q; Wt[t].re[k - 1] = (float)cos(an); Wt[t].im[k - 1] = (float)sin(an); }
-    { const double S = (double)N * ((double)N * N - 1) / 3; psd_lim = (float)(S * 1.0001 + 1); }
+    for (int t = 0; t < Q; t++) for (int u = 0; u < Q; u++) { int d = t > u ? t - u : u - t; if (d > Q - d) d = Q - d; Hd[t][u] = hcd[d]; }
     uint32_t p9 = 1;
     for (int k = 0; k < 8; k++) { for (int b = 0; b < 256; b++) i8[k][b] = ((b & 15) % 3 + 3 * ((b >> 4) % 3)) * p9; p9 *= 9; }
     int T = 2 * (N * N - 1) / 3;
@@ -154,6 +166,27 @@ static void setup_tables(void) {
     for (int u = 1; u < N; u += 2) for (int r = -(N - 1); r < N; r += 2)
         if (u * u + r * r == T) { bu[nb] = u; br[nb] = r; nb++; }
     if (!nb) { fprintf(stderr, "n = %d: no border, u^2 + r^2 = %d has no solution\n", N, T); exit(1); }
+}
+
+// The tables of the spectral test.  The scale SC is the largest power of two for which SC |x(w)| stays below
+// 2^16 minus the allowed range, whatever the arrangement: then a 16-bit value in the allowed range is the true one.
+static void setup_spec(int maxsum) {
+    const double S = (double)N * ((double)N * N - 1) / 3, pi = acos(-1.0);
+    SC = 128; while (SC > 1 && SC * (maxsum + sqrt(S) + 2) >= 65536.0) SC /= 2;
+    SCsh = 14; for (int c = SC; c > 1; c /= 2) SCsh--;
+    // rounding: at most (MAXP + 1) / 2 units in each part from the terms, and maxsum / 2^15 from the 2^14 table
+    const double eps = (0.5 * (MAXP + 1) + SC * maxsum / 32768.0) * sqrt(2.0) / SC;
+    LIMI = (int32_t)((SC * (sqrt(S) + eps) + 1) * (SC * (sqrt(S) + eps) + 1));
+    keep_lim = (sqrt(S) + 2 * eps + 0.1) * (sqrt(S) + 2 * eps + 0.1);
+    memset(Wi, 0, sizeof Wi); memset(Dt, 0, sizeof Dt);
+    for (int t = 0; t < Q; t++) for (int k = 1; k <= H; k++) {
+        const double an = 2 * pi * (double)((k * t) % Q) / Q;
+        Wi[t][2 * k - 2] = (int32_t)lrint(16384 * cos(an)); Wi[t][2 * k - 1] = (int32_t)lrint(16384 * sin(an));
+    }
+    for (int p = 0; p < Q; p++) for (int q = 0; q < Q; q++) for (int k = 1; k <= H; k++) {
+        const double a = 2 * pi * (double)((k * p) % Q) / Q, b = 2 * pi * (double)((k * q) % Q) / Q;
+        Dt[p][q].v[2 * k - 2] = (int16_t)lrint(SC * DM * (cos(a) - cos(b))); Dt[p][q].v[2 * k - 1] = (int16_t)lrint(SC * DM * (sin(a) - sin(b)));
+    }
 }
 
 // the border and the split of the remaining values, from the seed (the rule of sieve.c)
@@ -343,11 +376,11 @@ typedef struct {
     const int *tgt;                             // residues modulo 27 that P must have, tgt[1..J]
     uint64_t nsol, nfalse;
     // patterns modulo 9 of the two sides for the second digits cur_c2
-    uint64_t cur_c2; p9_t *p9[2]; uint64_t n9[2], cap9[2];
+    uint64_t cur_c2; p9_t *p9[2]; uint64_t n9[2], cap9[2]; int skip;
     // the groups of the pattern at hand, and the contributions of their orders
     int gm[9], gp[9][NP]; f3v *tab[9]; f3v lam[Q];
     // table of sums
-    int hbits; int32_t *hhead, *hnext; f3v *hkey;
+    int hbits; uint32_t hgen; uint64_t *hhead; int32_t *hnext; f3v *hkey, *ntab;
     // a pattern modulo 27
     int np, mlev, i1, i2, f1, f2, a1[2], a2[2];
     int pp[MAXP], pq[MAXP], pv[MAXP], pw[MAXP]; int8_t pe[MAXP];
@@ -454,7 +487,7 @@ static void check_dropped(const ctx_t *X) {        // a dropped arrangement must
 }
 static void check_leaf(const ctx_t *X, uint64_t hl) {
     int8_t q[Q]; arrangement(X, q);
-    if (use_psd && max_psd(q) > psd_lim * 1.0001) { fprintf(stderr, "check: the spectral test kept an arrangement above the bound\n"); exit(2); }
+    if (use_psd && max_psd(q) > keep_lim) { fprintf(stderr, "check: the spectral test kept an arrangement above the bound\n"); exit(2); }
     int aa[Q + H], seen[2 * N + 1]; memset(seen, 0, sizeof seen);
     for (int i = 0; i < Q + H; i++) aa[i] = q[i % Q];
     if (aa[0] != X->S->x0) { fprintf(stderr, "check: position 0\n"); exit(2); }
@@ -501,87 +534,173 @@ static inline void leaf(ctx_t *X, uint64_t hl) {
 // The 2^p arrangements of a pattern modulo 27.  Pair i holds the values v, w at the positions p, q (sign +1) or
 // w, v (sign -1).  With m = (v+w)/2 and d = (v-w)/2 the key is
 //     K = c + sum_i e_i L_i + sum_{i<k} e_i e_k Q_ik,
-// and the same holds for its linear hash, with the hashes of c, L_i, Q_ik.  The signs are chosen from the last
-// pair down; F[k] = L_k + sum over the pairs chosen so far of e_i Q_ik (all as hashes).
+// and the same holds for its linear hash, with the hashes of c, L_i, Q_ik; x(w) = E0 + sum_i e_i D_i.
 static inline int mirror_ok(const ctx_t *X) {
     const int a1 = X->i1 < 0 ? X->f1 : X->a1[X->pe[X->i1] < 0];
     const int a2 = X->i2 < 0 ? X->f2 : X->a2[X->pe[X->i2] < 0];
     return a1 < a2;
 }
 // is |E + sg D|^2 within the bound at every frequency?
-static __attribute__((noinline)) int spec_ok(const spec_t *restrict E, const spec_t *restrict D, float sg) {
-    int cnt = 0;
-    for (int k = 0; k < FW; k++) { const float re = E->re[k] + sg * D->re[k], im = E->im[k] + sg * D->im[k]; cnt += (re * re + im * im > psd_lim); }
-    return cnt == 0;
+static __attribute__((noinline)) int spec_ok(const spec_t *restrict E, const spec_t *restrict D, int sg) {
+    int bad = 0;
+    for (int k = 0; k < FW; k++) {
+        const int32_t re = (int16_t)(E->v[2 * k] + sg * D->v[2 * k]), im = (int16_t)(E->v[2 * k + 1] + sg * D->v[2 * k + 1]);
+        bad |= (re * re + im * im > LIMI);
+    }
+    return !bad;
 }
-// the same for E + C[j], j = 0..7; bit j of the result is set if it is within the bound
+static inline void spec_add(spec_t *restrict o, const spec_t *restrict E, const spec_t *restrict D, int sg) {
+    for (int k = 0; k < 2 * FW; k++) o->v[k] = (int16_t)(E->v[k] + sg * D->v[k]);
+}
+static inline void spec_acc(spec_t *restrict E, const spec_t *restrict D, int sg) {
+    for (int k = 0; k < 2 * FW; k++) E->v[k] = (int16_t)(E->v[k] + sg * D->v[k]);
+}
+// the same test for E + C[j], j = 0..7; bit j of the result is set if it is within the bound.
+// One multiply-add instruction gives re^2 + im^2 for neighbouring 16-bit numbers; without x86 the same is
+// written with compiler vectors, which every target turns into its own instructions.
 static inline unsigned spec_mask8(const spec_t *E, const spec_t *C) {
     unsigned m = 0;
-#if defined(__AVX2__)
-    const __m256 lim = _mm256_set1_ps(psd_lim);
+#if defined(__AVX512BW__) && !defined(NO_AVX512) && !defined(GENERIC_SPEC) && FW == 16
+    const __m512i e = _mm512_load_si512((const void *)E->v), lim = _mm512_set1_epi32(LIMI);
+    for (int j = 0; j < 8; j++) {
+        const __m512i v = _mm512_add_epi16(e, _mm512_load_si512((const void *)C[j].v));
+        m |= (unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(v, v), lim) == 0) << j;
+    }
+#elif defined(__AVX2__) && !defined(GENERIC_SPEC)
+    const __m256i lim = _mm256_set1_epi32(LIMI);
     {                                               // the first eight frequencies, for all eight
-        const __m256 er = _mm256_load_ps(E->re), ei = _mm256_load_ps(E->im);
+        const __m256i e = _mm256_load_si256((const __m256i *)E->v);
         for (int j = 0; j < 8; j++) {
-            const __m256 re = _mm256_add_ps(er, _mm256_load_ps(C[j].re)), im = _mm256_add_ps(ei, _mm256_load_ps(C[j].im));
-            m |= (unsigned)(_mm256_movemask_ps(_mm256_cmp_ps(_mm256_add_ps(_mm256_mul_ps(re, re), _mm256_mul_ps(im, im)), lim, _CMP_GT_OQ)) == 0) << j;
+            const __m256i v = _mm256_add_epi16(e, _mm256_load_si256((const __m256i *)C[j].v));
+            m |= (unsigned)(_mm256_movemask_epi8(_mm256_cmpgt_epi32(_mm256_madd_epi16(v, v), lim)) == 0) << j;
         }
     }
-    for (int k = 8; k < FW && m; k += 8) {          // the other frequencies, for those that are left
-        const __m256 er = _mm256_load_ps(E->re + k), ei = _mm256_load_ps(E->im + k);
+    for (int k = 16; k < 2 * FW && m; k += 16) {    // the other frequencies, for those that are left
+        const __m256i e = _mm256_load_si256((const __m256i *)(E->v + k));
         for (unsigned mm = m; mm; mm &= mm - 1) {
             const int j = __builtin_ctz(mm);
-            const __m256 re = _mm256_add_ps(er, _mm256_load_ps(C[j].re + k)), im = _mm256_add_ps(ei, _mm256_load_ps(C[j].im + k));
-            if (_mm256_movemask_ps(_mm256_cmp_ps(_mm256_add_ps(_mm256_mul_ps(re, re), _mm256_mul_ps(im, im)), lim, _CMP_GT_OQ))) m &= ~(1u << j);
+            const __m256i v = _mm256_add_epi16(e, _mm256_load_si256((const __m256i *)(C[j].v + k)));
+            if (_mm256_movemask_epi8(_mm256_cmpgt_epi32(_mm256_madd_epi16(v, v), lim))) m &= ~(1u << j);
+        }
+    }
+#elif defined(__SSE2__) && !defined(GENERIC_SPEC)
+    const __m128i lim = _mm_set1_epi32(LIMI);
+    {
+        const __m128i e0 = _mm_load_si128((const __m128i *)E->v), e1 = _mm_load_si128((const __m128i *)(E->v + 8));
+        for (int j = 0; j < 8; j++) {
+            const __m128i v0 = _mm_add_epi16(e0, _mm_load_si128((const __m128i *)C[j].v)), v1 = _mm_add_epi16(e1, _mm_load_si128((const __m128i *)(C[j].v + 8)));
+            m |= (unsigned)(_mm_movemask_epi8(_mm_or_si128(_mm_cmpgt_epi32(_mm_madd_epi16(v0, v0), lim), _mm_cmpgt_epi32(_mm_madd_epi16(v1, v1), lim))) == 0) << j;
+        }
+    }
+    for (int k = 16; k < 2 * FW && m; k += 16) {
+        const __m128i e0 = _mm_load_si128((const __m128i *)(E->v + k)), e1 = _mm_load_si128((const __m128i *)(E->v + k + 8));
+        for (unsigned mm = m; mm; mm &= mm - 1) {
+            const int j = __builtin_ctz(mm);
+            const __m128i v0 = _mm_add_epi16(e0, _mm_load_si128((const __m128i *)(C[j].v + k))), v1 = _mm_add_epi16(e1, _mm_load_si128((const __m128i *)(C[j].v + k + 8)));
+            if (_mm_movemask_epi8(_mm_or_si128(_mm_cmpgt_epi32(_mm_madd_epi16(v0, v0), lim), _mm_cmpgt_epi32(_mm_madd_epi16(v1, v1), lim)))) m &= ~(1u << j);
         }
     }
 #else
-    for (int j = 0; j < 8; j++) m |= (unsigned)spec_ok(E, &C[j], 1.0f) << j;
+    typedef uint16_t v8u __attribute__((vector_size(16)));
+    typedef uint32_t v4u __attribute__((vector_size(16)));
+    typedef int32_t v4i __attribute__((vector_size(16)));
+    const v4i lim = {LIMI, LIMI, LIMI, LIMI};
+    for (int j = 0; j < 8; j++) {
+        v4i bad = {0, 0, 0, 0};
+        for (int k = 0; k < 2 * FW; k += 8) {
+            v8u a, b; memcpy(&a, E->v + k, 16); memcpy(&b, C[j].v + k, 16);
+            const v8u v = a + b;                    // modulo 2^16
+            v4u x; memcpy(&x, &v, 16);              // two 16-bit numbers in each 32-bit one
+            const v4i re = (v4i)(x << 16) >> 16, im = (v4i)x >> 16;
+            bad |= ((v4i)((v4u)re * (v4u)re + (v4u)im * (v4u)im) > lim);
+        }
+        m |= (unsigned)!(bad[0] | bad[1] | bad[2] | bad[3]) << j;
+    }
 #endif
     return m;
 }
-static inline void spec_add(spec_t *restrict o, const spec_t *restrict E, const spec_t *restrict D, float sg) {
-    for (int k = 0; k < FW; k++) { o->re[k] = E->re[k] + sg * D->re[k]; o->im[k] = E->im[k] + sg * D->im[k]; }
-}
-static inline void leaf_if(ctx_t *X, uint64_t hl, const spec_t *E, const spec_t *D, float sg) {
+static inline void leaf_if(ctx_t *X, uint64_t hl, const spec_t *E, const spec_t *D, int sg) {
     if (!use_psd || spec_ok(E, D, sg)) leaf(X, hl);
 #ifdef CHECK
     else if (X->mode < 2) check_dropped(X);
 #endif
 }
-static inline uint64_t neg_if(uint64_t x, uint64_t s) { return (x ^ s) - s; }     // x for s = 0, -x for s = all ones
-static inline void bottom3(ctx_t *X, uint64_t K, const uint64_t *F, const spec_t *E) {     // the last three pairs: eight arrangements
-    const uint64_t q10 = X->Qm[1][0], q20 = X->Qm[2][0], q21 = X->Qm[2][1];
-    unsigned m = use_psd ? spec_mask8(E, X->C8) : 255u;
-#ifdef CHECK
-    if (X->mode < 2) for (int j = 0; j < 8; j++) if (!(m >> j & 1)) {
-        X->pe[2] = (int8_t)(j & 4 ? -1 : 1); X->pe[1] = (int8_t)(j & 2 ? -1 : 1); X->pe[0] = (int8_t)(j & 1 ? -1 : 1);
-        check_dropped(X);
-    }
-#endif
-    for (; m; m &= m - 1) {                         // the hash only for those that passed
-        const int j = __builtin_ctz(m);
-        const uint64_t s2 = -(uint64_t)(j >> 2 & 1), s1 = -(uint64_t)(j >> 1 & 1), s0 = -(uint64_t)(j & 1);
-        const uint64_t f1 = F[1] + neg_if(q21, s2), f0 = F[0] + neg_if(q20, s2);
-        X->pe[2] = (int8_t)(j & 4 ? -1 : 1); X->pe[1] = (int8_t)(j & 2 ? -1 : 1); X->pe[0] = (int8_t)(j & 1 ? -1 : 1);
-        leaf(X, K + neg_if(F[2], s2) + neg_if(f1, s1) + neg_if(f0 + neg_if(q10, s1), s0));
-    }
-}
+// Few pairs: a binary tree over the signs, from the last pair down.  F[k] = L_k + sum over the pairs chosen so
+// far of e_i Q_ik.
 static void tree(ctx_t *X, int i, uint64_t K, const uint64_t *F, const spec_t *E) {
-    if (i == 2 && (X->mlev > 2 || X->mlev < 0)) { bottom3(X, K, F, E); return; }
     const uint64_t Fi = F[i];
     for (int e = 1; e >= -1; e -= 2) {
         const uint64_t Ke = e > 0 ? K + Fi : K - Fi;
         X->pe[i] = (int8_t)e;
         if (i == X->mlev && !mirror_ok(X)) continue;
-        if (i == 0) { leaf_if(X, Ke, E, &X->D[0], (float)e); continue; }
+        if (i == 0) { leaf_if(X, Ke, E, &X->D[0], e); continue; }
         uint64_t *F2 = X->Fs[i]; const uint64_t *Qi = X->Qm[i];
         if (e > 0) for (int k = 0; k < i; k++) F2[k] = F[k] + Qi[k];
         else       for (int k = 0; k < i; k++) F2[k] = F[k] - Qi[k];
-        if (use_psd) spec_add(&X->Es[i], E, &X->D[i], (float)e);
+        if (use_psd) spec_add(&X->Es[i], E, &X->D[i], e);
         tree(X, i - 1, Ke, F2, &X->Es[i]);
     }
 }
-static inline int cdist(int a, int b) { int d = a > b ? a - b : b - a; return d > Q - d ? Q - d : d; }
+static inline uint64_t neg_if(uint64_t x, uint64_t s) { return (x ^ s) - s; }     // x for s = 0, -x for s = all ones
+// Many pairs.  The pairs nf..np-1 hold position 1 or Q-1: their signs are tried first (mirror rule).  The pairs
+// 3..nf-1 are run through in Gray code; V[k] = L_k + sum of e_i Q_ik over the other pairs from 3 on, so that
+// changing the sign of pair i changes K by 2 V[i], and V[0..2] are what the last three pairs need.  The last
+// three pairs give eight arrangements, tested together; a hash is formed only for those that pass.
+static void walk(ctx_t *X, uint64_t c, const uint64_t *L, const spec_t *E0, int nf) {
+    const int np = X->np, nsp = np - nf, nt = nf - 3;
+    const uint64_t q10 = X->Qm[1][0], q20 = X->Qm[2][0], q21 = X->Qm[2][1];
+    for (int sc = 0; sc < (1 << nsp); sc++) {
+        for (int i = 0; i < nsp; i++) X->pe[nf + i] = (int8_t)((sc >> i & 1) ? -1 : 1);
+        if (nsp && !mirror_ok(X)) continue;
+        uint64_t K = c, V[MAXP] __attribute__((aligned(32)));
+        spec_t E = *E0;
+        for (int k = 0; k < nf; k++) V[k] = L[k];
+        for (int i = nf; i < np; i++) {             // the pairs with a fixed sign
+            const uint64_t s = X->pe[i] < 0 ? ~(uint64_t)0 : 0;
+            K += neg_if(L[i], s);
+            for (int k = nf; k < i; k++) K += neg_if(X->Qm[i][k], s ^ (X->pe[k] < 0 ? ~(uint64_t)0 : 0));
+            for (int k = 0; k < nf; k++) V[k] += neg_if(X->Qm[i][k], s);
+            if (use_psd) spec_acc(&E, &X->D[i], X->pe[i]);
+        }
+        for (int i = 3; i < nf; i++) {              // the pairs of the Gray code, all with sign +1 at first
+            X->pe[i] = 1;
+            K += V[i];                              // L_i with the fixed pairs, and the pairs 3..i-1
+            for (int k = i + 1; k < nf; k++) V[k] += X->Qm[i][k];
+            if (use_psd) spec_acc(&E, &X->D[i], 1);
+        }
+        for (int i = 3; i < nf; i++) {
+            for (int k = i + 1; k < nf; k++) V[i] += X->Qm[i][k];      // V[i] also needs the pairs above i
+            for (int b = 0; b < 3; b++) V[b] += X->Qm[i][b];
+        }
+        for (uint32_t n = 0;;) {
+            unsigned m = use_psd ? spec_mask8(&E, X->C8) : 255u;
+#ifdef CHECK
+            if (X->mode < 2) for (int j = 0; j < 8; j++) if (!(m >> j & 1)) {
+                X->pe[2] = (int8_t)(j & 4 ? -1 : 1); X->pe[1] = (int8_t)(j & 2 ? -1 : 1); X->pe[0] = (int8_t)(j & 1 ? -1 : 1);
+                check_dropped(X);
+            }
+#endif
+            for (; m; m &= m - 1) {
+                const int j = __builtin_ctz(m);
+                const uint64_t s2 = -(uint64_t)(j >> 2 & 1), s1 = -(uint64_t)(j >> 1 & 1), s0 = -(uint64_t)(j & 1);
+                X->pe[2] = (int8_t)(j & 4 ? -1 : 1); X->pe[1] = (int8_t)(j & 2 ? -1 : 1); X->pe[0] = (int8_t)(j & 1 ? -1 : 1);
+                leaf(X, K + neg_if(V[2], s2) + neg_if(V[1] + neg_if(q21, s2), s1) + neg_if(V[0] + neg_if(q20, s2) + neg_if(q10, s1), s0));
+            }
+            if (++n >> nt) break;
+            const int i = 3 + __builtin_ctz(n);
+            const uint64_t *Qi = X->Qm[i];
+            if (X->pe[i] > 0) {                     // +1 -> -1
+                X->pe[i] = -1; K -= 2 * V[i];
+                for (int k = 0; k < nf; k++) V[k] -= 2 * Qi[k];
+                if (use_psd) spec_acc(&E, &X->D[i], -2);
+            } else {
+                X->pe[i] = 1; K += 2 * V[i];
+                for (int k = 0; k < nf; k++) V[k] += 2 * Qi[k];
+                if (use_psd) spec_acc(&E, &X->D[i], 2);
+            }
+        }
+    }
+}
 // all arrangements with the residues r27[1..NP] modulo 27
 static void pattern27(ctx_t *X, const uint8_t *r27) {
     const side_t *S = X->S; const int sg = X->sign;
@@ -595,25 +714,24 @@ static void pattern27(ctx_t *X, const uint8_t *r27) {
         else if (first[r] < 0) first[r] = t;
         else { tp[np] = first[r]; tq[np] = t; tv[np] = S->val27[r][0]; tw[np] = S->val27[r][1]; np++; }
     }
-    // the pairs that hold position 1 or Q-1 get the last numbers: their signs are chosen first
+    // the pairs that hold position 1 or Q-1 get the last numbers
     X->i1 = X->i2 = -1; X->f1 = xb[1]; X->f2 = xb[Q - 1];
     int n = 0;
     for (int pass = 0; pass < 2; pass++)
         for (int i = 0; i < np; i++) {
-            const int sp = (tp[i] == 1 || tq[i] == Q - 1 || tp[i] == Q - 1 || tq[i] == 1);
+            const int sp = (tp[i] == 1 || tq[i] == Q - 1);
             if (sp != pass) continue;
             X->pp[n] = tp[i]; X->pq[n] = tq[i]; X->pv[n] = tv[i]; X->pw[n] = tw[i];
             if (sp) {
                 nsp++;
                 if (tp[i] == 1) { X->i1 = n; X->a1[0] = tv[i]; X->a1[1] = tw[i]; }
-                if (tq[i] == 1) { X->i1 = n; X->a1[0] = tw[i]; X->a1[1] = tv[i]; }
-                if (tp[i] == Q - 1) { X->i2 = n; X->a2[0] = tv[i]; X->a2[1] = tw[i]; }
                 if (tq[i] == Q - 1) { X->i2 = n; X->a2[0] = tw[i]; X->a2[1] = tv[i]; }
             }
             n++;
         }
     X->np = np; X->mlev = nsp ? np - nsp : -1;
     if (!nsp && !(X->f1 < X->f2)) return;
+    const int nf = np - nsp;
     int32_t dl[MAXP];
     for (int i = 0; i < np; i++) { const int m = (X->pv[i] + X->pw[i]) / 2; dl[i] = (X->pv[i] - X->pw[i]) / 2; xb[X->pp[i]] = xb[X->pq[i]] = m; }
     int32_t fw[2 * Q], rv[2 * Q];
@@ -622,32 +740,34 @@ static void pattern27(ctx_t *X, const uint8_t *r27) {
     for (int s = 1; s <= LK; s++) { int32_t p = 0; for (int t = 0; t < Q; t++) p += fw[t] * fw[t + s]; hk += (uint64_t)(int64_t)p * hc[s - 1]; }
     for (int i = 0; i < np; i++) {
         const int p = X->pp[i], q = X->pq[i];
-        hk -= (uint64_t)(int64_t)(dl[i] * dl[i]) * hcd[cdist(p, q)];
+        hk -= (uint64_t)(int64_t)(dl[i] * dl[i]) * Hd[p][q];
         const int32_t *f1 = fw + p + 1, *r1 = rv + (Q - p) + 1, *f2 = fw + q + 1, *r2 = rv + (Q - q) + 1;
         uint64_t h = 0;
         for (int s = 0; s < LK; s++) h += (uint64_t)(int64_t)(f1[s] + r1[s] - f2[s] - r2[s]) * hc[s];
         L[i] = (uint64_t)(int64_t)(sg * dl[i]) * h;
+        X->Qm[i][i] = 0;
         for (int k = 0; k < i; k++)
-            X->Qm[i][k] = (uint64_t)(int64_t)(sg * dl[i] * dl[k]) * (hcd[cdist(p, X->pp[k])] + hcd[cdist(q, X->pq[k])] - hcd[cdist(p, X->pq[k])] - hcd[cdist(q, X->pp[k])]);
+            X->Qm[i][k] = X->Qm[k][i] = (uint64_t)(int64_t)(sg * dl[i] * dl[k]) * (Hd[p][X->pp[k]] + Hd[q][X->pq[k]] - Hd[p][X->pq[k]] - Hd[q][X->pp[k]]);
     }
     if (sg < 0) hk = hT - hk;
     spec_t *E = &X->Es[MAXP];
     if (use_psd) {                                  // x(w) for the means, and what the sign of each pair adds
-        memset(E, 0, sizeof *E);
-        for (int t = 0; t < Q; t++) { const float v = (float)xb[t]; for (int k = 0; k < FW; k++) { E->re[k] += v * Wt[t].re[k]; E->im[k] += v * Wt[t].im[k]; } }
+        int32_t acc[2 * FW];
+        for (int k = 0; k < 2 * FW; k++) acc[k] = 0;
+        for (int t = 0; t < Q; t++) { const int32_t v = xb[t]; const int32_t *w = Wi[t]; for (int k = 0; k < 2 * FW; k++) acc[k] += v * w[k]; }
+        for (int k = 0; k < 2 * FW; k++) E->v[k] = (int16_t)((acc[k] + (1 << (SCsh - 1))) >> SCsh);
         for (int i = 0; i < np; i++) {
-            const float d = (float)dl[i]; const spec_t *a = &Wt[X->pp[i]], *b = &Wt[X->pq[i]];
-            for (int k = 0; k < FW; k++) { X->D[i].re[k] = d * (a->re[k] - b->re[k]); X->D[i].im[k] = d * (a->im[k] - b->im[k]); }
+            const spec_t *d = &Dt[X->pp[i]][X->pq[i]];
+            if (dl[i] > 0) X->D[i] = *d; else for (int k = 0; k < 2 * FW; k++) X->D[i].v[k] = (int16_t)-d->v[k];
         }
-        if (np >= 3) for (int j = 0; j < 8; j++) {
-            const float s2 = j & 4 ? -1.0f : 1.0f, s1 = j & 2 ? -1.0f : 1.0f, s0 = j & 1 ? -1.0f : 1.0f;
-            for (int k = 0; k < FW; k++) {
-                X->C8[j].re[k] = s2 * X->D[2].re[k] + s1 * X->D[1].re[k] + s0 * X->D[0].re[k];
-                X->C8[j].im[k] = s2 * X->D[2].im[k] + s1 * X->D[1].im[k] + s0 * X->D[0].im[k];
-            }
+        if (nf >= 3) for (int j = 0; j < 8; j++) {
+            const int s2 = j & 4 ? -1 : 1, s1 = j & 2 ? -1 : 1, s0 = j & 1 ? -1 : 1;
+            for (int k = 0; k < 2 * FW; k++) X->C8[j].v[k] = (int16_t)(s2 * X->D[2].v[k] + s1 * X->D[1].v[k] + s0 * X->D[0].v[k]);
         }
     }
-    if (np == 0) { static const spec_t zero; leaf_if(X, hk, E, &zero, 1.0f); } else tree(X, np - 1, hk, L, E);
+    if (np == 0) { static const spec_t zero; leaf_if(X, hk, E, &zero, 1); }
+    else if (nf >= 3) walk(X, hk, L, E, nf);
+    else tree(X, np - 1, hk, L, E);
 }
 
 // ---------- the digits of one level ----------
@@ -671,7 +791,9 @@ static void solve(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, v
     tau &= mask;
     const int nl = pl->nl, nr = pl->nr;
     if (!nl) { if (!tau) cb(X, k); return; }
-    // the table of the sums over the groups of L
+    // the table of the sums over the groups of L; a slot of another call counts as empty
+    if (++X->hgen == 0) { memset(X->hhead, 0, ((size_t)1 << X->hbits) * 8); X->hgen = 1; }
+    const uint64_t gen = (uint64_t)X->hgen << 32;
     int32_t cnt = 0;
     for (int i = 0; i < nl; i++) kk[i] = 0;
     part[nl] = 0; for (int i = nl - 1; i >= 1; i--) part[i] = f3add(part[i + 1], X->tab[pl->lg[i]][0]);
@@ -680,8 +802,8 @@ static void solve(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, v
         for (;;) {
             const f3v base = part[1];
             for (int a = 0; a < n0; a++) {
-                const f3v key = f3add(base, t0[a]) & mask; const uint32_t h = hslot(X, key);
-                X->hkey[cnt] = key; X->hnext[cnt] = X->hhead[h]; X->hhead[h] = cnt; cnt++;
+                const f3v key = f3add(base, t0[a]) & mask; const uint32_t h = hslot(X, key); const uint64_t w = X->hhead[h];
+                X->hkey[cnt] = key; X->hnext[cnt] = (w >> 32 << 32) == gen ? (int32_t)(uint32_t)w : -1; X->hhead[h] = gen | (uint32_t)cnt; cnt++;
             }
             int i = 1; while (i < nl && ++kk[i] == n[pl->lg[i]]) { kk[i] = 0; i++; }
             if (i >= nl) break;
@@ -692,12 +814,15 @@ static void solve(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, v
     for (int i = 0; i < nr; i++) kk[i] = 0;
     part[nr] = 0; for (int i = nr - 1; i >= 1; i--) part[i] = f3add(part[i + 1], X->tab[pl->rg[i]][0]);
     {
-        const f3v one = 0, *t0 = nr ? X->tab[pl->rg[0]] : &one; const int n0 = nr ? n[pl->rg[0]] : 1;
+        const int n0 = nr ? n[pl->rg[0]] : 1;
+        f3v *nt = X->ntab;
+        if (nr) { const f3v *t0 = X->tab[pl->rg[0]]; for (int a = 0; a < n0; a++) nt[a] = f3neg(t0[a]); } else nt[0] = 0;
         for (;;) {
-            const f3v base = nr ? part[1] : 0;
+            const f3v base = nr ? f3sub(tau, part[1]) : tau;
             for (int a = 0; a < n0; a++) {
-                const f3v need = f3sub(tau, f3add(base, t0[a])) & mask;
-                for (int32_t e = X->hhead[hslot(X, need)]; e >= 0; e = X->hnext[e]) if (X->hkey[e] == need) {
+                const f3v need = f3add(base, nt[a]) & mask; const uint64_t w = X->hhead[hslot(X, need)];
+                if ((w >> 32 << 32) != gen) continue;
+                for (int32_t e = (int32_t)(uint32_t)w; e >= 0; e = X->hnext[e]) if (X->hkey[e] == need) {
                     uint32_t idx = (uint32_t)e;
                     for (int i = 0; i < nl; i++) { k[pl->lg[i]] = (int)(idx % (uint32_t)n[pl->lg[i]]); idx /= (uint32_t)n[pl->lg[i]]; }
                     if (nr) { k[pl->rg[0]] = a; for (int i = 1; i < nr; i++) k[pl->rg[i]] = kk[i]; }
@@ -709,7 +834,6 @@ static void solve(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, v
             for (int q = i; q >= 1; q--) part[q] = f3add(part[q + 1], X->tab[pl->rg[q]][kk[q]]);
         }
     }
-    for (int32_t e = 0; e < cnt; e++) X->hhead[hslot(X, X->hkey[e])] = -1;
 }
 
 // second digits: a pattern modulo 9 is found; keep it
@@ -777,7 +901,8 @@ static int nthreads = 1;
 static double mem_gb = 0;
 static uint64_t seed = 1, first_class = 0, num_classes = 1;
 static double tlimit = 1e18, t0;
-static atomic_ullong g_next, g_done, g_a, g_b, g_false, g_redo;
+static atomic_ullong g_next, g_done, g_a, g_b, g_false, g_redo, g_skip;
+static double eff_min = 0, eff_ref = 1;     // -e: second digits whose classes are smaller than this are passed over
 static int quiet = 0;
 static unsigned long long status_every = 100;
 static double now(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec + ts.tv_nsec * 1e-9; }
@@ -791,7 +916,12 @@ static void do_class(ctx_t *X, uint64_t seq) {
         ta9[s] = ta[s] % 9; tb9[s] = tb[s] % 9;
     }
     double t1 = now(); uint64_t na = 0, nbk = 0, sol0 = X->nsol, false0 = X->nfalse;
-    if (X->cur_c2 != c2) { build_p9(X, &SA, ta9); build_p9(X, &SB, tb9); X->cur_c2 = c2; }
+    if (X->cur_c2 != c2) {
+        build_p9(X, &SA, ta9); build_p9(X, &SB, tb9); X->cur_c2 = c2;
+        const double a = (double)X->n9[0], b = (double)X->n9[1];
+        X->skip = a + b > 0 ? a * b / (a + b) < eff_min * eff_ref : 1;
+    }
+    if (X->skip) { atomic_fetch_add(&g_skip, 1); return; }
     X->npass = X->npass0;
     for (;;) {
         int redo = 0; na = nbk = 0;
@@ -872,8 +1002,8 @@ static void *worker(void *arg) {
     }
     for (int g = 0; g < 9; g++) X->tab[g] = malloc((size_t)mx * 8);
     X->hbits = 4; while (((uint64_t)1 << X->hbits) < 2 * ml) X->hbits++;
-    X->hhead = malloc(((size_t)1 << X->hbits) * 4); memset(X->hhead, 0xFF, ((size_t)1 << X->hbits) * 4);
-    X->hnext = malloc(ml * 4); X->hkey = malloc(ml * 8);
+    X->hhead = calloc((size_t)1 << X->hbits, 8); X->hgen = 0;
+    X->hnext = malloc(ml * 4); X->hkey = malloc(ml * 8); X->ntab = malloc((size_t)mx * 8);
 
     for (;;) {
         if (now() - t0 > tlimit) break;
@@ -882,6 +1012,32 @@ static void *worker(void *arg) {
         do_class(X, first_class + i);
     }
     return NULL;
+}
+
+// The patterns modulo 3 of the chosen class can be kept in a file (-P): listing them takes a minute for n = 52.
+// The file starts with n, the border, the values of a and the class, so that it is used only for the same search.
+static void pattern_header(uint64_t *h, long long d) {
+    memset(h, 0, 40 * 8);
+    h[0] = 0x5349455645330001ULL; h[1] = N; h[2] = (uint64_t)(int64_t)U; h[3] = (uint64_t)(int64_t)R; h[4] = (uint64_t)d;
+    for (int i = 0; i < NP; i++) h[8 + i] = (uint64_t)(int64_t)SA.vals[i];
+}
+static void save_patterns(const char *name, long long d) {
+    uint64_t h[40]; pattern_header(h, d); h[5] = SA.npat; h[6] = SB.npat;
+    FILE *f = fopen(name, "wb");
+    if (!f || fwrite(h, 8, 40, f) != 40 || fwrite(SA.pat, 8, SA.npat, f) != SA.npat || fwrite(SB.pat, 8, SB.npat, f) != SB.npat) fprintf(stderr, "could not write %s\n", name);
+    if (f) fclose(f);
+}
+static long long load_patterns(const char *name) {     // the class modulo 3 of the file, or -1
+    uint64_t h[40], g[40];
+    FILE *f = fopen(name, "rb"); if (!f) return -1;
+    if (fread(g, 8, 40, f) != 40) { fclose(f); return -1; }
+    pattern_header(h, (long long)g[4]); h[5] = g[5]; h[6] = g[6];
+    if (memcmp(h, g, sizeof h) || g[4] >= (uint64_t)pow3[J]) { fclose(f); fprintf(stderr, "%s is for another search; it is not used\n", name); return -1; }
+    SA.npat = g[5]; SB.npat = g[6]; SA.pat = malloc((SA.npat + 1) * 8); SB.pat = malloc((SB.npat + 1) * 8);
+    const int ok = fread(SA.pat, 8, SA.npat, f) == SA.npat && fread(SB.pat, 8, SB.npat, f) == SB.npat;
+    fclose(f);
+    if (!ok) { fprintf(stderr, "%s is cut short; it is not used\n", name); return -1; }
+    return (long long)g[4];
 }
 
 // the part of the arrangements that passes the spectral test, from 20000 random ones (only to choose the memory)
@@ -913,7 +1069,7 @@ static void print_side(const char *name, const side_t *S) {
 }
 
 int main(int argc, char **argv) {
-    const char *border = NULL, *avals = NULL; long long dgiven = -1, id9 = -1; int ngiven = 0;
+    const char *border = NULL, *avals = NULL, *pfile = NULL; long long dgiven = -1, id9 = -1; int ngiven = 0, loaded = 0; uint64_t c29 = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-q")) { quiet = 1; continue; }
         if (i + 1 >= argc) break;
@@ -929,26 +1085,30 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-9")) id9 = atoll(argv[++i]);
         else if (!strcmp(argv[i], "-j")) jj = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-p")) use_psd = atoi(argv[++i]) != 0;
+        else if (!strcmp(argv[i], "-P")) pfile = argv[++i];
+        else if (!strcmp(argv[i], "-e")) eff_min = atof(argv[++i]);
     }
     if (nthreads < 1 || nthreads > 1024) { fprintf(stderr, "-t: 1 to 1024 threads\n"); return 1; }
-    if (jj < 0 || jj > J) { fprintf(stderr, "-j: 0 to %d\n", J); return 1; }
+    if (jj > J) { fprintf(stderr, "-j: 0 to %d\n", J); return 1; }
     setup_tables();
     if (avals) given_split(border, avals); else make_split(seed);
     hT = 0; for (int s = 0; s < LK; s++) hT += (uint64_t)(int64_t)Tneg * hc[s];
-    jmask = Jmask = 0;
-    for (int s = 0; s < J; s++) { Jmask |= (f3v)15 << (4 * s); if (s < jj) jmask |= (f3v)15 << (4 * s); }
-    ncls = (uint64_t)pow3[J] * (uint64_t)pow3[jj];
     t0 = now();
     setup_side(&SA); setup_side(&SB);
+    { int ma = abs(SA.x0), mb = abs(SB.x0); for (int i = 0; i < NP; i++) { ma += abs(SA.vals[i]); mb += abs(SB.vals[i]); } setup_spec(ma > mb ? ma : mb); }
     printf("n=%d q=%d border u=%d r=%d", N, Q, U, R);
     if (!avals) printf(" (seed %llu)", (unsigned long long)seed);
     printf("\n"); print_side("a", &SA); print_side("b", &SB); fflush(stdout);
     if (id9 >= 0) {                                 // a class of sieve.c: digit s-1 in base 9 is P_a(s) mod 9
         uint64_t c = (uint64_t)id9, d = 0, c2 = 0;
         for (int s = 0; s < J; s++) { d += (c % 9 % 3) * (uint64_t)pow3[s]; c2 += (c % 9 / 3) * (uint64_t)pow3[s]; c /= 9; }
-        dgiven = (long long)d; first_class = c2 * (uint64_t)pow3[jj]; if (!ngiven) num_classes = (uint64_t)pow3[jj];
+        dgiven = (long long)d; c29 = c2;
     }
     if (dgiven >= pow3[J]) { fprintf(stderr, "-d: below %d\n", pow3[J]); return 1; }
+    if (pfile) {                                    // the patterns of an earlier run with the same split
+        long long d = load_patterns(pfile);
+        if (d >= 0 && (dgiven < 0 || dgiven == d)) { dgiven = d; loaded = 1; printf(" patterns modulo 3 read from %s\n", pfile); }
+    }
     if (dgiven < 0) {                               // count every class modulo 3 and take the best one
         enum_patterns(&SA, 0, nthreads); enum_patterns(&SB, 0, nthreads);
         double best = -1, sa = 0, sb = 0;
@@ -966,15 +1126,30 @@ int main(int argc, char **argv) {
     }
     SA.d1 = unpack3((uint64_t)dgiven, J); SB.d1 = 0;
     for (int s = 0; s < J; s++) SB.d1 |= (f3v)mod3(Tneg - dig(SA.d1, s)) << (4 * s);
-    enum_patterns(&SA, 1, nthreads); enum_patterns(&SB, 1, nthreads);
+    if (!loaded) {
+        enum_patterns(&SA, 1, nthreads); enum_patterns(&SB, 1, nthreads);
+        if (pfile) save_patterns(pfile, dgiven);
+    }
+    double big = 0;                                 // what a class modulo 9 has to store, for the larger side
     for (int sd = 0; sd < 2; sd++) {
         side_t *S = sd ? &SB : &SA;
-        double tot = 0; for (int d = 0; d < pow3[J]; d++) tot += S->cnt[d];
+        double tot = 0; for (int d = 0; !loaded && d < pow3[J]; d++) tot += S->cnt[d];
         const double all = tot * S->A2 * S->A3 * ldexp(1.0, S->npair), fac = exp(lgamma(NP + 1.0));
-        if (fabs(all / fac - 1) > 1e-9) { fprintf(stderr, "the patterns do not add up to %d! arrangements\n", NP); return 2; }
-        S->expect = (double)S->npat * S->A2 * S->A3 * ldexp(1.0, S->npair) / (double)ncls / 2;
+        if (!loaded && fabs(all / fac - 1) > 1e-9) { fprintf(stderr, "the patterns do not add up to %d! arrangements\n", NP); return 2; }
         S->keep = keep_estimate(S);
+        S->expect = (double)S->npat * S->A2 * S->A3 * ldexp(1.0, S->npair) / pow3[J] / 2;
+        if (S->expect * (use_psd ? S->keep : 1) > big) big = S->expect * (use_psd ? S->keep : 1);
     }
+    if (jj < 0) {                                   // the largest classes that fit in 1 GB per thread (or in -m)
+        const double room = (mem_gb > 0 ? mem_gb : 1.0) * 1e9 / (16 * 1.8);
+        jj = 0; while (jj < J && big / pow3[jj] > room) jj++;
+    }
+    jmask = Jmask = 0;
+    for (int s = 0; s < J; s++) { Jmask |= (f3v)15 << (4 * s); if (s < jj) jmask |= (f3v)15 << (4 * s); }
+    ncls = (uint64_t)pow3[J] * (uint64_t)pow3[jj];
+    SA.expect /= pow3[jj]; SB.expect /= pow3[jj];
+    if (id9 >= 0) { first_class = c29 * (uint64_t)pow3[jj]; if (!ngiven) num_classes = (uint64_t)pow3[jj]; }
+    { const double a = (double)SA.npat * SA.A2 / pow3[J], b = (double)SB.npat * SB.A2 / pow3[J]; eff_ref = a + b > 0 ? a * b / (a + b) : 1; }
     printf(" class modulo 3: -d %lld; patterns modulo 3 in it: a %llu, b %llu (average %.0f, %.0f)\n", dgiven,
            (unsigned long long)SA.npat, (unsigned long long)SB.npat,
            exp(lgamma(NP + 1.0)) / (SA.A2 * SA.A3 * ldexp(1.0, SA.npair)) / pow3[J], exp(lgamma(NP + 1.0)) / (SB.A2 * SB.A3 * ldexp(1.0, SB.npair)) / pow3[J]);
@@ -998,7 +1173,8 @@ int main(int argc, char **argv) {
     printf("arrangements tested against the definition: %llu; dropped by the spectral test and confirmed to exceed the bound: %llu\n",
            (unsigned long long)atomic_load(&g_checked), (unsigned long long)atomic_load(&g_dropped));
 #endif
+    if (atomic_load(&g_skip)) printf("classes passed over because their second digits give small classes (-e): %llu\n", (unsigned long long)atomic_load(&g_skip));
     if (atomic_load(&g_redo)) printf("classes that did not fit in the memory and were done again in more passes: %llu\n", (unsigned long long)atomic_load(&g_redo));
-    if (done < num_classes) printf("to continue: -d %lld -c %llu\n", dgiven, (unsigned long long)(first_class + started));
+    if (started < num_classes) printf("to continue: -d %lld -c %llu\n", dgiven, (unsigned long long)(first_class + started));
     return 0;
 }
