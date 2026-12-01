@@ -129,3 +129,9 @@ border (−13, 5), (−11, −3), (−9, −13), (−7, 11), (3, 9), (5, −7); 
 
 `figure_cube.py` draws Figure 3 of the paper (`figure_cube.png`): the 8 corners of a cube seen along the
 direction (1, 2, 4), at the heights −7, −5, …, 7 (Proposition 3 for m = 3). The script checks the eight heights.
+
+## `wheels/`
+
+`figure_wheels.py` draws Figure 4 of the paper (`figure_wheels.png`): the rule of Theorem 3 for 16 runs as weights
+on two wheels of seven contrasts each, with the columns u(1) and u(τ). The script checks that the 14 weight
+vectors u(g), v(g) are mutually orthogonal and that each uses the weights 1, 2, 4, 8 up to sign.
