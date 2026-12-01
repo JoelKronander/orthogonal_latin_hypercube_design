@@ -34,6 +34,13 @@ from the files in `../designs`; run without arguments, each writes the file that
 | `gen_fc_lean.py` | Writes the 27 designs of the paper as Lean files (`lean/Designs/FourCirculant/Run<n>.lean`) from `designs/designs_fc.json`. |
 | `gen_examples2.py` | Writes `lean/Theorem2/Examples2.lean`: each of the 27 designs is the design of Proposition 2 for its sequences and border, and conditions (i) to (iii) hold. |
 
+## `two_classes/` (not in the paper)
+
+| File | What it does |
+|---|---|
+| `check_designs.py` | Checks the statement of `two_classes` (`lean/Theorem5.lean`) on the eight designs with n runs and n − 2 columns in `../designs`: equal run lengths, two halves, the inner products. The design with 28 runs, which the theorem does not cover, has the same structure. |
+| `test_general.py` | Tests the argument of `lean/Theorem5/TwoClasses.lean` on integer arrays that are not Latin hypercubes (n = 4 and n = 8 rows, n − 2 orthogonal columns of odd entries with squared length nA and sum zero), by exhaustive search for n = 4 and A < 60 and on up to 400 arrays for each A ≤ 11 at n = 8. When A is odd and squarefree, all 818 arrays have two classes; when A is even, or odd and not squarefree, arrays without two classes occur. |
+
 ## `rule/` (Section 4.2)
 
 | File | What it does |
