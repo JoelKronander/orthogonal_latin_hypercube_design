@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # run_ec2.sh -- run the search of sieve3.c for 52 runs on one machine so that it survives being stopped.
 #
-# It is written for an AWS EC2 Spot Instance (see RUN_52.md), but only the interruption notice is specific
-# to AWS; everything else works on any Linux machine.  Put this file and sieve3.c in one directory.
+# Supports Google Cloud (GCP) Spot VMs, AWS EC2 Spot Instances, and any Linux machine (see RUN_52.md).
+# Put this file and sieve3.c in one directory.
 #
 #   ./run_ec2.sh build      compile sieve3.c for 52 runs
 #   ./run_ec2.sh bench      two minutes of the search: classes per hour, and the hours per expected solution
 #   ./run_ec2.sh run        the search; it continues where it was, and stops cleanly on a signal or on a
-#                           Spot interruption notice
+#                           GCP / AWS Spot preemption notice
 #   ./run_ec2.sh install    make "run" a service that starts at every boot (uses sudo and systemd)
 #   ./run_ec2.sh status     where the search stands
 #
@@ -33,6 +33,7 @@ BUDGET_HOURS=${BUDGET_HOURS:-0}
 ON_DONE=${ON_DONE:-}
 EFF=${EFF:-1.05}
 IMDS=${IMDS:-http://169.254.169.254}
+GCP_MD=${GCP_MD:-http://metadata.google.internal}
 NOTICE_SLEEP=${NOTICE_SLEEP:-600}       # after an interruption notice: wait for the machine to be stopped
 BENCH_SEC=${BENCH_SEC:-120}
 
@@ -72,17 +73,34 @@ cmd_bench() {
         printf "one expected solution of searching finds a design with probability 63%%, two with 86%%\n" }'
 }
 
-spot_notice() {         # 0 if AWS has announced that it will stop or terminate this instance
+gcp_spot_notice() {     # 0 if GCP Compute Engine has marked this Spot VM as preempted (~30 s notice)
+    local val
+    val=$(curl -sf -m 2 -H "Metadata-Flavor: Google" "$GCP_MD/computeMetadata/v1/instance/preempted" 2>/dev/null) || return 1
+    [ "$val" = "TRUE" ]
+}
+aws_spot_notice() {     # 0 if AWS EC2 has announced that it will stop or terminate this instance (~2 min notice)
     local tok code
     tok=$(curl -s -m 2 -X PUT "$IMDS/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 60" 2>/dev/null) || return 1
     code=$(curl -s -m 2 -o /dev/null -w '%{http_code}' -H "X-aws-ec2-metadata-token: $tok" "$IMDS/latest/meta-data/spot/instance-action" 2>/dev/null)
     [ "$code" = 200 ]
 }
-watch_spot() {          # $1: the process to stop when the notice comes
-    curl -s -m 2 -o /dev/null -X PUT "$IMDS/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 60" 2>/dev/null || return 0     # not on EC2
+watch_spot() {          # $1: the process to stop when a GCP or AWS Spot notice arrives
+    local cloud="" interval=5
+    if curl -sf -m 2 -o /dev/null -H "Metadata-Flavor: Google" "$GCP_MD/computeMetadata/v1/instance/preempted" 2>/dev/null; then
+        cloud=gcp; interval=2
+    elif curl -sf -m 2 -o /dev/null -X PUT "$IMDS/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 60" 2>/dev/null; then
+        cloud=aws; interval=5
+    else
+        return 0        # not on GCP or AWS
+    fi
     while kill -0 "$1" 2>/dev/null; do
-        if spot_notice; then date > spot_notice; say "Spot interruption notice: stopping the search cleanly"; kill -TERM "$1" 2>/dev/null; return 0; fi
-        sleep 5
+        if { [ "$cloud" = gcp ] && gcp_spot_notice; } || { [ "$cloud" = aws ] && aws_spot_notice; }; then
+            date > spot_notice
+            say "Spot interruption notice ($cloud): stopping the search cleanly"
+            kill -TERM "$1" 2>/dev/null
+            return 0
+        fi
+        sleep "$interval"
     done
 }
 finish() {              # $1: why
