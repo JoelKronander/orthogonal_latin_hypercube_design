@@ -104,6 +104,8 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.theorem6_52
 #check @OLH.theorem6_mod_p
 #print axioms OLH.theorem6_mod_p
+#check @OLH.shadow_of_simplex
+#print axioms OLH.shadow_of_simplex
 
 -- Theorem6/General.lean (not in the paper)
 #check @OLHDist.odd_vector

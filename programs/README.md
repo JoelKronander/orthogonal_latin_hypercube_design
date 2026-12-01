@@ -104,10 +104,10 @@ entries −3, −1, 1, 3 in some order, as the vertices of a truncated octahedro
 to zero, with the two orthogonal columns (−3, −1, 1, 3) and (−1, 3, −3, 1) marked. The script checks that there
 are 24 vertices and 36 edges and that the two marked vectors are orthogonal. Needs numpy and matplotlib.
 
-## `simplex/` (not in the paper)
+## `simplex/`
 
-`figure_simplex.py` draws the design with 4 runs and 2 columns as the shadow of a regular tetrahedron
-(`figure_simplex.png`). The runs of any design with orthogonal zero-sum columns are the orthogonal projection of
+`figure_simplex.py` draws Figure 2 of the paper, the design with 4 runs and 2 columns as the shadow of a regular
+tetrahedron (`figure_simplex.png`). The runs of any design with orthogonal zero-sum columns are the orthogonal projection of
 a regular simplex with n vertices and squared edge 2S; here the third coordinate is √5·e_i with e = (1, −1, −1, 1),
 the two classes of Theorem 6, and the two opposite edges of the tetrahedron that join runs of the same class
 become the diagonals of the square. The script checks the orthogonality, the zero sums and that the six

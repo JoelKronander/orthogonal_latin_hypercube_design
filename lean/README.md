@@ -30,7 +30,7 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes about ten minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 103 theorems of the files above and the axioms it
+`Check.lean` prints the statement of each of the 104 theorems of the files above and the axioms it
 depends on. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
@@ -62,6 +62,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | **Theorem 5**: the bound, the distances of a design whose runs split into classes, and the case of equality | `theorem5_bound`, `theorem5_classes`, `theorem5_equality` | `Theorem5/Bound.lean`, `Theorem5/Converse.lean` |
 | **Corollary 1** | `corollary1`, `corollary1_sub_four`, `corollary1_52_48` | `Theorem5/Converse.lean` |
 | **Theorem 6**: every design with n − 2 columns has two classes when (n² − 1)/3 is squarefree; the bound of Theorem 5 is attained; the statement for integer arrays; the run sizes up to 400; 52 runs | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `Theorem6/TwoClasses.lean` |
+| The runs as a shadow (Section 2): X Xᵀ · X Xᵀ = S · X Xᵀ and every row of X Xᵀ sums to zero, so the runs are the orthogonal projection of a regular simplex | `shadow_of_simplex` | `Theorem5/Shadow.lean` |
 | Remark after Theorem 6: for a prime p dividing (n² − 1)/3, a combination of the columns vanishes modulo p exactly when its coefficients are, modulo p, a combination of the runs (the runs generate a self-dual code modulo p) | `theorem6_mod_p` | `Theorem6/ModP.lean` |
 | *Not in the paper.* Let (n² − 1)/3 = a b² with a squarefree. In a design with n − 2 columns, the vectors orthogonal to the columns and to the all-ones vector are the multiples of an integer vector s with odd entries and squared length n b², and run i has squared length (n − 1)(n² − 1)/3 − a s_i². For 28 runs: the squares of the s_i sum to 252, and either the design has two classes or some run has squared length 7018 | `odd_vector`, `odd_vector_olh`, `odd_vector_28`, `two_classes_or_long_run_28` (namespace `OLHDist`) | `Theorem6/General.lean` |
 | *Not in the paper.* Odd n = n₀f² with n₀ squarefree: in a design with n − 2 columns there is an integer vector s that sums to zero, is orthogonal to the columns and has squared length f²·S/n, and run i has squared length (n − 1)S/n − n₀ s_i². For 11 runs and 9 columns: the squares of the s_i sum to 40 and run i has squared length 400 − 11 s_i² | `vector_of_odd`, `vector_11` (namespace `OLHDist`) | `Theorem6/OddRuns.lean` |

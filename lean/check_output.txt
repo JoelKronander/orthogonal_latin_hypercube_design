@@ -266,6 +266,15 @@ OLH.theorem6_run_sizes : ∀ n ∈ OLH.allowed400,
                     (∀ i < n, ↑p ∣ ∑ l ∈ Finset.range (n - 2), OLHDist.ent rows i l * z l) ↔
                       ∃ y, ∀ l < n - 2, ↑p ∣ z l - ∑ i ∈ Finset.range n, y i * OLHDist.ent rows i l
 'OLH.theorem6_mod_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.shadow_of_simplex : ∀ {n k : ℕ} {rows : List (List ℤ)},
+  OLH.IsOLH n k rows →
+    (∀ (i j : ℕ),
+        ∑ m ∈ Finset.range n,
+            (∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows m l) *
+              ∑ l ∈ Finset.range k, OLHDist.ent rows m l * OLHDist.ent rows j l =
+          OLHDist.colN n * ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l) ∧
+      ∀ (i : ℕ), ∑ j ∈ Finset.range n, ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l = 0
+'OLH.shadow_of_simplex' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLHDist.odd_vector : ∀ (k : ℕ) (x : ℕ → ℕ → ℤ) (A : ℤ),
   (∀ l ∈ Finset.range k,
       ∀ l' ∈ Finset.range k, ∑ i ∈ Finset.range (k + 2), x i l * x i l' = if l = l' then (↑k + 2) * A else 0) →
