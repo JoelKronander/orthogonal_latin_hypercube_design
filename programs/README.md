@@ -41,6 +41,16 @@ from the files in `../designs`; run without arguments, each writes the file that
 | `shadows.py` | For every design in `../designs` with at most 130 runs: the matrix M = S·I − (S/n)·J − X·Xᵀ, which is S times the projection onto the vectors orthogonal to the columns and to the all-ones vector, the number of distinct rows of M and the smallest distance divided by the bound of Theorem 5. For the 40 designs from circulant blocks with a border, M is constant on every block: the runs of a block are pairwise at squared distance exactly 2S. |
 | `figure_shadows.py` | Draws Figure 1 of the paper (`figure_shadows.png`): the points u_i of the proof of Theorem 5 for the designs with 16, 29, 56 and 52 runs. |
 
+## `eleven_runs/` (not in the paper)
+
+Is there an orthogonal Latin hypercube with 11 runs and 9 columns? The paper leaves k\*(11) = 8 or 9 open.
+
+| File | What it does |
+|---|---|
+| `search11.py` | Uses `vector_11` (`lean/Theorem6/OddRuns.lean`): with centred levels −5, …, 5, a design with 9 columns has X·Xᵀ = 110·I − 10·J − 11·s·sᵀ for an integer vector s with sum 0 and sum of squares 10. There are three such s up to order and sign. For each, an exhaustive search for 9 mutually orthogonal columns that are permutations of the levels and orthogonal to s; one run is put in a normal form first. Result: none (2.5 minutes). |
+| `brute11.c` | The same search by plain enumeration, without the normal form and without the lengths of the runs: 1,465,344, 1,411,200 and 1,267,200 admissible columns for the three vectors s. Result: none (3 minutes). |
+| `brute.c` | The same engine with no vector s: all permutations of the levels. It gives k\*(4) = 2, k\*(5) = 2, k\*(7) = 3, k\*(8) = 4 and k\*(9) = 5, the known values, and for 11 runs and 9 columns it is a search that uses no theory at all (210,240 columns orthogonal to the first one). |
+
 ## `two_classes/` (Theorem 6, Section 5)
 
 | File | What it does |

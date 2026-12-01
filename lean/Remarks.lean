@@ -8,6 +8,7 @@ import Remarks.CoupleExamples
 import Remarks.Multiples
 import Remarks.UpTo400
 import Theorem1.Criterion
+import Theorem2.Blocks
 import Theorem3.Doubling
 import Theorem5.PowersOfTwo
 
@@ -21,7 +22,7 @@ multiples of 4 up to 400 (Section 3) is in `Remarks/UpTo400.lean` (`allowed400_e
 
 namespace OLH
 
-open OLHForms OLHTour OLHCouple OLHDist
+open OLHForms OLHTour OLHCouple OLHDist OLHCirc
 
 /-! ## Section 3: remarks on Theorem 1 -/
 
@@ -139,6 +140,51 @@ theorem squares_841 : ∃ D : List (List ℤ), IsOLH 841 780 D :=
   exists_olh_841_780
 
 /-! ## Section 5: the designs that attain the distance bound -/
+
+/-- **Circulant blocks, Proposition 1.**  Under conditions (i) and (ii) of Proposition 1, two different
+runs of the block `(A, B)` are at squared distance `2S`, and so are two different runs of the block
+`(−Bᵀ, Aᵀ)`.  (`3 d = 2n(n² − 1)` is `d = 2S`; the runs of the design are these rows by
+`circulant_blocks_1_rows`.) -/
+theorem circulant_blocks_1 (q f : ℕ) (a b V : ℕ → ℤ)
+    (h1 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
+      (List.range f).map V).Perm (levels (q + q + f)))
+    (h2 : ∀ s, 1 ≤ s → s ≤ q / 2 →
+      pcc q a a s + pcc q b b s = -((List.range f).map (fun r => V r * V r)).sum)
+    {i i' : ℕ} (hi : i < q) (hi' : i' < q) (hne : i ≠ i') :
+    3 * sqdist (rowTop q a b i) (rowTop q a b i') =
+        2 * ((q + q + f : ℕ) : ℤ) * (((q + q + f : ℕ) : ℤ) ^ 2 - 1) ∧
+      3 * sqdist (rowMid q a b i) (rowMid q a b i') =
+        2 * ((q + q + f : ℕ) : ℤ) * (((q + q + f : ℕ) : ℤ) ^ 2 - 1) :=
+  block_distance q f a b V h1 h2 hi hi' hne
+
+/-- The first `q` runs of the design of Proposition 1 are the rows of `(A, B)`, the next `q` runs the
+rows of `(−Bᵀ, Aᵀ)`. -/
+theorem circulant_blocks_1_rows (q f : ℕ) (a b V W : ℕ → ℤ) {i : ℕ} (hi : i < q) :
+    (tcb q f a b V W).getD i [] = rowTop q a b i ∧
+      (tcb q f a b V W).getD (q + i) [] = rowMid q a b i :=
+  tcb_rows q f a b V W hi
+
+/-- **Circulant blocks, Proposition 2.**  Under conditions (i) and (iii) of Proposition 2, with `ρ` the
+squared length of a column of `K`, two different runs of the same block of the Goethals–Seidel array
+are at squared distance `2S`. -/
+theorem circulant_blocks_2 (q f z : ℕ) (a b c d k0 : ℕ → ℤ) (rho : ℤ)
+    (hp0 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
+      (List.range q).map (fun t => -c t) ++ (List.range q).map (fun t => -d t) ++
+      (List.range f).map k0 ++ (List.range z).map (fun _ => (0 : ℤ))).Perm
+        (levels (q + q + q + q + f + z)))
+    (hk00 : ((List.range f).map (fun r => k0 r * k0 r)).sum = rho)
+    (h3 : ∀ s, 1 ≤ s → s ≤ q / 2 →
+      pcc q a a s + pcc q b b s + pcc q c c s + pcc q d d s = -rho)
+    {i i' : ℕ} (hi : i < q) (hi' : i' < q) (hne : i ≠ i') :
+    3 * sqdist (gRow0 q a b c d i) (gRow0 q a b c d i') =
+        2 * ((q + q + q + q + f + z : ℕ) : ℤ) * (((q + q + q + q + f + z : ℕ) : ℤ) ^ 2 - 1) ∧
+      3 * sqdist (gRow1 q a b c d i) (gRow1 q a b c d i') =
+        2 * ((q + q + q + q + f + z : ℕ) : ℤ) * (((q + q + q + q + f + z : ℕ) : ℤ) ^ 2 - 1) ∧
+      3 * sqdist (gRow2 q a b c d i) (gRow2 q a b c d i') =
+        2 * ((q + q + q + q + f + z : ℕ) : ℤ) * (((q + q + q + q + f + z : ℕ) : ℤ) ^ 2 - 1) ∧
+      3 * sqdist (gRow3 q a b c d i) (gRow3 q a b c d i') =
+        2 * ((q + q + q + q + f + z : ℕ) : ℤ) * (((q + q + q + q + f + z : ℕ) : ℤ) ^ 2 - 1) :=
+  block_distance4 q f z a b c d k0 rho hp0 hk00 h3 hi hi' hne
 
 /-- 16 runs, 14 columns: every two runs are at squared distance `2S = 2720` or `2S(n − 2)/n = 2380`, -/
 theorem distances_16 : twoDist m16 2720 2380 = true :=
