@@ -92,8 +92,8 @@ should show nothing. No theorem depends on an axiom other than the three standar
   `Theorem3/Doubling.lean`).
 * **Theorem 4.** The proof is the one of Appendix B.2. Dirichlet's theorem on primes in arithmetic
   progressions and the finite fields are from Mathlib.
-* **Theorem 5.** The bound is proved directly from the inner products of the runs, without Jung's
-  theorem.
+* **Theorem 5.** As in Appendix B.3: the bound and the case of equality are computed from the matrix of
+  the inner products of the runs. The remark on the points u_i and Jung's theorem is not in Lean.
 * **Theorem 6.** The proof is the one of Appendix B.4.
 * **The designs.** A design is checked by the Lean kernel (`decide +kernel`): through Proposition 1 or 2
   for the designs from circulant blocks, column by column for the design with 64 runs

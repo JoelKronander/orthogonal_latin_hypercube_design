@@ -386,3 +386,22 @@ Replacing (X, Y, S, T) by (Y, X, −T, −S), which satisfy the hypotheses as we
 **Proof of Theorem 3.** (a) By Proposition 3 two things have to be shown. First, the coefficient vectors are mutually orthogonal. Order the non-zero elements of K as the powers of a generator of its multiplicative group. For a non-zero c in K let M_c be the matrix of the map y → cy on these elements: its entry in row y and column g is 1 when y = cg and 0 otherwise. The M_c are circulant permutation matrices, M_c M_c′ = M_cc′, and the transpose of M_c is M_(1/c). Put T = M_τ. Let the rows of the coefficient matrix belong to the contrasts (0, y) and then (1, y), and its columns to the u(g) and then the v(g). By the definition of the columns, its upper half consists of the blocks A = p(T⁻¹) and B = M_(1/γ) q(T⁻¹), and its lower half of −Bᵀ = −M_γ q(T) and Aᵀ = p(T). So the coefficient matrix is the array of Proposition 1 without the border, with circulant blocks of order 2^(m−1) − 1. As in the proof of that proposition, the blocks commute with each other and with their transposes, so the off-diagonal blocks of the Gram matrix vanish and both diagonal blocks are AAᵀ + BBᵀ = p(T⁻¹) p(T) + q(T⁻¹) q(T). By the identity for p and q this is (4^m − 1)/3 times the identity matrix.
 
 For the sign columns take one contrast of each column: in S, χ(1, g γ τ^(h−1)) for u(g) and χ(0, g/γ) for v(g); in T, χ(1, g γ) for ũ(g) and χ(0, g τ^(1−h)/γ) for ṽ(g). The columns of S are different contrasts, so they are mutually orthogonal, and so are those of T. A contrast of a column splits it, because two runs with opposite entries differ in every contrast of the column: an odd number is ±1 ± 2 ± … ± 2^(m₀−1) in only one way.
+
+## 1 December 2026: the proof of Theorem 5 with Jung's theorem
+
+The printed proof of Theorem 5 is now the direct computation with the inner products of the runs that
+the formal proof uses (`lean/Theorem5/Bound.lean`, `Converse.lean`). The points u_i and Jung's theorem
+are kept in the paper as a remark after the proof, with the bound; the equations of that remark are
+numbered (5) to (7), and the equation in the proof of Theorem 6 is (8). The equality case through
+Jung's theorem was taken out. It read, in revision 2027 of the manuscript, where (1) to (3) were the
+equations that are now (5) to (7):
+
+**Equality.** Suppose that no two runs are at squared distance less than 2kS/n. Then Δ² = 2/s and nρ² = d, so (3) holds with equality: c = 0, and |u_i|² = d/n for every i. Fix i and put g_j = u_i · u_j. For j ≠ i, |u_i − u_j|² ≤ 2/s says g_j ≥ −1/n; and g_j ≤ |u_i| |u_j| = d/n for every j, with equality only when u_j = u_i. The g_j are the entries of the vector u_i, so Σ_j g_j = 0 and Σ_j g_j² = d/n. Hence Σ_j (g_j + 1/n)(d/n − g_j) = 0. No term of this sum is negative, so every g_j is −1/n or d/n. So u_i · u_j = σ_ij/s − 1/n, where σ_ij is 1 when u_i = u_j and 0 otherwise, and (1) becomes
+
+(4)   x_i · x_j = S(δ_ij − σ_ij/s).
+
+The runs with the same point u_i form a class. Since Σ_j u_i · u_j = 0, every class has Σ_j σ_ij = s runs, so there are n − k classes. For a class C, the squared length of the sum of its runs is the sum of x_i · x_j over all i and j in C, which is S(s − s²/s) = 0 by (4). So every column sums to zero on every class.
+
+And after the remarks:
+
+The bound also has a proof without Jung's theorem, of the kind that gives the linear programming bound of Delsarte (1973): with m the smallest squared distance between two runs, the polynomial (t − m)(2S − t) is non-negative at every squared distance t that occurs; it is summed over the pairs of runs, and orthogonality supplies the first two moments of the distances. The formal proof takes this route (Appendix D).
