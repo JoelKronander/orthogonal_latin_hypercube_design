@@ -3,8 +3,8 @@ import Theorem1.ClassesMod24
 /-!
 # Theorem 1 (b) for `n ≡ 19 (mod 24)`: no design with `n − 2` columns
 
-For `n ≡ 3 (mod 4)` and a design with `n − 2` columns, the cancellation of Section 3 leaves two orthogonal
-vectors of `ℚ³` with squared lengths `S n` and `S` (`orth_pair_three`).  With their vector product `g`
+For `n ≡ 3 (mod 4)` and a design with `n − 2` columns, the reduction of Section 3 (`reduction`, `r = 1`)
+gives two orthogonal vectors of `ℚ³` with squared lengths `S n` and `S` (`orth_pair_three`).  With their vector product `g`
 they form an orthogonal basis, so `g_i² + S (a_i² + n b_i²) = S² n` for every coordinate `i`.  When a prime
 `q ≡ 3 (mod 4)` divides `n − 1` and divides `S` to an odd power, these three equations and
 `a · a = S n` have no rational solution, by descent modulo `q` (`no_rep_nineteen`, `no_orth_pair`).
@@ -171,101 +171,18 @@ theorem orth_pair_three {n : ℕ} (h4 : n % 4 = 3) (rows : List (List ℤ))
       B0 * B0 + B1 * B1 + B2 * B2 = colN n * (W * W) ∧
       A0 * B0 + A1 * B1 + A2 * B2 = 0 := by
   obtain ⟨M, hM⟩ : ∃ M, n + 1 = 4 * M := ⟨(n + 1) / 4, by omega⟩
-  have horth := olh_orth h
-  have hsum := olh_sum h
-  have hlen : rows.length = n := h.1
   have hSpos : (0 : ℤ) < colN n := colN_pos n (by omega)
   obtain ⟨S, hS⟩ : ∃ S : ℚ, S = ((colN n : ℤ) : ℚ) := ⟨_, rfl⟩
-  have hS0 : S ≠ 0 := by rw [hS]; exact_mod_cast hSpos.ne'
-  obtain ⟨α, β, γ, δ, hL⟩ := Nat.sum_four_squares (colN n).toNat
-  have hLq : (α : ℚ) ^ 2 + (β : ℚ) ^ 2 + (γ : ℚ) ^ 2 + (δ : ℚ) ^ 2 = S := by
-    have e1 : (((colN n).toNat : ℤ)) = colN n := Int.toNat_of_nonneg hSpos.le
-    have e2 : ((α ^ 2 + β ^ 2 + γ ^ 2 + δ ^ 2 : ℕ) : ℤ) = colN n := by rw [hL, e1]
-    rw [hS, ← e2]; push_cast; ring
-  -- the columns, the all-ones vector and the new coordinate vector, with n + 1 coordinates
-  obtain ⟨xq, hxq⟩ : ∃ xq : ℕ → ℕ → ℚ, xq = fun l i => ((ent rows i l : ℤ) : ℚ) := ⟨_, rfl⟩
-  obtain ⟨one, hone⟩ : ∃ one : ℕ → ℚ, one = fun i => if i < n then 1 else 0 := ⟨_, rfl⟩
-  obtain ⟨last, hlast⟩ : ∃ last : ℕ → ℚ, last = fun i => if i = n then 1 else 0 := ⟨_, rfl⟩
-  have hentn : ∀ l, ent rows n l = 0 := by
-    intro l
-    have e0 : rows.getD n [] = [] := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (le_of_eq hlen)]
-      rfl
-    unfold ent
-    rw [e0]
-    rfl
-  have hxn : ∀ l, xq l n = 0 := by
-    intro l
-    rw [hxq]
-    show ((ent rows n l : ℤ) : ℚ) = 0
-    rw [hentn]; simp
-  have ho : ∀ i ∈ range n, one i = 1 := by
-    intro i hi
-    rw [hone]
-    show (if i < n then (1 : ℚ) else 0) = 1
-    rw [if_pos (mem_range.mp hi)]
-  have hon : one n = 0 := by
-    rw [hone]
-    show (if n < n then (1 : ℚ) else 0) = 0
-    rw [if_neg (lt_irrefl n)]
-  have hl : ∀ i ∈ range n, last i = 0 := by
-    intro i hi
-    rw [hlast]
-    show (if i = n then (1 : ℚ) else 0) = 0
-    rw [if_neg (ne_of_lt (mem_range.mp hi))]
-  have hln : last n = 1 := by
-    rw [hlast]
-    show (if n = n then (1 : ℚ) else 0) = 1
-    rw [if_pos rfl]
-  have hxx : ∀ l, l < n - 2 → ∀ l', l' < n - 2 →
-      dot (n + 1) (xq l) (xq l') = if l = l' then S else 0 := by
-    intro l hl' l' hl''
-    rw [dot_succ, hxn l, zero_mul, add_zero]
-    have := horth l (mem_range.mpr hl') l' (mem_range.mpr hl'')
-    have e : dot n (xq l) (xq l') = ((∑ i ∈ range n, ent rows i l * ent rows i l' : ℤ) : ℚ) := by
-      rw [hxq]; unfold dot; push_cast; rfl
-    rw [e, this, hS]
-    split_ifs <;> simp
-  have hx1 : ∀ l, l < n - 2 → dot (n + 1) (xq l) one = 0 := by
-    intro l hl'
-    rw [dot_succ, hon, mul_zero, add_zero]
-    have := hsum l (mem_range.mpr hl')
-    have e : dot n (xq l) one = ((∑ i ∈ range n, ent rows i l : ℤ) : ℚ) := by
-      unfold dot
-      rw [sum_congr rfl (fun i hi => by rw [ho i hi, mul_one]), hxq]
-      push_cast; rfl
-    rw [e, this]; simp
-  have hxl : ∀ l, dot (n + 1) (xq l) last = 0 := by
-    intro l
-    rw [dot_succ, hxn l, zero_mul, add_zero]
-    exact sum_eq_zero (fun i hi => by rw [hl i hi, mul_zero])
-  have h11 : dot (n + 1) one one = (n : ℚ) := by
-    rw [dot_succ, hon, mul_zero, add_zero]
-    unfold dot
-    rw [sum_congr rfl (fun i hi => by rw [ho i hi, mul_one])]
-    simp
-  have h1l : dot (n + 1) one last = 0 := by
-    rw [dot_succ, hon, zero_mul, add_zero]
-    exact sum_eq_zero (fun i hi => by rw [hl i hi, mul_zero])
-  have hll : dot (n + 1) last last = 1 := by
-    have e : dot n last last = 0 := sum_eq_zero (fun i hi => by rw [hl i hi, mul_zero])
-    rw [dot_succ, hln, mul_one, e, zero_add]
-  -- cancellation
-  have e2 : 3 + (n - 2) = 4 * M := by omega
-  obtain ⟨a', b', ha', hb', hab'⟩ := cancel2 (n - 2) 3
-    (fun l t => S⁻¹ * quat α β γ δ (xq l) t)
-    (fun t => (1 : ℚ) * quat α β γ δ one t)
-    (fun t => (1 : ℚ) * quat α β γ δ last t)
-    (fun l hl' l' hl'' => by
-      rw [e2, dot_smul, dot_quat, hLq, ← hM, hxx l hl' l' hl'']
-      split_ifs
-      · field_simp
-      · simp)
-    (fun l hl' => by rw [e2, dot_smul, dot_quat, hLq, ← hM, hx1 l hl']; simp)
-    (fun l _ => by rw [e2, dot_smul, dot_quat, hLq, ← hM, hxl l]; simp)
-  rw [e2, dot_smul, dot_quat, hLq, ← hM, h11, dot_three] at ha'
-  rw [e2, dot_smul, dot_quat, hLq, ← hM, hll, dot_three] at hb'
-  rw [e2, dot_smul, dot_quat, hLq, ← hM, h1l, dot_three] at hab'
+  -- the reduction: two orthogonal vectors with squared lengths S n and S
+  obtain ⟨A, hA⟩ := reduction (k := n - 2) (by omega) hM (by omega) h
+  have e2 : n + 1 - (n - 2) = 3 := by omega
+  rw [← hS, e2] at hA
+  obtain ⟨a', ea⟩ : ∃ a' : ℕ → ℚ, a' = A 0 := ⟨_, rfl⟩
+  obtain ⟨b', eb⟩ : ∃ b' : ℕ → ℚ, b' = A 1 := ⟨_, rfl⟩
+  have ha' : dot 3 a' a' = S * n := by rw [ea, hA 0 (by norm_num) 0 (by norm_num)]; simp
+  have hb' : dot 3 b' b' = S := by rw [eb, hA 1 (by norm_num) 1 (by norm_num)]; simp
+  have hab' : dot 3 a' b' = 0 := by rw [ea, eb, hA 0 (by norm_num) 1 (by norm_num)]; simp
+  rw [dot_three] at ha' hb' hab'
   rw [hS] at ha' hb'
   -- integers
   obtain ⟨W, hW⟩ : ∃ W : ℤ, W = ((a' 0).den : ℤ) * ((a' 1).den : ℤ) * ((a' 2).den : ℤ)

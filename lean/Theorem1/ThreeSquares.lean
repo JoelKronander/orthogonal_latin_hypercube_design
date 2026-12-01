@@ -1,16 +1,13 @@
-import Theorem1.Cancellation
+import Theorem1.Reduction
 
 /-!
 # Theorem 1 (b) for `n ≡ 7 (mod 8)`: three squares
 
 Let `n ≡ 7 (mod 8)` and suppose an orthogonal Latin hypercube with `n` runs and `n − 3` columns exists.
-Then 4 divides `n + 1`.  Add one coordinate.  As in `Theorem1/Cancellation.lean`, the quaternion matrix
-on blocks of four coordinates turns the `n − 3` columns into orthonormal vectors of `ℚ^(n+1)`, and the
-images `a` of the all-ones vector and `b` of the new coordinate vector are orthogonal to them and to
-each other, with `a · a = S n` and `b · b = S`.  Cancellation (`cancel2`) leaves `a'`, `b'` in `ℚ⁴` with
-the same inner products, and the three imaginary coordinates of the quaternion `conj(b') a'` have
-squares that sum to `S² n`.  So `n` is a sum of three squares of rational numbers, which is impossible
-for `n ≡ 7 (mod 8)` (`no_three_squares`).
+Then 4 divides `n + 1`, and the reduction (`reduction` in `Theorem1/Reduction.lean`, with `r = 1`) gives
+two orthogonal vectors `a'`, `b'` in `ℚ⁴` with `a' · a' = S n` and `b' · b' = S`.  The three imaginary
+coordinates of the quaternion `conj(b') a'` have squares that sum to `S² n`.  So `n` is a sum of three
+squares of rational numbers, which is impossible for `n ≡ 7 (mod 8)` (`no_three_squares`).
 -/
 
 open Finset
@@ -82,101 +79,18 @@ theorem no_olh_seven_mod_eight_three {n : ℕ} (h8 : n % 8 = 7) (rows : List (Li
     ¬ OLH.IsOLH n (n - 3) rows := by
   intro h
   obtain ⟨M, hM⟩ : ∃ M, n + 1 = 4 * M := ⟨(n + 1) / 4, by omega⟩
-  have horth := olh_orth h
-  have hsum := olh_sum h
-  have hlen : rows.length = n := h.1
   have hSpos : (0 : ℤ) < colN n := colN_pos n (by omega)
   obtain ⟨S, hS⟩ : ∃ S : ℚ, S = ((colN n : ℤ) : ℚ) := ⟨_, rfl⟩
-  have hS0 : S ≠ 0 := by rw [hS]; exact_mod_cast hSpos.ne'
-  obtain ⟨α, β, γ, δ, hL⟩ := Nat.sum_four_squares (colN n).toNat
-  have hLq : (α : ℚ) ^ 2 + (β : ℚ) ^ 2 + (γ : ℚ) ^ 2 + (δ : ℚ) ^ 2 = S := by
-    have e1 : (((colN n).toNat : ℤ)) = colN n := Int.toNat_of_nonneg hSpos.le
-    have e2 : ((α ^ 2 + β ^ 2 + γ ^ 2 + δ ^ 2 : ℕ) : ℤ) = colN n := by rw [hL, e1]
-    rw [hS, ← e2]; push_cast; ring
-  -- the columns, the all-ones vector and the new coordinate vector, with n + 1 coordinates
-  obtain ⟨xq, hxq⟩ : ∃ xq : ℕ → ℕ → ℚ, xq = fun l i => ((ent rows i l : ℤ) : ℚ) := ⟨_, rfl⟩
-  obtain ⟨one, hone⟩ : ∃ one : ℕ → ℚ, one = fun i => if i < n then 1 else 0 := ⟨_, rfl⟩
-  obtain ⟨last, hlast⟩ : ∃ last : ℕ → ℚ, last = fun i => if i = n then 1 else 0 := ⟨_, rfl⟩
-  have hentn : ∀ l, ent rows n l = 0 := by
-    intro l
-    have e0 : rows.getD n [] = [] := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (le_of_eq hlen)]
-      rfl
-    unfold ent
-    rw [e0]
-    rfl
-  have hxn : ∀ l, xq l n = 0 := by
-    intro l
-    rw [hxq]
-    show ((ent rows n l : ℤ) : ℚ) = 0
-    rw [hentn]; simp
-  have ho : ∀ i ∈ range n, one i = 1 := by
-    intro i hi
-    rw [hone]
-    show (if i < n then (1 : ℚ) else 0) = 1
-    rw [if_pos (mem_range.mp hi)]
-  have hon : one n = 0 := by
-    rw [hone]
-    show (if n < n then (1 : ℚ) else 0) = 0
-    rw [if_neg (lt_irrefl n)]
-  have hl : ∀ i ∈ range n, last i = 0 := by
-    intro i hi
-    rw [hlast]
-    show (if i = n then (1 : ℚ) else 0) = 0
-    rw [if_neg (ne_of_lt (mem_range.mp hi))]
-  have hln : last n = 1 := by
-    rw [hlast]
-    show (if n = n then (1 : ℚ) else 0) = 1
-    rw [if_pos rfl]
-  have hxx : ∀ l, l < n - 3 → ∀ l', l' < n - 3 →
-      dot (n + 1) (xq l) (xq l') = if l = l' then S else 0 := by
-    intro l hl' l' hl''
-    rw [dot_succ, hxn l, zero_mul, add_zero]
-    have := horth l (mem_range.mpr hl') l' (mem_range.mpr hl'')
-    have e : dot n (xq l) (xq l') = ((∑ i ∈ range n, ent rows i l * ent rows i l' : ℤ) : ℚ) := by
-      rw [hxq]; unfold dot; push_cast; rfl
-    rw [e, this, hS]
-    split_ifs <;> simp
-  have hx1 : ∀ l, l < n - 3 → dot (n + 1) (xq l) one = 0 := by
-    intro l hl'
-    rw [dot_succ, hon, mul_zero, add_zero]
-    have := hsum l (mem_range.mpr hl')
-    have e : dot n (xq l) one = ((∑ i ∈ range n, ent rows i l : ℤ) : ℚ) := by
-      unfold dot
-      rw [sum_congr rfl (fun i hi => by rw [ho i hi, mul_one]), hxq]
-      push_cast; rfl
-    rw [e, this]; simp
-  have hxl : ∀ l, dot (n + 1) (xq l) last = 0 := by
-    intro l
-    rw [dot_succ, hxn l, zero_mul, add_zero]
-    exact sum_eq_zero (fun i hi => by rw [hl i hi, mul_zero])
-  have h11 : dot (n + 1) one one = (n : ℚ) := by
-    rw [dot_succ, hon, mul_zero, add_zero]
-    unfold dot
-    rw [sum_congr rfl (fun i hi => by rw [ho i hi, mul_one])]
-    simp
-  have h1l : dot (n + 1) one last = 0 := by
-    rw [dot_succ, hon, zero_mul, add_zero]
-    exact sum_eq_zero (fun i hi => by rw [hl i hi, mul_zero])
-  have hll : dot (n + 1) last last = 1 := by
-    have e : dot n last last = 0 := sum_eq_zero (fun i hi => by rw [hl i hi, mul_zero])
-    rw [dot_succ, hln, mul_one, e, zero_add]
-  -- cancellation
-  have e2 : 4 + (n - 3) = 4 * M := by omega
-  obtain ⟨a', b', ha', hb', hab'⟩ := cancel2 (n - 3) 4
-    (fun l t => S⁻¹ * quat α β γ δ (xq l) t)
-    (fun t => (1 : ℚ) * quat α β γ δ one t)
-    (fun t => (1 : ℚ) * quat α β γ δ last t)
-    (fun l hl' l' hl'' => by
-      rw [e2, dot_smul, dot_quat, hLq, ← hM, hxx l hl' l' hl'']
-      split_ifs
-      · field_simp
-      · simp)
-    (fun l hl' => by rw [e2, dot_smul, dot_quat, hLq, ← hM, hx1 l hl']; simp)
-    (fun l _ => by rw [e2, dot_smul, dot_quat, hLq, ← hM, hxl l]; simp)
-  rw [e2, dot_smul, dot_quat, hLq, ← hM, h11, dot_four] at ha'
-  rw [e2, dot_smul, dot_quat, hLq, ← hM, hll, dot_four] at hb'
-  rw [e2, dot_smul, dot_quat, hLq, ← hM, h1l, dot_four] at hab'
+  -- the reduction: two orthogonal vectors with squared lengths S n and S
+  obtain ⟨A, hA⟩ := reduction (k := n - 3) (by omega) hM (by omega) h
+  have e2 : n + 1 - (n - 3) = 4 := by omega
+  rw [← hS, e2] at hA
+  obtain ⟨a', ea⟩ : ∃ a' : ℕ → ℚ, a' = A 0 := ⟨_, rfl⟩
+  obtain ⟨b', eb⟩ : ∃ b' : ℕ → ℚ, b' = A 1 := ⟨_, rfl⟩
+  have ha' : dot 4 a' a' = S * n := by rw [ea, hA 0 (by norm_num) 0 (by norm_num)]; simp
+  have hb' : dot 4 b' b' = S := by rw [eb, hA 1 (by norm_num) 1 (by norm_num)]; simp
+  have hab' : dot 4 a' b' = 0 := by rw [ea, eb, hA 0 (by norm_num) 1 (by norm_num)]; simp
+  rw [dot_four] at ha' hb' hab'
   -- the quaternion conj(b') a'
   obtain ⟨c1, hc1⟩ : ∃ c : ℚ, c = b' 0 * a' 1 - b' 1 * a' 0 - b' 2 * a' 3 + b' 3 * a' 2 := ⟨_, rfl⟩
   obtain ⟨c2, hc2⟩ : ∃ c : ℚ, c = b' 0 * a' 2 + b' 1 * a' 3 - b' 2 * a' 0 - b' 3 * a' 1 := ⟨_, rfl⟩

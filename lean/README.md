@@ -41,10 +41,10 @@ should show nothing. No theorem depends on an axiom other than the three standar
 |---|---|---|
 | A design with n ≥ 2 runs has at most n − 1 columns (Section 3) | `cols_le_pred` | `Theorem1/Proposition5.lean` |
 | **Theorem 1 (a)**: if 4 divides n, then k\*(n) ≤ n − 2 | `theorem1_a` | `Theorem1/Saturated.lean` |
-| … and a design with n − 2 columns exists only if 3(n² − 1) is a sum of two squares | `theorem1_a_sum_of_two_squares` | `Theorem1/Cancellation.lean` (the proof of Section 3: Lagrange's four squares and reflections) and `Theorem1/SumOfTwoSquares.lean` |
+| … and a design with n − 2 columns exists only if 3(n² − 1) is a sum of two squares | `theorem1_a_sum_of_two_squares` | `Theorem1/Reduction.lean` (the reduction lemma with r = 0: Lagrange's four squares and reflections) and `Theorem1/SumOfTwoSquares.lean` |
 | … the three equivalent forms of this condition | `theorem1_a_equivalent` | `Theorem1/SumOfTwoSquares.lean` |
 | … k\*(n) ≤ n − 3 for n ≡ 0 or 8 (mod 12) | `theorem1_a_mod_twelve` | `Theorem1/MultiplesOfFour.lean` |
-| **Theorem 1 (b)** | `theorem1_b` | n − 1 columns in `Theorem1/SaturatedOdd.lean` (the determinant of the columns and the all-ones vector) and `Theorem1/Saturated.lean` (the factor 3); n ≡ 7 (mod 8) in `Theorem1/ThreeSquares.lean` (cancellation and three squares); n ≡ 5 (mod 8) in `Theorem1/FiveModEight.lean` (cancellation, three aligning reflections and a descent modulo 8); n ≡ 13, 17, 21 (mod 24) in `Theorem1/ClassesMod24.lean` (the same with a descent modulo a prime q ≡ 3 (mod 4)); n ≡ 19 (mod 24) in `Theorem1/NineteenMod24.lean` (cancellation to two orthogonal vectors of ℚ³, their vector product, and a descent modulo a prime q ≡ 3 (mod 4)) |
+| **Theorem 1 (b)** | `theorem1_b` | n − 1 columns in `Theorem1/SaturatedOdd.lean` (the determinant of the columns and the all-ones vector) and `Theorem1/Saturated.lean` (the factor 3). The classes start from the reduction lemma: n ≡ 7 (mod 8) in `Theorem1/ThreeSquares.lean` (three squares); n ≡ 5 (mod 8) in `Theorem1/FiveModEight.lean` (three aligning reflections and a descent modulo 8); n ≡ 13, 17, 21 (mod 24) in `Theorem1/ClassesMod24.lean` (the same with a descent modulo a prime q ≡ 3 (mod 4)); n ≡ 19 (mod 24) in `Theorem1/NineteenMod24.lean` (the vector product of two vectors of ℚ³, and a descent modulo a prime q ≡ 3 (mod 4)) |
 | **Proposition 1**: two circulant blocks with a border | `proposition1` | `Theorem2/Proposition1.lean` |
 | **Proposition 2**: four circulant blocks with a border | `proposition2` | `Theorem2/Proposition2.lean` |
 | **Theorem 2 (a)**: k\*(16) = 14, k\*(28) = 26, k\*(29) = 26, k\*(40) = 38 | `theorem2_a` | `Theorem2/Examples1.lean`, `Examples1_40.lean` for the designs; Theorem 1 for the bounds |
@@ -72,14 +72,14 @@ should show nothing. No theorem depends on an axiom other than the three standar
 
 ## How the proofs follow the paper
 
-* **Theorem 1.** Part (a) is proved as in Section 3 (`Theorem1/Cancellation.lean`): by Lagrange's
-  four-square theorem (Mathlib) the columns, mapped by a quaternion matrix on blocks of four coordinates
-  and divided by S, are orthonormal; reflections remove them one at a time (`cancel`), and a vector of
-  squared length 3(n² − 1) is left in the rational plane. The theorem on sums of two squares is taken
-  from Mathlib. Part (b) is proved as in Section 3 as well: the statement on n − 1 columns with the
-  determinant of the columns and the all-ones vector, and the classes of run sizes with the cancellation
-  of (a) and a descent. That a design has at most n − 1 columns (`cols_le_pred`) is proved with a
-  determinant too.
+* **Theorem 1.** As in Section 3. Apart from the statements on n − 1 columns, every part starts from
+  the reduction lemma (`reduction` in `Theorem1/Reduction.lean`): if 4 divides n + r, a design with k
+  columns gives r + 1 mutually orthogonal vectors with n + r − k rational coordinates and squared
+  lengths Sn, S, …, S. Its proof uses Lagrange's four-square theorem (Mathlib), a quaternion matrix on
+  blocks of four coordinates, and reflections that remove the columns one at a time (`cancelF`). Part
+  (a) then needs the theorem on sums of two squares from Mathlib; the classes of part (b) need a
+  descent each. The statements on n − 1 columns, and that a design has at most n − 1 columns
+  (`cols_le_pred`), are proved with determinants.
 * **Theorem 2.** Each design is given by its sequences and its border, and Lean checks conditions (i)
   to (iii) of Proposition 1 or 2 for it. The designs are also in `Designs/` as lists of rows, and Lean
   checks that the two agree.
@@ -104,7 +104,7 @@ which are taken from the literature; Conjecture 1 and the open questions.
 | Folder | Files |
 |---|---|
 | `OLH/` | `Lists.lean`: sums and inner products of lists. `Entries.lean`: a design as a function of row and column. |
-| `Theorem1/` | `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (at most n − 1 columns; n − 1 columns for odd n), `Cancellation.lean`, `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)), `OddRunSizes.lean` (Theorem 1 (b) as one bound, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
+| `Theorem1/` | `Cancellation.lean` (inner products, reflections, the quaternion map), `Reduction.lean` (the cancellation step and the reduction lemma), `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)), `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (at most n − 1 columns; n − 1 columns for odd n), `OddRunSizes.lean` (Theorem 1 (b) as one bound, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
 | `Theorem2/` | `Proposition1.lean`, `Proposition2.lean`, and the designs as designs of these propositions: `Examples1.lean`, `Examples1_40.lean`, `Examples2.lean`. `Blocks.lean`: two runs of the same circulant block are at squared distance 2S (the remark of Section 5) |
 | `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 3), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `Plus.lean`, `PowersOfTwo.lean` (Theorem 3 (b) and (c)), `Doubling.lean` (Proposition 4) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |

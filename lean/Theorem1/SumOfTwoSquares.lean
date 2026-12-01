@@ -4,7 +4,7 @@ import Mathlib.Data.Nat.PadicValNat
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Zify
-import Theorem1.Cancellation
+import Theorem1.Reduction
 
 /-!
 # Theorem 1 (a): sums of two squares

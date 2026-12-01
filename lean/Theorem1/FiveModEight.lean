@@ -13,125 +13,6 @@ namespace OLHCancel
 
 open OLHDist
 
-/-- **Cancellation** for a family of `r` vectors: all their inner products are kept. -/
-theorem cancelF (r k : ℕ) : ∀ (p : ℕ) (v : ℕ → ℕ → ℚ) (a : ℕ → ℕ → ℚ),
-    (∀ i, i < k → ∀ j, j < k → dot (p + k) (v i) (v j) = if i = j then 1 else 0) →
-    (∀ i, i < k → ∀ j, j < r → dot (p + k) (v i) (a j) = 0) →
-    ∃ a' : ℕ → ℕ → ℚ, ∀ j, j < r → ∀ j', j' < r → dot p (a' j) (a' j') = dot (p + k) (a j) (a j') := by
-  induction k with
-  | zero => intro p v a _ _; exact ⟨a, fun _ _ _ _ => rfl⟩
-  | succ k ih =>
-    intro p v a hv ha
-    obtain ⟨m, hm⟩ : ∃ m, m = p + k := ⟨_, rfl⟩
-    have hm1 : p + (k + 1) = m + 1 := by omega
-    rw [hm1] at hv ha ⊢
-    obtain ⟨u, hu⟩ : ∃ u, u = v k := ⟨_, rfl⟩
-    have huu : dot (m + 1) u u = 1 := by
-      have := hv k (Nat.lt_succ_self k) k (Nat.lt_succ_self k)
-      rw [ite_eq_left rfl] at this
-      rw [hu]; exact this
-    -- the sign `ε` and the direction `d = u − ε e_m` of the reflection
-    obtain ⟨ε, hε⟩ : ∃ ε : ℚ, ε = if u m = 1 then -1 else 1 := ⟨_, rfl⟩
-    have hεε : ε * ε = 1 := by rw [hε]; split_ifs <;> norm_num
-    have hε0 : ε ≠ 0 := by intro h0; rw [h0] at hεε; norm_num at hεε
-    obtain ⟨d, hd⟩ : ∃ d : ℕ → ℚ, d = fun t => u t - (if t = m then ε else 0) := ⟨_, rfl⟩
-    have hd_lt : ∀ t ∈ range m, d t = u t := by
-      intro t ht
-      rw [hd]
-      show u t - (if t = m then ε else 0) = u t
-      rw [ite_eq_right (ne_of_lt (mem_range.mp ht)), sub_zero]
-    have hd_m : d m = u m - ε := by
-      rw [hd]
-      show u m - (if m = m then ε else 0) = u m - ε
-      rw [ite_eq_left rfl]
-    have h1 : dot m u u = 1 - u m * u m := by
-      have := dot_succ m u u
-      linarith
-    have h2 : dot (m + 1) d d = 2 * (1 - ε * u m) := by
-      have e1 : dot m d d = dot m u u := sum_congr rfl (fun t ht => by rw [hd_lt t ht])
-      rw [dot_succ, e1, hd_m, h1]
-      linear_combination hεε
-    have h3 : dot (m + 1) u d = 1 - ε * u m := by
-      have e1 : dot m u d = dot m u u := sum_congr rfl (fun t ht => by rw [hd_lt t ht])
-      rw [dot_succ, e1, hd_m, h1]
-      ring
-    have hne : 1 - ε * u m ≠ 0 := by
-      rw [hε]
-      by_cases hum : u m = 1
-      · rw [ite_eq_left hum, hum]; norm_num
-      · rw [ite_eq_right hum]
-        intro h0
-        apply hum
-        linarith
-    have hdd0 : dot (m + 1) d d ≠ 0 := by rw [h2]; exact mul_ne_zero (by norm_num) hne
-    -- the reflection takes `u` to `ε e_m`
-    have hτu : ∀ t, refl (m + 1) d u t = if t = m then ε else 0 := by
-      intro t
-      have e1 : 2 * (1 - ε * u m) / (2 * (1 - ε * u m)) = 1 := div_self (mul_ne_zero (by norm_num) hne)
-      have e2 : d t = u t - (if t = m then ε else 0) := by rw [hd]
-      unfold refl
-      rw [h3, h2, e1, e2]
-      ring
-    -- so a vector orthogonal to `u` gets last coordinate 0
-    have hlast : ∀ x : ℕ → ℚ, dot (m + 1) u x = 0 → refl (m + 1) d x m = 0 := by
-      intro x hx
-      have e1 := dot_refl (m + 1) d u x hdd0
-      rw [hx, dot_single m _ _ ε hτu] at e1
-      rcases mul_eq_zero.mp e1 with e2 | e2
-      · exact absurd e2 hε0
-      · exact e2
-    have hdrop : ∀ x y : ℕ → ℚ, dot (m + 1) u x = 0 →
-        dot m (refl (m + 1) d x) (refl (m + 1) d y) = dot (m + 1) x y := by
-      intro x y hx
-      have e1 := dot_refl (m + 1) d x y hdd0
-      rw [dot_succ, hlast x hx, zero_mul, add_zero] at e1
-      exact e1
-    have hvk : ∀ i, i < k → dot (m + 1) u (v i) = 0 := by
-      intro i hi
-      have := hv k (Nat.lt_succ_self k) i (Nat.lt_succ_of_lt hi)
-      rw [ite_eq_right (by omega)] at this
-      rw [hu]; exact this
-    have hak : ∀ j, j < r → dot (m + 1) u (a j) = 0 := by
-      intro j hj; rw [hu]; exact ha k (Nat.lt_succ_self k) j hj
-    obtain ⟨a', ha'⟩ := ih p (fun i => refl (m + 1) d (v i)) (fun j => refl (m + 1) d (a j))
-      (fun i hi j hj => by
-        rw [← hm, hdrop (v i) (v j) (hvk i hi)]
-        exact hv i (Nat.lt_succ_of_lt hi) j (Nat.lt_succ_of_lt hj))
-      (fun i hi j hj => by
-        rw [← hm, hdrop (v i) (a j) (hvk i hi)]
-        exact ha i (Nat.lt_succ_of_lt hi) j hj)
-    refine ⟨a', fun j hj j' hj' => ?_⟩
-    rw [ha' j hj j' hj', ← hm, hdrop (a j) (a j') (hak j hj)]
-
-theorem dot_comm (m : ℕ) (x y : ℕ → ℚ) : dot m x y = dot m y x :=
-  sum_congr rfl (fun t _ => mul_comm _ _)
-
-theorem dot_smul_right (m : ℕ) (e : ℚ) (x y : ℕ → ℚ) :
-    dot m x (fun t => e * y t) = e * dot m x y := by
-  unfold dot; rw [mul_sum]; exact sum_congr rfl (fun t _ => by ring)
-
-theorem dot_split (n e : ℕ) (x y : ℕ → ℚ) :
-    dot (n + e) x y = dot n x y + ∑ t ∈ range e, x (n + t) * y (n + t) := by
-  unfold dot; rw [sum_range_add]
-
-/-- The coordinate vector with a 1 in position `q`. -/
-def ind (q : ℕ) : ℕ → ℚ := fun i => if i = q then 1 else 0
-
-theorem ind_self (q : ℕ) : ind q q = 1 := by
-  show (if q = q then (1 : ℚ) else 0) = 1
-  rw [if_pos rfl]
-
-theorem ind_ne {q i : ℕ} (h : i ≠ q) : ind q i = 0 := by
-  show (if i = q then (1 : ℚ) else 0) = 0
-  rw [if_neg h]
-
-theorem dot_ind (m q : ℕ) (x : ℕ → ℚ) (hq : q < m) : dot m x (ind q) = x q := by
-  unfold dot
-  rw [sum_eq_single q]
-  · rw [ind_self, mul_one]
-  · intro b _ hb; rw [ind_ne hb, mul_zero]
-  · intro h; exact absurd (mem_range.mpr hq) h
-
 theorem dot_five (x y : ℕ → ℚ) :
     dot 5 x y = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 + x 3 * y 3 + x 4 * y 4 := by
   unfold dot
@@ -231,9 +112,6 @@ theorem no_olh_five_mod_eight_two {n : ℕ} (h8 : n % 8 = 5) (rows : List (List 
     ¬ OLH.IsOLH n (n - 2) rows := by
   intro h
   obtain ⟨M, hM⟩ : ∃ M, n + 3 = 4 * M := ⟨(n + 3) / 4, by omega⟩
-  have horth := olh_orth h
-  have hsum := olh_sum h
-  have hlen : rows.length = n := h.1
   have hSpos : (0 : ℤ) < colN n := colN_pos n (by omega)
   obtain ⟨S, hS⟩ : ∃ S : ℚ, S = ((colN n : ℤ) : ℚ) := ⟨_, rfl⟩
   have hS0 : S ≠ 0 := by rw [hS]; exact_mod_cast hSpos.ne'
@@ -242,123 +120,30 @@ theorem no_olh_five_mod_eight_two {n : ℕ} (h8 : n % 8 = 5) (rows : List (List 
     have e1 : (((colN n).toNat : ℤ)) = colN n := Int.toNat_of_nonneg hSpos.le
     have e2 : ((α ^ 2 + β ^ 2 + γ ^ 2 + δ ^ 2 : ℕ) : ℤ) = colN n := by rw [hL, e1]
     rw [hS, ← e2]; push_cast; ring
-  obtain ⟨xq, hxq⟩ : ∃ xq : ℕ → ℕ → ℚ, xq = fun l i => ((ent rows i l : ℤ) : ℚ) := ⟨_, rfl⟩
-  obtain ⟨one, hone⟩ : ∃ one : ℕ → ℚ, one = fun i => if i < n then 1 else 0 := ⟨_, rfl⟩
-  have hent : ∀ i l, n ≤ i → ent rows i l = 0 := by
-    intro i l hi
-    have e0 : rows.getD i [] = [] := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hlen]; exact hi)]
-      rfl
-    unfold ent
-    rw [e0]
-    rfl
-  have hxz : ∀ l i, n ≤ i → xq l i = 0 := by
-    intro l i hi
-    rw [hxq]
-    show ((ent rows i l : ℤ) : ℚ) = 0
-    rw [hent i l hi]; simp
-  have ho : ∀ i, i < n → one i = 1 := by
-    intro i hi
-    rw [hone]
-    show (if i < n then (1 : ℚ) else 0) = 1
-    rw [if_pos hi]
-  have hoz : ∀ i, n ≤ i → one i = 0 := by
-    intro i hi
-    rw [hone]
-    show (if i < n then (1 : ℚ) else 0) = 0
-    rw [if_neg (not_lt.mpr hi)]
-  have tail0 : ∀ x y : ℕ → ℚ, (∀ i, n ≤ i → x i = 0) → ∑ t ∈ range 3, x (n + t) * y (n + t) = 0 :=
-    fun x y hx => sum_eq_zero (fun t _ => by rw [hx (n + t) (Nat.le_add_right n t), zero_mul])
-  have hXX : ∀ l, l < n - 2 → ∀ l', l' < n - 2 →
-      dot (n + 3) (xq l) (xq l') = if l = l' then S else 0 := by
-    intro l hl l' hl'
-    rw [dot_split n 3, tail0 _ _ (hxz l), add_zero]
-    have := horth l (mem_range.mpr hl) l' (mem_range.mpr hl')
-    have e : dot n (xq l) (xq l') = ((∑ i ∈ range n, ent rows i l * ent rows i l' : ℤ) : ℚ) := by
-      rw [hxq]; unfold dot; push_cast; rfl
-    rw [e, this, hS]
-    split_ifs <;> simp
-  have hX1 : ∀ l, l < n - 2 → dot (n + 3) (xq l) one = 0 := by
-    intro l hl
-    rw [dot_split n 3, tail0 _ _ (hxz l), add_zero]
-    have := hsum l (mem_range.mpr hl)
-    have e : dot n (xq l) one = ((∑ i ∈ range n, ent rows i l : ℤ) : ℚ) := by
-      unfold dot
-      rw [sum_congr rfl (fun i hi => by rw [ho i (mem_range.mp hi), mul_one]), hxq]
-      push_cast; rfl
-    rw [e, this]; simp
-  have h11 : dot (n + 3) one one = (n : ℚ) := by
-    rw [dot_split n 3, tail0 _ _ hoz, add_zero]
-    unfold dot
-    rw [sum_congr rfl (fun i hi => by rw [ho i (mem_range.mp hi), mul_one])]
-    simp
-  have hXI : ∀ l j, j < 3 → dot (n + 3) (xq l) (ind (n + j)) = 0 := by
-    intro l j hj
-    rw [dot_ind _ _ _ (by omega), hxz l _ (Nat.le_add_right n j)]
-  have h1I : ∀ j, j < 3 → dot (n + 3) one (ind (n + j)) = 0 := by
-    intro j hj
-    rw [dot_ind _ _ _ (by omega), hoz _ (Nat.le_add_right n j)]
-  have hII : ∀ j, j < 3 → ∀ j', j' < 3 →
-      dot (n + 3) (ind (n + j)) (ind (n + j')) = if j = j' then 1 else 0 := by
-    intro j hj j' hj'
-    rw [dot_ind _ _ _ (by omega)]
-    by_cases hjj : j = j'
-    · subst hjj; rw [ind_self, if_pos rfl]
-    · rw [ind_ne (by omega), if_neg hjj]
-  -- the four vectors that are carried through the cancellation
-  obtain ⟨A, hA0, hA1, hA2, hA3⟩ : ∃ A : ℕ → ℕ → ℚ,
-      A 0 = (fun t => (1 : ℚ) * quat α β γ δ one t) ∧
-      A 1 = (fun t => (1 : ℚ) * quat α β γ δ (ind (n + 0)) t) ∧
-      A 2 = (fun t => (1 : ℚ) * quat α β γ δ (ind (n + 1)) t) ∧
-      A 3 = (fun t => (1 : ℚ) * quat α β γ δ (ind (n + 2)) t) :=
-    ⟨fun j => if j = 0 then (fun t => (1 : ℚ) * quat α β γ δ one t)
-      else if j = 1 then (fun t => (1 : ℚ) * quat α β γ δ (ind (n + 0)) t)
-      else if j = 2 then (fun t => (1 : ℚ) * quat α β γ δ (ind (n + 1)) t)
-      else (fun t => (1 : ℚ) * quat α β γ δ (ind (n + 2)) t), rfl, rfl, rfl, rfl⟩
-  have e2 : 5 + (n - 2) = 4 * M := by omega
-  obtain ⟨a', ha'⟩ := cancelF 4 (n - 2) 5
-    (fun l t => S⁻¹ * quat α β γ δ (xq l) t) A
-    (fun l hl l' hl' => by
-      rw [e2, dot_smul, dot_quat, hLq, ← hM, hXX l hl l' hl']
-      split_ifs
-      · field_simp
-      · simp)
-    (fun l hl j hj => by
-      interval_cases j
-      · rw [hA0, e2, dot_smul, dot_quat, hLq, ← hM, hX1 l hl]; simp
-      · rw [hA1, e2, dot_smul, dot_quat, hLq, ← hM, hXI l 0 (by norm_num)]; simp
-      · rw [hA2, e2, dot_smul, dot_quat, hLq, ← hM, hXI l 1 (by norm_num)]; simp
-      · rw [hA3, e2, dot_smul, dot_quat, hLq, ← hM, hXI l 2 (by norm_num)]; simp)
-  have G : ∀ j j' (x y : ℕ → ℚ), j < 4 → j' < 4 → A j = (fun t => (1 : ℚ) * quat α β γ δ x t) →
-      A j' = (fun t => (1 : ℚ) * quat α β γ δ y t) → dot 5 (a' j) (a' j') = S * dot (n + 3) x y := by
-    intro j j' x y hj hj' hx hy
-    rw [ha' j hj j' hj', hx, hy, e2, dot_smul, dot_quat, hLq, ← hM]
-    ring
-  have g00 : dot 5 (a' 0) (a' 0) = S * n := by rw [G 0 0 _ _ (by norm_num) (by norm_num) hA0 hA0, h11]
+  -- the reduction: four mutually orthogonal vectors with squared lengths S n, S, S, S
+  obtain ⟨a', hA⟩ := reduction (k := n - 2) (by omega) hM (by omega) h
+  have e2 : n + 3 - (n - 2) = 5 := by omega
+  rw [← hS, e2] at hA
+  have g00 : dot 5 (a' 0) (a' 0) = S * n := by
+    rw [hA 0 (by norm_num) 0 (by norm_num)]; simp
   have g01 : dot 5 (a' 0) (a' 1) = 0 := by
-    rw [G 0 1 _ _ (by norm_num) (by norm_num) hA0 hA1, h1I 0 (by norm_num), mul_zero]
+    rw [hA 0 (by norm_num) 1 (by norm_num)]; simp
   have g02 : dot 5 (a' 0) (a' 2) = 0 := by
-    rw [G 0 2 _ _ (by norm_num) (by norm_num) hA0 hA2, h1I 1 (by norm_num), mul_zero]
+    rw [hA 0 (by norm_num) 2 (by norm_num)]; simp
   have g03 : dot 5 (a' 0) (a' 3) = 0 := by
-    rw [G 0 3 _ _ (by norm_num) (by norm_num) hA0 hA3, h1I 2 (by norm_num), mul_zero]
+    rw [hA 0 (by norm_num) 3 (by norm_num)]; simp
   have g11 : dot 5 (a' 1) (a' 1) = S := by
-    rw [G 1 1 _ _ (by norm_num) (by norm_num) hA1 hA1, hII 0 (by norm_num) 0 (by norm_num), if_pos rfl,
-      mul_one]
+    rw [hA 1 (by norm_num) 1 (by norm_num)]; simp
   have g22 : dot 5 (a' 2) (a' 2) = S := by
-    rw [G 2 2 _ _ (by norm_num) (by norm_num) hA2 hA2, hII 1 (by norm_num) 1 (by norm_num), if_pos rfl,
-      mul_one]
+    rw [hA 2 (by norm_num) 2 (by norm_num)]; simp
   have g33 : dot 5 (a' 3) (a' 3) = S := by
-    rw [G 3 3 _ _ (by norm_num) (by norm_num) hA3 hA3, hII 2 (by norm_num) 2 (by norm_num), if_pos rfl,
-      mul_one]
+    rw [hA 3 (by norm_num) 3 (by norm_num)]; simp
   have g12 : dot 5 (a' 1) (a' 2) = 0 := by
-    rw [G 1 2 _ _ (by norm_num) (by norm_num) hA1 hA2, hII 0 (by norm_num) 1 (by norm_num),
-      if_neg (by norm_num), mul_zero]
+    rw [hA 1 (by norm_num) 2 (by norm_num)]; simp
   have g13 : dot 5 (a' 1) (a' 3) = 0 := by
-    rw [G 1 3 _ _ (by norm_num) (by norm_num) hA1 hA3, hII 0 (by norm_num) 2 (by norm_num),
-      if_neg (by norm_num), mul_zero]
+    rw [hA 1 (by norm_num) 3 (by norm_num)]; simp
   have g23 : dot 5 (a' 2) (a' 3) = 0 := by
-    rw [G 2 3 _ _ (by norm_num) (by norm_num) hA2 hA3, hII 1 (by norm_num) 2 (by norm_num),
-      if_neg (by norm_num), mul_zero]
+    rw [hA 2 (by norm_num) 3 (by norm_num)]; simp
   -- three fixed orthogonal vectors of squared length S in ℚ⁵
   obtain ⟨C1, c10, c11, c12, c13, c14⟩ : ∃ C : ℕ → ℚ,
       C 0 = 0 ∧ C 1 = -(β : ℚ) ∧ C 2 = (α : ℚ) ∧ C 3 = (δ : ℚ) ∧ C 4 = -(γ : ℚ) :=

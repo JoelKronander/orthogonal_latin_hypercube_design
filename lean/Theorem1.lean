@@ -18,14 +18,17 @@ for every `n ≡ 0` or `8 (mod 12)`.
 3.  Moreover `k*(n) ≤ n − 3` if `n ≡ 5 (mod 8)` or `n ≡ 19 (mod 24)`, and `k*(n) ≤ n − 4` if
 `n ≡ 7 (mod 8)` or `n ≡ 13, 17` or `21 (mod 24)`.
 
-The proofs are those of the paper.  The condition of (a) is proved as in Section 3, with Lagrange's
-theorem on sums of four squares, reflections, and the theorem on sums of two squares from Mathlib
-(`Theorem1/Cancellation.lean`, `Theorem1/SumOfTwoSquares.lean`).  In part (b), the statement on `n − 1`
-columns is proved with the determinant of the columns and the all-ones vector
-(`Theorem1/SaturatedOdd.lean`), and the classes `n ≡ 7 (mod 8)`, `n ≡ 5 (mod 8)`,
-`n ≡ 13, 17, 21 (mod 24)` and `n ≡ 19 (mod 24)` by the cancellation of (a) and a descent
-(`Theorem1/ThreeSquares.lean`, `Theorem1/FiveModEight.lean`, `Theorem1/ClassesMod24.lean`,
-`Theorem1/NineteenMod24.lean`).  The files are in `Theorem1/`.
+The proofs are those of the paper.  Apart from the statements on `n − 1` columns, every part starts
+from the reduction lemma of Section 3 (`reduction` in `Theorem1/Reduction.lean`, proved with Lagrange's
+theorem on sums of four squares and reflections): if 4 divides `n + r`, a design with `k` columns gives
+`r + 1` mutually orthogonal vectors with `n + r − k` rational coordinates and squared lengths
+`S n, S, …, S`.  Then: (a) `r = 0`, a vector of `ℚ²`, and the theorem on sums of two squares from
+Mathlib (`Theorem1/SumOfTwoSquares.lean`); `n ≡ 7 (mod 8)`: `r = 1`, two vectors of `ℚ⁴`
+(`Theorem1/ThreeSquares.lean`); `n ≡ 19 (mod 24)`: `r = 1`, two vectors of `ℚ³`
+(`Theorem1/NineteenMod24.lean`); `n ≡ 5 (mod 8)`: `r = 3`, four vectors of `ℚ⁵`
+(`Theorem1/FiveModEight.lean`); `n ≡ 13, 17, 21 (mod 24)`: `r = 3`, four vectors of `ℚ⁶`
+(`Theorem1/ClassesMod24.lean`).  The statements on `n − 1` columns are proved with determinants and
+congruences (`Theorem1/Saturated.lean`, `Theorem1/SaturatedOdd.lean`).  The files are in `Theorem1/`.
 -/
 
 namespace OLH
