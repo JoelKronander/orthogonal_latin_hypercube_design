@@ -1,6 +1,7 @@
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Data.Rat.Lemmas
 import OLH.Entries
+import Theorem1.Saturated
 
 /-!
 # Theorem 1 (b): `n − 1` columns for odd `n`
@@ -9,6 +10,11 @@ If an orthogonal Latin hypercube with an odd number `n` of runs and `n − 1` co
 a perfect square (`saturated_square_det`).  The columns and the all-ones vector are the columns of an
 `n × n` integer matrix `M` with `Mᵀ M = diag(S, …, S, n)`, so `(det M)² = S^(n−1) n`, and `n − 1` is
 even.
+
+`saturated_only_odd_square` is the first statement of Theorem 1 (b): a design with `n ≥ 3` runs and
+`n − 1` columns exists only if `n` is an odd perfect square that is not divisible by 3.  It also uses
+`le_one_of_two_mod_four` (no two orthogonal columns for `n ≡ 2 (mod 4)`) and
+`no_saturated_of_four_dvd`, `no_saturated_of_three_dvd` of `Theorem1/Saturated.lean`.
 -/
 
 open Finset
@@ -82,3 +88,61 @@ theorem saturated_square_det {n : ℕ} (hn : 3 ≤ n) (hodd : n % 2 = 1) (rows :
   exact ⟨m, hm⟩
 
 end OLHDist
+
+namespace OLHForms
+
+/-- For `n ≡ 2 (mod 4)` no two columns are orthogonal: a design has at most one column. -/
+theorem le_one_of_two_mod_four {n k : ℕ} {rows : List (List Int)} (h : OLH.IsOLH n k rows)
+    (h4 : n % 4 = 2) : k ≤ 1 := by
+  by_contra hk
+  have h0k : 0 < k := by omega
+  have h1k : 1 < k := by omega
+  have horth := OLHDist.olh_orth h 0 (Finset.mem_range.mpr h0k) 1 (Finset.mem_range.mpr h1k)
+  rw [ite_eq_right (by norm_num)] at horth
+  have hs0 := OLHDist.olh_sum h 0 (Finset.mem_range.mpr h0k)
+  have hs1 := OLHDist.olh_sum h 1 (Finset.mem_range.mpr h1k)
+  -- every entry is odd
+  have hodd : ∀ l, l < k → ∀ i ∈ Finset.range n, ∃ c : ℤ, OLHDist.ent rows i l = 2 * c + 1 := by
+    intro l hl i hi
+    obtain ⟨hlen, _, hperm, _⟩ := h
+    have hmem : OLHDist.ent rows i l ∈ OLH.col rows l := by
+      rw [OLHDist.col_eq rows n hlen l]
+      exact List.mem_map.mpr ⟨i, List.mem_range.mpr (Finset.mem_range.mp hi), rfl⟩
+    have hmem2 := (hperm l hl).mem_iff.mp hmem
+    rw [OLHDist.levels_eq] at hmem2
+    obtain ⟨j, _, hj⟩ := List.mem_map.mp hmem2
+    exact ⟨(j : ℤ) - (n : ℤ) / 2, by rw [← hj]; omega⟩
+  -- `x y = (x - 1)(y - 1) + x + y - 1`, summed over the runs
+  have key : ∑ i ∈ Finset.range n, OLHDist.ent rows i 0 * OLHDist.ent rows i 1
+      = ∑ i ∈ Finset.range n, (OLHDist.ent rows i 0 - 1) * (OLHDist.ent rows i 1 - 1)
+        + ∑ i ∈ Finset.range n, OLHDist.ent rows i 0
+        + ∑ i ∈ Finset.range n, OLHDist.ent rows i 1 - ∑ _i ∈ Finset.range n, (1 : ℤ) := by
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl (fun i _ => by ring)
+  have hdvd : (4 : ℤ) ∣
+      ∑ i ∈ Finset.range n, (OLHDist.ent rows i 0 - 1) * (OLHDist.ent rows i 1 - 1) := by
+    apply Finset.dvd_sum
+    intro i hi
+    obtain ⟨c, hc⟩ := hodd 0 h0k i hi
+    obtain ⟨d, hd⟩ := hodd 1 h1k i hi
+    exact ⟨c * d, by rw [hc, hd]; ring⟩
+  obtain ⟨A, hA⟩ := hdvd
+  rw [horth, hA, hs0, hs1, Finset.sum_const, Finset.card_range] at key
+  simp only [nsmul_eq_mul, mul_one] at key
+  omega
+
+/-- **Theorem 1 (b), `n − 1` columns.** An OLH(n, n - 1) with `n ≥ 3` exists only if `n` is an odd
+perfect square that is not divisible by 3. -/
+theorem saturated_only_odd_square {n : ℕ} (hn : 3 ≤ n) (rows : List (List Int))
+    (h : OLH.IsOLH n (n - 1) rows) : n % 2 = 1 ∧ n % 3 ≠ 0 ∧ ∃ m : ℕ, n = m * m := by
+  have h3 : n % 3 ≠ 0 := fun h3 => OLH.no_saturated_of_three_dvd n (by omega) h3 rows h
+  have h2 : n % 2 = 1 := by
+    by_contra hcon
+    have h4 : n % 4 = 0 ∨ n % 4 = 2 := by omega
+    rcases h4 with h4 | h4
+    · exact OLH.no_saturated_of_four_dvd n (by omega) h4 rows h
+    · have := le_one_of_two_mod_four h h4
+      omega
+  exact ⟨h2, h3, OLHDist.saturated_square_det hn h2 rows h⟩
+
+end OLHForms

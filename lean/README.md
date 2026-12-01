@@ -44,7 +44,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | … and a design with n − 2 columns exists only if 3(n² − 1) is a sum of two squares | `theorem1_a_sum_of_two_squares` | `Theorem1/Cancellation.lean` (the proof of Section 3: Lagrange's four squares and reflections) and `Theorem1/SumOfTwoSquares.lean`; Proposition 5 is not used |
 | … the three equivalent forms of this condition | `theorem1_a_equivalent` | `Theorem1/SumOfTwoSquares.lean` |
 | … k\*(n) ≤ n − 3 for n ≡ 0 or 8 (mod 12) | `theorem1_a_mod_twelve` | `Theorem1/MultiplesOfFour.lean` |
-| **Theorem 1 (b)** | `theorem1_b` | `Theorem1/OddRunSizes.lean` (Proposition 5); the class n ≡ 7 (mod 8) in `Theorem1/ThreeSquares.lean` (cancellation and three squares, without Proposition 5); the class n ≡ 5 (mod 8) in `Theorem1/FiveModEight.lean` (cancellation, three aligning reflections and a descent modulo 8, without Proposition 5); the classes n ≡ 13, 17, 21 (mod 24) in `Theorem1/ClassesMod24.lean` (the same with a descent modulo a prime q ≡ 3 (mod 4), without Proposition 5); n − 1 columns for odd n in `Theorem1/SaturatedOdd.lean` (the determinant of the columns and the all-ones vector, without Proposition 5) |
+| **Theorem 1 (b)** | `theorem1_b` | Without Proposition 5. n − 1 columns in `Theorem1/SaturatedOdd.lean` (the determinant of the columns and the all-ones vector) and `Theorem1/Saturated.lean` (the factor 3); n ≡ 7 (mod 8) in `Theorem1/ThreeSquares.lean` (cancellation and three squares); n ≡ 5 (mod 8) in `Theorem1/FiveModEight.lean` (cancellation, three aligning reflections and a descent modulo 8); n ≡ 13, 17, 21 (mod 24) in `Theorem1/ClassesMod24.lean` (the same with a descent modulo a prime q ≡ 3 (mod 4)); n ≡ 19 (mod 24) in `Theorem1/NineteenMod24.lean` (cancellation to two orthogonal vectors of ℚ³, their vector product, and a descent modulo a prime q ≡ 3 (mod 4)) |
 | **Proposition 5** (Appendix B) | `proposition5`, with `hilbert_symbol` for the definition of the symbol | `Theorem1/Proposition5.lean`, with `Symbol.lean`, `Witt.lean`, `HasseMain.lean`, `Hilbert.lean` |
 | **Proposition 1**: two circulant blocks with a border | `proposition1` | `Theorem2/Proposition1.lean` |
 | **Proposition 2**: four circulant blocks with a border | `proposition2` | `Theorem2/Proposition2.lean` |
@@ -77,11 +77,13 @@ should show nothing. No theorem depends on an axiom other than the three standar
   four-square theorem (Mathlib) the columns, mapped by a quaternion matrix on blocks of four coordinates
   and divided by S, are orthonormal; reflections remove them one at a time (`cancel`), and a vector of
   squared length 3(n² − 1) is left in the rational plane. The theorem on sums of two squares is taken
-  from Mathlib. Part (b) is proved as in Appendix B: Proposition 5, with the symbols worked out for each
-  class of run sizes. Proposition 5 needs that the Hasse invariant of a rational quadratic form does not
+  from Mathlib. Part (b) is proved as in Section 3, also without Proposition 5: the statement on n − 1 columns
+  with the determinant of the columns and the all-ones vector, and the classes of run sizes with the
+  cancellation of (a) and a descent. None of the files for Theorem 1 imports the Hilbert symbol.
+* **Proposition 5** (Appendix B) needs that the Hasse invariant of a rational quadratic form does not
   depend on the orthogonal basis; this is proved here (`Theorem1/Witt.lean`). The Hilbert symbol and
   its formulas are taken from five files of the ATLAS project (`MathlibExt/`, unchanged, with their
-  licence).
+  licence). Proposition 5 is used for three more run sizes (33, 35 and 51 runs) in Table 2.
 * **Theorem 2.** Each design is given by its sequences and its border, and Lean checks conditions (i)
   to (iii) of Proposition 1 or 2 for it. The designs are also in `Designs/` as lists of rows, and Lean
   checks that the two agree.
@@ -106,7 +108,7 @@ which are taken from the literature; Conjecture 1 and the open questions.
 | Folder | Files |
 |---|---|
 | `OLH/` | `Lists.lean`: sums and inner products of lists. `Entries.lean`: a design as a function of row and column. |
-| `Theorem1/` | `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `Symbol.lean`, `Witt.lean`, `HasseMain.lean` (quadratic forms over a field with a symbol), `Hilbert.lean` (the Hilbert symbol), `Proposition5.lean`, `OddRunSizes.lean` (Theorem 1 (b), and the bounds of Table 2 for odd run sizes); `Cancellation.lean`, `SumOfTwoSquares.lean`, `MultiplesOfFour.lean`, `Criterion.lean` (Theorem 1 (a), which uses none of the files for Proposition 5) |
+| `Theorem1/` | Theorem 1, without the Hilbert symbol: `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (n − 1 columns for odd n), `Cancellation.lean`, `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)). Proposition 5: `Symbol.lean`, `Witt.lean`, `HasseMain.lean` (quadratic forms over a field with a symbol), `Hilbert.lean` (the Hilbert symbol), `Proposition5.lean`. `OddRunSizes.lean` (Theorem 1 (b) as one bound, Proposition 5 at 33, 35 and 51 runs, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
 | `Theorem2/` | `Proposition1.lean`, `Proposition2.lean`, and the designs as designs of these propositions: `Examples1.lean`, `Examples1_40.lean`, `Examples2.lean`. `Blocks.lean`: two runs of the same circulant block are at squared distance 2S (the remark of Section 5) |
 | `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 3), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `Plus.lean`, `PowersOfTwo.lean` (Theorem 3 (b) and (c)), `Doubling.lean` (Proposition 4) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |

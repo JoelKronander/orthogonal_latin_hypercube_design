@@ -2,6 +2,8 @@ import Theorem1.Criterion
 import Theorem1.ThreeSquares
 import Theorem1.FiveModEight
 import Theorem1.ClassesMod24
+import Theorem1.NineteenMod24
+import Theorem1.SaturatedOdd
 
 /-!
 # Theorem 1 (upper bounds) and Proposition 5
@@ -16,15 +18,17 @@ for every `n ≡ 0` or `8 (mod 12)`.
 3.  Moreover `k*(n) ≤ n − 3` if `n ≡ 5 (mod 8)` or `n ≡ 19 (mod 24)`, and `k*(n) ≤ n − 4` if
 `n ≡ 7 (mod 8)` or `n ≡ 13, 17` or `21 (mod 24)`.
 
-The proofs are those of the paper.  The condition of (a) is proved as in Section 3, with Lagrange's
-theorem on sums of four squares, reflections, and the theorem on sums of two squares from Mathlib
-(`Theorem1/Cancellation.lean`, `Theorem1/SumOfTwoSquares.lean`); it does not use Proposition 5.  For `n ≡ 7 (mod 8)` and `n ≡ 5 (mod 8)` part (b) is
-proved in the same way (`Theorem1/ThreeSquares.lean`, `Theorem1/FiveModEight.lean`), and so is the bound for
-`n ≡ 13, 17, 21 (mod 24)` (`Theorem1/ClassesMod24.lean`).  The statement on `n − 1` columns is proved
-with the determinant of the columns and the all-ones vector (`Theorem1/SaturatedOdd.lean`).  Only the
-class `n ≡ 19 (mod 24)` of part (b) is proved from Proposition 5 (the invariants of rational quadratic
-forms), with the p-adic Hilbert symbol from the five ATLAS files in `MathlibExt/`.  The files are in
-`Theorem1/`.
+The proofs are those of the paper, and Theorem 1 does not use Proposition 5.  The condition of (a)
+is proved as in Section 3, with Lagrange's theorem on sums of four squares, reflections, and the
+theorem on sums of two squares from Mathlib (`Theorem1/Cancellation.lean`,
+`Theorem1/SumOfTwoSquares.lean`).  In part (b), the statement on `n − 1` columns is proved with the
+determinant of the columns and the all-ones vector (`Theorem1/SaturatedOdd.lean`), and the classes
+`n ≡ 7 (mod 8)`, `n ≡ 5 (mod 8)`, `n ≡ 13, 17, 21 (mod 24)` and `n ≡ 19 (mod 24)` by the cancellation of
+(a) and a descent (`Theorem1/ThreeSquares.lean`, `Theorem1/FiveModEight.lean`,
+`Theorem1/ClassesMod24.lean`, `Theorem1/NineteenMod24.lean`).  None of these files imports the Hilbert
+symbol.  Proposition 5 (the invariants of rational quadratic forms) is proved with the p-adic Hilbert
+symbol from the five ATLAS files in `MathlibExt/`; it is used for three more run sizes
+(`Theorem1/OddRunSizes.lean`).  The files are in `Theorem1/`.
 -/
 
 namespace OLH
@@ -113,7 +117,7 @@ theorem theorem1_b {n : ℕ} (hn : 3 ≤ n) :
     rw [e] at hD
     rcases h with h | h
     · exact OLHCancel.no_olh_five_mod_eight_two h D hD
-    · exact no_olh_nineteen h D hD
+    · exact OLHCancel.no_olh_nineteen_two h D hD
   · have hn4 : 4 ≤ n := by rcases h with h | h | h | h <;> omega
     apply colsLe_of_not_has
     rintro ⟨D, hD⟩
