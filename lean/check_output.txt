@@ -80,10 +80,8 @@ OLH.proposition2 : ∀ (q f z : ℕ) (a b c d k0 k1 k2 k3 : ℕ → ℤ) (rho : 
                                         -rho) →
                                 OLH.IsOLH (q + q + q + q + f + z) (q + q + q + q) (OLHCirc.gs q f z a b c d k0 k1 k2 k3)
 'OLH.proposition2' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.theorem2_a : OLH.KStar 16 14 ∧ OLH.KStar 28 26 ∧ OLH.KStar 29 26 ∧ OLH.KStar 40 38
+OLH.theorem2_a : OLH.KStar 16 14 ∧ OLH.KStar 28 26 ∧ OLH.KStar 29 26 ∧ OLH.KStar 40 38 ∧ OLH.KStar 52 50
 'OLH.theorem2_a' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.theorem2_52 : OLH.KStar 52 50
-'OLH.theorem2_52' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.theorem2_b : OLH.HasOLH 52 48 ∧ OLH.HasOLH 56 52 ∧ OLH.ColsLe 52 50 ∧ OLH.ColsLe 56 53
 'OLH.theorem2_b' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.proposition3_levels : ∀ (m : ℕ) (s : List (ℤ × List Bool)),
@@ -364,7 +362,8 @@ OLH.table2_upper_bounds : ∀ p ∈ OLH.table2Bounds, OLH.ColsLe p.1 p.2
 'OLH.table2_upper_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.table2_known_values : OLH.KStar 4 2 ∧
   OLH.KStar 5 2 ∧
-    OLH.KStar 7 3 ∧ OLH.KStar 16 14 ∧ OLH.KStar 28 26 ∧ OLH.KStar 29 26 ∧ OLH.KStar 40 38 ∧ OLH.KStar 256 254
+    OLH.KStar 7 3 ∧
+      OLH.KStar 16 14 ∧ OLH.KStar 28 26 ∧ OLH.KStar 29 26 ∧ OLH.KStar 40 38 ∧ OLH.KStar 52 50 ∧ OLH.KStar 256 254
 'OLH.table2_known_values' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.small_run_sizes : (OLH.HasOLH 11 8 ∧ OLH.ColsLe 11 9) ∧
   (OLH.HasOLH 12 8 ∧ OLH.ColsLe 12 9) ∧

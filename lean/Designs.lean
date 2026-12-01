@@ -153,10 +153,10 @@ theorem table2_upper_bounds : ∀ p ∈ table2Bounds, ColsLe p.1 p.2 := by
 
 /-- **Table 2, "k*(n) where known".**  (The values for 8 and 9 runs are from the literature.) -/
 theorem table2_known_values :
-    KStar 4 2 ∧ KStar 5 2 ∧ KStar 7 3 ∧ KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 40 38 ∧
+    KStar 4 2 ∧ KStar 5 2 ∧ KStar 7 3 ∧ KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 40 38 ∧ KStar 52 50 ∧
       KStar 256 254 :=
   ⟨⟨⟨_, olh_4_2⟩, theorem1_a (n := 4) (by norm_num) (by norm_num)⟩, kstar_5, kstar_7,
-   theorem2_a.1, theorem2_a.2.1, theorem2_a.2.2.1, theorem2_a.2.2.2, theorem3_a 3 (by norm_num)⟩
+   theorem2_a.1, theorem2_a.2.1, theorem2_a.2.2.1, theorem2_a.2.2.2.1, theorem2_a.2.2.2.2, theorem3_a 3 (by norm_num)⟩
 
 /-- **Section 6, small run sizes.**  `k*(11)`, `k*(12)` and `k*(13)` are each 8 or 9, `k*(15)` is 10
 or 11, `k*(17)` is 12 or 13 and `k*(23)` is 18 or 19. -/
