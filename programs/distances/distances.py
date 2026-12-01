@@ -1,4 +1,4 @@
-"""Distances between the runs of every design of ../../designs (Section 4.4 of the paper).
+"""Distances between the runs of every design of ../../designs (Section 5 of the paper).
 
     python3 distances.py
 

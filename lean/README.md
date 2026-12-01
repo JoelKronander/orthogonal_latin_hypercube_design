@@ -71,7 +71,7 @@ when we compiled them.
 | Every design of Theorem 3 (b) attains the distance bound. A step of `RulePlus.lean` puts one more bit in front of every functional, so after t steps every functional is `pre ++ w` with `pre` of length t + 1 and w ≠ 0; every column then sums to zero on each of the 2^(t+1) classes of runs with the same first t + 1 bits, and by Theorem 5 two runs of the same class are at squared distance 2S and two runs of different classes at 2kS/n. For every k ≥ 2 and t ≥ 0 | `sufSys_step`, `sufSys_iter`, `class_sum`, `design_class_distances`, `adj_two_distances`, `rule_plus_two_distances`, `pow_two_attains_all` | `mathlib/OLH_pow2_distance.lean` |
 | Squares (Section 4.3): the coupling of Lin, Mukerjee and Tang (2009) with a general base design. `oa_isOLH` (Lemma 4) is the case of a single column. For a prime power q the array is `oaF` over the field with q elements | `couple_isOLH`, `exists_couple_primePow` | `mathlib/OLH_couple.lean` |
 | Squares (Section 4.3): the coupling with the designs with 11, 17, 19, 23, 25, 27 and 29 runs as base | `exists_olh_121_96`, `exists_olh_289_216`, `exists_olh_361_280`, `exists_olh_529_432`, `exists_olh_625_468`, `exists_olh_729_616`, `exists_olh_841_780` | `mathlib/OLH_couple_examples.lean` |
-| Distances between the runs, run by run: 16, 28 and 40 runs with n − 2 columns; 32, 40, 56 and 64 runs with n − 4 columns (Section 4.4) | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, each with `_both` or `_min`, `_max` | `OLH_dist.lean`, `OLH_dist40.lean`, `dist/OLH_dist4.lean` (parts in `dist/`) |
+| Distances between the runs, run by run: 16, 28 and 40 runs with n − 2 columns; 32, 40, 56 and 64 runs with n − 4 columns (Section 5) | `dist_16`, `dist_28`, `dist_40`, `dist_32_28`, `dist_40_36`, `dist_56_52`, `dist_64_60`, each with `_both` or `_min`, `_max` | `OLH_dist.lean`, `OLH_dist40.lean`, `dist/OLH_dist4.lean` (parts in `dist/`) |
 | Distances between the runs of the design with 256 runs, from Theorem 5 and its two classes of runs | `rule256_groups`, `dist_256_254`, `dist_256_254_both` | `r256/R256_groups.lean`, `mathlib/OLH_dist256.lean` |
 | Second-order correlations, 16, 28 and 40 runs (Section 4.1) | `alias_16_le`, `alias_16_ge`, `alias_28_le`, `alias_28_ge`, `alias_40_le`, `alias_40_ge` | `OLH_alias.lean`, `OLH_alias40b.lean` (parts in `OLH_alias40*.lean`) |
 | Theorem 3 for 16 runs, entry by entry | `olh_16_14` | `r16/R16.lean` |
@@ -151,7 +151,11 @@ The statements themselves did not change.
 | Lemma 1 (q^d runs) | not in the paper, and its Lean proof was removed on 29 November 2026 (commit cf5db55 is the last one with it); the cubes of primes (`exists_cube`) are Lemma 3, and the orthogonal arrays (`oa_isOLH`) are Lemma 4 |
 | Lemma 3 (no congruence obstruction) | not in the paper, and its Lean proof was removed on 29 November 2026 (commit cf5db55 is the last one with it) |
 | Table 1 (`table1_odd_bound`) | Table 2 |
-| Sections 4.2 and 4.5; 4.3; 4.1, 4.4 and 4.6; 4.7 | Sections 4.1; 4.2; 4.3; 4.4 |
+| Sections 4.2 and 4.5; 4.3; 4.1, 4.4 and 4.6; 4.7 | Sections 4.1; 4.2; 4.3; 5 |
+| Section 5 (the conjecture and open questions) | Section 6 |
+
+On 30 November 2026 the distances between runs became a section of their own: Section 4.4 is now
+Section 5, and the conjecture and the open questions are Section 6.
 
 `../programs/removed_from_paper.md` has the text that was cut.
 

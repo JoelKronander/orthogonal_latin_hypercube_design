@@ -89,8 +89,8 @@ Appendix B on what Proposition 5 cannot exclude, and three computational remarks
 search over borders of six rows, the projections and second-order correlations of the design with 256
 runs, and the numerical check of Appendix B). The full list is in `lean/README.md`.
 
-The numbers are those of the paper as of 29 November 2026 (five theorems, five propositions, and four
-lemmas in Appendix C). Comments and file names in
+The numbers are those of the paper as of 30 November 2026 (five theorems, five propositions, and four
+lemmas in Appendix C; the distances between runs are Section 5 and the conjecture is Section 6). Comments and file names in
 `lean/` still carry the numbers of earlier drafts; `lean/README.md` has the map from the old numbers to
 the new ones, and `programs/removed_from_paper.md` has the text that was cut from the paper, with the
 Lean theorems that still prove it. The exhaustive searches for 11 and 12

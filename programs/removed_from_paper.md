@@ -108,7 +108,8 @@ Corollary 2.
 | Sections 4.2 and 4.5 (circulant blocks) | Section 4.1 |
 | Section 4.3 (the rule) | Section 4.2 |
 | Sections 4.1, 4.4 and 4.6 (stacking, product, growth) | Section 4.3 |
-| Section 4.7 (distances) | Section 4.4 |
+| Section 4.7 (distances) | Section 5 |
+| Section 5 (the conjecture and open questions) | Section 6 |
 | Table 1 (all run sizes up to 61) | Table 2, in Appendix A |
 | Table 2 (verification) | Table 3 |
 | – | Table 1, the short table of Section 1.1 |
@@ -126,7 +127,7 @@ To keep the paper to the designs that carry a theorem, three things moved; nothi
 * **Theorem 2 (b) for 32 and 40 runs.** The designs with n − 4 columns for 32 and 40 runs from four
   circulant blocks (`exists_olh_32_28`, `exists_olh_40_36`) are no longer in the statement of Theorem 2.
   For 32 runs, Theorem 3 (b) gives the same 28 columns by a rule; for 40 runs Theorem 2 (a) has 38.
-  Both designs are still named in Section 4.4, because they attain the distance bound (`dist_32_28`,
+  Both designs are still named in Section 5, because they attain the distance bound (`dist_32_28`,
   `dist_40_36`).
 * **The proof of Theorem 4** is in Appendix C, with its tools as Lemmas 1 to 4.
 
@@ -223,7 +224,7 @@ Commit cf5db55 is the last one that has these files; `git show cf5db55:lean/<fil
 
 ## 30 November 2026: the main text made shorter
 
-The proofs of Proposition 4 and of Theorems 3 and 5 moved from Sections 4.2 and 4.4 to Appendix C, which
+The proofs of Proposition 4 and of Theorems 3 and 5 moved from Sections 4.2 and 4.4 (the distances, now Section 5) to Appendix C, which
 is now "Proofs of Theorems 3, 4 and 5" (C.1, C.2, C.3); each theorem is followed by a short "Idea of the
 proof" in the main text. The remarks on points on a sphere and on the column space and codes moved to
 the end of C.3, the paragraph on borders moved from Section 4.1 to Appendix A, and the example with 16
@@ -240,9 +241,34 @@ Distances between runs. Every two runs of the designs with 16, 28 and 40 runs ar
 
 For a design of Proposition 1 with the two-row border, condition (i) gives Σa = −r and Σb = u, so every column sums to zero on the first q runs together with the second border run, and on the next q runs together with the first border run. These are the two classes of Theorem 5. For a Latin hypercube with n − 2 columns the average squared distance between two runs is 2S(n − 2)/(n − 1), and the smallest cannot exceed the average (van Dam, Rennen and Husslage 2009). These designs reach the fraction (n − 1)/n of it, which is 15/16, 27/28 and 39/40.
 
-(The two classes are now named in Section 4.4, and the comparison with the average is in "Relation to
+(The two classes are now named in Section 5, and the comparison with the average is in "Relation to
 earlier bounds" there.)
 
-### Section 5, open questions, small run sizes
+### Section 5 (now Section 6), open questions, small run sizes
 
 For 11 and 12 runs, exhaustive computer searches find no design with 9 columns. They are not formally verified and are not among the results of this paper; the programs and a description are in the repository.
+
+
+## Later on 30 November 2026: an editorial pass, and the distances as Section 5
+
+The distances between runs became a section of their own: Section 4.4 is now Section 5, and the
+conjecture and the open questions are Section 6. The numbers of the theorems, propositions, lemmas and
+tables did not change.
+
+In the same pass the abstract and the introduction were rewritten, the names of files and programs were
+taken out of Sections 1 to 5, and Theorem 1 (a) and Conjecture 1 are now stated with "3(n² − 1) is a sum
+of two squares" (`sq_add_sq_of_four_dvd`, `law_iff_sq_add_sq` and `law_iff_even` in
+`lean/mathlib/OLH_two_squares.lean`); the prime condition and the equation x² + y² = 3(n² − 1)z² follow
+in the theorem as equivalent conditions. Revision 1889 of the manuscript is the last one before the pass.
+Most of what went is said elsewhere in the paper. What is no longer in it:
+
+* Section 4.1: "For 40 runs Proposition 2 gives 36 columns and Proposition 1 gives 38. For 32 runs the
+  rule of Section 4.2 gives the same 28 columns without a search."
+* Section 4.4 (now 5): "For 256 runs the two classes are checked and the distances follow from the
+  theorem; for the other seven designs the distances are checked run by run (Appendix D)." Table 3 says
+  the same.
+* Section 5 (now 6): "If the conjecture is true, Theorem 1 determines exactly which multiples of 4 reach
+  n − 2 columns."
+* Appendix D: the longer first paragraph, which went through the statements one by one. Table 3 has its
+  content.
+* References: Owen (1992a, 1992b, 1994), which the text no longer cited.
