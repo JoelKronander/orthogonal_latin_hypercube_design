@@ -124,3 +124,8 @@ Run of 1 December 2026, `python3 tile_test.py 24 150 1`: 150 admissible splits; 
 117,612 arrangements; tile: 30 splits with a solution, 404,352 arrangements; 19 splits with both. Tile design
 found and checked: a = [13, 15, −17, 23, 17, −15, −5, −23, 7], b = [−21, 19, 1, 3, −1, 21, −19, −9, −11],
 border (−13, 5), (−11, −3), (−9, −13), (−7, 11), (3, 9), (5, −7); positions are numbered 3i + j for the cell (i, j).
+
+## `cube/`
+
+`figure_cube.py` draws Figure 3 of the paper (`figure_cube.png`): the 8 corners of a cube seen along the
+direction (1, 2, 4), at the heights −7, −5, …, 7 (Proposition 3 for m = 3). The script checks the eight heights.
