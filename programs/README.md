@@ -34,6 +34,12 @@ from the files in `../designs`; run without arguments, each writes the file that
 | `gen_fc_lean.py` | Writes the 27 designs of the paper as Lean files (`lean/Designs/FourCirculant/Run<n>.lean`) from `designs/designs_fc.json`. |
 | `gen_examples2.py` | Writes `lean/Theorem2/Examples2.lean`: each of the 27 designs is the design of Proposition 2 for its sequences and border, and conditions (i) to (iii) hold. |
 
+## `complement/` (not in the paper)
+
+| File | What it does |
+|---|---|
+| `shadows.py` | For every design in `../designs` with at most 130 runs: the matrix M = S·I − (S/n)·J − X·Xᵀ, which is S times the projection onto the vectors orthogonal to the columns and to the all-ones vector, the number of distinct rows of M and the smallest distance divided by the bound of Theorem 5. For the 40 designs from circulant blocks with a border, M is constant on every block: the runs of a block are pairwise at squared distance exactly 2S. |
+
 ## `two_classes/` (Theorem 6, Section 5)
 
 | File | What it does |
