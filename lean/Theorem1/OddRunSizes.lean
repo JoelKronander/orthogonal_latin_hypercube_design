@@ -4,6 +4,7 @@ import Mathlib.Data.Rat.Lemmas
 import Theorem1.Proposition5
 import Theorem1.Saturated
 import Theorem1.SumOfTwoSquares
+import Theorem1.SaturatedOdd
 
 /-!
 # Theorem 1 (b): the upper bounds from Proposition 5 for the other run sizes
@@ -411,18 +412,7 @@ theorem factor_minus {n : ℕ} (h24 : n % 24 = 19) :
 `n` is a perfect square. -/
 theorem saturated_square {n : ℕ} (hn : 3 ≤ n) (hodd : n % 2 = 1) (rows : List (List Int))
     (h : OLH.IsOLH n (n - 1) rows) : ∃ m : ℕ, n = m * m := by
-  have hsq := (hasse_condition h (by omega)).1 (by omega)
-  obtain ⟨t, ht⟩ : ∃ t, n - 1 = 2 * t := ⟨(n - 1) / 2, by omega⟩
-  have hS0 : ((OLHDist.colN n : ℤ) : ℚ) ≠ 0 :=
-    Int.cast_ne_zero.mpr (ne_of_gt (OLHDist.colN_pos n (by omega)))
-  have h2 : IsSquare (((OLHDist.colN n : ℤ) : ℚ) ^ (n - 1)) := by
-    rw [ht, pow_mul']
-    exact ⟨((OLHDist.colN n : ℤ) : ℚ) ^ t, pow_two _⟩
-  have h3 : IsSquare ((n : ℚ)) := by
-    have h4 := hsq.div h2
-    rwa [mul_div_assoc, div_self (pow_ne_zero _ hS0), mul_one] at h4
-  obtain ⟨m, hm⟩ := Rat.isSquare_natCast_iff.mp h3
-  exact ⟨m, hm⟩
+  exact OLHCancel.saturated_square_cancel hn hodd rows h
 
 /-- For `n ≡ 2 (mod 4)` no two columns are orthogonal: a design has at most one column. -/
 theorem le_one_of_two_mod_four {n k : ℕ} {rows : List (List Int)} (h : OLH.IsOLH n k rows)
