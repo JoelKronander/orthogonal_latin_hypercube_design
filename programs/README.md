@@ -96,3 +96,10 @@ Is there an orthogonal Latin hypercube with 11 runs and 9 columns? The paper lea
 | `exhaustive/exh.c` | The C program of these searches: exhaustive search over all columns orthogonal to a first column. |
 | `exhaustive/classes2.py` | Counts the classes of designs with two columns by brute force over all orders of the second column: 23, 125 and 845 for 7, 8 and 9 runs (the controls of the searches). |
 | `exhaustive/exh_ord.c`, `listcheck.py` | Cross-checks of a second, independent search program in its own vertex order, and of its list of designs. That program (Rust) and its logs are no longer in the repository; they are in its history up to commit 43dee8f. |
+
+## `permutohedron/`
+
+`figure_permutohedron.py` draws Figure 1 of the paper (`figure_permutohedron.png`): the 24 vectors with the
+entries −3, −1, 1, 3 in some order, as the vertices of a truncated octahedron in the space of vectors that sum
+to zero, with the two orthogonal columns (−3, −1, 1, 3) and (−1, 3, −3, 1) marked. The script checks that there
+are 24 vertices and 36 edges and that the two marked vectors are orthogonal. Needs numpy and matplotlib.

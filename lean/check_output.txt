@@ -253,6 +253,19 @@ OLH.theorem6_run_sizes : ∀ n ∈ OLH.allowed400,
                       (e i = e j → ∑ l ∈ Finset.range 50, OLHDist.ent rows i l * OLHDist.ent rows j l = -1802) ∧
                         (e i ≠ e j → ∑ l ∈ Finset.range 50, OLHDist.ent rows i l * OLHDist.ent rows j l = 0)
 'OLH.theorem6_52' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.theorem6_mod_p : ∀ {n : ℕ} {rows : List (List ℤ)},
+  4 ≤ n →
+    n % 2 = 0 →
+      n % 3 ≠ 0 →
+        Squarefree ((n * n - 1) / 3) →
+          OLH.IsOLH n (n - 2) rows →
+            ∀ {p : ℕ},
+              Nat.Prime p →
+                p ∣ (n * n - 1) / 3 →
+                  ∀ (z : ℕ → ℤ),
+                    (∀ i < n, ↑p ∣ ∑ l ∈ Finset.range (n - 2), OLHDist.ent rows i l * z l) ↔
+                      ∃ y, ∀ l < n - 2, ↑p ∣ z l - ∑ i ∈ Finset.range n, y i * OLHDist.ent rows i l
+'OLH.theorem6_mod_p' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLHDist.odd_vector : ∀ (k : ℕ) (x : ℕ → ℕ → ℤ) (A : ℤ),
   (∀ l ∈ Finset.range k,
       ∀ l' ∈ Finset.range k, ∑ i ∈ Finset.range (k + 2), x i l * x i l' = if l = l' then (↑k + 2) * A else 0) →
