@@ -1,4 +1,4 @@
-# The doubling step (lean/Doubling.lean) as a statement about matrices.  X, Y: OLH(n, k);  S, T: n x k sign matrices.
+# The doubling step (lean/Theorem3/Doubling.lean) as a statement about matrices.  X, Y: OLH(n, k);  S, T: n x k sign matrices.
 #   python3 doubling.py     checks the hypotheses at every step, from 2 runs to 64 and from the rule to 64 and 512 runs
 # Hypotheses: columns of S orthogonal, columns of T orthogonal; S splits X and T splits Y (in column j the runs with sign +1
 # carry exactly one of l, -l for every level l > 0);  X^T T = S^T Y.

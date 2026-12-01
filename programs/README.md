@@ -2,7 +2,8 @@
 
 The programs that found or checked the designs, as they were run. Python 3 with NumPy; the C programs
 state their compile command in their first lines. None of them is needed to check a design: the Lean
-files in `../lean` and `../designs/check_designs.py` do that.
+files in `../lean` and `../designs/check_designs.py` do that. The scripts `gen_*.py` write Lean files
+from the files in `../designs`; run without arguments, each writes the file that is in `../lean`.
 
 ## `two_circulant/` (Section 4.1)
 
@@ -15,10 +16,10 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `class_of.py` | The class of `sieve3.c` that holds a given solution or design; used for the test just described. |
 | `run_ec2.sh`, `RUN_52.md` | Runs the search of `sieve3.c` for 52 runs so that it survives being stopped (written for an AWS EC2 Spot Instance; works on any Linux machine), and the instructions. Tested here against a stand-in for the EC2 metadata service; not run on AWS. |
 | `check_solution.py` | Exact check of the solutions that `sieve.c` prints; writes the design files. |
-| `gen_lean.py` | Writes the Lean file for a design with 40 runs (`OLH40.lean`). |
+| `gen_run40_lean.py` | Writes the four designs with 40 runs as Lean files (`lean/Designs/TwoCirculant40.lean` and `40b`, `40c`, `40d`) from `designs/olh40_38*.txt`. |
 | `circm.c` | The cyclic designs (no longer in the paper, see `removed_from_paper.md`): exact search with a cyclic group acting on the columns. |
-| `gen_many.py` | Writes `OLH_many.lean` from `../../designs/all_designs.json`. |
-| `gen_prop2_examples.py` | Writes `lean/mathlib/OLH_prop2_examples.lean` and `OLH_prop2_40.lean`: each design from two circulant blocks is the design of Proposition 1 for its sequences. `python3 gen_prop2_examples.py ../../lean ../../lean/mathlib`. |
+| `gen_two_circulant_lean.py` | Writes the designs with 15 to 29 runs as a Lean file (`lean/Designs/TwoCirculant.lean`) from `designs/all_designs.json`. |
+| `gen_examples1.py` | Writes `lean/Theorem2/Examples1.lean` and `Examples1_40.lean`: each design from two circulant blocks is the design of Proposition 1 for its sequences and border, and conditions (i) to (iii) hold. |
 
 ## `four_circulant/` (Section 4.1, Appendix A)
 
@@ -30,8 +31,8 @@ files in `../lean` and `../designs/check_designs.py` do that.
 | `comp11.py` | The border with eleven rows for 59 runs. |
 | `fc.c`, `mitm.c`, `small.py` | Searches for the four sequences once the border is fixed (`mitm.c`: meet in the middle; `small.py`: block order at most 5). |
 | `fc2.py`, `fc_build.py`, `run7.py`, `run11.py` | Drivers: border → sequences → design → check. `run7.py` and `run11.py` expect `mitm` compiled next to them (`cc -O3 -o mitm mitm.c`). The search for the sequences is randomised: whether a run finds a design depends on the seeds and on the parameters L, m1 and trials. `python3 enum7.py 27; python3 run7.py 27` finds a design with 27 runs and 20 columns at once. |
-| `gen_fc_lean.py` | Writes the Lean files `FC<n>*.lean` for one design. |
-| `gen_prop5_examples.py` | Writes `lean/mathlib/OLH_prop5_examples.lean`: each of the 29 designs is the design of Proposition 2 for its sequences and border. `python3 gen_prop5_examples.py ../../designs/designs_fc.json ../../lean/mathlib`. |
+| `gen_fc_lean.py` | Writes the 27 designs of the paper as Lean files (`lean/Designs/FourCirculant/Run<n>.lean`) from `designs/designs_fc.json`. |
+| `gen_examples2.py` | Writes `lean/Theorem2/Examples2.lean`: each of the 27 designs is the design of Proposition 2 for its sequences and border, and conditions (i) to (iii) hold. |
 
 ## `rule/` (Section 4.2)
 
@@ -39,14 +40,14 @@ files in `../lean` and `../designs/check_designs.py` do that.
 |---|---|
 | `rule.py` | The rule of Theorem 3 (a). `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
 | `cyc.py` | The same rule in the cyclic form that the Lean proof uses. |
-| `rule_plus.py` | Theorem 3 (b), with the doubling step in the form of contrasts (one more factor at each step): n = 2^(2^k + t) runs and n − 2^(t+1) columns, built definition by definition as in `lean/RulePlus.lean`. `python3 rule_plus.py 2 1` builds and checks 32 runs and 28 columns, `2 3` 128 and 112, `3 1` 512 and 508, `3 2` 1024 and 1016; a third argument names a file for the design. |
+| `rule_plus.py` | Theorem 3 (b), with the doubling step in the form of contrasts (one more factor at each step): n = 2^(2^k + t) runs and n − 2^(t+1) columns, built definition by definition as in `lean/Theorem3/Plus.lean`. `python3 rule_plus.py 2 1` builds and checks 32 runs and 28 columns, `2 3` 128 and 112, `3 1` 512 and 508, `3 2` 1024 and 1016; a third argument names a file for the design. |
 | `cito.py` | The complex variant for other powers of two. `python3 cito.py 6 3000` finds the design with 64 runs and 60 columns. |
 | `doubling_rule.py` | The start of the doubling step in the notation of Section 4.2: builds X, Y, S and T as in the proof of Theorem 3 (b) for 16 and 256 runs, applies the steps (to 128 and to 512 runs) and checks the hypotheses of Proposition 4 at every step, and also the classes of runs and the two distances of Section 5. |
-| `doubling.py` | Proposition 4, the doubling step as a statement about matrices (`lean/Doubling.lean`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs (`lean/DoublingRule.lean`). |
+| `doubling.py` | Proposition 4, the doubling step as a statement about matrices (`lean/Theorem3/Doubling.lean`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs. |
 | `pow2_variants.py` | Computations only, no proof and not in Lean: weighted complementary sequences in 4 × 4 and 8 × 8 arrangements, with shifts found at random. They give 60 columns for 64 runs and 120 for 128 runs, where the rule with more factors (`rule_plus.py`) gives 56 and 112; with the argument `big` also 4092 columns for 4096 runs, and the two conditions (no design is built) for 2^17 and 2^24 runs with n − 4 columns. |
 | `sanity256.py` | The checks of the 256-run design quoted in Section 4.2 (run `rule.py 8` first). |
 | `blocks.py` | The proof of Theorem 3 (a) in the paper: the coefficient matrix of the rule is the array of Proposition 1 without a border, with circulant blocks A = p(T⁻¹) and B = M_(1/γ) q(T⁻¹), and AAᵀ + BBᵀ is (4^m − 1)/3 times the identity. `python3 blocks.py 4` and `python3 blocks.py 8` check it for 16 and 256 runs. |
-| `gen_rule_lean.py` | Writes the Lean files `R<n>*.lean` for a design. |
+| `gen_rule_lean.py` | Writes the Lean files of the design with 64 runs and 60 columns (`lean/Designs/Run64.lean` and `lean/Designs/Run64/`) from `designs/olh64_60_rule.txt`. |
 
 ## `distances/` (Section 5)
 
@@ -54,15 +55,13 @@ files in `../lean` and `../designs/check_designs.py` do that.
 |---|---|
 | `distances.py` | The smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; lists the designs that attain it and their classes of runs. |
 | `jung.py` | The steps of the proof of Theorem 5 in the paper (projection onto the space orthogonal to the columns and the all-ones vector, the bound that Jung's theorem gives, the case of equality), checked with exact arithmetic on every design of `../designs` with at most n − 2 columns: 170 designs, 17 of which attain the bound. Jung's theorem itself is not checked. |
-| `gen_dist4_lean.py` | Writes the Lean files of `../lean/dist` (the designs with n − 4 columns for 32, 40, 56 and 64 runs). |
-| `gen_groups256_lean.py` | Writes `../lean/r256/R256_groups.lean` (the two classes of runs of the design with 256 runs). |
+| `gen_dist4_lean.py` | Writes the Lean files of `lean/Designs/Distances` for the designs with n − 4 columns for 32, 40, 56 and 64 runs. |
 
 ## Other folders
 
 | File | What it does |
 |---|---|
-| `products/gen_prod.py` | Builds eight product designs of Lemma 2 (Appendix D) and checks them with integer arithmetic. The Lean files that it used to write were removed: Lemma 2 is proved in general (`lean/OLH_product.lean`, `lean/mathlib/OLH_multiples.lean`). |
-| `growth/couple.py` | The coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base (`lean/mathlib/OLH_couple.lean`): builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them with exact integer arithmetic. `python3 couple.py 11 out.txt` writes one of them. |
+| `growth/couple.py` | The coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base (`lean/Remarks/Couple.lean`): builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them with exact integer arithmetic. `python3 couple.py 11 out.txt` writes one of them. |
 | `growth/cube_lemma_check.py` | Builds and checks the designs with q^d runs of the general cube lemma (no longer in the paper, see `removed_from_paper.md`) in eight cases, and the designs of Lemma 4 in three. |
 | `upper_bounds/appC_check.py`, `thm2.py` | Numerical check of the reductions of Appendix B and of Theorem 1 (b). |
 | `upper_bounds/butler_check.py` | The Latin hypercubes of Butler (2001) for prime n, in the form given by Wang, Xiao and Mandal (arXiv:2010.09154): for every prime from 7 to 61 their columns are correlated, with correlations up to 0.11 (Section 1.2). They are orthogonal for a trigonometric model, not in the sense of the paper. |

@@ -6,10 +6,11 @@
 #   S: chi(1, g c tau^(h-1)) for u(g),  chi(0, g / c) for v(g)
 #   T: chi(1, g c) for u~(g),           chi(0, g tau^(1-h) / c) for v~(g)
 # Checked: X, Y are orthogonal Latin hypercubes, the columns of S and of T are orthogonal, S splits X, T splits Y,
-# X^T T = S^T Y, and the same after every step.  (Proved in general in lean/Doubling.lean and lean/DoublingRule.lean.)
+# X^T T = S^T Y, and the same after every step.  (In Lean: the step is lean/Theorem3/Doubling.lean; Theorem 3 (b) is
+# proved in lean/Theorem3/Plus.lean, with the same step written for contrasts.)
 # Also checked (Section 5): the runs of X split into n - k classes of consecutive runs, each a class of the design
 # before the step in the upper or in the lower half; every column sums to zero on every class; two runs of the same
-# class are at squared distance 2S and two runs of different classes at 2kS/n.  (lean/mathlib/OLH_pow2_distance.lean.)
+# class are at squared distance 2S and two runs of different classes at 2kS/n.  (lean/Theorem5/PowersOfTwo.lean.)
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
