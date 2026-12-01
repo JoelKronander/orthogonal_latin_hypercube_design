@@ -105,7 +105,7 @@ when we compiled them.
 Not in Lean: the density statement in the remarks on Theorem 1 (Landau's theorem), and two remarks
 of Appendix B on what Proposition 5 cannot exclude (that it gives nothing for k ≤ n − 4, and
 that for multiples of 4 it gives exactly the bound of Theorem 1 (a)). Three computational remarks of the
-paper, which no proof uses, are not in Lean either: the search over borders of six rows (Section 4.1,
+paper, which no proof uses, are not in Lean either: the search over borders of six rows (Appendix A,
 `../programs/four_circulant/border6.py`, `enum6all.py`, `enum6v.py`), the projections and second-order
 correlations of the design with 256 runs (Section 4.2, `../programs/rule/sanity256.py`), and the
 numerical check of Appendix B (`../programs/upper_bounds/appC_check.py`). Appendix D of the paper says

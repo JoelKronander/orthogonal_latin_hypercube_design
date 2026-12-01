@@ -219,3 +219,30 @@ Commit cf5db55 is the last one that has these files; `git show cf5db55:lean/<fil
 | `lean/Prod48.lean` … `lean/Prod196.lean` (seven files) | Six product designs, checked entry by entry | Lemma 2 is proved in general (`prod_isOLH`), and `lean/mathlib/OLH_multiples.lean` gives every multiple of 16 and of 28 |
 | `lean/mathlib/OLH_lemma1.lean`, `lean/mathlib/OLH_lemma1_array.lean` | The general cube lemma (q^d runs), cut from the paper earlier | Not used by the paper; the two small lemmas that `OLH_maximin_converse.lean` took from it moved there |
 | `lean/mathlib/OLH_lemma3.lean`, `lean/OLH_lattice.lean` | No congruence obstruction for the equations of Proposition 1, cut from the paper earlier | Not used by the paper |
+
+
+## 30 November 2026: the main text made shorter
+
+The proofs of Proposition 4 and of Theorems 3 and 5 moved from Sections 4.2 and 4.4 to Appendix C, which
+is now "Proofs of Theorems 3, 4 and 5" (C.1, C.2, C.3); each theorem is followed by a short "Idea of the
+proof" in the main text. The remarks on points on a sphere and on the column space and codes moved to
+the end of C.3, the paragraph on borders moved from Section 4.1 to Appendix A, and the example with 16
+runs now stands right after the formula for the columns. Three paragraphs and one sentence were cut;
+revision 1821 of the manuscript is the last one with them.
+
+### Section 4.1: a necessary condition for Proposition 2
+
+Condition (i) forces every pair of levels ±v to lie in exactly one of the four sequences, as two entries v and −v or as one single entry whose negative stands in the border, or to lie in the border only. Summing (iii) over all s gives a necessary condition: n(n² − 1)/3 = qρ + σ\_a² + σ\_b² + σ\_c² + σ\_d², where the left side is the squared length of a column and σ\_a, …, σ\_d are the sums of the sequences. So one of the ⌊q/2⌋ equations follows from the others.
+
+### Section 4.1: distances between the runs of the designs of Theorem 2
+
+Distances between runs. Every two runs of the designs with 16, 28 and 40 runs are at squared distance 2S or 2S(n − 2)/n, where S = n(n² − 1)/3 is the squared length of a column in the integer scaling. No orthogonal Latin hypercube with n − 2 columns has a larger smallest distance between two runs (Theorem 5, Section 4.4).
+
+For a design of Proposition 1 with the two-row border, condition (i) gives Σa = −r and Σb = u, so every column sums to zero on the first q runs together with the second border run, and on the next q runs together with the first border run. These are the two classes of Theorem 5. For a Latin hypercube with n − 2 columns the average squared distance between two runs is 2S(n − 2)/(n − 1), and the smallest cannot exceed the average (van Dam, Rennen and Husslage 2009). These designs reach the fraction (n − 1)/n of it, which is 15/16, 27/28 and 39/40.
+
+(The two classes are now named in Section 4.4, and the comparison with the average is in "Relation to
+earlier bounds" there.)
+
+### Section 5, open questions, small run sizes
+
+For 11 and 12 runs, exhaustive computer searches find no design with 9 columns. They are not formally verified and are not among the results of this paper; the programs and a description are in the repository.
