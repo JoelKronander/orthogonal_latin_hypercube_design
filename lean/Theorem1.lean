@@ -1,4 +1,5 @@
 import Theorem1.Criterion
+import Theorem1.Reduction
 import Theorem1.ThreeSquares
 import Theorem1.FiveModEight
 import Theorem1.ClassesMod24
@@ -6,7 +7,7 @@ import Theorem1.NineteenMod24
 import Theorem1.SaturatedOdd
 
 /-!
-# Theorem 1 (upper bounds)
+# Theorem 1 (upper bounds) and the reduction lemma
 
 **Theorem 1.** (a) Let `n` be divisible by 4.  Then `k*(n) ≤ n − 2`.  If an orthogonal Latin hypercube
 with `n` runs and `n − 2` columns exists, then `3(n² − 1)` is a sum of two squares.  Equivalent
@@ -41,6 +42,19 @@ theorem cols_le_pred {n : ℕ} (hn : 2 ≤ n) : ColsLe n (n - 1) := by
   intro j D hD
   have := cols_lt_runs hD hn
   omega
+
+/-- **Reduction lemma** (Section 3).  `colN n` is the squared length `S = n(n² − 1)/3` of a column, and
+`OLHCancel.dot m x y` is the inner product of the first `m` coordinates.  If an OLH(n, k) exists and 4
+divides `n + r`, then there are vectors `a 0, …, a r` with `n + r − k` rational coordinates that are
+mutually orthogonal, with `a 0 · a 0 = S n` and `a j · a j = S` for `1 ≤ j ≤ r`.  (The paper uses
+`r = 0, 1, 3`.) -/
+theorem reduction_lemma {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k ≤ n)
+    {rows : List (List Int)} (h : IsOLH n k rows) :
+    ∃ a : ℕ → ℕ → ℚ, ∀ j, j < r + 1 → ∀ j', j' < r + 1 →
+      OLHCancel.dot (n + r - k) (a j) (a j')
+        = if j = j' then (if j = 0 then ((OLHDist.colN n : ℤ) : ℚ) * n else ((OLHDist.colN n : ℤ) : ℚ))
+          else 0 :=
+  OLHCancel.reduction hn hM hk h
 
 /-- **Theorem 1 (a), the bound.**  If 4 divides `n`, then `k*(n) ≤ n − 2`. -/
 theorem theorem1_a {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) : ColsLe n (n - 2) := by

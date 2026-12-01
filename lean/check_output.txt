@@ -1,5 +1,17 @@
 @OLH.cols_le_pred : ∀ {n : ℕ}, 2 ≤ n → OLH.ColsLe n (n - 1)
 'OLH.cols_le_pred' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.reduction_lemma : ∀ {n k r M : ℕ},
+  2 ≤ n →
+    n + r = 4 * M →
+      k ≤ n →
+        ∀ {rows : List (List ℤ)},
+          OLH.IsOLH n k rows →
+            ∃ a,
+              ∀ j < r + 1,
+                ∀ j' < r + 1,
+                  OLHCancel.dot (n + r - k) (a j) (a j') =
+                    if j = j' then if j = 0 then ↑(OLHDist.colN n) * ↑n else ↑(OLHDist.colN n) else 0
+'OLH.reduction_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.theorem1_a : ∀ {n : ℕ}, 4 ≤ n → n % 4 = 0 → OLH.ColsLe n (n - 2)
 'OLH.theorem1_a' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.theorem1_a_sum_of_two_squares : ∀ {n : ℕ},

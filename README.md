@@ -30,7 +30,7 @@ only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound
 
 | Result | Lean theorem | File |
 |---|---|---|
-| Theorem 1: the upper bounds | `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b` | `lean/Theorem1.lean` |
+| Theorem 1: the upper bounds; the reduction lemma | `reduction_lemma`, `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b` | `lean/Theorem1.lean` |
 | Theorem 2: k\*(16) = 14, k\*(28) = 26, k\*(29) = 26, k\*(40) = 38, k\*(52) = 50; 52 ≤ k\*(56) ≤ 53; Propositions 1 and 2 | `theorem2_a`, `theorem2_b`, `proposition1`, `proposition2` | `lean/Theorem2.lean` |
 | Theorem 3: the powers of two; Propositions 3 and 4 | `theorem3_a`, `theorem3_b`, `theorem3_b_sqrt`, `theorem3_c`, `theorem3_c_plus_one`, `proposition3_levels`, `proposition3_inner_product`, `proposition4` | `lean/Theorem3.lean` |
 | Theorem 4: growth; Lemmas 1 to 4 | `theorem4_a`, `theorem4_b`, `theorem4_c`, `lemma1` to `lemma4` | `lean/Theorem4.lean` |

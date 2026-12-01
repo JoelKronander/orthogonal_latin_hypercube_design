@@ -6,7 +6,7 @@ The statements are in seven files, named after the paper:
 | File | What it states |
 |---|---|
 | `OLH.lean` | The definitions: `IsOLH n k D` (the list of rows `D` is an orthogonal Latin hypercube with n runs and k columns, in the integer scaling of Section 2), `HasOLH n k` (one exists), `ColsLe n k` (no design with n runs has more than k columns) and `KStar n k` (k\*(n) = k). |
-| `Theorem1.lean` | Theorem 1 (upper bounds) |
+| `Theorem1.lean` | Theorem 1 (upper bounds) and the reduction lemma |
 | `Theorem2.lean` | Theorem 2 (exact values from circulant blocks) and Propositions 1 and 2 |
 | `Theorem3.lean` | Theorem 3 (powers of two) and Propositions 3 and 4 |
 | `Theorem4.lean` | Theorem 4 (growth) and Lemmas 1 to 4 |
@@ -30,7 +30,7 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes about ten minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 102 theorems of the files above and the axioms it
+`Check.lean` prints the statement of each of the 103 theorems of the files above and the axioms it
 depends on. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
@@ -40,6 +40,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | Statement of the paper | Lean | Proof in |
 |---|---|---|
 | A design with n ≥ 2 runs has at most n − 1 columns (Section 3) | `cols_le_pred` | `Theorem1/Proposition5.lean` |
+| **Reduction lemma** (Section 3) | `reduction_lemma` | `Theorem1/Reduction.lean`, with `Theorem1/Cancellation.lean` |
 | **Theorem 1 (a)**: if 4 divides n, then k\*(n) ≤ n − 2 | `theorem1_a` | `Theorem1/Saturated.lean` |
 | … and a design with n − 2 columns exists only if 3(n² − 1) is a sum of two squares | `theorem1_a_sum_of_two_squares` | `Theorem1/Reduction.lean` (the reduction lemma with r = 0: Lagrange's four squares and reflections) and `Theorem1/SumOfTwoSquares.lean` |
 | … the three equivalent forms of this condition | `theorem1_a_equivalent` | `Theorem1/SumOfTwoSquares.lean` |
