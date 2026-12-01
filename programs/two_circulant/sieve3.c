@@ -38,7 +38,8 @@
 // Build:  cc -O3 -DN=52 -o sieve52 sieve3.c -lpthread -lm      (add -march=native on Linux x86; -DCHECK tests
 //         every arrangement against the definition, for small n)
 // Run:    ./sieve52 -t <threads> [-B u,r -A v1,...,vh | -s seed] [-d class modulo 3] [-j lags] [-c first class]
-//                   [-n classes] [-9 id] [-p 0] [-P file] [-e x] [-T seconds] [-m GB per thread] [-q]
+//                   [-n classes] [-9 id] [-p 0] [-P file] [-e x] [-R file] [-x k] [-T seconds]
+//                   [-m GB per thread] [-q]
 //         -B and -A give the border and the values of a (b gets the others); without them -s chooses both as
 //            sieve.c does.
 //         -d is the class modulo 3 of a, a number below 3^(h-1) (digit s-1 in base 3 is P_a(s) mod 3).  Without
@@ -49,6 +50,11 @@
 //         -j fixes the third digits on that many lags; larger classes (smaller j) are a little faster and need
 //            more memory.  -j 0 gives the classes of sieve.c.
 //         -P file keeps the patterns modulo 3 of the chosen class in a file, and reads them from it the next time.
+//         -R file keeps the place to continue in a file: written every 20 seconds and at the end, read at the
+//            start.  With it the same command can be given again after any stop, also after a crash or a
+//            machine that was taken away (then at most the last 20 seconds are done twice).
+//         -x k stops after k solutions.  A signal (kill, Ctrl-C) or -T lets every thread finish its class and
+//            stops; the exit status is then 10, and 0 if all classes asked for are done or -x was reached.
 //         -e x passes over the second digits whose classes are smaller than x times the average (measured by
 //            a b / (a + b) for the numbers a, b of patterns modulo 9).  The expected number of solutions of a
 //            class grows with a b and the work with a + b, so larger classes give more per unit of work; the
@@ -64,6 +70,7 @@
 #include <time.h>
 #include <pthread.h>
 #include <stdatomic.h>
+#include <signal.h>
 #if defined(__x86_64__) && !defined(NO_STREAM)
 #include <emmintrin.h>
 #endif
@@ -902,6 +909,31 @@ static double mem_gb = 0;
 static uint64_t seed = 1, first_class = 0, num_classes = 1;
 static double tlimit = 1e18, t0;
 static atomic_ullong g_next, g_done, g_a, g_b, g_false, g_redo, g_skip;
+// Stopping and continuing.  A signal (SIGTERM, SIGINT, SIGHUP), -T or -x lets every thread finish the class it has
+// in hand and then stops.  With -R file the place to continue is written to the file every CKPT_SEC seconds and
+// at the end, and read from it at the start: all classes below it are done.
+#ifndef CKPT_SEC
+#define CKPT_SEC 20
+#endif
+static volatile sig_atomic_t g_stop;
+static void on_signal(int sig) { (void)sig; g_stop = 1; }
+static atomic_ullong g_cur[1024];           // the class each thread has in hand
+static atomic_int g_alive;
+static unsigned long long stop_after = 0;   // -x: stop after this many solutions
+static const char *rfile; static char rparams[768];
+static uint64_t safe_point(void) {          // every class below this number is done
+    uint64_t nx = atomic_load(&g_next); if (nx > num_classes) nx = num_classes;
+    uint64_t m = first_class + nx;
+    for (int i = 0; i < nthreads; i++) { const uint64_t c = atomic_load(&g_cur[i]); if (c < m) m = c; }
+    return m;
+}
+static void save_state(uint64_t next) {
+    char tmp[1100]; snprintf(tmp, sizeof tmp, "%s.tmp", rfile);
+    FILE *f = fopen(tmp, "w");
+    if (!f) { fprintf(stderr, "could not write %s\n", tmp); return; }
+    fprintf(f, "%s\nnext %llu\n", rparams, (unsigned long long)next);
+    if (fclose(f) || rename(tmp, rfile)) fprintf(stderr, "could not write %s\n", rfile);
+}
 static double eff_min = 0, eff_ref = 1;     // -e: second digits whose classes are smaller than this are passed over
 static int quiet = 0;
 static unsigned long long status_every = 100;
@@ -1006,11 +1038,15 @@ static void *worker(void *arg) {
     X->hnext = malloc(ml * 4); X->hkey = malloc(ml * 8); X->ntab = malloc((size_t)mx * 8);
 
     for (;;) {
-        if (now() - t0 > tlimit) break;
+        if (g_stop || now() - t0 > tlimit) break;
+        if (stop_after && atomic_load(&g_sol) >= stop_after) break;
         uint64_t i = atomic_fetch_add(&g_next, 1);
         if (i >= num_classes) break;
+        atomic_store(&g_cur[X->tid], first_class + i);
         do_class(X, first_class + i);
     }
+    atomic_store(&g_cur[X->tid], UINT64_MAX);
+    atomic_fetch_sub(&g_alive, 1);
     return NULL;
 }
 
@@ -1087,6 +1123,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-p")) use_psd = atoi(argv[++i]) != 0;
         else if (!strcmp(argv[i], "-P")) pfile = argv[++i];
         else if (!strcmp(argv[i], "-e")) eff_min = atof(argv[++i]);
+        else if (!strcmp(argv[i], "-R")) rfile = argv[++i];
+        else if (!strcmp(argv[i], "-x")) stop_after = strtoull(argv[++i], NULL, 10);
     }
     if (nthreads < 1 || nthreads > 1024) { fprintf(stderr, "-t: 1 to 1024 threads\n"); return 1; }
     if (jj > J) { fprintf(stderr, "-j: 0 to %d\n", J); return 1; }
@@ -1150,6 +1188,23 @@ int main(int argc, char **argv) {
     SA.expect /= pow3[jj]; SB.expect /= pow3[jj];
     if (id9 >= 0) { first_class = c29 * (uint64_t)pow3[jj]; if (!ngiven) num_classes = (uint64_t)pow3[jj]; }
     { const double a = (double)SA.npat * SA.A2 / pow3[J], b = (double)SB.npat * SB.A2 / pow3[J]; eff_ref = a + b > 0 ? a * b / (a + b) : 1; }
+    if (rfile) {                                    // continue where the file says, if it is for this search
+        int o = snprintf(rparams, sizeof rparams, "sieve3 n=%d u=%d r=%d a=", N, U, R);
+        for (int i = 0; i < NP; i += 2) o += snprintf(rparams + o, sizeof rparams - (size_t)o, "%d%s", abs(SA.vals[i]), i + 2 < NP ? "," : "");
+        snprintf(rparams + o, sizeof rparams - (size_t)o, " d=%lld j=%d", dgiven, jj);
+        if (!ngiven) num_classes = ncls > first_class ? ncls - first_class : 1;
+        FILE *f = fopen(rfile, "r");
+        if (f) {
+            char line[768]; unsigned long long nx = 0;
+            if (!fgets(line, sizeof line, f)) line[0] = 0;
+            line[strcspn(line, "\n")] = 0;
+            const int ok = !strcmp(line, rparams) && fscanf(f, "next %llu", &nx) == 1;
+            fclose(f);
+            if (!ok) { fprintf(stderr, "%s is for another search (or damaged):\n  %s\nthis search is\n  %s\n", rfile, line, rparams); return 1; }
+            if (nx >= first_class + num_classes) { printf(" %s: the classes %llu to %llu are all done\n", rfile, (unsigned long long)first_class, (unsigned long long)(first_class + num_classes - 1)); return 0; }
+            if (nx > first_class) { num_classes -= nx - first_class; first_class = nx; printf(" continuing at class %llu (%s)\n", nx, rfile); }
+        }
+    }
     printf(" class modulo 3: -d %lld; patterns modulo 3 in it: a %llu, b %llu (average %.0f, %.0f)\n", dgiven,
            (unsigned long long)SA.npat, (unsigned long long)SB.npat,
            exp(lgamma(NP + 1.0)) / (SA.A2 * SA.A3 * ldexp(1.0, SA.npair)) / pow3[J], exp(lgamma(NP + 1.0)) / (SB.A2 * SB.A3 * ldexp(1.0, SB.npair)) / pow3[J]);
@@ -1160,11 +1215,19 @@ int main(int argc, char **argv) {
            nthreads, (unsigned long long)first_class, (unsigned long long)(first_class + num_classes - 1), now() - t0);
     fflush(stdout);
     t0 = now();
+    { struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_handler = on_signal; sigaction(SIGTERM, &sa, NULL); sigaction(SIGINT, &sa, NULL); sigaction(SIGHUP, &sa, NULL); }
     pthread_t th[1024];
+    for (int i = 0; i < nthreads; i++) atomic_store(&g_cur[i], first_class);
+    atomic_store(&g_alive, nthreads);
     for (intptr_t i = 0; i < nthreads; i++) pthread_create(&th[i], NULL, worker, (void *)i);
+    for (double last = now(); atomic_load(&g_alive) > 0;) {
+        struct timespec ts = {0, 200000000}; nanosleep(&ts, NULL);
+        if (rfile && now() - last >= CKPT_SEC) { save_state(safe_point()); last = now(); }
+    }
     for (int i = 0; i < nthreads; i++) pthread_join(th[i], NULL);
     unsigned long long done = atomic_load(&g_done), started = atomic_load(&g_next);
     if (started > num_classes) started = num_classes;
+    if (rfile) save_state(first_class + started);
     printf("finished: %llu classes (numbers %llu to %llu) in %.0fs; arrangements a %llu, b %llu; hash hits that were not solutions %llu; SOLUTIONS %llu\n",
            done, (unsigned long long)first_class, (unsigned long long)(first_class + started - 1), now() - t0,
            (unsigned long long)atomic_load(&g_a), (unsigned long long)atomic_load(&g_b),
@@ -1175,6 +1238,14 @@ int main(int argc, char **argv) {
 #endif
     if (atomic_load(&g_skip)) printf("classes passed over because their second digits give small classes (-e): %llu\n", (unsigned long long)atomic_load(&g_skip));
     if (atomic_load(&g_redo)) printf("classes that did not fit in the memory and were done again in more passes: %llu\n", (unsigned long long)atomic_load(&g_redo));
-    if (started < num_classes) printf("to continue: -d %lld -c %llu\n", dgiven, (unsigned long long)(first_class + started));
-    return 0;
+    const int found = stop_after && atomic_load(&g_sol) >= stop_after;
+    if (found) printf("stopped after %llu solutions (-x)\n", (unsigned long long)atomic_load(&g_sol));
+    else if (g_stop) printf("stopped by a signal\n");
+    if (started < num_classes) {
+        printf("to continue: -d %lld -c %llu", dgiven, (unsigned long long)(first_class + started));
+        if (rfile) printf(" (kept in %s)", rfile);
+        printf("\n");
+    }
+    fflush(stdout);
+    return started < num_classes && !found ? 10 : 0;       // 10: stopped before the end of the classes asked for
 }
