@@ -112,3 +112,15 @@ a regular simplex with n vertices and squared edge 2S; here the third coordinate
 the two classes of Theorem 6, and the two opposite edges of the tetrahedron that join runs of the same class
 become the diagonals of the square. The script checks the orthogonality, the zero sums and that the six
 squared edges are 40.
+
+## `tile_blocks/` (an idea, not in the paper)
+
+`tile_test.py` tests Proposition 1 with blocks that shift in two directions (a 3 × 3 tile, the group Z_3 × Z_3)
+against the circulant blocks of the paper (a ring of 9, the group Z_9), for block size 9. For random admissible
+splits of the levels into a, b and the border it counts the arrangements (a, b) that satisfy
+P_a(s) + P_b(s) = −ΣV² for every non-zero shift, for both kinds of block, and it builds one full design with
+tile blocks and checks it (columns are permutations of the levels, XᵀX = S·I).
+Run of 1 December 2026, `python3 tile_test.py 24 150 1`: 150 admissible splits; ring: 84 splits with a solution,
+117,612 arrangements; tile: 30 splits with a solution, 404,352 arrangements; 19 splits with both. Tile design
+found and checked: a = [13, 15, −17, 23, 17, −15, −5, −23, 7], b = [−21, 19, 1, 3, −1, 21, −19, −9, −11],
+border (−13, 5), (−11, −3), (−9, −13), (−7, 11), (3, 9), (5, −7); positions are numbered 3i + j for the cell (i, j).
