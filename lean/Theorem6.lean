@@ -1,4 +1,5 @@
 import Theorem6.TwoClasses
+import Theorem6.General
 import Remarks.UpTo400
 
 /-!
@@ -13,6 +14,8 @@ Here `S = n(n² − 1)/3` is the squared length of a column, so `S/n = (n² − 
 written without fractions: `3 d = 2n(n² − 1)` is `d = 2S`, and `3 d = 2(n − 2)(n² − 1)` is
 `d = 2S(n − 2)/n`.  The two classes are given by signs `e i = ±1`.  The proof is the one of Appendix C
 of the paper; it is in `Theorem6/TwoClasses.lean`.
+What the same proof gives when `(n² − 1)/3` is not squarefree, for example for 28 runs, is in
+`Theorem6/General.lean`; it is not in the paper.
 -/
 
 namespace OLH

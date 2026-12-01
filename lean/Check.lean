@@ -103,6 +103,16 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #check @OLH.theorem6_52
 #print axioms OLH.theorem6_52
 
+-- Theorem6/General.lean (not in the paper)
+#check @OLHDist.odd_vector
+#print axioms OLHDist.odd_vector
+#check @OLHDist.odd_vector_olh
+#print axioms OLHDist.odd_vector_olh
+#check @OLHDist.odd_vector_28
+#print axioms OLHDist.odd_vector_28
+#check @OLHDist.two_classes_or_long_run_28
+#print axioms OLHDist.two_classes_or_long_run_28
+
 -- Designs.lean
 #check @OLH.not_pow_two
 #print axioms OLH.not_pow_two
