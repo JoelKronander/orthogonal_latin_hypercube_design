@@ -12,7 +12,8 @@ import Theorem1.SaturatedOdd
 With `S = OLHDist.colN n` (`3S = n(n² − 1)`) and Proposition 5 (`hasse_condition`):
 
 * `saturated_only_odd_square`: an OLH(n, n − 1) with `n ≥ 3` exists only if `n` is an odd perfect
-  square not divisible by 3.  It uses `saturated_square` (the discriminant), `le_one_of_two_mod_four`
+  square not divisible by 3.  It uses `saturated_square` (the determinant of the columns and the
+  all-ones vector, `Theorem1/SaturatedOdd.lean`, without Proposition 5), `le_one_of_two_mod_four`
   (no two orthogonal columns for `n ≡ 2 (mod 4)`), and `no_saturated_of_four_dvd`,
   `no_saturated_of_three_dvd` of `Theorem1/Saturated.lean`;
 * `no_olh_five_mod_eight`: no OLH(n, n − 2) for `n ≡ 5 (mod 8)`;
@@ -412,7 +413,7 @@ theorem factor_minus {n : ℕ} (h24 : n % 24 = 19) :
 `n` is a perfect square. -/
 theorem saturated_square {n : ℕ} (hn : 3 ≤ n) (hodd : n % 2 = 1) (rows : List (List Int))
     (h : OLH.IsOLH n (n - 1) rows) : ∃ m : ℕ, n = m * m := by
-  exact OLHCancel.saturated_square_cancel hn hodd rows h
+  exact OLHDist.saturated_square_det hn hodd rows h
 
 /-- For `n ≡ 2 (mod 4)` no two columns are orthogonal: a design has at most one column. -/
 theorem le_one_of_two_mod_four {n k : ℕ} {rows : List (List Int)} (h : OLH.IsOLH n k rows)

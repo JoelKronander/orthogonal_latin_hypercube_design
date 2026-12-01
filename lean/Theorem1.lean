@@ -20,9 +20,11 @@ The proofs are those of the paper.  The condition of (a) is proved as in Section
 theorem on sums of four squares, reflections, and the theorem on sums of two squares from Mathlib
 (`Theorem1/Cancellation.lean`, `Theorem1/SumOfTwoSquares.lean`); it does not use Proposition 5.  For `n ≡ 7 (mod 8)` and `n ≡ 5 (mod 8)` part (b) is
 proved in the same way (`Theorem1/ThreeSquares.lean`, `Theorem1/FiveModEight.lean`), and so is the bound for
-`n ≡ 13, 17, 21 (mod 24)` (`Theorem1/ClassesMod24.lean`).  The rest of
-part (b) is proved from Proposition 5 (the invariants of rational quadratic forms), with the p-adic Hilbert symbol
-from the five ATLAS files in `MathlibExt/`.  The files are in `Theorem1/`.
+`n ≡ 13, 17, 21 (mod 24)` (`Theorem1/ClassesMod24.lean`).  The statement on `n − 1` columns is proved
+with the determinant of the columns and the all-ones vector (`Theorem1/SaturatedOdd.lean`).  Only the
+class `n ≡ 19 (mod 24)` of part (b) is proved from Proposition 5 (the invariants of rational quadratic
+forms), with the p-adic Hilbert symbol from the five ATLAS files in `MathlibExt/`.  The files are in
+`Theorem1/`.
 -/
 
 namespace OLH
