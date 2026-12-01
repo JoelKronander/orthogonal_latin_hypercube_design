@@ -35,6 +35,7 @@ only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound
 | Theorem 3: the powers of two; Propositions 3 and 4 | `theorem3_a`, `theorem3_b`, `theorem3_b_sqrt`, `theorem3_c`, `theorem3_c_plus_one`, `proposition3_levels`, `proposition3_inner_product`, `proposition4` | `lean/Theorem3.lean` |
 | Theorem 4: growth; Lemmas 1 to 4 | `theorem4_a`, `theorem4_b`, `theorem4_c`, `lemma1` to `lemma4` | `lean/Theorem4.lean` |
 | Theorem 5: the distances between runs; Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1` | `lean/Theorem5.lean` |
+| Theorem 6: designs with n − 2 columns have two classes when (n² − 1)/3 is squarefree | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `lean/Theorem6.lean` |
 | Table 2 and the designs of Appendix A | `table2_designs`, `table2_upper_bounds`, `table2_known_values` | `lean/Designs.lean` |
 | The remarks of the paper that are checked | | `lean/Remarks.lean` |
 

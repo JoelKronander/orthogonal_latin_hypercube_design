@@ -1,4 +1,4 @@
-"""Checks the statement of `two_classes` (lean/Theorem5.lean) on the designs with n runs and n - 2
+"""Checks the statement of Theorem 6 (`theorem6` in lean/Theorem6.lean) on the designs with n runs and n - 2
 columns in ../../designs: every run has squared length (n - 2) A with A = (n^2 - 1)/3; the runs split
 into two halves on which every column sums to zero; two runs of the same half have inner product -2A
 and two runs of different halves are orthogonal.  The theorem assumes that A is squarefree; the design

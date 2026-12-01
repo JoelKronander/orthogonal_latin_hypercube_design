@@ -1,4 +1,4 @@
-"""Tests the two-class argument on integer matrices that are NOT Latin hypercubes.
+"""Tests the argument of Theorem 6 (two classes) on integer matrices that are NOT Latin hypercubes.
 X: n x (n-2), odd entries, columns mutually orthogonal, each of squared length S = n*A, each summing to zero.
 Claim: if A is odd and squarefree, the integer vector m orthogonal to all columns and to (1,...,1) has
 all |m_i| equal.  Also checks every intermediate identity of the proof."""

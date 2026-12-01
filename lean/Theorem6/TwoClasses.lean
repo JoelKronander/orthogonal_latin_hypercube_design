@@ -9,7 +9,7 @@ import Mathlib.Tactic.FieldSimp
 import Theorem5.Converse
 
 /-!
-# Designs with `n − 2` columns have two classes (not in the paper)
+# Theorem 6: designs with `n − 2` columns have two classes
 
 Let `n` be even and not divisible by 3, and let `A = (n² − 1)/3` be squarefree.  Then the runs of every
 orthogonal Latin hypercube with `n` runs and `n − 2` columns split into two halves on which every
@@ -610,21 +610,10 @@ theorem squarefree_of_forall_lt (n b : ℕ) (hn : 0 < n) (hb : n < b * b)
     omega
   exact h p hpb hp.two_le hd
 
-/-- Theorem 1 (a) allows `n − 2` columns for six numbers of runs `n ≤ 100` that are divisible by 4,
-namely 4, 16, 28, 40, 52 and 88.  The number `(n² − 1)/3` is squarefree for five of them and for
-`n = 256`; it is `261 = 9 · 29` for `n = 28`. -/
-theorem squarefree_examples :
-    Squarefree ((4 * 4 - 1) / 3) ∧ Squarefree ((16 * 16 - 1) / 3) ∧
-    Squarefree ((40 * 40 - 1) / 3) ∧ Squarefree ((52 * 52 - 1) / 3) ∧
-    Squarefree ((88 * 88 - 1) / 3) ∧ Squarefree ((256 * 256 - 1) / 3) ∧
-    ¬ Squarefree ((28 * 28 - 1) / 3) := by
-  refine ⟨squarefree_of_forall_lt _ 3 (by norm_num) (by norm_num) (by decide),
-    squarefree_of_forall_lt _ 10 (by norm_num) (by norm_num) (by decide),
-    squarefree_of_forall_lt _ 24 (by norm_num) (by norm_num) (by decide),
-    squarefree_of_forall_lt _ 31 (by norm_num) (by norm_num) (by decide),
-    squarefree_of_forall_lt _ 51 (by norm_num) (by norm_num) (by decide),
-    squarefree_of_forall_lt _ 148 (by norm_num) (by norm_num) (by decide), fun h => ?_⟩
-  have h3 := Nat.isUnit_iff.mp (h 3 ⟨29, by norm_num⟩)
+/-- A number divisible by `p * p` with `p ≥ 2` is not squarefree. -/
+theorem not_squarefree_of_sq_dvd (n p : ℕ) (hp : 2 ≤ p) (h : p * p ∣ n) : ¬ Squarefree n := by
+  intro hs
+  have h1 := Nat.isUnit_iff.mp (hs p h)
   omega
 
 end OLHDist

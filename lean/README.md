@@ -11,6 +11,7 @@ The statements are in seven files, named after the paper:
 | `Theorem3.lean` | Theorem 3 (powers of two) and Propositions 3 and 4 |
 | `Theorem4.lean` | Theorem 4 (growth) and Lemmas 1 to 4 |
 | `Theorem5.lean` | Theorem 5 (distances between runs) and Corollary 1 |
+| `Theorem6.lean` | Theorem 6 (designs with n − 2 columns have two classes) |
 | `Designs.lean` | Table 2 and the designs of Appendix A |
 | `Remarks.lean` | The other statements of the paper that are checked: the remarks after the theorems, the second-order correlations, the distances of single designs |
 
@@ -29,7 +30,7 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes about ten minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 92 theorems of the files above and the axioms it
+`Check.lean` prints the statement of each of the 93 theorems of the files above and the axioms it
 depends on. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
@@ -60,7 +61,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | **Theorem 4 (c)** | `theorem4_c` | `Theorem4/Rate.lean`, with `Signs.lean` |
 | **Theorem 5**: the bound, the distances of a design whose runs split into classes, and the case of equality | `theorem5_bound`, `theorem5_classes`, `theorem5_equality` | `Theorem5/Bound.lean`, `Theorem5/Converse.lean` |
 | **Corollary 1** | `corollary1`, `corollary1_sub_four`, `corollary1_52_48` | `Theorem5/Converse.lean` |
-| *Not in the paper.* Let n be even and not divisible by 3, and let (n² − 1)/3 be squarefree. Then every design with n − 2 columns attains the bound of Theorem 5: its runs split into two halves on which every column sums to zero, every run has squared length (n − 2)(n² − 1)/3, two runs of the same half have inner product −2(n² − 1)/3, and two runs of different halves are orthogonal. The hypothesis holds for n = 4, 16, 40, 52, 88 and 256 and fails for n = 28 | `two_classes`, `two_classes_attain`, `two_classes_run_sizes`, `two_classes_52` | `Theorem5/TwoClasses.lean` |
+| **Theorem 6**: every design with n − 2 columns has two classes when (n² − 1)/3 is squarefree; the bound of Theorem 5 is attained; the statement for integer arrays; the run sizes up to 400; 52 runs | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `Theorem6/TwoClasses.lean` |
 | **Table 2**: every design of the column "Our designs" exists; the column "Upper bound"; the known values | `table2_designs`, `table2_upper_bounds`, `table2_known_values` | `Designs.lean` |
 | The further designs of Section 4.1 and Appendix A; the bounds for the small run sizes in Section 6 | `further_two_circulant`, `further_four_circulant`, `three_more_40`, `small_run_sizes` | `Designs.lean` |
 | Of the multiples of 4 up to 400, Theorem 1 (a) allows n − 2 columns for 21 and excludes them for 79 (Section 3) | `allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400` | `Remarks/UpTo400.lean` |
@@ -100,7 +101,8 @@ which are taken from the literature; Conjecture 1 and the open questions.
 | `Theorem2/` | `Proposition1.lean`, `Proposition2.lean`, and the designs as designs of these propositions: `Examples1.lean`, `Examples1_40.lean`, `Examples2.lean` |
 | `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 3), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `Plus.lean`, `PowersOfTwo.lean` (Theorem 3 (b) and (c)), `Doubling.lean` (Proposition 4) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |
-| `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `Rule.lean`, `PowersOfTwo.lean` (the designs of Theorem 3 attain the bound), `TwoClasses.lean` (designs with n − 2 columns; not in the paper) |
+| `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `Rule.lean`, `PowersOfTwo.lean` (the designs of Theorem 3 attain the bound) |
+| `Theorem6/` | `TwoClasses.lean` (Theorem 6) |
 | `Designs/` | The designs as lists of rows: `TwoCirculant.lean` (15 to 29 runs), `TwoCirculant40.lean` and `40b`, `40c`, `40d`, `FourCirculant/Run<n>.lean` (27 designs), `Run64/` and `Run64.lean`, `Small.lean` (11, 12 and 13 runs). `Distances/` and `SecondOrder/`: the distances between the runs and the second-order correlations of single designs. |
 | `Remarks/` | `UpTo400.lean`, `Border.lean`, `Multiples.lean`, `Couple.lean`, `CoupleExamples.lean` |
 | `MathlibExt/` | The p-adic Hilbert symbol, from the ATLAS project (see its `README.md` and `LICENSE`) |

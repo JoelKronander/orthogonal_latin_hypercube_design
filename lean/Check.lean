@@ -3,6 +3,7 @@ import Theorem2
 import Theorem3
 import Theorem4
 import Theorem5
+import Theorem6
 import Designs
 import Remarks
 
@@ -89,14 +90,18 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.corollary1_sub_four
 #check @OLH.corollary1_52_48
 #print axioms OLH.corollary1_52_48
-#check @OLH.two_classes
-#print axioms OLH.two_classes
-#check @OLH.two_classes_attain
-#print axioms OLH.two_classes_attain
-#check @OLH.two_classes_run_sizes
-#print axioms OLH.two_classes_run_sizes
-#check @OLH.two_classes_52
-#print axioms OLH.two_classes_52
+
+-- Theorem6.lean
+#check @OLH.theorem6
+#print axioms OLH.theorem6
+#check @OLH.theorem6_attains
+#print axioms OLH.theorem6_attains
+#check @OLH.theorem6_columns
+#print axioms OLH.theorem6_columns
+#check @OLH.theorem6_run_sizes
+#print axioms OLH.theorem6_run_sizes
+#check @OLH.theorem6_52
+#print axioms OLH.theorem6_52
 
 -- Designs.lean
 #check @OLH.not_pow_two
