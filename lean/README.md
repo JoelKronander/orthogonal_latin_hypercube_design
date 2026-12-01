@@ -70,8 +70,10 @@ should show nothing. No theorem depends on an axiom other than the three standar
 
 ## How the proofs follow the paper
 
-* **Theorem 1.** The proof is the one of the paper: Proposition 5, with the symbols worked out for each
-  class of run sizes. Proposition 5 needs that the Hasse invariant of a rational quadratic form does not
+* **Theorem 1.** The proof is the one of Appendix B: Proposition 5, with the symbols worked out for each
+  class of run sizes. For part (a) the paper prints a shorter proof in Section 3 (Lagrange's four-square
+  theorem and Witt's cancellation theorem); that proof is not formalised, and Lean proves (a) through
+  Proposition 5 as Appendix B describes. Proposition 5 needs that the Hasse invariant of a rational quadratic form does not
   depend on the orthogonal basis; this is proved here (`Theorem1/Witt.lean`). The Hilbert symbol and
   its formulas are taken from five files of the ATLAS project (`MathlibExt/`, unchanged, with their
   licence), and the theorem on sums of two squares from Mathlib.
@@ -86,6 +88,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
   progressions and the finite fields are from Mathlib.
 * **Theorem 5.** The bound is proved directly from the inner products of the runs, without Jung's
   theorem.
+* **Theorem 6.** The proof is the one of Appendix C.4.
 * **The designs.** A design is checked by the Lean kernel (`decide +kernel`): through Proposition 1 or 2
   for the designs from circulant blocks, column by column for the design with 64 runs
   (`Designs/Run64.lean`), and at once for the designs with 5 to 13 runs.
