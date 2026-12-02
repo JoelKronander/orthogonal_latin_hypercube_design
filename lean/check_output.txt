@@ -272,6 +272,28 @@ OLH.circulant_blocks_1_rows : ∀ (q f : ℕ) (a b V W : ℕ → ℤ) {i : ℕ},
     (OLHCirc.tcb q f a b V W).getD i [] = OLHCirc.rowTop q a b i ∧
       (OLHCirc.tcb q f a b V W).getD (q + i) [] = OLHCirc.rowMid q a b i
 'OLH.circulant_blocks_1_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.circulant_blocks_border : ∀ (q : ℕ) (a b V W : ℕ → ℤ),
+  (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map V (List.range 2)).Perm
+      (OLH.levels (q + q + 2)) →
+    (List.map a (List.range q) ++ List.map b (List.range q) ++ List.map W (List.range 2)).Perm
+        (OLH.levels (q + q + 2)) →
+      (∀ (s : ℕ),
+          1 ≤ s →
+            s ≤ q / 2 →
+              OLHCirc.pcc q a a s + OLHCirc.pcc q b b s = -(List.map (fun r => V r * V r) (List.range 2)).sum) →
+        W 0 = V 1 →
+          W 1 = -V 0 →
+            ∀ (i j : ℕ),
+              i < q + q + 2 →
+                j < q + q + 2 →
+                  i ≠ j →
+                    (OLHCirc.borderClass q i = OLHCirc.borderClass q j →
+                        3 * OLH.sqdist ((OLHCirc.tcb q 2 a b V W).getD i []) ((OLHCirc.tcb q 2 a b V W).getD j []) =
+                          2 * ↑(q + q + 2) * (↑(q + q + 2) ^ 2 - 1)) ∧
+                      (OLHCirc.borderClass q i ≠ OLHCirc.borderClass q j →
+                        3 * OLH.sqdist ((OLHCirc.tcb q 2 a b V W).getD i []) ((OLHCirc.tcb q 2 a b V W).getD j []) =
+                          2 * ↑(q + q) * (↑(q + q + 2) ^ 2 - 1))
+'OLH.circulant_blocks_border' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.distances_theorem3_a : ∀ (k : ℕ),
   2 ≤ k →
     ∃ rows,

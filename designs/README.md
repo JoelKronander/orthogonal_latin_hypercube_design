@@ -71,9 +71,9 @@ more columns than the published one. The paper had the table until 1 December 20
 | 24 | 12 | 18 | 21 |  |
 | 25 | 12 | 18 | 24 |  |
 | 27 | 12 | 22 | 25 |  |
-| 28 | 6 | 26 | 26 | 26 |
-| 29 | 6 | 26 | 26 | 26 |
-| 31 | 6 | 24 | 27 |  |
+| 28 | 8 | 26 | 26 | 26 |
+| 29 | 8 | 26 | 26 | 26 |
+| 31 | 8 | 24 | 27 |  |
 | 32 | 24 | 28 | 29 |  |
 | 33 | 16 | 28 | 31 |  |
 | 35 | 6 | 28 | 33 |  |
@@ -82,21 +82,21 @@ more columns than the published one. The paper had the table until 1 December 20
 | 39 | 6 | 32 | 35 |  |
 | 40 | 20 | 38 | 38 | 38 |
 | 41 | 20 | 36 | 37 |  |
-| 43 | 7 | 36 | 40 |  |
-| 44 | 6 | 36 | 41 |  |
-| 45 | 6 | 36 | 41 |  |
-| 47 | 6 | 40 | 43 |  |
+| 43 | 8 | 36 | 40 |  |
+| 44 | 8 | 36 | 41 |  |
+| 45 | 8 | 36 | 41 |  |
+| 47 | 8 | 40 | 43 |  |
 | 48 | 24 | 40 | 45 |  |
 | 49 | 24 | 40 | 48 |  |
 | 51 | 6 | 44 | 49 |  |
 | 52 | 6 | 50 | 50 | 50 |
 | 53 | 6 | 44 | 50 |  |
 | 55 | 6 | 48 | 51 |  |
-| 56 | 6 | 52 | 53 |  |
-| 57 | 6 | 52 | 55 |  |
-| 59 | 7 | 48 | 57 |  |
-| 60 | 6 | 52 | 57 |  |
-| 61 | 6 | 52 | 57 |  |
+| 56 | 8 | 52 | 53 |  |
+| 57 | 8 | 52 | 55 |  |
+| 59 | 8 | 48 | 57 |  |
+| 60 | 8 | 52 | 57 |  |
+| 61 | 8 | 52 | 57 |  |
 | 64 | 48 | 60 | 61 |  |
 | 128 | 96 | 124 | 125 |  |
 | 256 | 248 | 254 | 254 | 254 |
@@ -106,7 +106,9 @@ more columns than the published one. The paper had the table until 1 December 20
 15 runs; Georgiou (2009) for 12; Steinberg and Lin (2006) for 16 and 256; Sun, Liu and Lin (2009) for 17
 and 33; Georgiou and Efthimiou (2014) for 24, 40, 41 and 48; Lin, Mukerjee and Tang (2009) for 25 and 49;
 Sun and Tang (2017) for 27, 32, 64, 128 and 512, the last three as listed by Deng, Kang and Lin (2025,
-Table 3). For the other run sizes the number is the general lower bound of Lin, Bingham, Sitter and Tang
+Table 3); Singh and Kumar (2025) for 28, 29, 31, 43, 44, 45, 47, 56, 57, 59, 60 and 61, who construct designs
+with eight columns for n = 8k + s runs with k odd (we have read only the abstract of this chapter). For the
+other run sizes the number is the general lower bound of Lin, Bingham, Sitter and Tang
 (2010, Theorem 2 and Proposition 3), and we found no published design with more columns. For 12, 13 and
 15 runs, where the most reported is 8 columns, the tables of Lin et al. (2010, Table 3), of Lin and Tang
 (2015, Table 19.9) and of Deng, Kang and Lin (2025, Table 2) have 6, from the column-by-column search of

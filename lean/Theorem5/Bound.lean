@@ -562,32 +562,23 @@ theorem groups_sound (rows : List (List Int)) (lab : List ℕ) (n k g s : ℕ)
     rw [hv, list_sum_range, getD_replicate_zero', zero_add] at this
     exact this.symm
 
-/-- **Two distances.**  Let the runs of an orthogonal Latin hypercube with `n` runs and `k` columns split
-into `g = n - k` classes of `s` runs so that every column sums to zero on every class (`GroupsOK`).
-Then two runs of the same class are at squared distance `2S` and two runs of different classes at
-squared distance `2kS/n`, with `S = n(n² - 1)/3`.  So the bound of `maximin_bound` is attained. -/
-theorem two_distances_olh (n k g s : ℕ) (rows : List (List Int)) (lab : List ℕ)
-    (h : OLH.IsOLH n k rows) (hsg : s * g = n) (hkg : k + g = n)
-    (hc : OLH.GroupsOK rows lab n k g s) :
+/-- **Two distances, for classes given by a function.**  Let `grp` split the runs of an orthogonal Latin
+hypercube with `n` runs and `k` columns into classes of `s` runs, with `s (n - k) = n`, so that every
+column sums to zero on every class.  Then two runs of the same class are at squared distance `2S` and
+two runs of different classes at squared distance `2kS/n`, with `S = n(n² - 1)/3`. -/
+theorem two_distances_fun (n k s : ℕ) (rows : List (List Int)) (grp : ℕ → ℕ)
+    (h : OLH.IsOLH n k rows) (hn2 : 2 ≤ n) (hs0 : 0 < s) (hns : (s : ℤ) * ((n : ℤ) - k) = n)
+    (hs : ∀ i ∈ range n, ∑ j ∈ range n, (if grp j = grp i then (1 : ℤ) else 0) = s)
+    (hg : ∀ l ∈ range k, ∀ i ∈ range n,
+      ∑ j ∈ range n, (if grp j = grp i then ent rows j l else 0) = 0) :
     ∀ i j, i < n → j < n → i ≠ j →
-      (lab.getD i 0 = lab.getD j 0 →
+      (grp i = grp j →
         3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * n * ((n : ℤ) ^ 2 - 1)) ∧
-      (lab.getD i 0 ≠ lab.getD j 0 →
+      (grp i ≠ grp j →
         3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * k * ((n : ℤ) ^ 2 - 1)) := by
   intro i j hi hj hij
-  have hn2 : 2 ≤ n := by omega
   have hN := colN_pos n hn2
-  have hs0 : 0 < s := by
-    rcases Nat.eq_zero_or_pos s with h0 | h0
-    · rw [h0] at hsg; omega
-    · exact h0
-  have hns : (s : ℤ) * ((n : ℤ) - k) = n := by
-    have h1 : (n : ℤ) - k = g := by
-      have : ((k + g : ℕ) : ℤ) = n := by exact_mod_cast hkg
-      push_cast at this; linarith
-    rw [h1]; exact_mod_cast hsg
-  obtain ⟨hs, hg⟩ := groups_sound rows lab n k g s h hc
-  have := two_distances n k (ent rows) (colN n) (olh_orth h) (fun i => lab.getD i 0) s hs hg hN hs0 hns
+  have := two_distances n k (ent rows) (colN n) (olh_orth h) grp s hs hg hN hs0 hns
     i (Finset.mem_range.mpr hi) j (Finset.mem_range.mpr hj) hij
   rw [olh_sqdist h i j hi hj]
   have h3 := three_colN n
@@ -605,5 +596,31 @@ theorem two_distances_olh (n k g s : ℕ) (rows : List (List Int)) (lab : List �
         _ = 2 * k * (n * ((n : ℤ) ^ 2 - 1)) := by rw [h3]
         _ = n * (2 * k * ((n : ℤ) ^ 2 - 1)) := by ring
     exact mul_left_cancel₀ hn0 this
+
+/-- **Two distances.**  Let the runs of an orthogonal Latin hypercube with `n` runs and `k` columns split
+into `g = n - k` classes of `s` runs so that every column sums to zero on every class (`GroupsOK`).
+Then two runs of the same class are at squared distance `2S` and two runs of different classes at
+squared distance `2kS/n`, with `S = n(n² - 1)/3`.  So the bound of `maximin_bound` is attained. -/
+theorem two_distances_olh (n k g s : ℕ) (rows : List (List Int)) (lab : List ℕ)
+    (h : OLH.IsOLH n k rows) (hsg : s * g = n) (hkg : k + g = n)
+    (hc : OLH.GroupsOK rows lab n k g s) :
+    ∀ i j, i < n → j < n → i ≠ j →
+      (lab.getD i 0 = lab.getD j 0 →
+        3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * n * ((n : ℤ) ^ 2 - 1)) ∧
+      (lab.getD i 0 ≠ lab.getD j 0 →
+        3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * k * ((n : ℤ) ^ 2 - 1)) := by
+  intro i j hi hj hij
+  have hn2 : 2 ≤ n := by omega
+  have hs0 : 0 < s := by
+    rcases Nat.eq_zero_or_pos s with h0 | h0
+    · rw [h0] at hsg; omega
+    · exact h0
+  have hns : (s : ℤ) * ((n : ℤ) - k) = n := by
+    have h1 : (n : ℤ) - k = g := by
+      have : ((k + g : ℕ) : ℤ) = n := by exact_mod_cast hkg
+      push_cast at this; linarith
+    rw [h1]; exact_mod_cast hsg
+  obtain ⟨hs, hg⟩ := groups_sound rows lab n k g s h hc
+  exact two_distances_fun n k s rows (fun i => lab.getD i 0) h hn2 hs0 hns hs hg i j hi hj hij
 
 end OLHDist

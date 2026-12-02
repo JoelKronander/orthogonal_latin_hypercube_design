@@ -119,6 +119,8 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.circulant_blocks_1
 #check @OLH.circulant_blocks_1_rows
 #print axioms OLH.circulant_blocks_1_rows
+#check @OLH.circulant_blocks_border
+#print axioms OLH.circulant_blocks_border
 #check @OLH.distances_theorem3_a
 #print axioms OLH.distances_theorem3_a
 

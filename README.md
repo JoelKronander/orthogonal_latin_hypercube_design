@@ -32,7 +32,7 @@ the upper bounds, and the designs are checked by `designs/check_designs.py`.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 52 printed statements and their axioms.
+`lean/check_output.txt` has the 53 printed statements and their axioms.
 
 ## The results in Lean
 

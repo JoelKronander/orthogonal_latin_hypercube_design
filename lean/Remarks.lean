@@ -5,6 +5,7 @@ import Theorem1.Criterion
 import Theorem2.Blocks
 import Theorem2.Grid
 import Theorem5.Rule
+import Theorem5.Border
 
 /-!
 # The other statements of the paper that are checked
@@ -115,6 +116,29 @@ theorem circulant_blocks_1_rows (q f : ℕ) (a b V W : ℕ → ℤ) {i : ℕ} (h
     (tcb q f a b V W).getD i [] = rowTop q a b i ∧
       (tcb q f a b V W).getD (q + i) [] = rowMid q a b i :=
   tcb_rows q f a b V W hi
+
+/-- **Circulant blocks with the border of two rows.**  A design of Proposition 1 whose border rows are
+`(u, r)` and `(r, −u)`, that is, `V = (u, r)` and `W = (r, −u)`, attains the bound of Theorem 5.  Its runs
+form two classes, the first `q` runs with the second border run and the next `q` runs with the first
+border run (`borderClass q` is the class of a run).  Two runs of the same class are at squared distance
+`2S`, and two runs of different classes at `2(n − 2)S/n`.  The hypotheses are conditions (i) and (ii) of
+Proposition 1; condition (iii) holds for this border. -/
+theorem circulant_blocks_border (q : ℕ) (a b V W : ℕ → ℤ)
+    (h1 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
+      (List.range 2).map V).Perm (levels (q + q + 2)))
+    (h1' : ((List.range q).map a ++ (List.range q).map b ++
+      (List.range 2).map W).Perm (levels (q + q + 2)))
+    (h2 : ∀ s, 1 ≤ s → s ≤ q / 2 →
+      pcc q a a s + pcc q b b s = -((List.range 2).map (fun r => V r * V r)).sum)
+    (hW0 : W 0 = V 1) (hW1 : W 1 = -V 0) :
+    ∀ i j, i < q + q + 2 → j < q + q + 2 → i ≠ j →
+      (borderClass q i = borderClass q j →
+        3 * sqdist ((tcb q 2 a b V W).getD i []) ((tcb q 2 a b V W).getD j []) =
+          2 * ((q + q + 2 : ℕ) : ℤ) * (((q + q + 2 : ℕ) : ℤ) ^ 2 - 1)) ∧
+      (borderClass q i ≠ borderClass q j →
+        3 * sqdist ((tcb q 2 a b V W).getD i []) ((tcb q 2 a b V W).getD j []) =
+          2 * ((q + q : ℕ) : ℤ) * (((q + q + 2 : ℕ) : ℤ) ^ 2 - 1)) :=
+  border_two_distances q a b V W h1 h1' h2 hW0 hW1
 
 /-- The designs of Theorem 3 (a), among them the design with 256 runs: there is a design with `n = 2^(2^k)`
 runs and `n − 2` columns in which every two runs are at squared distance `2S` or `2S(n − 2)/n`, no two

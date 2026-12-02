@@ -40,8 +40,8 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes a few minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 52 theorems of the files above and the axioms it
-depends on: the 46 statements of the paper first, then the 6 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
+`Check.lean` prints the statement of each of the 53 theorems of the files above and the axioms it
+depends on: the 47 statements of the paper first, then the 6 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
 
@@ -71,7 +71,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | The runs as a shadow (Section 2): X Xᵀ · X Xᵀ = S · X Xᵀ and every row of X Xᵀ sums to zero, so the runs are the orthogonal projection of a regular simplex | `shadow_of_simplex` | `Theorem5/Shadow.lean` |
 | Of the multiples of 4 up to 400, Theorem 1 (a) allows n − 2 columns for 21 and excludes them for 79 (Section 3) | `allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400` | `Remarks/UpTo400.lean` |
 | Grid designs (Section 4.1): the equation between the small sequences; the congruence between the sequences, between the columns j and q + j, and the distance in these two columns. That the designs with 16, 28 and 40 runs are grid designs: `../programs/two_circulant/grid_family.py` | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance` | `Theorem2/Grid.lean` |
-| The other remarks: run sizes 12m + 4 (`remark_twelve_m_plus_four`); the border equation (`border_iff`, `border_levels`); two levels that are congruent modulo n + 1 are equal (`levels_modulo`); two runs of the same circulant block of a design of Proposition 1 are at squared distance 2S (`circulant_blocks_1`, `circulant_blocks_1_rows`); the distances of the designs of Theorem 3 (`distances_theorem3_a`) | see `Remarks.lean` | `Remarks/Border.lean`, `Theorem2/Grid.lean`, `Theorem2/Blocks.lean`, `Theorem5/Rule.lean` |
+| The other remarks: run sizes 12m + 4 (`remark_twelve_m_plus_four`); the border equation (`border_iff`, `border_levels`); two levels that are congruent modulo n + 1 are equal (`levels_modulo`); two runs of the same circulant block of a design of Proposition 1 are at squared distance 2S (`circulant_blocks_1`, `circulant_blocks_1_rows`); a design of Proposition 1 with the border rows (u, r) and (r, −u) attains the bound of Theorem 5 (`circulant_blocks_border`, proved in `Theorem5/Border.lean`); the distances of the designs of Theorem 3 (`distances_theorem3_a`) | see `Remarks.lean` | `Remarks/Border.lean`, `Theorem2/Grid.lean`, `Theorem2/Blocks.lean`, `Theorem5/Rule.lean` |
 
 ## What each result takes from Mathlib
 
@@ -144,7 +144,7 @@ are taken from the literature; Conjecture 1.
 | `Theorem2/` | `Proposition1.lean`, `Grid.lean` (the grid designs, for `Remarks.lean`), `Blocks.lean` (two runs of the same circulant block are at squared distance 2S, the remark of Section 5), `FourBlocks.lean` (four circulant blocks, for `Further.lean`) |
 | `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 2), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `PowersOfTwo.lean` (Theorem 3 (b)) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |
-| `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `Rule.lean` (the designs of Theorem 3 attain the bound), `Shadow.lean` (the runs as a shadow) |
+| `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `Rule.lean` (the designs of Theorem 3 attain the bound), `Border.lean` (the designs of Proposition 1 with the border of two rows attain the bound), `Shadow.lean` (the runs as a shadow) |
 | `Theorem6/` | `TwoClasses.lean` (Theorem 6), `ModP.lean` (the runs modulo a prime, for `Further.lean`) |
 | `Remarks/` | `UpTo400.lean`, `Border.lean` |
 | `Further/` | `Couple.lean` |
