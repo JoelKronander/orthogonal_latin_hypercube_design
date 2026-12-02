@@ -1,4 +1,4 @@
-"""The steps of the proof of Theorem 5 (Section 4.4 of the paper), checked on every design of ../../designs.
+"""The steps of the proof of Theorem 5 (Section 5 of the paper), checked on every design of ../../designs.
 
     python3 jung.py
 

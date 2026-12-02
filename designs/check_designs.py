@@ -1,81 +1,120 @@
-"""Checks every design file of this folder with exact integer arithmetic.
+"""Checks the designs of this folder with exact integer arithmetic.
 
     python3 check_designs.py
 
-A design passes when every column is a rearrangement of the n levels and every two different columns
-have inner product 0.  Two level conventions are accepted: the integer scaling -(n-1), -(n-3), ..., n-1
-(twice the centred levels) for any n, and for odd n also the centred levels -(n-1)/2, ..., (n-1)/2.
+1. Every design: every column is a rearrangement of the n levels, and every two different columns have
+   inner product 0.  This is the definition of an orthogonal Latin hypercube in Section 2 of the paper.
+2. The designs from circulant blocks: each is rebuilt from its sequences and its border in sequences.txt
+   by the formulas of Propositions 1 and 2 of the paper, and the result is compared with the design.
+3. Table 2 of the paper, column "Our designs": for every row there is a design with these numbers of
+   runs and columns.
 
-For designs_fc.json the script also rebuilds each design from its four sequences and its border by the
-formulas of Section 4.5 of the paper and compares the result with the rows stored in the file.
+The script needs Python 3 only.  It stops with exit status 1 if any check fails.
 """
-import json, os, re, sys
+import ast, os, re, sys
+from designs import HERE, text_files, four_circulant_file, integer_scaling
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+# Table 2 of the paper, column "Our designs": (runs, columns)
+TABLE2 = [(11, 8), (15, 10), (16, 14), (17, 12), (19, 14), (20, 12), (21, 12), (23, 18), (24, 18), (25, 18),
+          (27, 22), (28, 26), (29, 26), (31, 24), (32, 28), (33, 28), (35, 28), (36, 28), (37, 28), (39, 32),
+          (40, 38), (41, 36), (43, 36), (44, 36), (45, 36), (47, 40), (48, 40), (49, 40), (51, 44), (52, 50),
+          (53, 44), (55, 48), (56, 52), (57, 52), (59, 48), (60, 52), (61, 52), (64, 60), (128, 112),
+          (256, 254), (512, 508)]
 
 def is_olh(rows):
+    """The definition.  The levels may be in the integer scaling or, for odd n, centred."""
     n, k = len(rows), len(rows[0])
     if any(len(r) != k for r in rows): return False
     cols = list(zip(*rows))
     doubled = list(range(-(n - 1), n, 2))
-    plain = list(range(-(n - 1) // 2, (n - 1) // 2 + 1)) if n % 2 else None
-    perm = all(sorted(c) == doubled for c in cols) or (plain is not None and all(sorted(c) == plain for c in cols))
-    orth = all(sum(x * y for x, y in zip(cols[i], cols[j])) == 0 for i in range(k) for j in range(i + 1, k))
-    return perm and orth
+    centred = list(range(-(n - 1) // 2, (n - 1) // 2 + 1)) if n % 2 else None
+    latin = all(sorted(c) == doubled for c in cols) or (centred is not None and all(sorted(c) == centred for c in cols))
+    orthogonal = all(sum(x * y for x, y in zip(cols[i], cols[j])) == 0 for i in range(k) for j in range(i + 1, k))
+    return latin and orthogonal
 
-def read_txt(path):
-    """Blocks of rows of integers; any other line ends a block."""
-    designs, cur = [], []
-    for line in open(path):
-        s = line.strip()
-        if s and re.fullmatch(r'[-\d\s,]+', s):
-            cur.append([int(v) for v in s.replace(',', ' ').split()])
-        elif cur:
-            designs.append(cur); cur = []
-    if cur: designs.append(cur)
-    return designs
-
-def circ(a):
-    q = len(a); return [[a[(j - i) % q] for j in range(q)] for i in range(q)]
-def tr(M): return [list(r) for r in zip(*M)]
-def neg(M): return [[-x for x in r] for r in M]
-def mul(A, B): return [[sum(A[i][l] * B[l][j] for l in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
-
-def four_circulant(e):
-    """The design of Proposition 5 from the sequences a, b, c, d and the border K."""
-    n, q = e['n'], e['block_order']
-    a, b, c, d = e['sequences']
-    A, B, C, D = circ(a), circ(b), circ(c), circ(d)
-    R = [[1 if i + j == q - 1 else 0 for j in range(q)] for i in range(q)]
-    BR, CR, DR = mul(B, R), mul(C, R), mul(D, R)
-    BtR, CtR, DtR = mul(tr(B), R), mul(tr(C), R), mul(tr(D), R)
-    blocks = [[A, BR, CR, DR], [neg(BR), A, DtR, neg(CtR)], [neg(CR), neg(DtR), A, BtR], [neg(DR), CtR, neg(BtR), A]]
-    rows = [sum((M[i] for M in br), []) for br in blocks for i in range(q)]
-    rows += [sum(([v] * q for v in kr), []) for kr in e['border']]
-    if len(rows) == n - 1: rows.append([0] * (4 * q))        # the row of zeros of the designs with an even border
+def two_circulant(q, a, b, border):
+    """Proposition 1: (A, B) over (-B^T, A^T) over the border rows (v, w)."""
+    rows = [[a[(j - i) % q] for j in range(q)] + [b[(j - i) % q] for j in range(q)] for i in range(q)]
+    rows += [[-b[(i - j) % q] for j in range(q)] + [a[(i - j) % q] for j in range(q)] for i in range(q)]
+    rows += [[v] * q + [w] * q for v, w in border]
     return rows
 
-bad = 0
-def report(name, rows, extra=''):
-    global bad
-    ok = is_olh(rows)
-    bad += not ok
-    print(f"{'ok  ' if ok else 'FAIL'} {name}: {len(rows)} runs, {len(rows[0])} columns{extra}")
+def four_circulant(n, q, a, b, c, d, K):
+    """Proposition 2: the Goethals-Seidel array of A, B, C, D over the border rows, and a row of zeros
+    when one run is left."""
+    circ = lambda x: [[x[(j - i) % q] for j in range(q)] for i in range(q)]
+    tr = lambda M: [list(r) for r in zip(*M)]
+    neg = lambda M: [[-v for v in r] for r in M]
+    rev = lambda M: [r[::-1] for r in M]                      # M R, with R the back-identity
+    A, B, C, D = circ(a), circ(b), circ(c), circ(d)
+    BR, CR, DR, BtR, CtR, DtR = rev(B), rev(C), rev(D), rev(tr(B)), rev(tr(C)), rev(tr(D))
+    blocks = [[A, BR, CR, DR], [neg(BR), A, DtR, neg(CtR)], [neg(CR), neg(DtR), A, BtR], [neg(DR), CtR, neg(BtR), A]]
+    rows = [sum((M[i] for M in br), []) for br in blocks for i in range(q)]
+    rows += [sum(([v] * q for v in kr), []) for kr in K]
+    if len(rows) == n - 1: rows.append([0] * (4 * q))
+    return rows
 
-for fn in sorted(os.listdir(HERE)):
-    p = os.path.join(HERE, fn)
-    if fn.endswith('.txt'):
-        ds = read_txt(p)
-        for i, rows in enumerate(ds):
-            report(fn if len(ds) == 1 else f"{fn} [{i + 1}]", rows)
-    elif fn == 'designs_fc.json':
-        for e in json.load(open(p)):
-            rebuilt = four_circulant(e)
-            same = rebuilt == e['rows']
-            bad += not same
-            report(f"{fn} n = {e['n']}", e['rows'], f"; {e['border_rows']} border rows; rebuilt from the sequences: {'identical' if same else 'DIFFERENT'}")
-    elif fn == 'all_designs.json':
-        for key, v in sorted(json.load(open(p)).items(), key=lambda t: tuple(map(int, t[0].split(',')))):
-            report(f"{fn} {key} ({v['kind']})", v['X'])
-print('ALL DESIGNS PASS' if not bad else f'{bad} FAILURES')
-sys.exit(1 if bad else 0)
+def read_sequences():
+    """The entries of sequences.txt: dictionaries with n, k, q, a, b, border (two blocks) or a, b, c, d, K."""
+    out, cur = [], None
+    for line in open(os.path.join(HERE, 'sequences.txt')):
+        m = re.match(r'n = (\d+), k = (\d+), q = (\d+)', line)
+        if m:
+            cur = {'n': int(m.group(1)), 'k': int(m.group(2)), 'q': int(m.group(3))}; out.append(cur)
+            continue
+        m = re.match(r'\s+(a|b|c|d|border|K) = (.*)', line)
+        if m and cur is not None:
+            cur[m.group(1)] = [list(x) if isinstance(x, tuple) else x for x in ast.literal_eval(m.group(2))]
+    return out
+
+bad = 0
+def report(ok, text):
+    global bad
+    bad += not ok
+    print(('ok   ' if ok else 'FAIL ') + text)
+
+if __name__ == '__main__':
+    have = {}                                                 # (n, k) -> names
+    print('1. The definition')
+    files = dict(text_files())
+    for name, rows in files.items():
+        report(is_olh(rows), f'{name}: {len(rows)} runs, {len(rows[0])} columns')
+        have.setdefault((len(rows), len(rows[0])), []).append(name)
+    fc = {(e['n'], e['k']): e for e in four_circulant_file()}
+    for (n, k), e in fc.items():
+        report(is_olh(e['rows']) and len(e['rows']) == n and len(e['rows'][0]) == k,
+               f'designs_fc.json: {n} runs, {k} columns, {e["border_rows"]} border rows')
+        have.setdefault((n, k), []).append('designs_fc.json')
+
+    print('2. The designs from circulant blocks, rebuilt from sequences.txt')
+    seen = set()
+    for s in read_sequences():
+        n, k, q = s['n'], s['k'], s['q']
+        sc = 2 if n % 2 else 1                                # for odd n the sequences are centred levels
+        dbl = lambda x: [sc * v for v in x]
+        if 'border' in s:
+            built = two_circulant(q, dbl(s['a']), dbl(s['b']), [dbl(r) for r in s['border']])
+            name = f'olh{n}_{k}'; stored = integer_scaling(files[name]); seen.add(name)
+            report(k == 2 * q and built == stored, f'{name}: two circulant blocks of order {q}, {len(s["border"])} border rows')
+        else:
+            built = four_circulant(n, q, dbl(s['a']), dbl(s['b']), dbl(s['c']), dbl(s['d']), [dbl(r) for r in s['K']])
+            e = fc[(n, k)]; seen.add((n, k))
+            own = four_circulant(n, q, *e['sequences'], e['border'])
+            report(k == 4 * q and built == integer_scaling(e['rows']) and own == e['rows'] and q == e['block_order'],
+                   f'designs_fc.json {n},{k}: four circulant blocks of order {q}, {len(s["K"])} border rows')
+    for name in ('olh40_38_2', 'olh40_38_3', 'olh40_38_4'):   # three more designs with 40 runs, not in sequences.txt
+        X = files[name]; q = len(X[0]) // 2
+        built = two_circulant(q, X[0][:q], X[0][q:], [(r[0], r[q]) for r in X[2 * q:]])
+        report(built == X, f'{name}: two circulant blocks of order {q}, {len(X) - 2 * q} border rows (its own first row and border)')
+        seen.add(name)
+    rest = sorted(name for name in files if name not in seen and not name.endswith('_rule') and name not in ('olh11_8', 'olh12_8'))
+    report(not rest and all(key in seen for key in fc), 'every design from circulant blocks has its sequences in sequences.txt' + (f' (missing: {rest})' if rest else ''))
+    report(len({tuple(map(tuple, files[x])) for x in ('olh40_38', 'olh40_38_2', 'olh40_38_3', 'olh40_38_4')}) == 4,
+           'the four designs with 40 runs and 38 columns are different')
+
+    print('3. Table 2, column "Our designs"')
+    missing = [p for p in TABLE2 if p not in have]
+    report(not missing, f'{len(TABLE2)} rows of Table 2, each with a design in this folder' + (f' (missing: {missing})' if missing else ''))
+
+    print(f'{len(files) + len(fc)} designs.  ' + ('ALL CHECKS PASS' if not bad else f'{bad} FAILURES'))
+    sys.exit(1 if bad else 0)
