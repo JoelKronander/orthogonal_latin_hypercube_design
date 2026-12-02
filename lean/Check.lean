@@ -11,7 +11,8 @@ import Further
 Prints the statement of every theorem of the top-level files (and of `Theorem5/Shadow.lean` and
 `Remarks/UpTo400.lean`) and the axioms it depends on:  `lake env lean Check.lean > check_output.txt`.
 The statements of the paper come first, in the order of the paper; the statements of `Further.lean`,
-which the paper does not use, come last.  The only axioms that may appear are the three standard ones
+which the paper does not use, come last.  The files have no designs: for Theorem 2 and Theorem 3 (d) Lean
+has the upper bounds, and the designs are checked by programs.  The only axioms that may appear are the three standard ones
 of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 -/
 
@@ -42,8 +43,8 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.proposition2_columns
 #check @OLH.proposition2_distance
 #print axioms OLH.proposition2_distance
-#check @OLH.theorem2
-#print axioms OLH.theorem2
+#check @OLH.theorem2_upper
+#print axioms OLH.theorem2_upper
 
 -- Theorem3.lean
 #check @OLH.proposition3_levels
@@ -54,8 +55,6 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.proposition4_step
 #check @OLH.proposition4
 #print axioms OLH.proposition4
-#check @OLH.proposition5
-#print axioms OLH.proposition5
 #check @OLH.theorem3_a
 #print axioms OLH.theorem3_a
 #check @OLH.theorem3_b
@@ -66,10 +65,8 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.theorem3_c
 #check @OLH.theorem3_c_plus_one
 #print axioms OLH.theorem3_c_plus_one
-#check @OLH.theorem3_d
-#print axioms OLH.theorem3_d
-#check @OLH.theorem3_d_range
-#print axioms OLH.theorem3_d_range
+#check @OLH.theorem3_d_upper
+#print axioms OLH.theorem3_d_upper
 
 -- Theorem4.lean
 #check @OLH.lemma1
@@ -130,8 +127,6 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.border_levels
 #check @OLH.levels_modulo
 #print axioms OLH.levels_modulo
-#check @OLH.grid_designs_16_28_40
-#print axioms OLH.grid_designs_16_28_40
 #check @OLH.circulant_blocks_1
 #print axioms OLH.circulant_blocks_1
 #check @OLH.circulant_blocks_1_rows
@@ -140,20 +135,16 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.distances_theorem3_a
 #check @OLH.distances_theorem3_b
 #print axioms OLH.distances_theorem3_b
-#check @OLH.small_run_sizes
-#print axioms OLH.small_run_sizes
+#check @OLH.small_run_sizes_upper
+#print axioms OLH.small_run_sizes_upper
 
 -- Further.lean: statements that the paper does not use
 #check @OLH.four_blocks
 #print axioms OLH.four_blocks
-#check @OLH.four_blocks_52_56
-#print axioms OLH.four_blocks_52_56
 #check @OLH.four_blocks_distance
 #print axioms OLH.four_blocks_distance
 #check @OLH.table_upper_bounds
 #print axioms OLH.table_upper_bounds
-#check @OLH.table_known_values
-#print axioms OLH.table_known_values
 #check @OLH.corollary1_52_48
 #print axioms OLH.corollary1_52_48
 #check @OLH.runs_modulo_p
@@ -164,9 +155,5 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.doubling_matrix_step
 #check @OLH.doubling_matrix
 #print axioms OLH.doubling_matrix
-#check @OLH.multiples_of_16
-#print axioms OLH.multiples_of_16
-#check @OLH.multiples_of_28
-#print axioms OLH.multiples_of_28
 #check @OLH.squares
 #print axioms OLH.squares

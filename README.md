@@ -11,14 +11,15 @@ which one exists.
 
 | Folder | Contents |
 |---|---|
-| [`lean/`](lean/) | The Lean 4 proofs: one statement and one proof for each theorem, proposition, lemma and corollary of the paper. [`lean/README.md`](lean/README.md) has the table from the statements of the paper to the Lean theorems. |
+| [`lean/`](lean/) | The Lean 4 proofs of the theorems, propositions, lemmas and corollary of the paper. Lean has no designs: they are checked by programs. [`lean/README.md`](lean/README.md) has the table from the statements of the paper to the Lean theorems. |
 | [`designs/`](designs/) | The designs of the paper as text and JSON files, and `check_designs.py`, which checks all of them against the definition with exact integers. |
 | [`programs/`](programs/) | The programs that found the designs, that check what the paper says about single designs, and that draw the figures. `programs/README.md` has one line for each. |
 
 ## How to check
 
 ```sh
-python3 designs/check_designs.py      # every design against the definition, exact integers, a few seconds
+python3 designs/check_designs.py      # every design file against the definition, exact integers, a few seconds
+python3 programs/rule/check_pow2_n4.py   # the designs of Theorem 3 (d), built from their sequences (numpy, 5 s)
 cd lean && ./build.sh                 # all Lean proofs: downloads Mathlib (about 6 GB), then a few minutes
 ```
 
@@ -26,30 +27,33 @@ The two checks divide the work. Lean proves the theorems, with the upper bounds 
 A design is a finite table, and the Python program checks the tables: that each design in `designs/`
 is an orthogonal Latin hypercube, that each design from circulant blocks is the array of Proposition 1,
 or of four circulant blocks, for its sequences, and that every entry of the column "Our designs" of the
-table in `designs/README.md` has its design. The five designs of Theorem 2 are in Lean as well, through their sequences, so that the theorem is one
-formal statement.
+table in `designs/README.md` has its design. Lean has no designs: for Theorem 2 and Theorem 3 (d) it has
+the upper bounds, and the designs are checked by `designs/check_designs.py` and
+`programs/rule/check_pow2_n4.py`.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 70 printed statements and their axioms.
+`lean/check_output.txt` has the 63 printed statements and their axioms.
 
 ## The results in Lean
 
 | Result | Lean theorem | File |
 |---|---|---|
 | Theorem 1: the upper bounds; the reduction lemma | `reduction_lemma`, `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b` | `lean/Theorem1.lean` |
-| Theorem 2: k\*(16) = 14, k\*(28) = 26, k\*(29) = 26, k\*(40) = 38, k\*(52) = 50; Proposition 1; Proposition 2 (grid designs) | `theorem2`, `proposition1`, `proposition2_equations`, `proposition2_congruence`, `proposition2_columns`, `proposition2_distance` | `lean/Theorem2.lean` |
-| Theorem 3: the powers of two; Propositions 3, 4 and 5 | `theorem3_a`, `theorem3_b`, `theorem3_b_sqrt`, `theorem3_c`, `theorem3_c_plus_one`, `theorem3_d`, `theorem3_d_range`, `proposition3_levels`, `proposition3_inner_product`, `proposition4`, `proposition5` | `lean/Theorem3.lean` |
+| Theorem 2, the upper bounds: k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(40) ≤ 38, k\*(52) ≤ 50; Proposition 1; Proposition 2 (grid designs) | `theorem2_upper`, `proposition1`, `proposition2_equations`, `proposition2_congruence`, `proposition2_columns`, `proposition2_distance` | `lean/Theorem2.lean` |
+| Theorem 3: the powers of two, with the upper bound of (d); Propositions 3 and 4 | `theorem3_a`, `theorem3_b`, `theorem3_b_sqrt`, `theorem3_c`, `theorem3_c_plus_one`, `theorem3_d_upper`, `proposition3_levels`, `proposition3_inner_product`, `proposition4` | `lean/Theorem3.lean` |
 | Theorem 4: growth; Lemmas 1 to 4 | `theorem4_a`, `theorem4_b`, `theorem4_c`, `lemma1` to `lemma4` | `lean/Theorem4.lean` |
 | Theorem 5: the distances between runs; Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1` | `lean/Theorem5.lean` |
 | Theorem 6: designs with n − 2 columns have two classes when (n² − 1)/3 is squarefree | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `lean/Theorem6.lean` |
 | The general remarks of the paper that are checked | | `lean/Remarks.lean` |
-| Statements that the paper does not use: four circulant blocks, the table of `designs/README.md`, remarks of earlier versions of the paper | `four_blocks`, `four_blocks_52_56`, `table_upper_bounds`, `table_known_values` and nine more | `lean/Further.lean` |
+| Statements that the paper does not use: four circulant blocks, the upper bounds of the table of `designs/README.md`, remarks of earlier versions of the paper | `four_blocks`, `four_blocks_distance`, `table_upper_bounds` and six more | `lean/Further.lean` |
 
-Not in Lean, and checked by programs with exact integer arithmetic: the design files
-(`designs/check_designs.py`), the distances between the runs of the designs of Section 5
+Not in Lean, and checked by programs with exact integer arithmetic: the designs
+(`designs/check_designs.py`, `programs/rule/check_pow2_n4.py`), the grid designs
+(`programs/two_circulant/grid_family.py`), the distances between the runs of the designs of Section 5
 (`programs/distances/distances.py`) and the second-order correlations of Section 4.1
-(`programs/second_order/second_order.py`).
+(`programs/second_order/second_order.py`). Proposition 5 of the paper, which describes how the designs
+of Theorem 3 (d) are built, is not in Lean.
 
 Not in Lean and not proved by a program: the density statement in the remarks on Theorem 1 (Landau's
 theorem), the projections and second-order correlations of the design with 256 runs, which no proof

@@ -18,7 +18,6 @@ in Lean.
 | `growth/couple.py` | Not in the paper (`squares` in `lean/Further.lean`): the coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base. Builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them against the definition. `python3 couple.py 11 out.txt` writes one of them. The coupling itself is proved in Lean (`squares` in `lean/Remarks.lean`). |
 | `two_classes/check_designs.py` | Section 5: the conclusion of Theorem 6 on the nine designs with n runs and n − 2 columns in `../designs`: equal run lengths, two halves on which every column sums to zero, the inner products. The design with 28 runs, which the theorem does not cover, has the same structure. |
 | `rule/sanity256.py` | Section 4.2: the projections and the second-order correlations of the design with 256 runs (run `rule.py 8` first; floating point for the correlations). |
-| `gen_theorem2_lean.py` | Writes `lean/Theorem2/Examples.lean`, the sequences and borders of the five designs of Theorem 2 and of two designs from four circulant blocks, from the files in `../designs`, after rebuilding each design from them. Running it again gives the same file. |
 
 ## `two_circulant/` (Section 4.1)
 
@@ -62,8 +61,7 @@ in Lean.
 | `cito.py` | The complex variant for other powers of two. `python3 cito.py 6 3000` finds the design with 64 runs and 60 columns. |
 | `doubling_rule.py` | The start of the doubling step in the notation of Section 4.2: builds X, Y, S and T as in the proof of Theorem 3 (b) for 16 and 256 runs, applies the steps (to 128 and to 512 runs) and checks the hypotheses of Proposition 4 at every step, and also the classes of runs and the two distances of Section 5. |
 | `doubling.py` | The doubling step in matrix form (not in the paper; `doubling_matrix` in `lean/Further.lean`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs. |
-| `check_pow2_n4.py` | Theorem 3 (d) and Table 2 of the paper: builds the designs with n − 4 columns for 32, 64, 128, 512, 1024, 2048 and 4096 runs from their sequences and shifts as full matrices and checks each against the definition, with the two distances of Section 5. Needs numpy; about 5 s. An independent check of the sequences that `pow2_records.py` has for 128, 1024 and 2048 runs. |
-| `gen_array_lean.py` | Writes `lean/Theorem3/ArrayExamples.lean`, the shift registers and the rows of the arrays of Proposition 5 for 8, 64, 128, 1024, 2048 and 4096 runs, from the data of `check_pow2_n4.py`. Running it again gives the same file. |
+| `check_pow2_n4.py` | Theorem 3 (d) and Table 2 of the paper: builds the designs with n − 4 columns for 32, 64, 128, 512, 1024, 2048 and 4096 runs from their sequences and shifts as full matrices and checks each against the definition, with the two distances of Section 5. This is the check of the five designs of Theorem 3 (d); they are not in Lean. Needs numpy; about 5 s. |
 | `pow2_variants.py` | Computations only, no proof and not in Lean: weighted complementary sequences in 4 × 4 and 8 × 8 arrangements, with shifts found at random. They give 60 columns for 64 runs and 120 for 128 runs, where the rule with more factors (`rule_plus.py`) gives 56 and 112; with the argument `big` also 4092 columns for 4096 runs, and the two conditions (no design is built) for 2^17 and 2^24 runs with n − 4 columns. |
 | `pow2_records.py` | Zero-dependency Python 3 verifier for 17 new record power-of-two designs OLH(2^m, 2^m − D) (m = 7, 10, 11, 13, 14, 15, 20–23, 25–31) using deterministic full-rank shifts and the inductive Hurwitz–Radon pure-circulant orthogonal designs M_d(x_1, …, x_{d+1}). Improves Theorem 3 (b) to n − 4 for 128, 1024 and 2048 runs (sealing every 2^m up to 4096 at k ≥ n − 4), to n − 8 for 8192, 16384 and 32768 runs, and to deficit O((log_2 n)^2) (e.g. deficit 32 vs 65536 at n = 2^31); `--export-128` writes `designs/olh128_124_rule.txt`. |
 | `verify_pow2_exact.c` | Multi-threaded exact 64-bit integer verifier for the full matrices of `OLH(128, 124)`, `OLH(1024, 1020)` and `OLH(2048, 2044)`: checks every column permutation, every column inner product (XᵀX = S·I), and all n(n−1)/2 pairwise squared row distances against the exact Theorem 5 maximin bound {2kS/n, 2S}. |
@@ -75,7 +73,7 @@ in Lean.
 The second proof of Theorem 5 by Jung's theorem, which the paper had until 1 December 2026 and which is
 not in Lean: the projection onto
 the space orthogonal to the columns and the all-ones vector, the bound that Jung's theorem gives and the
-case of equality, checked with exact arithmetic on the 55 designs of `../designs`, 20 of which attain the
+case of equality, checked with exact arithmetic on the 58 designs of `../designs`, 20 of which attain the
 bound. Jung's theorem itself is not checked.
 
 ## `upper_bounds/` (Section 1.2)
