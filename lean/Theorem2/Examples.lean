@@ -18,8 +18,8 @@ namespace OLHCirc
 open OLH
 
 /-- 16 runs, 14 columns (Theorem 2 (a)): the sequences `a`, `b` and the border `V`, `W`. -/
-def a16 : ℕ → ℤ := fun t => [-13, -5, -7, 5, -3, 3, 7].getD t 0
-def b16 : ℕ → ℤ := fun t => [1, 9, 11, -9, 15, -11, -15].getD t 0
+def a16 : ℕ → ℤ := fun t => [-13, 3, 7, 9, -3, -9, -7].getD t 0
+def b16 : ℕ → ℤ := fun t => [1, 5, -11, 15, -5, -15, 11].getD t 0
 def V16 : ℕ → ℤ := fun t => [1, 13].getD t 0
 def W16 : ℕ → ℤ := fun t => [13, -1].getD t 0
 
@@ -27,6 +27,20 @@ def W16 : ℕ → ℤ := fun t => [13, -1].getD t 0
 theorem olh_16_14 : IsOLH 16 14 (tcb 7 2 a16 b16 V16 W16) := by
   apply two_circulant 7 2 a16 b16 V16 W16
   all_goals decide +kernel
+
+/-- The design with 16 runs is a grid design (Section 4.1): `a + i b = (3 + 5 i)(x + i y)`. -/
+def x16 : ℕ → ℤ := fun t => [-1, 1, -1, 3, -1, -3, 1].getD t 0
+def y16 : ℕ → ℤ := fun t => [2, 0, -2, 0, 0, 0, 2].getD t 0
+
+theorem grid_16_14 : ∀ t, t < 7 →
+    a16 t = 3 * x16 t - 5 * y16 t ∧ b16 t = 5 * x16 t + 3 * y16 t := by
+  decide +kernel
+
+/-- In every run the entry of column `7 + l` is congruent to 13 times the entry of column `l`
+modulo 17. -/
+theorem grid_16_14_columns : ∀ l, l < 7 →
+    ∀ z ∈ List.zip (col (tcb 7 2 a16 b16 V16 W16) l) (col (tcb 7 2 a16 b16 V16 W16) (7 + l)), (z.2 - 13 * z.1) % 17 = 0 := by
+  decide +kernel
 
 /-- 28 runs, 26 columns (Theorem 2 (a)): the sequences `a`, `b` and the border `V`, `W`. -/
 def a28 : ℕ → ℤ := fun t => [-21, 1, -25, -1, -15, 25, 15, -13, 13, 27, -27, 3, -3].getD t 0

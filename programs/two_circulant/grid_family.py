@@ -5,8 +5,8 @@
                                        correlation of every design, smallest first
 
 A design of Proposition 1 is a grid design if a_t + i b_t = (e + g i)(x_t + i y_t) with e + g i = (1 + i)(c + d i)
-and c^2 + d^2 = n + 1.  Checked for designs/olh28_26.txt (e + g i = 3 + 7 i, I = 12) and designs/olh40_38.txt
-(1 + 9 i, I = 9):
+and c^2 + d^2 = n + 1.  Checked for designs/olh16_14.txt (e + g i = 3 + 5 i, I = 13), designs/olh28_26.txt (3 + 7 i, I = 12) and
+designs/olh40_38.txt (1 + 9 i, I = 9):
  1. the sequences x, y are integers, P_x(s) + P_y(s) = -(n - 1)/3 for every s, and
     P_a(s) + P_b(s) = (e^2 + g^2)(P_x(s) + P_y(s));
  2. I^2 = -1 and g = I e modulo n + 1, the levels are different modulo n + 1, and in every run the entry of
@@ -24,7 +24,7 @@ from check_designs import two_circulant
 
 def P(x, s): q = len(x); return sum(x[t] * x[(t + s) % q] for t in range(q))
 def lev(x, p): x %= p; return x if x % 2 else x - p
-GRID = {(28, 26): (3, 7, 12), (40, 38): (1, 9, 9)}
+GRID = {(16, 14): (3, 5, 13), (28, 26): (3, 7, 12), (40, 38): (1, 9, 9)}
 ok = True
 def report(good, text):
     global ok; ok = ok and good; print(('ok   ' if good else 'FAIL ') + text)
@@ -87,8 +87,8 @@ for u0, r0 in [(1, 13), (13, 1), (7, 11), (11, 7)]:
             cnt += all(P(a, s) + P(b, s) == -C for s in (1, 2, 3))
     counts.append(cnt)
 report(counts == [18, 18, 18, 18], f'16 runs: grid designs for the borders (1, 13), (13, 1), (7, 11), (11, 7), places up to the multipliers: {counts}')
-others = [(16, 14, ''), (28, 26, '_2'), (40, 38, '_2'), (40, 38, '_3'), (40, 38, '_4'), (40, 38, '_5'), (52, 50, '')]
+others = [(16, 14, '_2'), (28, 26, '_2'), (40, 38, '_2'), (40, 38, '_3'), (40, 38, '_4'), (40, 38, '_5'), (52, 50, '')]
 flags = [is_grid(n, design(n, k, t)[0][:k // 2], design(n, k, t)[0][k // 2:]) for n, k, t in others]
 report(not any(flags) and all(is_grid(n, design(n, k)[0][:k // 2], design(n, k)[0][k // 2:]) for n, k in GRID),
-       'the designs with 28 and 40 runs of Theorem 2 are grid designs; the other seven designs with n - 2 columns from Proposition 1 are not')
+       'the designs with 16, 28 and 40 runs of Theorem 2 are grid designs; the other seven designs with n - 2 columns from Proposition 1 are not')
 print('ALL CHECKS PASS' if ok else 'SOME CHECK FAILED'); sys.exit(0 if ok else 1)

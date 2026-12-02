@@ -4,7 +4,7 @@
 
 For each design the Lean file has its sequences and its border, taken from the files in ../designs, and
 the statement that conditions (i), (ii) and (iii) of the proposition hold, which the Lean kernel
-evaluates.  For the grid designs with 28 and 40 runs (Section 4.1) it also has the sequences x, y and the
+evaluates.  For the grid designs with 16, 28 and 40 runs (Section 4.1) it also has the sequences x, y and the
 statements that a + i b = (e + g i)(x + i y) and that column q + l is I times column l modulo n + 1.  The file has no table of rows: the design is the array of the proposition.  Before writing,
 the script rebuilds each design from the sequences and compares it with the file in ../designs.
 Running it again gives the same file.
@@ -25,7 +25,7 @@ T = ['import Theorem2.Proposition1', 'import Theorem2.Proposition2', '', '/-!', 
      'The design is the array of the proposition, `tcb q f a b V W` or `gs q f z a b c d k0 k1 k2 k3`; the',
      'file has no table of rows.', '-/', '', 'set_option maxRecDepth 100000', '', 'namespace OLHCirc', '', 'open OLH', '']
 
-GRID = {(28, 26): (3, 7, 12, 29), (40, 38): (1, 9, 9, 41)}      # grid designs: e, g, I, p (Section 4.1)
+GRID = {(16, 14): (3, 5, 13, 17), (28, 26): (3, 7, 12, 29), (40, 38): (1, 9, 9, 41)}      # grid designs: e, g, I, p (Section 4.1)
 for n, k in [(16, 14), (28, 26), (29, 26), (40, 38), (52, 50)]:
     X = design(n, k); q = k // 2; f = n - 2 * q
     a, b = X[0][:q], X[0][q:]

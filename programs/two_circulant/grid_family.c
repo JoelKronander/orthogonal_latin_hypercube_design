@@ -11,8 +11,9 @@
 
    Counts: 16 runs, borders (1,13), (13,1), (7,11), (11,7): 18 designs each among 960 arrangements;
    28 runs, border (9,21): 133 designs among 2 554 675 200 arrangements (about two minutes).
-   The design designs/olh28_26.txt is the one of these 133 with the smallest largest second-order
-   correlation (grid_family.py select).  The design designs/olh40_38.txt was found by
+   The designs designs/olh16_14.txt and designs/olh28_26.txt are those with the smallest largest second-order
+   correlation among these (grid_family.py select; at 16 runs two designs share the smallest value, and the
+   one with the border (1,13) is taken).  The design designs/olh40_38.txt was found by
    ./grid_family 40 21 25 anneal 270 11 3.0   (2.6e9 moves).
    The idea of the family is due to a note of 1 December 2026 ("Gaussian factorization"). */
 #include <stdio.h>
