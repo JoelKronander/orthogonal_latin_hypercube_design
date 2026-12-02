@@ -108,7 +108,7 @@ if __name__ == '__main__':
         built = two_circulant(q, X[0][:q], X[0][q:], [(r[0], r[q]) for r in X[2 * q:]])
         report(built == X, f'{name}: two circulant blocks of order {q}, {len(X) - 2 * q} border rows (its own first row and border)')
         seen.add(name)
-    rest = sorted(name for name in files if name not in seen and not name.endswith('_rule') and name not in ('olh11_8', 'olh12_8'))
+    rest = sorted(name for name in files if name not in seen and not name.endswith('_rule') and name not in ('olh5_2', 'olh7_3', 'olh11_8', 'olh12_8', 'olh13_8'))
     report(not rest and all(key in seen for key in fc), 'every design from circulant blocks has its sequences in sequences.txt' + (f' (missing: {rest})' if rest else ''))
     report(len({tuple(map(tuple, files[x])) for x in ('olh40_38', 'olh40_38_2', 'olh40_38_3', 'olh40_38_4', 'olh40_38_5')}) == 5
            and files['olh28_26'] != files['olh28_26_2'] and files['olh16_14'] != files['olh16_14_2'],

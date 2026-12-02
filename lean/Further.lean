@@ -5,25 +5,23 @@ import Theorem6
 import Theorem6.ModP
 import Remarks
 import Further.Couple
-import Further.Multiples
 import Theorem3.Doubling
 
 /-!
 # Further statements, which the paper does not use
 
-The repository has more designs than the paper, and some general statements that earlier versions of
-the paper had as remarks.  They are stated here, with the same care as the statements of the paper.
+General statements that earlier versions of the paper had.  They are stated here with the same care as
+the statements of the paper.  Like the other files, this one has no designs: the designs of the
+repository are checked by `../designs/check_designs.py`.
 
-* Four circulant blocks in the Goethals–Seidel array with a border (`four_blocks`), the designs with
-  `n − 4` columns for 52 and 56 runs (`four_blocks_52_56`), and the distances inside a block
-  (`four_blocks_distance`).  Most designs of `../designs` for 17 to 61 runs have this form.
-* The table of `../designs/README.md`: its upper bounds and the known values of `k*(n)`
-  (`table_upper_bounds`, `table_known_values`).
+* Four circulant blocks in the Goethals–Seidel array with a border (`four_blocks`), and the distances
+  inside a block (`four_blocks_distance`).  Most designs of `../designs` for 17 to 61 runs have this
+  form.
+* The upper bounds of the table of `../designs/README.md` (`table_upper_bounds`).
 * Corollary 1 for 52 runs and 48 columns (`corollary1_52_48`), and the runs of a design of Theorem 6
   modulo a prime (`runs_modulo_p`).
 * The doubling step from two runs and in matrix form (`doubling_from_two_runs`, `doubling_matrix_step`,
-  `doubling_matrix`), the multiples of 16 and of 28 (`multiples_of_16`, `multiples_of_28`), and the
-  coupling for squares of prime powers (`squares`).
+  `doubling_matrix`), and the coupling for squares of prime powers (`squares`).
 -/
 
 namespace OLH
@@ -66,13 +64,6 @@ theorem four_blocks (q f z : ℕ) (a b c d k0 k1 k2 k3 : ℕ → ℤ) (rho : ℤ
       pcc q a a s + pcc q b b s + pcc q c c s + pcc q d d s = -rho) :
     IsOLH (q + q + q + q + f + z) (q + q + q + q) (gs q f z a b c d k0 k1 k2 k3) :=
   four_circulant q f z a b c d k0 k1 k2 k3 rho hp0 hp1 hp2 hp3 hk01 hk02 hk03 hk12 hk13 hk23 hk00 hk11 hk22 hk33 h3
-
-/-- Designs from four circulant blocks: designs with `n − 4` columns for 52 and 56 runs, and `k*(52) ≤ 50`,
-`k*(56) ≤ 53`. -/
-theorem four_blocks_52_56 : HasOLH 52 48 ∧ HasOLH 56 52 ∧ ColsLe 52 50 ∧ ColsLe 56 53 :=
-  ⟨⟨_, olh_52_48⟩, ⟨_, olh_56_52⟩,
-   theorem1_a (n := 52) (by norm_num) (by norm_num),
-   theorem1_a_mod_twelve (n := 56) (by norm_num) (Or.inr (by norm_num))⟩
 
 /-- **Four circulant blocks, the distances.**  Under conditions (i) and (iii) of `four_blocks`, with `ρ` the
 squared length of a column of `K`, two different runs of the same block of the Goethals–Seidel array
@@ -161,13 +152,6 @@ theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
      theorem1_a_mod_twelve (n := 512) (by norm_num) (Or.inr (by norm_num)),
      fun _ h => by cases h⟩
 
-/-- **The table, "k*(n) where known".**  (The values for 8 and 9 runs are from the literature.) -/
-theorem table_known_values :
-    KStar 4 2 ∧ KStar 5 2 ∧ KStar 7 3 ∧ KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 40 38 ∧ KStar 52 50 ∧
-      KStar 256 254 :=
-  ⟨⟨⟨_, olh_4_2⟩, theorem1_a (n := 4) (by norm_num) (by norm_num)⟩, kstar_5, kstar_7,
-   theorem2.1, theorem2.2.1, theorem2.2.2.1, theorem2.2.2.2.1, theorem2.2.2.2.2, theorem3_a 3 (by norm_num)⟩
-
 /-! ## Distances -/
 
 /-- Corollary 1 for 52 runs and 48 columns.   Every OLH(52, 48) has two runs closer than the bound. -/
@@ -211,15 +195,7 @@ theorem doubling_matrix (n K t : Nat) (P D : List SCol) (h : AdjF n P D) (hP : P
     (hD : D.length = K) : HasOLH (2 ^ t * n) (2 ^ t * K) :=
   doubling n K t P D h hP hD
 
-/-! ## Multiples of 16 and of 28, and squares -/
-
-/-- Lemma 2 with the design of Theorem 2: 14 columns for every multiple of 16. -/
-theorem multiples_of_16 (m : ℕ) : ∃ D : List (List ℤ), IsOLH (16 * m) 14 D :=
-  exists_olh_mul_16 m
-
-/-- 26 columns for every multiple of 28. -/
-theorem multiples_of_28 (m : ℕ) : ∃ D : List (List ℤ), IsOLH (28 * m) 26 D :=
-  exists_olh_mul_28 m
+/-! ## Squares -/
 
 /-- The coupling of Lin, Mukerjee and Tang (2009): for a prime power `q`, an OLH(q, p) gives an orthogonal
 Latin hypercube with `q²` runs and `2⌊(q + 1)/2⌋ p` columns. -/

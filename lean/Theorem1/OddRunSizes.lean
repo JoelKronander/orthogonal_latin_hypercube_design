@@ -9,8 +9,7 @@ Theorem 1 (b) is proved in `Theorem1/SaturatedOdd.lean` (`n − 1` columns), `Th
 collects it.
 
 * `odd_bound`: Theorem 1 (b) as one bound `oddBound n` for an odd run size `n ≥ 3`;
-* `odd_bound_upto_61`: the upper bounds of Table 2 for the odd run sizes from 5 to 61;
-* `kstar_5`, `kstar_7`: `k*(5) = 2` and `k*(7) = 3`.
+* `odd_bound_upto_61`: the upper bounds for the odd run sizes from 5 to 61.
 -/
 
 namespace OLHForms
@@ -81,28 +80,5 @@ theorem odd_bound_upto_61 {i k : ℕ} {D : List (List Int)} (hi : i < 29)
     exact hall i hi
   rw [← hc]
   exact hb
-
-/-! ## The exact values for 5, 7 and 29 runs -/
-
-/-- 5 runs, 2 columns. -/
-def d5 : List (List Int) := [[-4, -4], [-2, 4], [0, 2], [2, 0], [4, -2]]
-
-/-- 7 runs, 3 columns. -/
-def d7 : List (List Int) :=
-  [[-6, -6, -4], [-4, 0, 6], [-2, 4, 2], [0, 6, -2], [2, 2, -6], [4, -2, 4], [6, -4, 0]]
-
-theorem olh_5_2 : OLH.IsOLH 5 2 d5 := by unfold OLH.IsOLH; decide +kernel
-
-theorem olh_7_3 : OLH.IsOLH 7 3 d7 := by unfold OLH.IsOLH; decide +kernel
-
-/-- `k*(5) = 2`. -/
-theorem kstar_5 : (∃ D : List (List Int), OLH.IsOLH 5 2 D) ∧
-    ∀ (k : ℕ) (D : List (List Int)), OLH.IsOLH 5 k D → k ≤ 2 :=
-  ⟨⟨d5, olh_5_2⟩, fun _ _ h => odd_bound_upto_61 (i := 0) (by norm_num) h⟩
-
-/-- `k*(7) = 3`. -/
-theorem kstar_7 : (∃ D : List (List Int), OLH.IsOLH 7 3 D) ∧
-    ∀ (k : ℕ) (D : List (List Int)), OLH.IsOLH 7 k D → k ≤ 3 :=
-  ⟨⟨d7, olh_7_3⟩, fun _ _ h => odd_bound_upto_61 (i := 1) (by norm_num) h⟩
 
 end OLHForms

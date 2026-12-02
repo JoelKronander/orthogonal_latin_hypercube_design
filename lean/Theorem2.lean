@@ -1,5 +1,5 @@
 import Theorem1
-import Theorem2.Examples
+import Theorem2.Proposition1
 import Theorem2.Grid
 
 /-!
@@ -7,15 +7,16 @@ import Theorem2.Grid
 
 **Theorem 2.** `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26`, `k*(40) = 38` and `k*(52) = 50`.
 
-As in the paper, the designs are designs of Proposition 1 (two circulant blocks with a border), and the
-upper bounds are those of Theorem 1.  `Theorem2/Examples.lean` gives the sequences and the border of
-each design, as in Appendix A, and checks conditions (i) to (iii) of the proposition for them.  The
-design is the array of the proposition; Lean has no table of its rows.
+Lean has the upper bounds, which are those of Theorem 1 (`theorem2_upper`), and Proposition 1, the
+construction from two circulant blocks with a border.  The five designs are tables: they are the files
+`olh16_14.txt`, `olh28_26.txt`, `olh29_26.txt`, `olh40_38.txt` and `olh52_50.txt` in `../designs`, and
+the program `check_designs.py` there checks each against the definition with exact integer arithmetic
+and rebuilds it from its sequences by the formulas of Proposition 1.
 
 **Proposition 2 (grid designs)** is stated in four parts: the equation of (a), and for (b) the
 congruence between the sequences, the congruence between the columns `j` and `q + j` of the array, and
 the distance in these two columns.  That the designs with 16, 28 and 40 runs are grid designs is
-`grid_designs_16_28_40` in `Remarks.lean`.
+checked by the program `programs/two_circulant/grid_family.py`.
 -/
 
 namespace OLH
@@ -65,12 +66,13 @@ theorem proposition2_distance {p I x x' y y' : ℤ} (hp : 0 < p) (hodd : p % 2 =
     4 * p ≤ (x - x') * (x - x') + (y - y') * (y - y') :=
   grid_distance hp hodd hI hy hy' hx2 hy2 hne
 
-/-- **Theorem 2.**  `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26`, `k*(40) = 38` and `k*(52) = 50`. -/
-theorem theorem2 : KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 40 38 ∧ KStar 52 50 :=
-  ⟨⟨⟨_, olh_16_14⟩, theorem1_a (n := 16) (by norm_num) (by norm_num)⟩,
-   ⟨⟨_, olh_28_26⟩, theorem1_a (n := 28) (by norm_num) (by norm_num)⟩,
-   ⟨⟨_, olh_29_26⟩, (theorem1_b (n := 29) (by norm_num)).2.1 (Or.inl (by norm_num))⟩,
-   ⟨⟨_, olh_40_38⟩, theorem1_a (n := 40) (by norm_num) (by norm_num)⟩,
-   ⟨⟨_, olh_52_50⟩, theorem1_a (n := 52) (by norm_num) (by norm_num)⟩⟩
+/-- **Theorem 2, the upper bounds.**  `k*(16) ≤ 14`, `k*(28) ≤ 26`, `k*(29) ≤ 26`, `k*(40) ≤ 38` and
+`k*(52) ≤ 50`.  The designs that attain them are checked by a program (`../designs/check_designs.py`). -/
+theorem theorem2_upper : ColsLe 16 14 ∧ ColsLe 28 26 ∧ ColsLe 29 26 ∧ ColsLe 40 38 ∧ ColsLe 52 50 :=
+  ⟨theorem1_a (n := 16) (by norm_num) (by norm_num),
+   theorem1_a (n := 28) (by norm_num) (by norm_num),
+   (theorem1_b (n := 29) (by norm_num)).2.1 (Or.inl (by norm_num)),
+   theorem1_a (n := 40) (by norm_num) (by norm_num),
+   theorem1_a (n := 52) (by norm_num) (by norm_num)⟩
 
 end OLH

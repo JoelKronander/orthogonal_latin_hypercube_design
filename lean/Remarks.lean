@@ -1,9 +1,8 @@
 import Remarks.Border
-import Remarks.Small
+import Theorem1
 import Remarks.UpTo400
 import Theorem1.Criterion
 import Theorem2.Blocks
-import Theorem2.Examples
 import Theorem2.Grid
 import Theorem3.Doubling
 import Theorem5.PowersOfTwo
@@ -50,28 +49,13 @@ theorem border_levels (n u r : Nat) (h4 : n % 4 = 0)
     u % 2 = 1 ∧ r % 2 = 1 ∧ u ≠ r ∧ u < n ∧ r < n :=
   border_shape n u r h4 h
 
-/-! ## Section 4.1: the grid designs of Theorem 2 -/
+/-! ## Section 4.1: the levels modulo `n + 1` -/
 
 /-- Two levels of a design with an even number `n` of runs that are congruent modulo `n + 1` are equal. -/
 theorem levels_modulo {n : ℕ} {x y : ℤ} (hn : n % 2 = 0) (hx : x % 2 = 1) (hy : y % 2 = 1)
     (hxl : -(n : ℤ) < x) (hxu : x < n) (hyl : -(n : ℤ) < y) (hyu : y < n)
     (h : ((n : ℤ) + 1) ∣ x - y) : x = y :=
   levels_mod_inj hn hx hy hxl hxu hyl hyu h
-
-/-- The designs with 16, 28 and 40 runs of Theorem 2 are grid designs, with `e + g i = 3 + 5 i`, `I = 13`,
-with `3 + 7 i`, `I = 12` and with `1 + 9 i`, `I = 9`: the sequences `x`, `y`, and the congruence between the columns `l`
-and `q + l` modulo 17, 29 and 41. -/
-theorem grid_designs_16_28_40 :
-    (∀ t, t < 7 → a16 t = 3 * x16 t - 5 * y16 t ∧ b16 t = 5 * x16 t + 3 * y16 t) ∧
-    (∀ t, t < 13 → a28 t = 3 * x28 t - 7 * y28 t ∧ b28 t = 7 * x28 t + 3 * y28 t) ∧
-    (∀ t, t < 19 → a40 t = 1 * x40 t - 9 * y40 t ∧ b40 t = 9 * x40 t + 1 * y40 t) ∧
-    (∀ l, l < 7 → ∀ z ∈ List.zip (col (tcb 7 2 a16 b16 V16 W16) l)
-      (col (tcb 7 2 a16 b16 V16 W16) (7 + l)), (z.2 - 13 * z.1) % 17 = 0) ∧
-    (∀ l, l < 13 → ∀ z ∈ List.zip (col (tcb 13 2 a28 b28 V28 W28) l)
-      (col (tcb 13 2 a28 b28 V28 W28) (13 + l)), (z.2 - 12 * z.1) % 29 = 0) ∧
-    (∀ l, l < 19 → ∀ z ∈ List.zip (col (tcb 19 2 a40 b40 V40 W40) l)
-      (col (tcb 19 2 a40 b40 V40 W40) (19 + l)), (z.2 - 9 * z.1) % 41 = 0) :=
-  ⟨grid_16_14, grid_28_26, grid_40_38, grid_16_14_columns, grid_28_26_columns, grid_40_38_columns⟩
 
 /-! ## Section 5: the designs that attain the distance bound -/
 
@@ -141,10 +125,11 @@ theorem distances_theorem3_b (k t : ℕ) (hk : 2 ≤ k) :
 
 /-! ## Section 6: small run sizes -/
 
-/-- **Section 6, small run sizes.**  `k*(11)`, `k*(12)` and `k*(13)` are each 8 or 9.  (The designs with 11, 12 and 13 runs are in `Remarks/Small.lean`.) -/
-theorem small_run_sizes :
-    (HasOLH 11 8 ∧ ColsLe 11 9) ∧ (HasOLH 12 8 ∧ ColsLe 12 9) ∧ (HasOLH 13 8 ∧ ColsLe 13 9) :=
-  ⟨kstar_11_bounds, kstar_12_bounds,
-   ⟨exists_olh_13_8, fun _ _ h => odd_bound_upto_61 (i := 4) (by norm_num) h⟩⟩
+/-- **Section 6, small run sizes, the upper bounds.**  `k*(11)`, `k*(12)` and `k*(13)` are at most 9.
+(Designs with 8 columns: `olh11_8.txt`, `olh12_8.txt` and `olh13_8.txt` in `../designs`.) -/
+theorem small_run_sizes_upper : ColsLe 11 9 ∧ ColsLe 12 9 ∧ ColsLe 13 9 :=
+  ⟨fun _ _ h => odd_bound_upto_61 (i := 3) (by norm_num) h,
+   theorem1_a_mod_twelve (n := 12) (by norm_num) (Or.inl (by norm_num)),
+   fun _ _ h => odd_bound_upto_61 (i := 4) (by norm_num) h⟩
 
 end OLH
