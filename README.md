@@ -31,7 +31,7 @@ formal statement.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 67 printed statements and their axioms.
+`lean/check_output.txt` has the 70 printed statements and their axioms.
 
 ## The results in Lean
 
@@ -39,7 +39,7 @@ only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound
 |---|---|---|
 | Theorem 1: the upper bounds; the reduction lemma | `reduction_lemma`, `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b` | `lean/Theorem1.lean` |
 | Theorem 2: k\*(16) = 14, k\*(28) = 26, k\*(29) = 26, k\*(40) = 38, k\*(52) = 50; Proposition 1; Proposition 2 (grid designs) | `theorem2`, `proposition1`, `proposition2_equations`, `proposition2_congruence`, `proposition2_columns`, `proposition2_distance` | `lean/Theorem2.lean` |
-| Theorem 3: the powers of two; Propositions 3 and 4 | `theorem3_a`, `theorem3_b`, `theorem3_b_sqrt`, `theorem3_c`, `theorem3_c_plus_one`, `proposition3_levels`, `proposition3_inner_product`, `proposition4` | `lean/Theorem3.lean` |
+| Theorem 3: the powers of two; Propositions 3, 4 and 5 | `theorem3_a`, `theorem3_b`, `theorem3_b_sqrt`, `theorem3_c`, `theorem3_c_plus_one`, `theorem3_d`, `theorem3_d_range`, `proposition3_levels`, `proposition3_inner_product`, `proposition4`, `proposition5` | `lean/Theorem3.lean` |
 | Theorem 4: growth; Lemmas 1 to 4 | `theorem4_a`, `theorem4_b`, `theorem4_c`, `lemma1` to `lemma4` | `lean/Theorem4.lean` |
 | Theorem 5: the distances between runs; Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1` | `lean/Theorem5.lean` |
 | Theorem 6: designs with n − 2 columns have two classes when (n² − 1)/3 is squarefree | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `lean/Theorem6.lean` |

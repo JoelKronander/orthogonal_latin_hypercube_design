@@ -8,7 +8,7 @@ The statements are in nine files, named after the paper:
 | `OLH.lean` | The definitions: `IsOLH n k D` (the list of rows `D` is an orthogonal Latin hypercube with n runs and k columns, in the integer scaling of Section 2), `HasOLH n k` (one exists), `ColsLe n k` (no design with n runs has more than k columns) and `KStar n k` (k\*(n) = k). |
 | `Theorem1.lean` | Theorem 1 (upper bounds) and the reduction lemma |
 | `Theorem2.lean` | Theorem 2 (exact values from circulant blocks), Proposition 1 and Proposition 2 (grid designs) |
-| `Theorem3.lean` | Theorem 3 (powers of two) and Propositions 3 and 4 |
+| `Theorem3.lean` | Theorem 3 (powers of two) and Propositions 3, 4 and 5 |
 | `Theorem4.lean` | Theorem 4 (growth) and Lemmas 1 to 4 |
 | `Theorem5.lean` | Theorem 5 (distances between runs) and Corollary 1 |
 | `Theorem6.lean` | Theorem 6 (designs with n − 2 columns have two classes) |
@@ -22,7 +22,8 @@ the folder.
 Lean has the theorems and no tables of designs. The five designs of Theorem 2 are given by their
 sequences and borders, as in Appendix A, and Lean evaluates the conditions of Proposition 1 for them
 (`Theorem2/Examples.lean`, which also has the two designs from four circulant blocks of `Further.lean`);
-the designs of Theorem 3 are proved for every run size. All design files are in `../designs`, where
+the designs of Theorem 3 (a) to (c) are proved for every run size, and for Theorem 3 (d) Lean evaluates the
+conditions of Proposition 5 for the sequences of Table 2 (`Theorem3/ArrayExamples.lean`). All design files are in `../designs`, where
 `check_designs.py` checks each against the definition with exact integer arithmetic, and what the paper
 says about single designs (distances between runs, second-order correlations) is checked by the
 programs in `../programs`.
@@ -38,8 +39,8 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes a few minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 67 theorems of the files above and the axioms it
-depends on: the 54 statements of the paper first, then the 13 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
+`Check.lean` prints the statement of each of the 70 theorems of the files above and the axioms it
+depends on: the 57 statements of the paper first, then the 13 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
 
@@ -62,6 +63,8 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | **Theorem 3 (a)**: k\*(n) = n − 2 for n = 2^m, m ≥ 4 a power of 2 | `theorem3_a` | `Theorem3/Rule.lean`, with `Weights.lean`, `FieldModel.lean`, `Field.lean` |
 | **Theorem 3 (b)**: n − 2^(t+1) columns for n = 2^(2^k + t); k\*(n) ≥ n − √(2n) | `theorem3_b`, `theorem3_b_sqrt` | `Theorem3/Plus.lean`, `Theorem3/PowersOfTwo.lean` |
 | **Theorem 3 (c)** | `theorem3_c`, `theorem3_c_plus_one` | `Theorem3/PowersOfTwo.lean` |
+| **Proposition 5 (four blocks)**: a 4 × 4 array of weighted sequences gives n − 4 columns for n = 2^m runs when the weights of each row are ±1, …, ±2^(m−1), the contrasts of each row are independent and the product of the array with its transpose is diagonal | `proposition5` | `Theorem3/Array.lean` |
+| **Theorem 3 (d)**: n − 4 columns for 64, 128, 1024, 2048 and 4096 runs; n − 4 ≤ k\*(n) ≤ n − 3 for n = 2^m with m from 5 to 12 other than 8 | `theorem3_d`, `theorem3_d_range` | `Theorem3/ArrayExamples.lean` (the kernel evaluates the conditions of Proposition 5); Theorem 3 (c) |
 | **Lemmas 1 to 4** (Appendix B.2) | `lemma1`, `lemma2`, `lemma3`, `lemma4` | `Theorem4/Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` |
 | **Theorem 4 (a)** | `theorem4_a` | `Theorem4/All.lean`, with `ResidueClasses.lean`, `Dirichlet.lean` |
 | **Theorem 4 (b)** | `theorem4_b` | `Theorem4/Rate.lean`, with `Lift.lean`, `Tournament.lean`, `Paley.lean` |
@@ -107,7 +110,13 @@ in `../designs`.
 * **Theorem 3.** As in the paper. (a): the orthogonality of the columns is checked contrast by
   contrast, for a primitive element of the finite field from Mathlib. (b): Proposition 4, the doubling
   step for marked columns, applied t times to the rule and to the rule with the second weight sequence
-  reversed (`Theorem3/Plus.lean`). The doubling step for arbitrary designs, as a statement about
+  reversed (`Theorem3/Plus.lean`). (d): Proposition 5 is the proof of (a) for four blocks of sequences
+  that are given as data. The field is a shift register, and the conditions are finite computations:
+  the order of the primitive element, the independence of the contrasts of each row (no nonzero run is
+  orthogonal to all of them) and the product of the array with its transpose, at the turns where two
+  terms meet. `Theorem3/ArrayExamples.lean` is written by `../programs/rule/gen_array_lean.py`, and the
+  kernel evaluates the conditions (`decide +kernel`, about half a minute and 2 GB for the six designs).
+  The doubling step for arbitrary designs, as a statement about
   matrices, is in `Further.lean` (`doubling_matrix_step`, `doubling_matrix`, proved in
   `Theorem3/Doubling.lean`).
 * **Theorem 4.** The proof is the one of Appendix B.2. Dirichlet's theorem on primes in arithmetic
@@ -122,7 +131,7 @@ in `../designs`.
 Not in Lean, and checked by programs with exact integer arithmetic instead: every design file
 (`../designs/check_designs.py`); the distances between the runs of the designs of Section 5
 (`../programs/distances/distances.py`); the second-order correlations of Section 4.1
-(`../programs/second_order/second_order.py`); the design with 64 runs and 60 columns of Section 4.2.
+(`../programs/second_order/second_order.py`).
 
 Not in Lean: the numbers of columns of published designs, and the values k\*(8) and k\*(9), which
 are taken from the literature; Conjecture 1 and the open questions.
@@ -134,7 +143,7 @@ are taken from the literature; Conjecture 1 and the open questions.
 | `OLH/` | `Lists.lean`: sums and inner products of lists. `Entries.lean`: a design as a function of row and column. |
 | `Theorem1/` | `Cancellation.lean` (inner products, reflections, the quaternion map), `Reduction.lean` (the cancellation step and the reduction lemma), `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)), `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (at most n − 1 columns; n − 1 columns for odd n), `OddRunSizes.lean` (Theorem 1 (b) as one bound, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
 | `Theorem2/` | `Proposition1.lean`, `FourBlocks.lean` (four circulant blocks, for `Further.lean`), `Examples.lean` (the five designs of Theorem 2 and the two designs of `four_blocks_52_56` as designs of these propositions, and x, y for the grid designs with 16, 28 and 40 runs), `Grid.lean` (Proposition 2), `Blocks.lean` (two runs of the same circulant block are at squared distance 2S, the remark of Section 5) |
-| `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 3), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `Plus.lean` (Proposition 4 and Theorem 3 (b)), `PowersOfTwo.lean` (Theorem 3 (b) and (c)), `Doubling.lean` (the doubling step in matrix form, a remark) |
+| `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 3), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `Plus.lean` (Proposition 4 and Theorem 3 (b)), `PowersOfTwo.lean` (Theorem 3 (b) and (c)), `Array.lean` (Proposition 5), `ArrayExamples.lean` (the designs of Theorem 3 (d), and the design with 8 runs and 4 columns), `Doubling.lean` (the doubling step in matrix form, for `Further.lean`) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |
 | `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `Rule.lean`, `PowersOfTwo.lean` (the designs of Theorem 3 attain the bound) |
 | `Theorem6/` | `TwoClasses.lean` (Theorem 6), `ModP.lean` (the runs modulo a prime, for `Further.lean`) |

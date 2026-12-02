@@ -54,6 +54,8 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.proposition4_step
 #check @OLH.proposition4
 #print axioms OLH.proposition4
+#check @OLH.proposition5
+#print axioms OLH.proposition5
 #check @OLH.theorem3_a
 #print axioms OLH.theorem3_a
 #check @OLH.theorem3_b
@@ -64,6 +66,10 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.theorem3_c
 #check @OLH.theorem3_c_plus_one
 #print axioms OLH.theorem3_c_plus_one
+#check @OLH.theorem3_d
+#print axioms OLH.theorem3_d
+#check @OLH.theorem3_d_range
+#print axioms OLH.theorem3_d_range
 
 -- Theorem4.lean
 #check @OLH.lemma1

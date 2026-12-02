@@ -13,8 +13,8 @@ and, for odd n, the file `designs_fc.json` have the centred levels −(n−1)/2,
 | `sequences.txt` | The sequences and the borders of the designs from circulant blocks, in the notation of Proposition 1 of the paper and, for four blocks, of `four_blocks` in `lean/Further.lean`. The paper prints those of Theorem 2 | Section 4.1, Appendix A |
 | `olh16_14_rule.txt`, `olh256_254_rule.txt` | The designs of Theorem 3 (a) for 16 and 256 runs (output of `programs/rule/rule.py 4` and `8`) | Section 4.2 |
 | `olh32_28_rule.txt`, `olh128_112_rule.txt`, `olh512_508_rule.txt` | The designs of Theorem 3 (b) for 32, 128 and 512 runs (output of `programs/rule/rule_plus.py 2 1`, `2 3` and `3 1`) | Section 4.2 |
-| `olh128_124_rule.txt` | 128 runs, 124 columns (n − 4), attaining the Theorem 5 maximin bound `[1354328, 1398016]`; from the weighted complementary triple T(7) in `programs/rule/pow2_records.py` | Section 4.2 |
-| `olh64_60_rule.txt` | 64 runs, 60 columns, from the variant of the rule (output of `programs/rule/cito.py 6 3000`) | Section 4.2 |
+| `olh128_124_rule.txt` | 128 runs, 124 columns: the design of Theorem 3 (d), from the three sequences of Table 2 of the paper (`programs/rule/pow2_records.py --export-128`; `programs/rule/check_pow2_n4.py` builds the same matrix). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 5 | Section 4.2 |
+| `olh64_60_rule.txt` | 64 runs, 60 columns, from a pair of sequences with Gaussian-integer weights (output of `programs/rule/cito.py 6 3000`). The design of Theorem 3 (d) for 64 runs has the same sequences with the shifts of Table 2 of the paper; `programs/rule/check_pow2_n4.py` builds it | Section 4.2 |
 | `olh11_8.txt` | 11 runs, 8 columns, in centred levels. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Section 6 |
 | `olh12_8.txt` | 12 runs, 8 columns: the design `d12` of `lean/Remarks/Small.lean` | Section 6 |
 

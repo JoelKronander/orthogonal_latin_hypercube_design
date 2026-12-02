@@ -98,14 +98,6 @@ theorem four_blocks_distance (q f z : ℕ) (a b c d k0 : ℕ → ℤ) (rho : ℤ
 
 /-! ## The table of `designs/README.md` -/
 
-/-- A number below `2^b` that is none of `2^0, …, 2^(b−1)` is not a power of 2. -/
-theorem not_pow_two (m b : ℕ) (hb : m < 2 ^ b) (h : ∀ k < b, m ≠ 2 ^ k) : ¬ ∃ k : ℕ, m = 2 ^ k := by
-  rintro ⟨k, rfl⟩
-  by_cases hk : k < b
-  · exact h k hk rfl
-  · have := Nat.pow_le_pow_right (by norm_num : 0 < 2) (Nat.le_of_not_lt hk)
-    omega
-
 /-- The table of `designs/README.md`, the column "Upper bound": runs and bound. -/
 def tableBounds : List (ℕ × ℕ) :=
   [(4, 2), (5, 2), (7, 3), (8, 5), (9, 7), (11, 9), (12, 9), (13, 9), (15, 11), (16, 14), (17, 13),

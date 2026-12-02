@@ -87,6 +87,18 @@ OLH.proposition4_step : ∀ (m : ℕ) (P D : List OLH.MCol),
 OLH.proposition4 : ∀ (m K t : ℕ) (P D : List OLH.MCol),
   OLH.Adj m P D → P.length = K → D.length = K → OLH.HasOLH (2 ^ (m + t)) (2 ^ t * K)
 'OLH.proposition4' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.proposition5 : ∀ (r Q : ℕ) (c : List Bool) (rows : List OLHArr.Row),
+  c.length = r →
+    0 < r →
+      c.headD false = true →
+        0 < Q →
+          OLHArr.sv c Q = OLHArr.sv c 0 →
+            OLHArr.noRet c (OLHArr.sv c 0) (Q - 1) (OLHArr.sv c 1) = true →
+              (rows.all fun R => OLHArr.rowOK (r + 2) (OLHArr.sv c) R) = true →
+                OLHArr.rowsOK Q rows = true →
+                  OLH.IsOLH (2 ^ (r + 2)) (rows.length * Q)
+                    (OLH.design (r + 2) (OLHArr.arraySpecs (OLHArr.sv c) Q rows))
+'OLH.proposition5' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.theorem3_a : ∀ (j : ℕ), 2 ≤ j → OLH.KStar (2 ^ 2 ^ j) (2 ^ 2 ^ j - 2)
 'OLH.theorem3_a' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.theorem3_b : ∀ (k t : ℕ), 2 ≤ k → OLH.HasOLH (2 ^ (2 ^ k + t)) (2 ^ (2 ^ k + t) - 2 ^ (t + 1))
@@ -98,6 +110,12 @@ OLH.theorem3_c : ∀ (m : ℕ), 2 ≤ m → (OLH.HasOLH (2 ^ m) (2 ^ m - 2) ↔ 
 OLH.theorem3_c_plus_one : ∀ (k : ℕ),
   2 ≤ k → OLH.HasOLH (2 ^ (2 ^ k + 1)) (2 ^ (2 ^ k + 1) - 4) ∧ OLH.ColsLe (2 ^ (2 ^ k + 1)) (2 ^ (2 ^ k + 1) - 3)
 'OLH.theorem3_c_plus_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.theorem3_d : OLH.HasOLH 64 60 ∧
+  OLH.HasOLH 128 124 ∧ OLH.HasOLH 1024 1020 ∧ OLH.HasOLH 2048 2044 ∧ OLH.HasOLH 4096 4092
+'OLH.theorem3_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.theorem3_d_range : ∀ (m : ℕ),
+  5 ≤ m → m ≤ 12 → m ≠ 8 → OLH.HasOLH (2 ^ m) (2 ^ m - 4) ∧ OLH.ColsLe (2 ^ m) (2 ^ m - 3)
+'OLH.theorem3_d_range' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.lemma1 : ∀ (c n k : ℕ), 1 ≤ c → k ≤ 2 ^ c → OLH.HasOLH n k → OLH.HasOLH (n + 2 ^ (c + 1)) k
 'OLH.lemma1' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.lemma2 : ∀ {n₁ m k : ℕ} {L : List (List ℤ)} {A : ℕ → ℕ → ℤ},
