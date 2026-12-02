@@ -140,8 +140,8 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.grid_designs_distance
 #check @OLH.levels_modulo
 #print axioms OLH.levels_modulo
-#check @OLH.grid_designs_28_40
-#print axioms OLH.grid_designs_28_40
+#check @OLH.grid_designs_16_28_40
+#print axioms OLH.grid_designs_16_28_40
 #check @OLH.doubling_matrix_step
 #print axioms OLH.doubling_matrix_step
 #check @OLH.doubling_matrix

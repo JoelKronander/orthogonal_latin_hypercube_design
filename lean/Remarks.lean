@@ -89,17 +89,20 @@ theorem levels_modulo {n : ℕ} {x y : ℤ} (hn : n % 2 = 0) (hx : x % 2 = 1) (h
     (h : ((n : ℤ) + 1) ∣ x - y) : x = y :=
   levels_mod_inj hn hx hy hxl hxu hyl hyu h
 
-/-- The designs with 28 and 40 runs of Theorem 2 are grid designs, with `e + g i = 3 + 7 i`, `I = 12`
-and `e + g i = 1 + 9 i`, `I = 9`: the sequences `x`, `y`, and the congruence between the columns `l`
-and `q + l` modulo 29 and modulo 41. -/
-theorem grid_designs_28_40 :
+/-- The designs with 16, 28 and 40 runs of Theorem 2 are grid designs, with `e + g i = 3 + 5 i`, `I = 13`,
+with `3 + 7 i`, `I = 12` and with `1 + 9 i`, `I = 9`: the sequences `x`, `y`, and the congruence between the columns `l`
+and `q + l` modulo 17, 29 and 41. -/
+theorem grid_designs_16_28_40 :
+    (∀ t, t < 7 → a16 t = 3 * x16 t - 5 * y16 t ∧ b16 t = 5 * x16 t + 3 * y16 t) ∧
     (∀ t, t < 13 → a28 t = 3 * x28 t - 7 * y28 t ∧ b28 t = 7 * x28 t + 3 * y28 t) ∧
     (∀ t, t < 19 → a40 t = 1 * x40 t - 9 * y40 t ∧ b40 t = 9 * x40 t + 1 * y40 t) ∧
+    (∀ l, l < 7 → ∀ z ∈ List.zip (col (tcb 7 2 a16 b16 V16 W16) l)
+      (col (tcb 7 2 a16 b16 V16 W16) (7 + l)), (z.2 - 13 * z.1) % 17 = 0) ∧
     (∀ l, l < 13 → ∀ z ∈ List.zip (col (tcb 13 2 a28 b28 V28 W28) l)
       (col (tcb 13 2 a28 b28 V28 W28) (13 + l)), (z.2 - 12 * z.1) % 29 = 0) ∧
     (∀ l, l < 19 → ∀ z ∈ List.zip (col (tcb 19 2 a40 b40 V40 W40) l)
       (col (tcb 19 2 a40 b40 V40 W40) (19 + l)), (z.2 - 9 * z.1) % 41 = 0) :=
-  ⟨grid_28_26, grid_40_38, grid_28_26_columns, grid_40_38_columns⟩
+  ⟨grid_16_14, grid_28_26, grid_40_38, grid_16_14_columns, grid_28_26_columns, grid_40_38_columns⟩
 
 /-! ## Section 4.2: the smallest start of the doubling step -/
 

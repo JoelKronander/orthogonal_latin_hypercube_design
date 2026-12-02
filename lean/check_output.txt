@@ -333,23 +333,31 @@ OLH.grid_designs_columns : ∀ (q f : ℕ) (a b V W : ℕ → ℤ) {p I : ℤ},
 @OLH.levels_modulo : ∀ {n : ℕ} {x y : ℤ},
   n % 2 = 0 → x % 2 = 1 → y % 2 = 1 → -↑n < x → x < ↑n → -↑n < y → y < ↑n → ↑n + 1 ∣ x - y → x = y
 'OLH.levels_modulo' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.grid_designs_28_40 : (∀ t < 13,
-    OLHCirc.a28 t = 3 * OLHCirc.x28 t - 7 * OLHCirc.y28 t ∧ OLHCirc.b28 t = 7 * OLHCirc.x28 t + 3 * OLHCirc.y28 t) ∧
-  (∀ t < 19,
-      OLHCirc.a40 t = 1 * OLHCirc.x40 t - 9 * OLHCirc.y40 t ∧ OLHCirc.b40 t = 9 * OLHCirc.x40 t + 1 * OLHCirc.y40 t) ∧
-    (∀ l < 13,
-        ∀
-          z ∈
-            (OLH.col (OLHCirc.tcb 13 2 OLHCirc.a28 OLHCirc.b28 OLHCirc.V28 OLHCirc.W28) l).zip
-              (OLH.col (OLHCirc.tcb 13 2 OLHCirc.a28 OLHCirc.b28 OLHCirc.V28 OLHCirc.W28) (13 + l)),
-          (z.2 - 12 * z.1) % 29 = 0) ∧
-      ∀ l < 19,
-        ∀
-          z ∈
-            (OLH.col (OLHCirc.tcb 19 2 OLHCirc.a40 OLHCirc.b40 OLHCirc.V40 OLHCirc.W40) l).zip
-              (OLH.col (OLHCirc.tcb 19 2 OLHCirc.a40 OLHCirc.b40 OLHCirc.V40 OLHCirc.W40) (19 + l)),
-          (z.2 - 9 * z.1) % 41 = 0
-'OLH.grid_designs_28_40' depends on axioms: [propext]
+OLH.grid_designs_16_28_40 : (∀ t < 7,
+    OLHCirc.a16 t = 3 * OLHCirc.x16 t - 5 * OLHCirc.y16 t ∧ OLHCirc.b16 t = 5 * OLHCirc.x16 t + 3 * OLHCirc.y16 t) ∧
+  (∀ t < 13,
+      OLHCirc.a28 t = 3 * OLHCirc.x28 t - 7 * OLHCirc.y28 t ∧ OLHCirc.b28 t = 7 * OLHCirc.x28 t + 3 * OLHCirc.y28 t) ∧
+    (∀ t < 19,
+        OLHCirc.a40 t = 1 * OLHCirc.x40 t - 9 * OLHCirc.y40 t ∧ OLHCirc.b40 t = 9 * OLHCirc.x40 t + 1 * OLHCirc.y40 t) ∧
+      (∀ l < 7,
+          ∀
+            z ∈
+              (OLH.col (OLHCirc.tcb 7 2 OLHCirc.a16 OLHCirc.b16 OLHCirc.V16 OLHCirc.W16) l).zip
+                (OLH.col (OLHCirc.tcb 7 2 OLHCirc.a16 OLHCirc.b16 OLHCirc.V16 OLHCirc.W16) (7 + l)),
+            (z.2 - 13 * z.1) % 17 = 0) ∧
+        (∀ l < 13,
+            ∀
+              z ∈
+                (OLH.col (OLHCirc.tcb 13 2 OLHCirc.a28 OLHCirc.b28 OLHCirc.V28 OLHCirc.W28) l).zip
+                  (OLH.col (OLHCirc.tcb 13 2 OLHCirc.a28 OLHCirc.b28 OLHCirc.V28 OLHCirc.W28) (13 + l)),
+              (z.2 - 12 * z.1) % 29 = 0) ∧
+          ∀ l < 19,
+            ∀
+              z ∈
+                (OLH.col (OLHCirc.tcb 19 2 OLHCirc.a40 OLHCirc.b40 OLHCirc.V40 OLHCirc.W40) l).zip
+                  (OLH.col (OLHCirc.tcb 19 2 OLHCirc.a40 OLHCirc.b40 OLHCirc.V40 OLHCirc.W40) (19 + l)),
+              (z.2 - 9 * z.1) % 41 = 0
+'OLH.grid_designs_16_28_40' depends on axioms: [propext]
 OLH.doubling_matrix_step : ∀ (n : ℕ) (P D : List OLH.SCol),
   OLH.AdjF n P D → OLH.AdjF (n + n) (OLH.dstep (↑n) n P D) (OLH.dstep (-↑n) n D P)
 'OLH.doubling_matrix_step' depends on axioms: [propext, Classical.choice, Quot.sound]

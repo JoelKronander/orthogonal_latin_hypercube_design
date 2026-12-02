@@ -102,7 +102,7 @@ if __name__ == '__main__':
             own = four_circulant(n, q, *e['sequences'], e['border'])
             report(k == 4 * q and built == integer_scaling(e['rows']) and own == e['rows'] and q == e['block_order'],
                    f'designs_fc.json {n},{k}: four circulant blocks of order {q}, {len(s["K"])} border rows')
-    for name in ('olh28_26_2', 'olh40_38_2', 'olh40_38_3', 'olh40_38_4', 'olh40_38_5'):   # the designs from the search of sieve.c, not in sequences.txt
+    for name in ('olh16_14_2', 'olh28_26_2', 'olh40_38_2', 'olh40_38_3', 'olh40_38_4', 'olh40_38_5'):   # the designs from the search of sieve.c, not in sequences.txt
         X = files[name]; q = len(X[0]) // 2
         built = two_circulant(q, X[0][:q], X[0][q:], [(r[0], r[q]) for r in X[2 * q:]])
         report(built == X, f'{name}: two circulant blocks of order {q}, {len(X) - 2 * q} border rows (its own first row and border)')
@@ -110,8 +110,8 @@ if __name__ == '__main__':
     rest = sorted(name for name in files if name not in seen and not name.endswith('_rule') and name not in ('olh11_8', 'olh12_8'))
     report(not rest and all(key in seen for key in fc), 'every design from circulant blocks has its sequences in sequences.txt' + (f' (missing: {rest})' if rest else ''))
     report(len({tuple(map(tuple, files[x])) for x in ('olh40_38', 'olh40_38_2', 'olh40_38_3', 'olh40_38_4', 'olh40_38_5')}) == 5
-           and files['olh28_26'] != files['olh28_26_2'],
-           'the five designs with 40 runs and 38 columns are different, and so are the two with 28 runs and 26 columns')
+           and files['olh28_26'] != files['olh28_26_2'] and files['olh16_14'] != files['olh16_14_2'],
+           'the five designs with 40 runs and 38 columns are different, and so are the two with 28 runs and the two with 16 runs')
 
     print('3. Table 2, column "Our designs"')
     missing = [p for p in TABLE2 if p not in have]
