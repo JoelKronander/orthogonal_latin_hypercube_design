@@ -42,14 +42,11 @@ only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound
 Not in Lean: the density statement in the remarks on Theorem 1 (Landau's theorem), two computational
 remarks that no proof uses (the search over borders of six rows, and the projections and second-order
 correlations of the design with 256 runs), and the numbers taken from the literature in Table 2.
-The exhaustive searches for 11 and 12 runs are computations outside the paper
-(`programs/exhaustive/README.md`).
 
-`programs/removed_from_paper.md` has the text that was cut from the paper. Until 30 November 2026 the
-folder `lean/` also had second proofs of several results and designs that the paper no longer uses;
-they are in the history of the repository up to commit `904efdf`.
-
-Until 1 December 2026 the paper had a Proposition 5, the condition from the Hasse invariants of
-rational quadratic forms, proved in Lean with the p-adic Hilbert symbol of the ATLAS project. Theorem 1
-no longer needs it, and it was removed; it is in the history of the repository up to commit `1400225`,
-and its text is in `programs/removed_from_paper.md`.
+Programs, Lean files and text for results that are not in the paper were removed on 1 December 2026:
+the exhaustive searches for 11 and 12 runs, the cyclic designs, the general cube lemma, the statements
+on designs with n − 2 columns when (n² − 1)/3 is not squarefree, second proofs of several results, and
+Proposition 5 (the condition from the Hasse invariants of rational quadratic forms, proved in Lean with
+the p-adic Hilbert symbol of the ATLAS project). They are in the history of the repository: everything
+up to commit `cbf37e8`, where `programs/removed_from_paper.md` describes them; Proposition 5 up to
+commit `1400225`; the second proofs up to commit `904efdf`.

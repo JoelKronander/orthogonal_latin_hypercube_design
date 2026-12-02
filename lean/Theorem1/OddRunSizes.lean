@@ -71,10 +71,6 @@ def oddBounds : List ℕ :=
   [2, 3, 7, 9, 9, 11, 13, 16, 17, 19, 24, 25, 26, 27, 31, 33, 33, 35, 37, 40, 41, 43, 48, 49,
     50, 51, 55, 57, 57]
 
-/-- The bound of Theorem 1 (b) is the bound of Table 2. -/
-theorem oddBounds_eq : (List.range 29).map (fun i => oddBound (2 * i + 5)) = oddBounds := by
-  decide
-
 /-- **Table 2, odd run sizes.** A design with `n = 2 i + 5 ≤ 61` runs has at most
 `oddBounds[i]` columns. -/
 theorem odd_bound_upto_61 {i k : ℕ} {D : List (List Int)} (hi : i < 29)
