@@ -59,8 +59,9 @@
 //            a b / (a + b) for the numbers a, b of patterns modulo 9).  The expected number of solutions of a
 //            class grows with a b and the work with a + b, so larger classes give more per unit of work; the
 //            sizes vary by about 5 % for n = 52.  The classes keep their numbers.
-// Memory: 16 bytes for every arrangement of a class that passes the spectral test, with a margin; about 0.75 GB
-//         per thread for n = 52 (a third of that with -j 11).
+// Memory: stores only the smaller side's surviving hashes in a 32-bit-tag open-addressing table paired with
+//         a 2 MB L3-resident blocked Bloom filter (probed directly by the larger side); about 0.063 GB per
+//         thread for n = 52 (a third of that with -j 11).
 // Output: one line per class, and lines "SOLUTION n=.. u=.. r=.. a=[..] b=[..]", also added to solutions_n<N>.txt.
 #include <stdio.h>
 #include <stdlib.h>
@@ -91,11 +92,14 @@
 #define LK (H - 1)                  // lags in a key
 #define MAXP 16                     // pairs with the same residue modulo 27 on one side
 #define FW (((H + 7) / 8) * 8)      // frequencies 1..H, padded
-#ifndef PBMAX
-#define PBMAX 12                    // at most 2^PBMAX buckets
+#ifndef BLOOM_MAX_BITS
+#define BLOOM_MAX_BITS 24           // max 2^24 bits = 2 MB per thread (fits in L3 on 192-core EPYC)
 #endif
-#ifndef BKT
-#define BKT 24000                   // buckets are not made smaller than this
+#ifndef BLOOM_K
+#define BLOOM_K 4
+#endif
+#ifndef RING_SIZE
+#define RING_SIZE 16
 #endif
 _Static_assert(J >= 1 && J <= 15 && Q <= 31, "n is out of range");
 
@@ -105,11 +109,14 @@ static inline uint64_t mix(uint64_t z) {
     z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
     return z ^ (z >> 31);
 }
+static inline uint64_t fast_hash(uint64_t z) {
+    z *= 0xBF58476D1CE4E5B9ULL;
+    return z ^ (z >> 31);
+}
 static inline int mod3(int v) { return ((v % 3) + 3) % 3; }
 static inline int mod9(int v) { return ((v % 9) + 9) % 9; }
 static inline int mod27(int v) { return ((v % 27) + 27) % 27; }
 
-// vectors over F_3, one digit in four bits; digit s-1 belongs to lag s
 typedef uint64_t f3v;
 #define ONES 0x1111111111111111ULL
 static inline f3v f3add(f3v a, f3v b) { const f3v t = a + b, m = ((t + ONES) >> 2) & ONES; return t - 3 * m; }
@@ -119,90 +126,112 @@ static inline int dig(f3v v, int s) { return (int)((v >> (4 * s)) & 15); }
 static f3v unpack3(uint64_t idx, int n) { f3v v = 0; for (int s = 0; s < n; s++) { v |= (f3v)(idx % 3) << (4 * s); idx /= 3; } return v; }
 
 static int pow3[J + 2];
-static int jj = -1;                 // lags on which the third digit is fixed (-j; chosen by the memory if not given)
+static int jj = -1;
 static f3v jmask, Jmask;
-static uint64_t ncls;               // classes inside the class modulo 3: 3^J * 3^jj
-static int U, R, Tneg;              // the border and -(u^2 + r^2)
-static uint64_t hc[H + 8], hcd[H + 1], hT;  // hash multipliers: by lag - 1, by distance; hash of the constant -(u^2+r^2)
+static uint64_t ncls;
+static int U, R, Tneg;
+static uint64_t hc[H + 8], hcDM[H + 8], hcd[H + 1], hT;
 static int nb, bu[64], br[64];
 static f3v trev[1 << J], tfwd[1 << J];
-#define DM 27                       // two values with the same residue modulo 27 are m + 27 and m - 27
-typedef struct __attribute__((aligned(64))) { int16_t v[2 * FW]; } spec_t;     // SC x(w^k), k = 1..H: re, im, re, im, ...
-static int32_t Wi[Q][2 * FW];       // 2^14 w^(k t), rounded
-static spec_t Dt[Q][Q];             // SC * 27 * (w^(k p) - w^(k q)), rounded
-static int SC, SCsh, use_psd = 1;   // the scale and 14 - log2(SC)
-static int32_t LIMI;                // bound for SC^2 |x(w)|^2
-static double keep_lim;             // CHECK: what is kept is below this
-static uint64_t Hd[Q][Q];           // hash multiplier of the lag between two positions
+#define DM 27
+typedef struct __attribute__((aligned(64))) { int16_t v[2 * FW]; } spec_t;
+static int32_t Wi[Q][2 * FW];
+#define HP ((H + 1) / 2)
+static int16_t Wcos_p[HP][2 * FW] __attribute__((aligned(64)));
+static int16_t Wsin_p[HP][2 * FW] __attribute__((aligned(64)));
+static spec_t Dt_tri[(Q * (Q - 1)) / 2]; // upper triangle p < q: SC * 27 * (w^(k p) - w^(k q)), rounded
+static int tri_off[Q];
+static int SC, SCsh, use_psd = 1;
+static int32_t LIMI;
+static double keep_lim;
+static uint64_t Hd[Q][Q];
+static uint64_t HdDM2[Q][Q];
 static uint32_t i8[8][256];
 static inline uint32_t index3(f3v v) { uint32_t r = 0; for (int k = 0; k < (J + 1) / 2; k++) r += i8[k][(v >> (8 * k)) & 255]; return r; }
 
 typedef struct { int nl, nr, nc, lg[9], rg[9], cg[9]; uint64_t pl, pr; } plan_t;
 typedef struct {
     int isb, x0, vals[NP];
-    int n3[3], m9[9];               // number of free values with each residue modulo 3 and modulo 9
+    int n3[3], m9[9];
     int cnt27[27], val27[27][2], npair;
-    int narr2[3], narr3[9];         // the different orders of the second digits in a group modulo 3, of the third
-    uint8_t *arr2[3], *lcp2[3], *arr3[9], *lcp3[9];     // digits in a group modulo 9; lcp: prefix shared with the one before
+    int narr2[3], narr3[9];
+    uint8_t *arr2[3], *lcp2[3], *arr3[9], *lcp3[9];
     plan_t plan2, plan3;
     double A2, A3;
-    f3v d1;                         // the class modulo 3
-    uint64_t *pat, npat;            // the patterns modulo 3 in that class
-    uint32_t *cnt;                  // number of patterns in every class modulo 3
-    double expect, keep;            // arrangements in a class, on average; the part that passes the spectral test, roughly
+    f3v d1;
+    uint64_t *pat, npat;
+    uint32_t *cnt;
+    double expect, keep;
+    int direct_hash;
 } side_t;
 static side_t SA, SB;
+static int first_sd = 0, second_sd = 1;
 
 // ---------- set-up ----------
 static void setup_tables(void) {
     pow3[0] = 1; for (int i = 1; i <= J + 1; i++) pow3[i] = pow3[i - 1] * 3;
-    for (int s = 0; s < H + 8; s++) hc[s] = mix(0xC0FFEEULL + 977 * s) | 1;
+    for (int s = 0; s < H + 8; s++) { hc[s] = mix(0xC0FFEEULL + 977 * s) | 1; hcDM[s] = (uint64_t)(int64_t)DM * hc[s]; }
     for (int d = 0; d <= H; d++) hcd[d] = d >= 1 && d <= LK ? hc[d - 1] : 0;
     for (int w = 0; w < (1 << J); w++) {
         f3v a = 0, b = 0;
         for (int k = 0; k < J; k++) if (w >> k & 1) { a |= (f3v)1 << (4 * (J - 1 - k)); b |= (f3v)1 << (4 * k); }
         trev[w] = a; tfwd[w] = b;
     }
-    for (int t = 0; t < Q; t++) for (int u = 0; u < Q; u++) { int d = t > u ? t - u : u - t; if (d > Q - d) d = Q - d; Hd[t][u] = hcd[d]; }
+    for (int t = 0; t < Q; t++) for (int u = 0; u < Q; u++) {
+        int d = t > u ? t - u : u - t; if (d > Q - d) d = Q - d;
+        Hd[t][u] = hcd[d];
+        HdDM2[t][u] = (uint64_t)(int64_t)(DM * DM) * hcd[d];
+    }
     uint32_t p9 = 1;
     for (int k = 0; k < 8; k++) { for (int b = 0; b < 256; b++) i8[k][b] = ((b & 15) % 3 + 3 * ((b >> 4) % 3)) * p9; p9 *= 9; }
     int T = 2 * (N * N - 1) / 3;
     if (2 * (N * N - 1) % 3) { fprintf(stderr, "n = %d: 2(n^2-1)/3 is not an integer\n", N); exit(1); }
-    if (!(Q & 1)) { fprintf(stderr, "q = %d is even\n", Q); exit(1); }      // q need not be prime: nothing here uses it
+    if (!(Q & 1)) { fprintf(stderr, "q = %d is even\n", Q); exit(1); }
     nb = 0;
     for (int u = 1; u < N; u += 2) for (int r = -(N - 1); r < N; r += 2)
         if (u * u + r * r == T) { bu[nb] = u; br[nb] = r; nb++; }
     if (!nb) { fprintf(stderr, "n = %d: no border, u^2 + r^2 = %d has no solution\n", N, T); exit(1); }
 }
 
-// The tables of the spectral test.  The scale SC is the largest power of two for which SC |x(w)| stays below
-// 2^16 minus the allowed range, whatever the arrangement: then a 16-bit value in the allowed range is the true one.
 static void setup_spec(int maxsum) {
     const double S = (double)N * ((double)N * N - 1) / 3, pi = acos(-1.0);
     SC = 128; while (SC > 1 && SC * (maxsum + sqrt(S) + 2) >= 65536.0) SC /= 2;
     SCsh = 14; for (int c = SC; c > 1; c /= 2) SCsh--;
-    // rounding: at most (MAXP + 1) / 2 units in each part from the terms, and maxsum / 2^15 from the 2^14 table
     const double eps = (0.5 * (MAXP + 1) + SC * maxsum / 32768.0) * sqrt(2.0) / SC;
     LIMI = (int32_t)((SC * (sqrt(S) + eps) + 1) * (SC * (sqrt(S) + eps) + 1));
     keep_lim = (sqrt(S) + 2 * eps + 0.1) * (sqrt(S) + 2 * eps + 0.1);
-    memset(Wi, 0, sizeof Wi); memset(Dt, 0, sizeof Dt);
-    for (int t = 0; t < Q; t++) for (int k = 1; k <= H; k++) {
+    memset(Wi, 0, sizeof Wi); memset(Dt_tri, 0, sizeof Dt_tri);
+    { int o = 0; for (int p = 0; p < Q; p++) { tri_off[p] = o - (p + 1); o += Q - 1 - p; } }
+    memset(Wcos_p, 0, sizeof Wcos_p); memset(Wsin_p, 0, sizeof Wsin_p);
+    for (int k = 1; k <= H; k++) { Wi[0][2 * k - 2] = 16384; Wi[0][2 * k - 1] = 0; }
+    for (int t = 1; t <= H; t++) for (int k = 1; k <= H; k++) {
         const double an = 2 * pi * (double)((k * t) % Q) / Q;
-        Wi[t][2 * k - 2] = (int32_t)lrint(16384 * cos(an)); Wi[t][2 * k - 1] = (int32_t)lrint(16384 * sin(an));
+        const int32_t c = (int32_t)lrint(16384 * cos(an)), s = (int32_t)lrint(16384 * sin(an));
+        Wi[t][2 * k - 2] = c;     Wi[t][2 * k - 1] = s;
+        Wi[Q - t][2 * k - 2] = c; Wi[Q - t][2 * k - 1] = -s;
     }
-    for (int p = 0; p < Q; p++) for (int q = 0; q < Q; q++) for (int k = 1; k <= H; k++) {
+    for (int p = 0; p < HP; p++) {
+        const int t1 = 2 * p + 1, t2 = 2 * p + 2;
+        for (int k = 0; k < H; k++) {
+            Wcos_p[p][2 * k]     = (int16_t)Wi[t1][2 * k];
+            Wcos_p[p][2 * k + 1] = t2 <= H ? (int16_t)Wi[t2][2 * k] : 0;
+            Wsin_p[p][2 * k]     = (int16_t)Wi[t1][2 * k + 1];
+            Wsin_p[p][2 * k + 1] = t2 <= H ? (int16_t)Wi[t2][2 * k + 1] : 0;
+        }
+    }
+    for (int p = 0; p < Q; p++) for (int q = p + 1; q < Q; q++) for (int k = 1; k <= H; k++) {
         const double a = 2 * pi * (double)((k * p) % Q) / Q, b = 2 * pi * (double)((k * q) % Q) / Q;
-        Dt[p][q].v[2 * k - 2] = (int16_t)lrint(SC * DM * (cos(a) - cos(b))); Dt[p][q].v[2 * k - 1] = (int16_t)lrint(SC * DM * (sin(a) - sin(b)));
+        Dt_tri[tri_off[p] + q].v[2 * k - 2] = (int16_t)lrint(SC * DM * (cos(a) - cos(b)));
+        Dt_tri[tri_off[p] + q].v[2 * k - 1] = (int16_t)lrint(SC * DM * (sin(a) - sin(b)));
     }
 }
 
-// the border and the split of the remaining values, from the seed (the rule of sieve.c)
 static void make_split(uint64_t seed) {
     uint64_t s = mix(seed ^ 0x51ED27ULL);
     int i = (int)(s % (uint64_t)nb); s = mix(s);
     int vals[Q + 1], m = 0;
     U = bu[i]; R = br[i]; Tneg = -(U * U + R * R);
-    for (int v = 1; v < N; v += 2) if (v != U && v != abs(R)) vals[m++] = v;     // m = Q - 1
+    for (int v = 1; v < N; v += 2) if (v != U && v != abs(R)) vals[m++] = v;
     for (int k = m - 1; k > 0; k--) { s = mix(s); int j = (int)(s % (uint64_t)(k + 1)); int t = vals[k]; vals[k] = vals[j]; vals[j] = t; }
     SA.isb = 0; SA.x0 = -R; SB.isb = 1; SB.x0 = U;
     for (int k = 0; k < H; k++) {
@@ -210,7 +239,6 @@ static void make_split(uint64_t seed) {
         SB.vals[2 * k] = vals[H + k]; SB.vals[2 * k + 1] = -vals[H + k];
     }
 }
-// the border and the values of a, given
 static void given_split(const char *border, const char *avals) {
     int u, r, used[N + 1]; memset(used, 0, sizeof used);
     if (!border || sscanf(border, "%d,%d", &u, &r) != 2 || u < 1 || u * u + r * r != 2 * (N * N - 1) / 3 || !(u & 1)) {
@@ -231,7 +259,7 @@ static void given_split(const char *border, const char *avals) {
     for (int v = 1; v < N; v += 2) if (!used[v]) { SB.vals[2 * k] = v; SB.vals[2 * k + 1] = -v; k++; }
 }
 
-static int next_perm(uint8_t *p, int m) {       // next arrangement of a multiset in lexicographic order
+static int next_perm(uint8_t *p, int m) {
     int i = m - 2; while (i >= 0 && p[i] >= p[i + 1]) i--;
     if (i < 0) return 0;
     int j = m - 1; while (p[j] <= p[i]) j--;
@@ -251,7 +279,6 @@ static void make_arr(const uint8_t *sorted, int m, uint8_t **arr, uint8_t **lcp,
     } while (m && next_perm(z, m));
     *arr = a; *lcp = l; *n = k;
 }
-// which groups are put in a table (L) and which are looped over (R): the smallest sum of the two products
 static void make_plan(plan_t *p, const int *n, int G) {
     int id[9], g = 0; memset(p, 0, sizeof *p); p->pl = p->pr = 1;
     for (int i = 0; i < G; i++) if (n[i] > 1) id[g++] = i; else p->cg[p->nc++] = i;
@@ -275,15 +302,20 @@ static void setup_side(side_t *S) {
         if (S->cnt27[r] == 2) { fprintf(stderr, "three values with the same residue modulo 27: n is too large for this program\n"); exit(1); }
         S->val27[r][S->cnt27[r]++] = v;
     }
-    S->npair = 0; for (int r = 0; r < 27; r++) if (S->cnt27[r] == 2) S->npair++;
+    S->npair = 0;
+    for (int r = 0; r < 27; r++) if (S->cnt27[r] == 2) {
+        if (S->val27[r][0] < S->val27[r][1]) { int t = S->val27[r][0]; S->val27[r][0] = S->val27[r][1]; S->val27[r][1] = t; }
+        if (S->val27[r][0] - S->val27[r][1] != 2 * DM) { fprintf(stderr, "unexpected pair difference modulo 27\n"); exit(1); }
+        S->npair++;
+    }
     if (S->npair > MAXP) { fprintf(stderr, "more than %d pairs modulo 27\n", MAXP); exit(1); }
     S->A2 = S->A3 = 1;
-    for (int c = 0; c < 3; c++) {                       // orders of the second digits in the group rho = c
+    for (int c = 0; c < 3; c++) {
         uint8_t z[NP + 1]; int m = 0;
         for (int d = 0; d < 3; d++) for (int k = 0; k < S->m9[c + 3 * d]; k++) z[m++] = (uint8_t)d;
         make_arr(z, m, &S->arr2[c], &S->lcp2[c], &S->narr2[c]); S->A2 *= S->narr2[c];
     }
-    for (int r = 0; r < 9; r++) {                       // orders of the third digits in the group with residue r
+    for (int r = 0; r < 9; r++) {
         uint8_t z[NP + 1]; int m = 0;
         for (int d = 0; d < 3; d++) for (int k = 0; k < S->cnt27[r + 9 * d]; k++) z[m++] = (uint8_t)d;
         make_arr(z, m, &S->arr3[r], &S->lcp3[r], &S->narr3[r]); S->A3 *= S->narr3[r];
@@ -292,8 +324,6 @@ static void setup_side(side_t *S) {
 }
 
 // ---------- the patterns modulo 3 ----------
-// Positions 1, 2, ... get their residue in turn; P_rho mod 3 is kept up to date: position t adds rho[t] times the
-// residues already placed at distance s, for every lag s.  Those are read off two bit masks with two tables.
 typedef struct { uint32_t M1, M2; f3v P; uint64_t code; int left[3]; } task_t;
 typedef struct { uint32_t *cnt; uint64_t *out, nout, cap; } dth_t;
 static task_t *tasks; static int ntask, taskcap, DT; static atomic_int tnext;
@@ -303,8 +333,8 @@ static inline f3v nbvec(uint32_t M1, uint32_t M2, int t) {
     const uint32_t JM = (1u << J) - 1;
     uint32_t l1, l2;
     if (t >= J) { l1 = M1 >> (t - J); l2 = M2 >> (t - J); } else { l1 = M1 << (J - t); l2 = M2 << (J - t); }
-    f3v a = trev[l1 & JM] + 2 * trev[l2 & JM];                    // positions t - s
-    if (t + J >= Q) {                                             // positions t + s - Q
+    f3v a = trev[l1 & JM] + 2 * trev[l2 & JM];
+    if (t + J >= Q) {
         const int sh = Q - t - 1;
         a = f3add(a, tfwd[(M1 << sh) & JM] + 2 * tfwd[(M2 << sh) & JM]);
     }
@@ -344,7 +374,6 @@ static void *dfs_worker(void *arg) {
     return NULL;
 }
 static int cmp_u64(const void *a, const void *b) { uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b; return x < y ? -1 : x > y; }
-// count the patterns of every class modulo 3; with collect, keep those of class S->d1
 static void enum_patterns(side_t *S, int collect, int nthreads) {
     int left[3]; memcpy(left, S->n3, sizeof left);
     const int r0 = mod3(S->x0);
@@ -366,40 +395,38 @@ static void enum_patterns(side_t *S, int collect, int nthreads) {
 }
 
 // ---------- one thread ----------
-// The key of an arrangement is K(s) = P_a(s) for a and -(u^2+r^2) - P_b(s) for b, for s = 1..H-1 (the last lag
-// follows from the others).
-typedef struct { uint8_t res[Q]; f3v lam[Q]; int32_t py[J]; } p9_t;     // a pattern modulo 9
+typedef struct { uint8_t res[Q]; f3v lam[Q]; int32_t py[J]; } p9_t;
 typedef struct {
     int tid;
-    int pb; uint32_t nbk; uint64_t bcap;        // 2^pb buckets of bcap hashes for each side
-    uint64_t *buf[2]; uint32_t *bcnt[2];        // the hashes of a and of b, sorted into buckets by their top bits
-    uint64_t *wc; uint32_t *jt;                 // write buffers (8 hashes per bucket); table for one bucket
-    const side_t *S; int mode;                  // 0: store a, 1: look up b, 2 and 3: find the a and the b of a hit again
-    int sign;                                   // +1 for a, -1 for b
+    // Sequential abuf on first_sd -> batched prefetched build_table -> prefetched Bloom probe on second_sd
+    uint64_t *abuf; uint64_t abuf_cap, na, nb;
+    uint32_t *atab; uint32_t atab_cap, atmask; int atshift;
+    uint64_t *bloom; uint32_t bwords_cap; int bshift;
+    const side_t *S; int mode;
+    int sign;
     uint32_t npass, npass0, pass; int overflow;
-    uint64_t cnt;
-    int nhit, hcap; uint64_t *hh;                               // hashes that were found in the table
-    int nfound[2], fcap[2]; uint64_t *fh[2]; int8_t (*fs[2])[Q];        // arrangements with such a hash, a and b
-    const int *tgt;                             // residues modulo 27 that P must have, tgt[1..J]
+    int nhit, hcap; uint64_t *hh;
+    int nfound[2], fcap[2]; uint64_t *fh[2]; int8_t (*fs[2])[Q];
+    const int *tgt;
     uint64_t nsol, nfalse;
-    // patterns modulo 9 of the two sides for the second digits cur_c2
     uint64_t cur_c2; p9_t *p9[2]; uint64_t n9[2], cap9[2]; int skip;
-    // the groups of the pattern at hand, and the contributions of their orders
     int gm[9], gp[9][NP]; f3v *tab[9]; f3v lam[Q];
-    // table of sums
-    int hbits; uint32_t hgen; uint64_t *hhead; int32_t *hnext; f3v *hkey, *ntab;
-    // a pattern modulo 27
+    int hbits, hbits3; uint32_t hgen; uint64_t *hhead; int32_t *hnext; f3v *hkey, *ntab;
+    uint32_t *hhead3; uint16_t hgen3;
     int np, mlev, i1, i2, f1, f2, a1[2], a2[2];
     int pp[MAXP], pq[MAXP], pv[MAXP], pw[MAXP]; int8_t pe[MAXP];
-    int32_t xb[Q];
+    int16_t xb[Q];
+    uint64_t hk_base; int hash_ready;
     uint64_t Qm[MAXP][MAXP], Fs[MAXP + 1][MAXP];
-    spec_t D[MAXP], Es[MAXP + 1], C8[8];        // C8: the eight sums +-D[2] +-D[1] +-D[0]
+    uint64_t Qbot[8], Qlo_K[16], Qlo_V0[16], Qlo_V1[16], Qlo_V2[16];
+    const spec_t *Dp[MAXP];
+    spec_t Es[MAXP + 1], C8[8];
 } ctx_t;
 
 static pthread_mutex_t outmx = PTHREAD_MUTEX_INITIALIZER;
 static atomic_ullong g_sol;
 
-static void report(ctx_t *X, const int8_t *a, const int8_t *b) {       // confirm a hit with exact integers
+static void report(ctx_t *X, const int8_t *a, const int8_t *b) {
     int aa[Q + H], bb[Q + H];
     for (int i = 0; i < Q + H; i++) { aa[i] = a[i % Q]; bb[i] = b[i % Q]; }
     for (int s = 1; s <= H; s++) {
@@ -422,48 +449,60 @@ static void report(ctx_t *X, const int8_t *a, const int8_t *b) {       // confir
     pthread_mutex_unlock(&outmx);
 }
 
-// after both sides are in the buckets: match them bucket by bucket, in a table that fits in the cache.
-// The table holds 32 bits of each hash of a; a hit is followed up with the whole hash and then with exact integers.
-static void join(ctx_t *X) {
-    X->cnt = 0;
-    for (uint32_t k = 0; k < X->nbk; k++) {
-        const uint64_t *pa = X->buf[0] + (uint64_t)k * X->bcap, *pb_ = X->buf[1] + (uint64_t)k * X->bcap;
-        const uint32_t na = X->bcnt[0][k], nbb = X->bcnt[1][k];
-        uint32_t ts = 16; while (ts < 4 * na) ts *= 2;
-        const uint32_t tm = ts - 1;
-        uint32_t *jt = X->jt;
-        memset(jt, 0, (size_t)ts * 4);
-        X->cnt += na;
-        for (uint32_t i = 0; i < na; i++) {
-            const uint64_t h = pa[i]; uint32_t j = (uint32_t)(h >> 32) & tm, tag = (uint32_t)h | 1;
-            while (jt[j]) j = (j + 1) & tm;
-            jt[j] = tag;
-        }
-        for (uint32_t i = 0; i < nbb; i++) {
-            const uint64_t h = pb_[i]; uint32_t j = (uint32_t)(h >> 32) & tm, tag = (uint32_t)h | 1;
-            while (jt[j]) {
-                if (jt[j] == tag) {
-                    if (X->nhit == X->hcap) { X->hcap = X->hcap * 2 + 16; X->hh = realloc(X->hh, (size_t)X->hcap * 8); }
-                    X->hh[X->nhit++] = h;
-                    break;
-                }
-                j = (j + 1) & tm;
-            }
-        }
-    }
-}
-// move 8 hashes (one cache line) from a write buffer to its bucket
-static inline void put_line(uint64_t *dst, const uint64_t *src) {
-#if defined(__x86_64__) && !defined(NO_STREAM)
-    for (int i = 0; i < 8; i++) _mm_stream_si64((long long *)dst + i, (long long)src[i]);      // no read of the target line
+static inline uint64_t bloom_mask(uint64_t h) {
+#if BLOOM_K == 3
+    return (1ULL << (h & 63)) | (1ULL << ((h >> 6) & 63)) | (1ULL << ((h >> 12) & 63));
 #else
-    memcpy(dst, src, 64);
+    return (1ULL << (h & 63)) | (1ULL << ((h >> 6) & 63)) | (1ULL << ((h >> 12) & 63)) | (1ULL << ((h >> 18) & 63));
 #endif
 }
-static void flush_side(ctx_t *X, int sd) {
-    for (uint32_t k = 0; k < X->nbk; k++) {
-        uint32_t c = X->bcnt[sd][k], r = c & 7;
-        if (r && c <= X->bcap) memcpy(X->buf[sd] + (uint64_t)k * X->bcap + (c - r), X->wc + (uint64_t)k * 8, r * 8);
+
+// Prefetched build of Bloom filter + 16 MB open-addressing 32-bit tag table from sequential abuf
+static void build_table(ctx_t *X) {
+    const uint64_t na = X->na;
+    // Target ~42% load factor (power of 2 >= 2 * na; for 1.75M -> 2^22 = 4M = 16 MB!)
+    uint32_t ts = 64; int atbits = 6;
+    while ((uint64_t)ts < 2 * na && ts < X->atab_cap) { ts *= 2; atbits++; }
+    const uint32_t tm = ts - 1;
+    const int atsh = 64 - atbits;
+    X->atmask = tm; X->atshift = atsh;
+    uint32_t *at = X->atab;
+    memset(at, 0, (size_t)ts * 4);
+
+    uint32_t bw = 64; int bbits = 6;
+    while ((uint64_t)bw * 6 < na && bw < X->bwords_cap) { bw *= 2; bbits++; }
+    const int bsh = 64 - bbits;
+    X->bshift = bsh;
+    uint64_t *bl = X->bloom;
+    memset(bl, 0, (size_t)bw * 8);
+
+    const uint64_t *ab = X->abuf;
+    const uint64_t pf = 16;
+    for (uint64_t i = 0; i < na; i++) {
+        if (i + pf < na) {
+            const uint64_t hp = ab[i + pf];
+            __builtin_prefetch(&bl[hp >> bsh], 1, 3);
+            __builtin_prefetch(&at[(uint32_t)(hp >> atsh) & tm], 1, 3);
+        }
+        const uint64_t h = ab[i];
+        bl[h >> bsh] |= bloom_mask(h);
+        uint32_t j = (uint32_t)(h >> atsh) & tm;
+        const uint32_t tag = (uint32_t)h | 1u;
+        while (at[j]) j = (j + 1) & tm;
+        at[j] = tag;
+    }
+}
+
+static __attribute__((noinline)) void probe_atab(ctx_t *X, uint64_t h) {
+    const uint32_t *at = X->atab, tm = X->atmask, tag = (uint32_t)h | 1u;
+    uint32_t j = (uint32_t)(h >> X->atshift) & tm;
+    while (at[j]) {
+        if (at[j] == tag) {
+            if (X->nhit == X->hcap) { X->hcap = X->hcap * 2 + 16; X->hh = realloc(X->hh, (size_t)X->hcap * 8); }
+            X->hh[X->nhit++] = h;
+            return;
+        }
+        j = (j + 1) & tm;
     }
 }
 
@@ -476,7 +515,7 @@ static void arrangement(const ctx_t *X, int8_t *q) {
 }
 #ifdef CHECK
 static atomic_ullong g_checked, g_dropped;
-static double max_psd(const int8_t *q) {            // in double precision, from the definition
+static double max_psd(const int8_t *q) {
     static double co[Q], si[Q]; static atomic_int ready;
     if (!atomic_load(&ready)) { pthread_mutex_lock(&outmx); for (int t = 0; t < Q; t++) { co[t] = cos(2 * acos(-1.0) * t / Q); si[t] = sin(2 * acos(-1.0) * t / Q); } atomic_store(&ready, 1); pthread_mutex_unlock(&outmx); }
     double mx = 0;
@@ -487,7 +526,7 @@ static double max_psd(const int8_t *q) {            // in double precision, from
     }
     return mx;
 }
-static void check_dropped(const ctx_t *X) {        // a dropped arrangement must exceed the bound in exact terms
+static void check_dropped(const ctx_t *X) {
     int8_t q[Q]; arrangement(X, q);
     if (max_psd(q) <= (double)N * ((double)N * N - 1) / 3 + 1e-6) { fprintf(stderr, "check: the spectral test dropped an arrangement below the bound\n"); exit(2); }
     atomic_fetch_add(&g_dropped, 1);
@@ -512,42 +551,38 @@ static void check_leaf(const ctx_t *X, uint64_t hl) {
 }
 #endif
 
-// a complete arrangement; hl is the linear hash of its key
-static inline void leaf(ctx_t *X, uint64_t hl) {
-    uint64_t h = mix(hl); if (!h) h = 1;
+static inline void leaf_gen(ctx_t *X, uint64_t hl) {
+    const uint64_t h = fast_hash(hl);
     if (X->npass > 1 && (uint32_t)h % X->npass != X->pass) return;
 #ifdef CHECK
     if (X->mode < 2) check_leaf(X, hl);
 #endif
-    if (X->mode >= 2) {
-        for (int j = 0; j < X->nhit; j++) if (X->hh[j] == h) {
-            int sd = X->mode - 2;
-            if (X->nfound[sd] == X->fcap[sd]) { X->fcap[sd] = X->fcap[sd] * 2 + 16; X->fh[sd] = realloc(X->fh[sd], (size_t)X->fcap[sd] * 8); X->fs[sd] = realloc(X->fs[sd], (size_t)X->fcap[sd] * Q); }
-            arrangement(X, X->fs[sd][X->nfound[sd]]);
-            X->fh[sd][X->nfound[sd]++] = h;
-            break;
-        }
+    if (X->mode == 0) {
+        if (__builtin_expect(X->na >= X->abuf_cap, 0)) { X->overflow = 1; return; }
+        X->abuf[X->na++] = h;
         return;
     }
-    const int sd = X->mode;
-    const uint32_t bk = X->pb ? (uint32_t)(h >> (64 - X->pb)) : 0, c = X->bcnt[sd][bk]++;
-    X->wc[(uint64_t)bk * 8 + (c & 7)] = h;
-    if ((c & 7) == 7) {
-        if (c >= X->bcap) { X->overflow = 1; return; }
-        put_line(X->buf[sd] + (uint64_t)bk * X->bcap + (c - 7), X->wc + (uint64_t)bk * 8);
+    if (X->mode == 1) {
+        X->nb++;
+        const uint64_t w = X->bloom[h >> X->bshift];
+        const uint64_t m = bloom_mask(h);
+        if (__builtin_expect((w & m) == m, 0)) probe_atab(X, h);
+        return;
+    }
+    for (int j = 0; j < X->nhit; j++) if (X->hh[j] == h) {
+        const int sd = X->mode - 2;
+        if (X->nfound[sd] == X->fcap[sd]) { X->fcap[sd] = X->fcap[sd] * 2 + 16; X->fh[sd] = realloc(X->fh[sd], (size_t)X->fcap[sd] * 8); X->fs[sd] = realloc(X->fs[sd], (size_t)X->fcap[sd] * Q); }
+        arrangement(X, X->fs[sd][X->nfound[sd]]);
+        X->fh[sd][X->nfound[sd]++] = h;
+        break;
     }
 }
 
-// The 2^p arrangements of a pattern modulo 27.  Pair i holds the values v, w at the positions p, q (sign +1) or
-// w, v (sign -1).  With m = (v+w)/2 and d = (v-w)/2 the key is
-//     K = c + sum_i e_i L_i + sum_{i<k} e_i e_k Q_ik,
-// and the same holds for its linear hash, with the hashes of c, L_i, Q_ik; x(w) = E0 + sum_i e_i D_i.
 static inline int mirror_ok(const ctx_t *X) {
     const int a1 = X->i1 < 0 ? X->f1 : X->a1[X->pe[X->i1] < 0];
     const int a2 = X->i2 < 0 ? X->f2 : X->a2[X->pe[X->i2] < 0];
     return a1 < a2;
 }
-// is |E + sg D|^2 within the bound at every frequency?
 static __attribute__((noinline)) int spec_ok(const spec_t *restrict E, const spec_t *restrict D, int sg) {
     int bad = 0;
     for (int k = 0; k < FW; k++) {
@@ -560,29 +595,40 @@ static inline void spec_add(spec_t *restrict o, const spec_t *restrict E, const 
     for (int k = 0; k < 2 * FW; k++) o->v[k] = (int16_t)(E->v[k] + sg * D->v[k]);
 }
 static inline void spec_acc(spec_t *restrict E, const spec_t *restrict D, int sg) {
-    for (int k = 0; k < 2 * FW; k++) E->v[k] = (int16_t)(E->v[k] + sg * D->v[k]);
+    if (sg > 0) for (int k = 0; k < 2 * FW; k++) E->v[k] = (int16_t)(E->v[k] + D->v[k]);
+    else        for (int k = 0; k < 2 * FW; k++) E->v[k] = (int16_t)(E->v[k] - D->v[k]);
 }
-// the same test for E + C[j], j = 0..7; bit j of the result is set if it is within the bound.
-// One multiply-add instruction gives re^2 + im^2 for neighbouring 16-bit numbers; without x86 the same is
-// written with compiler vectors, which every target turns into its own instructions.
-static inline unsigned spec_mask8(const spec_t *E, const spec_t *C) {
+
+static inline unsigned spec_mask8_generic(const spec_t *E, const spec_t *C) {
     unsigned m = 0;
 #if defined(__AVX512BW__) && !defined(NO_AVX512) && !defined(GENERIC_SPEC) && FW == 16
     const __m512i e = _mm512_load_si512((const void *)E->v), lim = _mm512_set1_epi32(LIMI);
-    for (int j = 0; j < 8; j++) {
-        const __m512i v = _mm512_add_epi16(e, _mm512_load_si512((const void *)C[j].v));
-        m |= (unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(v, v), lim) == 0) << j;
-    }
+    const __m512i c0 = _mm512_load_si512((const void *)C[0].v);
+    const __m512i c1 = _mm512_load_si512((const void *)C[1].v);
+    const __m512i c2 = _mm512_load_si512((const void *)C[2].v);
+    const __m512i c3 = _mm512_load_si512((const void *)C[3].v);
+    __m512i vp0 = _mm512_add_epi16(e, c0), vm0 = _mm512_sub_epi16(e, c0);
+    __m512i vp1 = _mm512_add_epi16(e, c1), vm1 = _mm512_sub_epi16(e, c1);
+    __m512i vp2 = _mm512_add_epi16(e, c2), vm2 = _mm512_sub_epi16(e, c2);
+    __m512i vp3 = _mm512_add_epi16(e, c3), vm3 = _mm512_sub_epi16(e, c3);
+    m = (unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vp0, vp0), lim) == 0)
+      | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vp1, vp1), lim) == 0) << 1)
+      | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vp2, vp2), lim) == 0) << 2)
+      | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vp3, vp3), lim) == 0) << 3)
+      | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vm3, vm3), lim) == 0) << 4)
+      | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vm2, vm2), lim) == 0) << 5)
+      | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vm1, vm1), lim) == 0) << 6)
+      | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vm0, vm0), lim) == 0) << 7);
 #elif defined(__AVX2__) && !defined(GENERIC_SPEC)
     const __m256i lim = _mm256_set1_epi32(LIMI);
-    {                                               // the first eight frequencies, for all eight
+    {
         const __m256i e = _mm256_load_si256((const __m256i *)E->v);
         for (int j = 0; j < 8; j++) {
             const __m256i v = _mm256_add_epi16(e, _mm256_load_si256((const __m256i *)C[j].v));
             m |= (unsigned)(_mm256_movemask_epi8(_mm256_cmpgt_epi32(_mm256_madd_epi16(v, v), lim)) == 0) << j;
         }
     }
-    for (int k = 16; k < 2 * FW && m; k += 16) {    // the other frequencies, for those that are left
+    for (int k = 16; k < 2 * FW && m; k += 16) {
         const __m256i e = _mm256_load_si256((const __m256i *)(E->v + k));
         for (unsigned mm = m; mm; mm &= mm - 1) {
             const int j = __builtin_ctz(mm);
@@ -616,8 +662,8 @@ static inline unsigned spec_mask8(const spec_t *E, const spec_t *C) {
         v4i bad = {0, 0, 0, 0};
         for (int k = 0; k < 2 * FW; k += 8) {
             v8u a, b; memcpy(&a, E->v + k, 16); memcpy(&b, C[j].v + k, 16);
-            const v8u v = a + b;                    // modulo 2^16
-            v4u x; memcpy(&x, &v, 16);              // two 16-bit numbers in each 32-bit one
+            const v8u v = a + b;
+            v4u x; memcpy(&x, &v, 16);
             const v4i re = (v4i)(x << 16) >> 16, im = (v4i)x >> 16;
             bad |= ((v4i)((v4u)re * (v4u)re + (v4u)im * (v4u)im) > lim);
         }
@@ -626,61 +672,689 @@ static inline unsigned spec_mask8(const spec_t *E, const spec_t *C) {
 #endif
     return m;
 }
+
 static inline void leaf_if(ctx_t *X, uint64_t hl, const spec_t *E, const spec_t *D, int sg) {
-    if (!use_psd || spec_ok(E, D, sg)) leaf(X, hl);
+    if (!use_psd || spec_ok(E, D, sg)) leaf_gen(X, hl);
 #ifdef CHECK
     else if (X->mode < 2) check_dropped(X);
 #endif
 }
-// Few pairs: a binary tree over the signs, from the last pair down.  F[k] = L_k + sum over the pairs chosen so
-// far of e_i Q_ik.
 static void tree(ctx_t *X, int i, uint64_t K, const uint64_t *F, const spec_t *E) {
     const uint64_t Fi = F[i];
     for (int e = 1; e >= -1; e -= 2) {
         const uint64_t Ke = e > 0 ? K + Fi : K - Fi;
         X->pe[i] = (int8_t)e;
         if (i == X->mlev && !mirror_ok(X)) continue;
-        if (i == 0) { leaf_if(X, Ke, E, &X->D[0], e); continue; }
+        if (i == 0) { leaf_if(X, Ke, E, X->Dp[0], e); continue; }
         uint64_t *F2 = X->Fs[i]; const uint64_t *Qi = X->Qm[i];
         if (e > 0) for (int k = 0; k < i; k++) F2[k] = F[k] + Qi[k];
         else       for (int k = 0; k < i; k++) F2[k] = F[k] - Qi[k];
-        if (use_psd) spec_add(&X->Es[i], E, &X->D[i], e);
+        if (use_psd) spec_add(&X->Es[i], E, X->Dp[i], e);
         tree(X, i - 1, Ke, F2, &X->Es[i]);
     }
 }
-static inline uint64_t neg_if(uint64_t x, uint64_t s) { return (x ^ s) - s; }     // x for s = 0, -x for s = all ones
-// Many pairs.  The pairs nf..np-1 hold position 1 or Q-1: their signs are tried first (mirror rule).  The pairs
-// 3..nf-1 are run through in Gray code; V[k] = L_k + sum of e_i Q_ik over the other pairs from 3 on, so that
-// changing the sign of pair i changes K by 2 V[i], and V[0..2] are what the last three pairs need.  The last
-// three pairs give eight arrangements, tested together; a hash is formed only for those that pass.
-static void walk(ctx_t *X, uint64_t c, const uint64_t *L, const spec_t *E0, int nf) {
+static inline uint64_t neg_if(uint64_t x, uint64_t s) { return (x ^ s) - s; }
+
+static inline void fill16_lin(uint64_t *dst, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3) {
+    const uint64_t t0 = a0 + a1 + a2 + a3;
+    const uint64_t d0 = 2 * a0, d1 = 2 * a1, d2 = 2 * a2, d3 = 2 * a3;
+    dst[0] = t0; dst[1] = t0 - d0;
+    dst[2] = dst[0] - d1; dst[3] = dst[1] - d1;
+    for (int i = 0; i < 4; i++) dst[i + 4] = dst[i] - d2;
+    for (int i = 0; i < 8; i++) dst[i + 8] = dst[i] - d3;
+}
+
+static inline uint64_t ac_hash_doubled(const int16_t *a) {
+    uint64_t hk = 0;
+#if defined(__AVX2__) && Q <= 31
+    static const int16_t qmask[32] __attribute__((aligned(32))) = {
+        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    };
+#if Q < 16
+    const __m256i f0 = _mm256_and_si256(_mm256_load_si256((const __m256i *)a),
+                                        _mm256_loadu_si256((const __m256i *)(qmask + 16 - Q)));
+#else
+    const __m256i f0 = _mm256_load_si256((const __m256i *)a);
+#endif
+#if Q > 16
+    const __m256i f1 = _mm256_and_si256(_mm256_load_si256((const __m256i *)(a + 16)),
+                                        _mm256_loadu_si256((const __m256i *)(qmask + 32 - Q)));
+#endif
+    int s = 1;
+    for (; s + 3 <= LK; s += 4) {
+        __m256i p0 = _mm256_madd_epi16(f0, _mm256_loadu_si256((const __m256i *)(a + s)));
+        __m256i p1 = _mm256_madd_epi16(f0, _mm256_loadu_si256((const __m256i *)(a + s + 1)));
+        __m256i p2 = _mm256_madd_epi16(f0, _mm256_loadu_si256((const __m256i *)(a + s + 2)));
+        __m256i p3 = _mm256_madd_epi16(f0, _mm256_loadu_si256((const __m256i *)(a + s + 3)));
+#if Q > 16
+        p0 = _mm256_add_epi32(p0, _mm256_madd_epi16(f1, _mm256_loadu_si256((const __m256i *)(a + 16 + s))));
+        p1 = _mm256_add_epi32(p1, _mm256_madd_epi16(f1, _mm256_loadu_si256((const __m256i *)(a + 17 + s))));
+        p2 = _mm256_add_epi32(p2, _mm256_madd_epi16(f1, _mm256_loadu_si256((const __m256i *)(a + 18 + s))));
+        p3 = _mm256_add_epi32(p3, _mm256_madd_epi16(f1, _mm256_loadu_si256((const __m256i *)(a + 19 + s))));
+#endif
+        __m256i h0123 = _mm256_hadd_epi32(_mm256_hadd_epi32(p0, p1), _mm256_hadd_epi32(p2, p3));
+        __m128i res = _mm_add_epi32(_mm256_castsi256_si128(h0123), _mm256_extracti128_si256(h0123, 1));
+        hk += (uint64_t)(int64_t)_mm_extract_epi32(res, 0) * hc[s - 1];
+        hk += (uint64_t)(int64_t)_mm_extract_epi32(res, 1) * hc[s];
+        hk += (uint64_t)(int64_t)_mm_extract_epi32(res, 2) * hc[s + 1];
+        hk += (uint64_t)(int64_t)_mm_extract_epi32(res, 3) * hc[s + 2];
+    }
+    if (s <= LK) {
+        const int rem = LK - s + 1;
+        __m256i p0 = _mm256_madd_epi16(f0, _mm256_loadu_si256((const __m256i *)(a + s)));
+        __m256i p1 = rem > 1 ? _mm256_madd_epi16(f0, _mm256_loadu_si256((const __m256i *)(a + s + 1))) : p0;
+        __m256i p2 = rem > 2 ? _mm256_madd_epi16(f0, _mm256_loadu_si256((const __m256i *)(a + s + 2))) : p0;
+#if Q > 16
+        p0 = _mm256_add_epi32(p0, _mm256_madd_epi16(f1, _mm256_loadu_si256((const __m256i *)(a + 16 + s))));
+        if (rem > 1) p1 = _mm256_add_epi32(p1, _mm256_madd_epi16(f1, _mm256_loadu_si256((const __m256i *)(a + 17 + s))));
+        if (rem > 2) p2 = _mm256_add_epi32(p2, _mm256_madd_epi16(f1, _mm256_loadu_si256((const __m256i *)(a + 18 + s))));
+#endif
+        __m256i h0123 = _mm256_hadd_epi32(_mm256_hadd_epi32(p0, p1), _mm256_hadd_epi32(p2, p2));
+        __m128i res = _mm_add_epi32(_mm256_castsi256_si128(h0123), _mm256_extracti128_si256(h0123, 1));
+        hk += (uint64_t)(int64_t)_mm_extract_epi32(res, 0) * hc[s - 1];
+        if (rem > 1) hk += (uint64_t)(int64_t)_mm_extract_epi32(res, 1) * hc[s];
+        if (rem > 2) hk += (uint64_t)(int64_t)_mm_extract_epi32(res, 2) * hc[s + 2 - 1];
+    }
+#else
+    for (int s = 1; s <= LK; s++) {
+        int32_t p = 0; for (int t = 0; t < Q; t++) p += (int32_t)a[t] * (int32_t)a[t + s];
+        hk += (uint64_t)(int64_t)p * hc[s - 1];
+    }
+#endif
+    return hk;
+}
+
+static inline uint64_t hash_arr_direct(const ctx_t *X, uint32_t smask) {
+    int16_t a[2 * Q + 16] __attribute__((aligned(32)));
+    memcpy(a, X->xb, Q * sizeof(int16_t));
+    const int np = X->np;
+    for (int i = 0; i < np; i++) {
+        const int16_t d = ((smask >> i) & 1) ? -DM : DM;
+        a[X->pp[i]] = (int16_t)(a[X->pp[i]] + d);
+        a[X->pq[i]] = (int16_t)(a[X->pq[i]] - d);
+    }
+    memcpy(a + Q, a, Q * sizeof(int16_t));
+    const uint64_t hk = ac_hash_doubled(a);
+    return X->sign > 0 ? hk : hT - hk;
+}
+
+static __attribute__((noinline)) void init_pat27_hash(ctx_t *X, int nf) {
+    const int np = X->np, sg = X->sign;
+    const int16_t *xb = X->xb;
+    int16_t fw[2 * Q + 16] __attribute__((aligned(32)));
+    int16_t rv[2 * Q + 16] __attribute__((aligned(32)));
+    memcpy(fw, xb, Q * sizeof(int16_t));
+    memcpy(fw + Q, xb, Q * sizeof(int16_t));
+    rv[0] = rv[Q] = xb[0];
+    for (int k = 1; k < Q; k++) rv[k] = rv[k + Q] = xb[Q - k];
+
+    uint64_t hk = ac_hash_doubled(fw), *L = X->Fs[MAXP];
+    for (int i = 0; i < np; i++) {
+        const int p = X->pp[i], q = X->pq[i];
+        hk -= HdDM2[p][q];
+        const int16_t *f1 = fw + p + 1, *r1 = rv + (Q - p) + 1, *f2 = fw + q + 1, *r2 = rv + (Q - q) + 1;
+        uint64_t h = 0;
+#if defined(__AVX2__) && LK <= 16
+        int16_t d[16] __attribute__((aligned(32)));
+        __m256i vd = _mm256_sub_epi16(
+            _mm256_add_epi16(_mm256_loadu_si256((const __m256i *)f1), _mm256_loadu_si256((const __m256i *)r1)),
+            _mm256_add_epi16(_mm256_loadu_si256((const __m256i *)f2), _mm256_loadu_si256((const __m256i *)r2)));
+        _mm256_store_si256((__m256i *)d, vd);
+        for (int s = 0; s < LK; s++) h += (uint64_t)(int64_t)d[s] * hcDM[s];
+#else
+        for (int s = 0; s < LK; s++) h += (uint64_t)(int64_t)((int32_t)f1[s] + (int32_t)r1[s] - (int32_t)f2[s] - (int32_t)r2[s]) * hcDM[s];
+#endif
+        L[i] = sg > 0 ? h : (uint64_t)0 - h;
+        X->Qm[i][i] = 0;
+        for (int k = 0; k < i; k++) {
+            const uint64_t qv = HdDM2[p][X->pp[k]] + HdDM2[q][X->pq[k]] - HdDM2[p][X->pq[k]] - HdDM2[q][X->pp[k]];
+            X->Qm[i][k] = X->Qm[k][i] = sg > 0 ? qv : (uint64_t)0 - qv;
+        }
+    }
+    if (sg < 0) hk = hT - hk;
+    X->hk_base = hk;
+    if (nf >= 3) {
+        const uint64_t q10 = X->Qm[1][0], q20 = X->Qm[2][0], q21 = X->Qm[2][1];
+        X->Qbot[0] = q21 + q20 + q10;
+        X->Qbot[1] = q21 - q20 - q10;
+        X->Qbot[2] = -q21 + q20 - q10;
+        X->Qbot[3] = -q21 - q20 + q10;
+        X->Qbot[4] = -q21 - q20 + q10;
+        X->Qbot[5] = -q21 + q20 - q10;
+        X->Qbot[6] = q21 - q20 - q10;
+        X->Qbot[7] = q21 + q20 + q10;
+    }
+    if (nf >= 7) {
+        fill16_lin(X->Qlo_V0, X->Qm[3][0], X->Qm[4][0], X->Qm[5][0], X->Qm[6][0]);
+        fill16_lin(X->Qlo_V1, X->Qm[3][1], X->Qm[4][1], X->Qm[5][1], X->Qm[6][1]);
+        fill16_lin(X->Qlo_V2, X->Qm[3][2], X->Qm[4][2], X->Qm[5][2], X->Qm[6][2]);
+        const uint64_t q43 = X->Qm[4][3], q53 = X->Qm[5][3], q54 = X->Qm[5][4];
+        const uint64_t q63 = X->Qm[6][3], q64 = X->Qm[6][4], q65 = X->Qm[6][5];
+        uint64_t k8[8], l6[8];
+        const uint64_t a0 = q53 + q54, a1 = q54 - q53;
+        k8[0] = q43 + a0; k8[1] = -q43 + a1; k8[2] = -q43 - a1; k8[3] = q43 - a0;
+        k8[4] = q43 - a0; k8[5] = -q43 - a1; k8[6] = -q43 + a1; k8[7] = q43 + a0;
+        const uint64_t b0 = q63 + q64 + q65;
+        l6[0] = b0; l6[1] = b0 - 2 * q63; l6[2] = l6[0] - 2 * q64; l6[3] = l6[1] - 2 * q64;
+        for (int i = 0; i < 4; i++) l6[i + 4] = l6[i] - 2 * q65;
+        for (int i = 0; i < 8; i++) { X->Qlo_K[i] = k8[i] + l6[i]; X->Qlo_K[i + 8] = k8[i] - l6[i]; }
+    }
+    X->hash_ready = 1;
+}
+
+#if defined(__AVX2__) && !defined(__AVX512BW__) && !defined(GENERIC_SPEC) && H <= 12
+#define USE_AVX2_PACKED 1
+static const uint8_t avx2_jmap[8] = {0, 2, 7, 5, 1, 3, 6, 4};
+
+static inline unsigned avx2_eval8(__m256i e_lo, __m256i e_hi2,
+                                  __m256i c0_lo, __m256i c1_lo, __m256i c2_lo, __m256i c3_lo,
+                                  __m256i c01_hi, __m256i c23_hi, __m256i lim) {
+    __m256i vp0 = _mm256_add_epi16(e_lo, c0_lo), vm0 = _mm256_sub_epi16(e_lo, c0_lo);
+    __m256i vp2 = _mm256_add_epi16(e_lo, c2_lo), vm2 = _mm256_sub_epi16(e_lo, c2_lo);
+    __m256i gp0 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vp0, vp0), lim);
+    __m256i gm0 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vm0, vm0), lim);
+    __m256i gp2 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vp2, vp2), lim);
+    __m256i gm2 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vm2, vm2), lim);
+    __m256i qp02 = _mm256_packs_epi32(gp0, gp2);
+    __m256i qm02 = _mm256_packs_epi32(gm0, gm2);
+
+    __m256i vp1 = _mm256_add_epi16(e_lo, c1_lo), vm1 = _mm256_sub_epi16(e_lo, c1_lo);
+    __m256i vp3 = _mm256_add_epi16(e_lo, c3_lo), vm3 = _mm256_sub_epi16(e_lo, c3_lo);
+    __m256i gp1 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vp1, vp1), lim);
+    __m256i gm1 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vm1, vm1), lim);
+    __m256i gp3 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vp3, vp3), lim);
+    __m256i gm3 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vm3, vm3), lim);
+    __m256i qp13 = _mm256_packs_epi32(gp1, gp3);
+    __m256i qm13 = _mm256_packs_epi32(gm1, gm3);
+
+    __m256i p0 = _mm256_or_si256(_mm256_permute2x128_si256(qp02, qp13, 0x20), _mm256_permute2x128_si256(qp02, qp13, 0x31));
+    __m256i p1 = _mm256_or_si256(_mm256_permute2x128_si256(qm02, qm13, 0x20), _mm256_permute2x128_si256(qm02, qm13, 0x31));
+#if H > 8
+    {
+        __m256i vhp01 = _mm256_add_epi16(e_hi2, c01_hi), vhm01 = _mm256_sub_epi16(e_hi2, c01_hi);
+        __m256i vhp23 = _mm256_add_epi16(e_hi2, c23_hi), vhm23 = _mm256_sub_epi16(e_hi2, c23_hi);
+        __m256i ghp01 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vhp01, vhp01), lim);
+        __m256i ghm01 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vhm01, vhm01), lim);
+        __m256i ghp23 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vhp23, vhp23), lim);
+        __m256i ghm23 = _mm256_cmpgt_epi32(_mm256_madd_epi16(vhm23, vhm23), lim);
+        p0 = _mm256_or_si256(p0, _mm256_packs_epi32(ghp01, ghp23));
+        p1 = _mm256_or_si256(p1, _mm256_packs_epi32(ghm01, ghm23));
+    }
+#else
+    (void)e_hi2; (void)c01_hi; (void)c23_hi;
+#endif
+    __m256i p  = _mm256_packs_epi16(p0, p1);
+    __m256i eq = _mm256_cmpeq_epi32(p, _mm256_setzero_si256());
+    return (unsigned)_mm256_movemask_ps(_mm256_castsi256_ps(eq));
+}
+
+static __attribute__((noinline)) uint64_t spec_run_sc(const spec_t *E_in, const spec_t *C, const spec_t *const *Dp, int nh, uint64_t *ml_arr, uint64_t *mh_arr) {
+    __m256i e_lo = _mm256_load_si256((const __m256i *)E_in->v);
+    const __m256i c0_lo = _mm256_load_si256((const __m256i *)C[0].v);
+    const __m256i c1_lo = _mm256_load_si256((const __m256i *)C[1].v);
+    const __m256i c2_lo = _mm256_load_si256((const __m256i *)C[2].v);
+    const __m256i c3_lo = _mm256_load_si256((const __m256i *)C[3].v);
+    const __m256i lim = _mm256_set1_epi32(LIMI);
+    const __m256i d3_lo = _mm256_slli_epi16(_mm256_load_si256((const __m256i *)Dp[3]->v), 1);
+    const __m256i d4_lo = _mm256_slli_epi16(_mm256_load_si256((const __m256i *)Dp[4]->v), 1);
+    const __m256i d5_lo = _mm256_slli_epi16(_mm256_load_si256((const __m256i *)Dp[5]->v), 1);
+    const __m256i d6_lo = _mm256_slli_epi16(_mm256_load_si256((const __m256i *)Dp[6]->v), 1);
+#if H > 8
+    __m256i e_hi2 = _mm256_broadcastsi128_si256(_mm_load_si128((const __m128i *)(E_in->v + 16)));
+    const __m256i c01_hi = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_load_si128((const __m128i *)(C[0].v + 16))), _mm_load_si128((const __m128i *)(C[1].v + 16)), 1);
+    const __m256i c23_hi = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_load_si128((const __m128i *)(C[2].v + 16))), _mm_load_si128((const __m128i *)(C[3].v + 16)), 1);
+    const __m256i d3_hi = _mm256_slli_epi16(_mm256_broadcastsi128_si256(_mm_load_si128((const __m128i *)(Dp[3]->v + 16))), 1);
+    const __m256i d4_hi = _mm256_slli_epi16(_mm256_broadcastsi128_si256(_mm_load_si128((const __m128i *)(Dp[4]->v + 16))), 1);
+    const __m256i d5_hi = _mm256_slli_epi16(_mm256_broadcastsi128_si256(_mm_load_si128((const __m128i *)(Dp[5]->v + 16))), 1);
+    const __m256i d6_hi = _mm256_slli_epi16(_mm256_broadcastsi128_si256(_mm_load_si128((const __m128i *)(Dp[6]->v + 16))), 1);
+#define STEP_E(op, idx) do { e_lo = _mm256_##op##_epi16(e_lo, d##idx##_lo); e_hi2 = _mm256_##op##_epi16(e_hi2, d##idx##_hi); } while (0)
+#else
+    __m256i e_hi2 = _mm256_setzero_si256();
+    const __m256i c01_hi = e_hi2, c23_hi = e_hi2;
+#define STEP_E(op, idx) do { e_lo = _mm256_##op##_epi16(e_lo, d##idx##_lo); } while (0)
+#endif
+    uint64_t any = 0;
+    uint32_t hi_g = 0;
+    const uint32_t nblk = 1u << nh;
+    for (uint32_t hi_n = 0; hi_n < nblk; ) {
+        uint64_t out0 = 0, out1 = 0;
+        for (int h = 0; h < 2; h++) {
+            uint64_t m = 0;
+            const int o0 = h ? 4 : 0, o1 = o0 ^ 4;
+            m |= (uint64_t)avx2_eval8(e_lo, e_hi2, c0_lo, c1_lo, c2_lo, c3_lo, c01_hi, c23_hi, lim) << ((o0 | 0) * 8); STEP_E(sub, 3);
+            m |= (uint64_t)avx2_eval8(e_lo, e_hi2, c0_lo, c1_lo, c2_lo, c3_lo, c01_hi, c23_hi, lim) << ((o0 | 1) * 8); STEP_E(sub, 4);
+            m |= (uint64_t)avx2_eval8(e_lo, e_hi2, c0_lo, c1_lo, c2_lo, c3_lo, c01_hi, c23_hi, lim) << ((o0 | 3) * 8); STEP_E(add, 3);
+            m |= (uint64_t)avx2_eval8(e_lo, e_hi2, c0_lo, c1_lo, c2_lo, c3_lo, c01_hi, c23_hi, lim) << ((o0 | 2) * 8);
+            if (h == 0) { STEP_E(sub, 5); } else { STEP_E(add, 5); }
+            m |= (uint64_t)avx2_eval8(e_lo, e_hi2, c0_lo, c1_lo, c2_lo, c3_lo, c01_hi, c23_hi, lim) << ((o1 | 2) * 8); STEP_E(sub, 3);
+            m |= (uint64_t)avx2_eval8(e_lo, e_hi2, c0_lo, c1_lo, c2_lo, c3_lo, c01_hi, c23_hi, lim) << ((o1 | 3) * 8); STEP_E(add, 4);
+            m |= (uint64_t)avx2_eval8(e_lo, e_hi2, c0_lo, c1_lo, c2_lo, c3_lo, c01_hi, c23_hi, lim) << ((o1 | 1) * 8); STEP_E(add, 3);
+            m |= (uint64_t)avx2_eval8(e_lo, e_hi2, c0_lo, c1_lo, c2_lo, c3_lo, c01_hi, c23_hi, lim) << ((o1 | 0) * 8);
+            if (h == 0) { out0 = m; STEP_E(sub, 6); } else { out1 = m; }
+        }
+        ml_arr[hi_n] = out0; mh_arr[hi_n] = out1; any |= out0 | out1;
+        if (++hi_n >= nblk) break;
+        STEP_E(add, 6);
+        const int b = __builtin_ctz(hi_n);
+        const int idx = 7 + b;
+        const uint32_t bit = 1u << b;
+        const __m256i dl = _mm256_slli_epi16(_mm256_load_si256((const __m256i *)Dp[idx]->v), 1);
+#if H > 8
+        const __m256i dh = _mm256_slli_epi16(_mm256_broadcastsi128_si256(_mm_load_si128((const __m128i *)(Dp[idx]->v + 16))), 1);
+        if (!(hi_g & bit)) { e_lo = _mm256_sub_epi16(e_lo, dl); e_hi2 = _mm256_sub_epi16(e_hi2, dh); }
+        else               { e_lo = _mm256_add_epi16(e_lo, dl); e_hi2 = _mm256_add_epi16(e_hi2, dh); }
+#else
+        if (!(hi_g & bit)) e_lo = _mm256_sub_epi16(e_lo, dl); else e_lo = _mm256_add_epi16(e_lo, dl);
+#endif
+        hi_g ^= bit;
+    }
+#undef STEP_E
+    return any;
+}
+
+#elif defined(__AVX512BW__) && !defined(NO_AVX512) && !defined(GENERIC_SPEC) && FW == 16
+#define USE_AVX2_PACKED 0
+
+static inline unsigned avx512_eval8(__m512i e, __m512i c0, __m512i c1, __m512i c2, __m512i c3, __m512i lim) {
+    __m512i vp0 = _mm512_add_epi16(e, c0), vm0 = _mm512_sub_epi16(e, c0);
+    __m512i vp1 = _mm512_add_epi16(e, c1), vm1 = _mm512_sub_epi16(e, c1);
+    __m512i vp2 = _mm512_add_epi16(e, c2), vm2 = _mm512_sub_epi16(e, c2);
+    __m512i vp3 = _mm512_add_epi16(e, c3), vm3 = _mm512_sub_epi16(e, c3);
+    return (unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vp0, vp0), lim) == 0)
+         | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vp1, vp1), lim) == 0) << 1)
+         | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vp2, vp2), lim) == 0) << 2)
+         | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vp3, vp3), lim) == 0) << 3)
+         | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vm3, vm3), lim) == 0) << 4)
+         | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vm2, vm2), lim) == 0) << 5)
+         | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vm1, vm1), lim) == 0) << 6)
+         | ((unsigned)(_mm512_cmpgt_epi32_mask(_mm512_madd_epi16(vm0, vm0), lim) == 0) << 7);
+}
+
+static __attribute__((noinline)) uint64_t spec_run_sc(const spec_t *E_in, const spec_t *C, const spec_t *const *Dp, int nh, uint64_t *ml_arr, uint64_t *mh_arr) {
+    __m512i e = _mm512_load_si512((const void *)E_in->v);
+    const __m512i c0 = _mm512_load_si512((const void *)C[0].v);
+    const __m512i c1 = _mm512_load_si512((const void *)C[1].v);
+    const __m512i c2 = _mm512_load_si512((const void *)C[2].v);
+    const __m512i c3 = _mm512_load_si512((const void *)C[3].v);
+    const __m512i d3 = _mm512_slli_epi16(_mm512_load_si512((const void *)Dp[3]->v), 1);
+    const __m512i d4 = _mm512_slli_epi16(_mm512_load_si512((const void *)Dp[4]->v), 1);
+    const __m512i d5 = _mm512_slli_epi16(_mm512_load_si512((const void *)Dp[5]->v), 1);
+    const __m512i d6 = _mm512_slli_epi16(_mm512_load_si512((const void *)Dp[6]->v), 1);
+    const __m512i lim = _mm512_set1_epi32(LIMI);
+    uint64_t any = 0;
+    uint32_t hi_g = 0;
+    const uint32_t nblk = 1u << nh;
+    for (uint32_t hi_n = 0; hi_n < nblk; ) {
+        uint64_t out0 = 0, out1 = 0;
+        for (int h = 0; h < 2; h++) {
+            uint64_t m = 0;
+            const int o0 = h ? 4 : 0, o1 = o0 ^ 4;
+            m |= (uint64_t)avx512_eval8(e, c0, c1, c2, c3, lim) << ((o0 | 0) * 8); e = _mm512_sub_epi16(e, d3);
+            m |= (uint64_t)avx512_eval8(e, c0, c1, c2, c3, lim) << ((o0 | 1) * 8); e = _mm512_sub_epi16(e, d4);
+            m |= (uint64_t)avx512_eval8(e, c0, c1, c2, c3, lim) << ((o0 | 3) * 8); e = _mm512_add_epi16(e, d3);
+            m |= (uint64_t)avx512_eval8(e, c0, c1, c2, c3, lim) << ((o0 | 2) * 8); e = h == 0 ? _mm512_sub_epi16(e, d5) : _mm512_add_epi16(e, d5);
+            m |= (uint64_t)avx512_eval8(e, c0, c1, c2, c3, lim) << ((o1 | 2) * 8); e = _mm512_sub_epi16(e, d3);
+            m |= (uint64_t)avx512_eval8(e, c0, c1, c2, c3, lim) << ((o1 | 3) * 8); e = _mm512_add_epi16(e, d4);
+            m |= (uint64_t)avx512_eval8(e, c0, c1, c2, c3, lim) << ((o1 | 1) * 8); e = _mm512_add_epi16(e, d3);
+            m |= (uint64_t)avx512_eval8(e, c0, c1, c2, c3, lim) << ((o1 | 0) * 8);
+            if (h == 0) { out0 = m; e = _mm512_sub_epi16(e, d6); } else { out1 = m; }
+        }
+        ml_arr[hi_n] = out0; mh_arr[hi_n] = out1; any |= out0 | out1;
+        if (++hi_n >= nblk) break;
+        e = _mm512_add_epi16(e, d6);
+        const int b = __builtin_ctz(hi_n);
+        const __m512i dh = _mm512_slli_epi16(_mm512_load_si512((const void *)Dp[7 + b]->v), 1);
+        const uint32_t bit = 1u << b;
+        e = !(hi_g & bit) ? _mm512_sub_epi16(e, dh) : _mm512_add_epi16(e, dh);
+        hi_g ^= bit;
+    }
+    return any;
+}
+
+#else
+#define USE_AVX2_PACKED 0
+static __attribute__((noinline)) uint64_t spec_run_sc(const spec_t *E_in, const spec_t *C, const spec_t *const *Dp, int nh, uint64_t *ml_arr, uint64_t *mh_arr) {
+    spec_t E = *E_in;
+    static const uint8_t flp[15] = {3, 4, 3, 5, 3, 4, 3, 6, 3, 4, 3, 5, 3, 4, 3};
+    static const int8_t  sgn[15] = {-1,-1, 1,-1,-1, 1, 1,-1,-1,-1, 1, 1,-1, 1, 1};
+    uint64_t any = 0;
+    uint32_t hi_g = 0;
+    const uint32_t nblk = 1u << nh;
+    for (uint32_t hi_n = 0; hi_n < nblk; ) {
+        uint64_t ml = 0, mh = 0;
+        for (int s = 0; s < 16; s++) {
+            const int g = s ^ (s >> 1);
+            unsigned m = spec_mask8_generic(&E, C);
+            if (g < 8) ml |= (uint64_t)m << (g * 8); else mh |= (uint64_t)m << ((g - 8) * 8);
+            if (s < 15) {
+                const spec_t *d = Dp[flp[s]];
+                if (sgn[s] < 0) for (int k = 0; k < 2 * FW; k++) E.v[k] = (int16_t)(E.v[k] - 2 * d->v[k]);
+                else            for (int k = 0; k < 2 * FW; k++) E.v[k] = (int16_t)(E.v[k] + 2 * d->v[k]);
+            }
+        }
+        ml_arr[hi_n] = ml; mh_arr[hi_n] = mh; any |= ml | mh;
+        if (++hi_n >= nblk) break;
+        for (int k = 0; k < 2 * FW; k++) E.v[k] = (int16_t)(E.v[k] + 2 * Dp[6]->v[k]);
+        const int b = __builtin_ctz(hi_n);
+        const spec_t *d = Dp[7 + b];
+        const uint32_t bit = 1u << b;
+        if (!(hi_g & bit)) for (int k = 0; k < 2 * FW; k++) E.v[k] = (int16_t)(E.v[k] - 2 * d->v[k]);
+        else               for (int k = 0; k < 2 * FW; k++) E.v[k] = (int16_t)(E.v[k] + 2 * d->v[k]);
+        hi_g ^= bit;
+    }
+    return any;
+}
+#endif
+
+static inline void sync_hi(const ctx_t *X, int nf, uint32_t *hi_g_cur, uint32_t hi_g_new, uint64_t *K, uint64_t *V) {
+    uint32_t diff = *hi_g_cur ^ hi_g_new;
+    while (diff) {
+        const int b = __builtin_ctz(diff);
+        diff &= diff - 1;
+        const int i = 7 + b;
+        const uint64_t *Qi = X->Qm[i];
+        if ((hi_g_new >> b) & 1) {
+            *K -= 2 * V[i];
+            for (int k = 0; k < nf; k++) V[k] -= 2 * Qi[k];
+        } else {
+            *K += 2 * V[i];
+            for (int k = 0; k < nf; k++) V[k] += 2 * Qi[k];
+        }
+    }
+    *hi_g_cur = hi_g_new;
+}
+
+// Whole-sc direct SIMD autocorrelation hashing -> sequential store into abuf (Side A!)
+static __attribute__((noinline)) void emit_sc_direct(ctx_t *X, int nf, int sc, int nh,
+                                                     const uint64_t *ml_arr, const uint64_t *mh_arr, int fast_mode) {
+    const uint32_t nblk = 1u << nh;
+    const uint32_t sc_bits = (uint32_t)sc << nf;
+    uint64_t *ab = X->abuf;
+    const uint64_t cap = X->abuf_cap;
+    for (uint32_t hi_n = 0; hi_n < nblk; hi_n++) {
+        const uint64_t ml = ml_arr[hi_n], mh = mh_arr[hi_n];
+        if (!(ml | mh)) continue;
+        const uint32_t hi_bits = ((hi_n ^ (hi_n >> 1)) << 7) | sc_bits;
+        for (int half = 0; half < 2; half++) {
+            uint64_t mask64 = half ? mh : ml;
+            const uint32_t g_base = half ? 8u : 0u;
+            while (mask64) {
+                const int bit = __builtin_ctzll(mask64);
+                mask64 &= mask64 - 1;
+                const uint32_t g = g_base + (uint32_t)(bit >> 3);
+                const int b = bit & 7;
+#if USE_AVX2_PACKED
+                const uint32_t j = avx2_jmap[b];
+#else
+                const uint32_t j = (uint32_t)b;
+#endif
+                const uint32_t smask = j | (g << 3) | hi_bits;
+                const uint64_t hl = hash_arr_direct(X, smask);
+                if (fast_mode == 0) {
+                    if (__builtin_expect(X->na >= cap, 0)) { X->overflow = 1; return; }
+                    ab[X->na++] = fast_hash(hl);
+                } else if (fast_mode == 1) {
+                    const uint64_t h = fast_hash(hl);
+                    X->nb++;
+                    const uint64_t w = X->bloom[h >> X->bshift];
+                    const uint64_t bm = bloom_mask(h);
+                    if (__builtin_expect((w & bm) == bm, 0)) probe_atab(X, h);
+                } else {
+                    for (int i = 0; i < X->np; i++) X->pe[i] = (int8_t)(((smask >> i) & 1) ? -1 : 1);
+                    leaf_gen(X, hl);
+                }
+            }
+        }
+    }
+}
+
+// Whole-sc flat-loop continuous L1-prefetched (prefetcht0) Bloom probe for second_sd (Side B!)
+static __attribute__((noinline)) void emit_sc_probe(ctx_t *X, int nf, int nh,
+                                                    const uint64_t *ml_arr, const uint64_t *mh_arr,
+                                                    uint64_t K_hi, uint64_t *V_hi) {
+    const uint32_t nblk = 1u << nh;
+    const uint64_t *bl = X->bloom;
+    const uint64_t *Qlo_K = X->Qlo_K, *Qlo_V0 = X->Qlo_V0, *Qlo_V1 = X->Qlo_V1, *Qlo_V2 = X->Qlo_V2;
+    uint64_t Qbot_b[8];
+#if USE_AVX2_PACKED
+    for (int b = 0; b < 8; b++) Qbot_b[b] = X->Qbot[avx2_jmap[b]];
+#else
+    for (int b = 0; b < 8; b++) Qbot_b[b] = X->Qbot[b];
+#endif
+    const int bsh = X->bshift;
+    uint32_t hi_g_hash = 0;
+    uint64_t ring[RING_SIZE];
+    uint32_t cnt = 0;
+    struct { uint64_t k, v0, v1, v2; } G[16];
+    for (uint32_t hi_n = 0; hi_n < nblk; hi_n++) {
+        const uint64_t ml = ml_arr[hi_n], mh = mh_arr[hi_n];
+        if (!(ml | mh)) continue;
+        const uint32_t hi_g = hi_n ^ (hi_n >> 1);
+        if (hi_g != hi_g_hash) sync_hi(X, nf, &hi_g_hash, hi_g, &K_hi, V_hi);
+        uint64_t Ks[16];
+        fill16_lin(Ks, V_hi[3], V_hi[4], V_hi[5], V_hi[6]);
+        const uint64_t V0 = V_hi[0], V1 = V_hi[1], V2 = V_hi[2];
+        for (int g = 0; g < 16; g++) {
+            G[g].k  = K_hi + Ks[g] + Qlo_K[g];
+            G[g].v0 = V0 + Qlo_V0[g];
+            G[g].v1 = V1 + Qlo_V1[g];
+            G[g].v2 = V2 + Qlo_V2[g];
+        }
+        for (int half = 0; half < 2; half++) {
+            uint64_t mask64 = half ? mh : ml;
+            const int g_base = half ? 8 : 0;
+            while (mask64) {
+                const int bit = __builtin_ctzll(mask64);
+                mask64 &= mask64 - 1;
+                const int g = g_base + (bit >> 3);
+                const int b = bit & 7;
+#if USE_AVX2_PACKED
+                const uint64_t s2 = -(uint64_t)((b >> 1) & 1);
+                const uint64_t s1 = -(uint64_t)(((b >> 1) ^ b) & 1);
+                const uint64_t s0 = -(uint64_t)(((b >> 2) ^ (b >> 1)) & 1);
+#else
+                const uint64_t s2 = -(uint64_t)((b >> 2) & 1);
+                const uint64_t s1 = -(uint64_t)((b >> 1) & 1);
+                const uint64_t s0 = -(uint64_t)(b & 1);
+#endif
+                const uint64_t hl = G[g].k + Qbot_b[b] + neg_if(G[g].v2, s2) + neg_if(G[g].v1, s1) + neg_if(G[g].v0, s0);
+                const uint64_t h = fast_hash(hl);
+                __builtin_prefetch(&bl[h >> bsh], 0, 3);
+                if (__builtin_expect(cnt >= RING_SIZE, 1)) {
+                    const uint64_t hq = ring[cnt & (RING_SIZE - 1)];
+                    const uint64_t w = bl[hq >> bsh];
+                    const uint64_t bm = bloom_mask(hq);
+                    if (__builtin_expect((w & bm) == bm, 0)) probe_atab(X, hq);
+                }
+                ring[cnt & (RING_SIZE - 1)] = h;
+                cnt++;
+            }
+        }
+    }
+    X->nb += cnt;
+    const uint32_t rem = cnt < RING_SIZE ? cnt : RING_SIZE;
+    for (uint32_t q = cnt - rem; q < cnt; q++) {
+        const uint64_t hq = ring[q & (RING_SIZE - 1)];
+        const uint64_t w = bl[hq >> bsh];
+        const uint64_t bm = bloom_mask(hq);
+        if (__builtin_expect((w & bm) == bm, 0)) probe_atab(X, hq);
+    }
+}
+
+static __attribute__((noinline)) void emit_sc_quad(ctx_t *X, int nf, int nh,
+                                                   const uint64_t *ml_arr, const uint64_t *mh_arr,
+                                                   uint64_t K_hi, uint64_t *V_hi, int fast_mode) {
+    const uint32_t nblk = 1u << nh;
+    const uint64_t *Qbot = X->Qbot;
+    uint64_t *ab = X->abuf;
+    const uint64_t cap = X->abuf_cap;
+    uint32_t hi_g_hash = 0;
+    for (uint32_t hi_n = 0; hi_n < nblk; hi_n++) {
+        const uint64_t ml = ml_arr[hi_n], mh = mh_arr[hi_n];
+        if (!(ml | mh)) continue;
+        const uint32_t hi_g = hi_n ^ (hi_n >> 1);
+        if (hi_g != hi_g_hash) sync_hi(X, nf, &hi_g_hash, hi_g, &K_hi, V_hi);
+        if (fast_mode == 2) {
+            for (int b = 0; b < nh; b++) X->pe[7 + b] = (int8_t)(((hi_g >> b) & 1) ? -1 : 1);
+        }
+        uint64_t Ks[16];
+        fill16_lin(Ks, V_hi[3], V_hi[4], V_hi[5], V_hi[6]);
+        const uint64_t V0 = V_hi[0], V1 = V_hi[1], V2 = V_hi[2];
+        for (int half = 0; half < 2; half++) {
+            uint64_t mask64 = half ? mh : ml;
+            const int g_base = half ? 8 : 0;
+            while (mask64) {
+                const int bit = __builtin_ctzll(mask64);
+                const int gr = bit >> 3;
+                const int g = g_base + gr;
+                unsigned mb = (unsigned)(mask64 >> (gr * 8)) & 255u;
+                mask64 &= ~(255ULL << (gr * 8));
+                if (fast_mode == 2) {
+                    X->pe[3] = (int8_t)((g & 1) ? -1 : 1); X->pe[4] = (int8_t)((g & 2) ? -1 : 1);
+                    X->pe[5] = (int8_t)((g & 4) ? -1 : 1); X->pe[6] = (int8_t)((g & 8) ? -1 : 1);
+                }
+                const uint64_t Kg = K_hi + Ks[g] + X->Qlo_K[g];
+                const uint64_t v0 = V0 + X->Qlo_V0[g];
+                const uint64_t v1 = V1 + X->Qlo_V1[g];
+                const uint64_t v2 = V2 + X->Qlo_V2[g];
+                do {
+                    const int b = __builtin_ctz(mb);
+                    mb &= mb - 1;
+#if USE_AVX2_PACKED
+                    const int j = avx2_jmap[b];
+#else
+                    const int j = b;
+#endif
+                    const uint64_t s2 = -(uint64_t)((j >> 2) & 1), s1 = -(uint64_t)((j >> 1) & 1), s0 = -(uint64_t)(j & 1);
+                    const uint64_t hl = Kg + Qbot[j] + neg_if(v2, s2) + neg_if(v1, s1) + neg_if(v0, s0);
+                    if (fast_mode == 0) {
+                        if (__builtin_expect(X->na >= cap, 0)) { X->overflow = 1; return; }
+                        ab[X->na++] = fast_hash(hl);
+                    } else {
+                        X->pe[2] = (int8_t)((j & 4) ? -1 : 1);
+                        X->pe[1] = (int8_t)((j & 2) ? -1 : 1);
+                        X->pe[0] = (int8_t)((j & 1) ? -1 : 1);
+                        leaf_gen(X, hl);
+                    }
+                } while (mb);
+            }
+        }
+    }
+}
+
+static void walk_fast(ctx_t *X, const spec_t *E0, int nf) {
+    const int np = X->np, nsp = np - nf, nh = nf - 7;
+    if (nsp < 0 || nsp > 2 || np > MAXP || nh < 0 || nh > 9) __builtin_unreachable();
+#ifdef CHECK
+    const int fast_mode = 2;
+#else
+    const int fast_mode = (X->mode < 2 && X->npass == 1) ? X->mode : 2;
+#endif
+    const int direct = use_psd && X->S->direct_hash;
+    // Hoist E_base = E0 + sum_{i=3}^{nf-1} Dp[i] outside the sc loop!
+    spec_t E_base;
+    if (use_psd) {
+        E_base = *E0;
+        for (int i = 3; i < nf; i++) spec_acc(&E_base, X->Dp[i], 1);
+    }
+    uint64_t ml_arr[1 << (MAXP - 7)], mh_arr[1 << (MAXP - 7)];
+    const uint32_t nblk = 1u << nh;
+    for (int sc = 0; sc < (1 << nsp); sc++) {
+        for (int i = 0; i < nsp; i++) X->pe[nf + i] = (int8_t)((sc >> i & 1) ? -1 : 1);
+        if (nsp && !mirror_ok(X)) continue;
+        uint64_t any;
+        if (use_psd) {
+            spec_t E = E_base;
+            for (int i = nf; i < np; i++) spec_acc(&E, X->Dp[i], X->pe[i]);
+            any = spec_run_sc(&E, X->C8, X->Dp, nh, ml_arr, mh_arr);
+        } else {
+            for (uint32_t h = 0; h < nblk; h++) { ml_arr[h] = ~0ULL; mh_arr[h] = ~0ULL; }
+            any = ~0ULL;
+        }
+#ifdef CHECK
+        if (X->mode < 2 && use_psd) {
+            for (uint32_t hi_n = 0; hi_n < nblk; hi_n++) {
+                const uint32_t hi_g = hi_n ^ (hi_n >> 1);
+                for (int b = 0; b < nh; b++) X->pe[7 + b] = (int8_t)(((hi_g >> b) & 1) ? -1 : 1);
+                const uint64_t m_lo = ml_arr[hi_n], m_hi = mh_arr[hi_n];
+                for (int g = 0; g < 16; g++) {
+                    X->pe[3] = (int8_t)((g & 1) ? -1 : 1); X->pe[4] = (int8_t)((g & 2) ? -1 : 1);
+                    X->pe[5] = (int8_t)((g & 4) ? -1 : 1); X->pe[6] = (int8_t)((g & 8) ? -1 : 1);
+                    unsigned mb = (unsigned)((g < 8 ? (m_lo >> (g * 8)) : (m_hi >> ((g - 8) * 8))) & 255u);
+                    for (int b = 0; b < 8; b++) if (!(mb >> b & 1)) {
+#if USE_AVX2_PACKED
+                        const int j = avx2_jmap[b];
+#else
+                        const int j = b;
+#endif
+                        X->pe[2] = (int8_t)(j & 4 ? -1 : 1); X->pe[1] = (int8_t)(j & 2 ? -1 : 1); X->pe[0] = (int8_t)(j & 1 ? -1 : 1);
+                        check_dropped(X);
+                    }
+                }
+            }
+        }
+#endif
+        if (!any) continue;
+        if (direct) {
+            emit_sc_direct(X, nf, sc, nh, ml_arr, mh_arr, fast_mode);
+        } else {
+            if (!X->hash_ready) init_pat27_hash(X, nf);
+            const uint64_t *L = X->Fs[MAXP];
+            uint64_t K_hi = X->hk_base, V_hi[MAXP];
+            for (int k = 0; k < nf; k++) V_hi[k] = L[k];
+            for (int i = nf; i < np; i++) {
+                const uint64_t s = X->pe[i] < 0 ? ~(uint64_t)0 : 0;
+                K_hi += neg_if(L[i], s);
+                for (int k = nf; k < i; k++) K_hi += neg_if(X->Qm[i][k], s ^ (X->pe[k] < 0 ? ~(uint64_t)0 : 0));
+                for (int k = 0; k < nf; k++) V_hi[k] += neg_if(X->Qm[i][k], s);
+            }
+            for (int i = 7; i < nf; i++) {
+                K_hi += V_hi[i];
+                for (int k = i + 1; k < nf; k++) V_hi[k] += X->Qm[i][k];
+            }
+            for (int i = 7; i < nf; i++) {
+                for (int k = i + 1; k < nf; k++) V_hi[i] += X->Qm[i][k];
+                for (int b = 0; b < 7; b++) V_hi[b] += X->Qm[i][b];
+            }
+            if (fast_mode == 1) emit_sc_probe(X, nf, nh, ml_arr, mh_arr, K_hi, V_hi);
+            else                emit_sc_quad(X, nf, nh, ml_arr, mh_arr, K_hi, V_hi, fast_mode);
+        }
+        if (__builtin_expect(X->overflow, 0)) return;
+    }
+}
+
+static void walk_small(ctx_t *X, const spec_t *E0, int nf) {
+    if (!X->hash_ready) init_pat27_hash(X, nf);
+    const uint64_t c = X->hk_base, *L = X->Fs[MAXP];
     const int np = X->np, nsp = np - nf, nt = nf - 3;
-    const uint64_t q10 = X->Qm[1][0], q20 = X->Qm[2][0], q21 = X->Qm[2][1];
+    if (nsp < 0 || nsp > 2 || np > MAXP) __builtin_unreachable();
+    const uint64_t *Qbot = X->Qbot;
     for (int sc = 0; sc < (1 << nsp); sc++) {
         for (int i = 0; i < nsp; i++) X->pe[nf + i] = (int8_t)((sc >> i & 1) ? -1 : 1);
         if (nsp && !mirror_ok(X)) continue;
         uint64_t K = c, V[MAXP] __attribute__((aligned(32)));
         spec_t E = *E0;
         for (int k = 0; k < nf; k++) V[k] = L[k];
-        for (int i = nf; i < np; i++) {             // the pairs with a fixed sign
+        for (int i = nf; i < np; i++) {
             const uint64_t s = X->pe[i] < 0 ? ~(uint64_t)0 : 0;
             K += neg_if(L[i], s);
             for (int k = nf; k < i; k++) K += neg_if(X->Qm[i][k], s ^ (X->pe[k] < 0 ? ~(uint64_t)0 : 0));
             for (int k = 0; k < nf; k++) V[k] += neg_if(X->Qm[i][k], s);
-            if (use_psd) spec_acc(&E, &X->D[i], X->pe[i]);
-        }
-        for (int i = 3; i < nf; i++) {              // the pairs of the Gray code, all with sign +1 at first
-            X->pe[i] = 1;
-            K += V[i];                              // L_i with the fixed pairs, and the pairs 3..i-1
-            for (int k = i + 1; k < nf; k++) V[k] += X->Qm[i][k];
-            if (use_psd) spec_acc(&E, &X->D[i], 1);
+            if (use_psd) spec_acc(&E, X->Dp[i], X->pe[i]);
         }
         for (int i = 3; i < nf; i++) {
-            for (int k = i + 1; k < nf; k++) V[i] += X->Qm[i][k];      // V[i] also needs the pairs above i
+            X->pe[i] = 1;
+            K += V[i];
+            for (int k = i + 1; k < nf; k++) V[k] += X->Qm[i][k];
+            if (use_psd) spec_acc(&E, X->Dp[i], 1);
+        }
+        for (int i = 3; i < nf; i++) {
+            for (int k = i + 1; k < nf; k++) V[i] += X->Qm[i][k];
             for (int b = 0; b < 3; b++) V[b] += X->Qm[i][b];
         }
         for (uint32_t n = 0;;) {
-            unsigned m = use_psd ? spec_mask8(&E, X->C8) : 255u;
+            unsigned m = use_psd ? spec_mask8_generic(&E, X->C8) : 255u;
 #ifdef CHECK
             if (X->mode < 2) for (int j = 0; j < 8; j++) if (!(m >> j & 1)) {
                 X->pe[2] = (int8_t)(j & 4 ? -1 : 1); X->pe[1] = (int8_t)(j & 2 ? -1 : 1); X->pe[0] = (int8_t)(j & 1 ? -1 : 1);
@@ -691,37 +1365,89 @@ static void walk(ctx_t *X, uint64_t c, const uint64_t *L, const spec_t *E0, int 
                 const int j = __builtin_ctz(m);
                 const uint64_t s2 = -(uint64_t)(j >> 2 & 1), s1 = -(uint64_t)(j >> 1 & 1), s0 = -(uint64_t)(j & 1);
                 X->pe[2] = (int8_t)(j & 4 ? -1 : 1); X->pe[1] = (int8_t)(j & 2 ? -1 : 1); X->pe[0] = (int8_t)(j & 1 ? -1 : 1);
-                leaf(X, K + neg_if(V[2], s2) + neg_if(V[1] + neg_if(q21, s2), s1) + neg_if(V[0] + neg_if(q20, s2) + neg_if(q10, s1), s0));
+                leaf_gen(X, K + Qbot[j] + neg_if(V[2], s2) + neg_if(V[1], s1) + neg_if(V[0], s0));
             }
             if (++n >> nt) break;
             const int i = 3 + __builtin_ctz(n);
             const uint64_t *Qi = X->Qm[i];
-            if (X->pe[i] > 0) {                     // +1 -> -1
+            const spec_t *di = X->Dp[i];
+            if (X->pe[i] > 0) {
                 X->pe[i] = -1; K -= 2 * V[i];
                 for (int k = 0; k < nf; k++) V[k] -= 2 * Qi[k];
-                if (use_psd) spec_acc(&E, &X->D[i], -2);
+                if (use_psd) for (int k = 0; k < 2 * FW; k++) E.v[k] = (int16_t)(E.v[k] - 2 * di->v[k]);
             } else {
                 X->pe[i] = 1; K += 2 * V[i];
                 for (int k = 0; k < nf; k++) V[k] += 2 * Qi[k];
-                if (use_psd) spec_acc(&E, &X->D[i], 2);
+                if (use_psd) for (int k = 0; k < 2 * FW; k++) E.v[k] = (int16_t)(E.v[k] + 2 * di->v[k]);
             }
         }
     }
 }
-// all arrangements with the residues r27[1..NP] modulo 27
+
+static inline void compute_E0(const int16_t *xb, spec_t *E) {
+#if defined(__AVX2__) && H <= 16
+    int16_t sm[2 * HP], df[2 * HP];
+    for (int t = 0; t < H; t++) {
+        sm[t] = (int16_t)(xb[t + 1] + xb[Q - 1 - t]);
+        df[t] = (int16_t)(xb[t + 1] - xb[Q - 1 - t]);
+    }
+    for (int t = H; t < 2 * HP; t++) sm[t] = df[t] = 0;
+    const __m256i bias = _mm256_set1_epi32((int32_t)xb[0] * 16384 + (1 << (SCsh - 1)));
+    const __m256i rbias = _mm256_set1_epi32(1 << (SCsh - 1));
+    __m256i re0 = bias, im0 = rbias;
+#if H > 8
+    __m256i re1 = bias, im1 = rbias;
+#endif
+    for (int p = 0; p < HP; p++) {
+        const uint32_t sp = (uint32_t)(uint16_t)sm[2 * p] | ((uint32_t)(uint16_t)sm[2 * p + 1] << 16);
+        const uint32_t dp = (uint32_t)(uint16_t)df[2 * p] | ((uint32_t)(uint16_t)df[2 * p + 1] << 16);
+        const __m256i vs = _mm256_set1_epi32((int32_t)sp);
+        const __m256i vd = _mm256_set1_epi32((int32_t)dp);
+        re0 = _mm256_add_epi32(re0, _mm256_madd_epi16(vs, _mm256_load_si256((const __m256i *)Wcos_p[p])));
+        im0 = _mm256_add_epi32(im0, _mm256_madd_epi16(vd, _mm256_load_si256((const __m256i *)Wsin_p[p])));
+#if H > 8
+        re1 = _mm256_add_epi32(re1, _mm256_madd_epi16(vs, _mm256_load_si256((const __m256i *)(Wcos_p[p] + 16))));
+        im1 = _mm256_add_epi32(im1, _mm256_madd_epi16(vd, _mm256_load_si256((const __m256i *)(Wsin_p[p] + 16))));
+#endif
+    }
+    re0 = _mm256_srai_epi32(re0, SCsh);
+    im0 = _mm256_srai_epi32(im0, SCsh);
+    __m256i e0 = _mm256_or_si256(_mm256_and_si256(re0, _mm256_set1_epi32(0xFFFF)), _mm256_slli_epi32(im0, 16));
+    _mm256_store_si256((__m256i *)E->v, e0);
+#if H > 8
+    re1 = _mm256_srai_epi32(re1, SCsh);
+    im1 = _mm256_srai_epi32(im1, SCsh);
+    __m256i e1 = _mm256_or_si256(_mm256_and_si256(re1, _mm256_set1_epi32(0xFFFF)), _mm256_slli_epi32(im1, 16));
+    _mm256_store_si256((__m256i *)(E->v + 16), e1);
+    for (int k = 2 * H; k < 2 * FW; k++) E->v[k] = 0;
+#else
+    for (int k = 2 * H; k < 2 * FW; k++) E->v[k] = 0;
+#endif
+#else
+    int32_t acc[2 * FW];
+    for (int k = 0; k < 2 * H; k += 2) { acc[k] = (int32_t)xb[0] * 16384; acc[k + 1] = 0; }
+    for (int t = 1; t <= H; t++) {
+        const int32_t sm = (int32_t)xb[t] + (int32_t)xb[Q - t], df = (int32_t)xb[t] - (int32_t)xb[Q - t];
+        const int32_t *w = Wi[t];
+        for (int k = 0; k < 2 * H; k += 2) { acc[k] += sm * w[k]; acc[k + 1] += df * w[k + 1]; }
+    }
+    for (int k = 0; k < 2 * H; k++) E->v[k] = (int16_t)((acc[k] + (1 << (SCsh - 1))) >> SCsh);
+    for (int k = 2 * H; k < 2 * FW; k++) E->v[k] = 0;
+#endif
+}
+
 static void pattern27(ctx_t *X, const uint8_t *r27) {
-    const side_t *S = X->S; const int sg = X->sign;
+    const side_t *S = X->S;
     int first[27], np = 0, nsp = 0, tp[MAXP], tq[MAXP], tv[MAXP], tw[MAXP];
     for (int r = 0; r < 27; r++) first[r] = -1;
-    int32_t *xb = X->xb;
-    xb[0] = S->x0;
+    int16_t *xb = X->xb;
+    xb[0] = (int16_t)S->x0;
     for (int t = 1; t < Q; t++) {
         const int r = r27[t];
-        if (S->cnt27[r] == 1) xb[t] = S->val27[r][0];
+        if (S->cnt27[r] == 1) xb[t] = (int16_t)S->val27[r][0];
         else if (first[r] < 0) first[r] = t;
         else { tp[np] = first[r]; tq[np] = t; tv[np] = S->val27[r][0]; tw[np] = S->val27[r][1]; np++; }
     }
-    // the pairs that hold position 1 or Q-1 get the last numbers
     X->i1 = X->i2 = -1; X->f1 = xb[1]; X->f2 = xb[Q - 1];
     int n = 0;
     for (int pass = 0; pass < 2; pass++)
@@ -737,48 +1463,62 @@ static void pattern27(ctx_t *X, const uint8_t *r27) {
             n++;
         }
     X->np = np; X->mlev = nsp ? np - nsp : -1;
-    if (!nsp && !(X->f1 < X->f2)) return;
+    {
+        const int min_a1 = X->i1 < 0 ? X->f1 : X->a1[1];
+        const int max_a2 = X->i2 < 0 ? X->f2 : X->a2[1];
+        if (!(min_a1 < max_a2)) return;
+    }
     const int nf = np - nsp;
-    int32_t dl[MAXP];
-    for (int i = 0; i < np; i++) { const int m = (X->pv[i] + X->pw[i]) / 2; dl[i] = (X->pv[i] - X->pw[i]) / 2; xb[X->pp[i]] = xb[X->pq[i]] = m; }
-    int32_t fw[2 * Q], rv[2 * Q];
-    for (int k = 0; k < 2 * Q; k++) { fw[k] = xb[k % Q]; rv[k] = xb[(2 * Q - k) % Q]; }
-    uint64_t hk = 0, *L = X->Fs[MAXP];
-    for (int s = 1; s <= LK; s++) { int32_t p = 0; for (int t = 0; t < Q; t++) p += fw[t] * fw[t + s]; hk += (uint64_t)(int64_t)p * hc[s - 1]; }
-    for (int i = 0; i < np; i++) {
-        const int p = X->pp[i], q = X->pq[i];
-        hk -= (uint64_t)(int64_t)(dl[i] * dl[i]) * Hd[p][q];
-        const int32_t *f1 = fw + p + 1, *r1 = rv + (Q - p) + 1, *f2 = fw + q + 1, *r2 = rv + (Q - q) + 1;
-        uint64_t h = 0;
-        for (int s = 0; s < LK; s++) h += (uint64_t)(int64_t)(f1[s] + r1[s] - f2[s] - r2[s]) * hc[s];
-        L[i] = (uint64_t)(int64_t)(sg * dl[i]) * h;
-        X->Qm[i][i] = 0;
-        for (int k = 0; k < i; k++)
-            X->Qm[i][k] = X->Qm[k][i] = (uint64_t)(int64_t)(sg * dl[i] * dl[k]) * (Hd[p][X->pp[k]] + Hd[q][X->pq[k]] - Hd[p][X->pq[k]] - Hd[q][X->pp[k]]);
-    }
-    if (sg < 0) hk = hT - hk;
+    for (int i = 0; i < np; i++) { const int16_t m = (int16_t)((X->pv[i] + X->pw[i]) / 2); xb[X->pp[i]] = xb[X->pq[i]] = m; }
+    X->hash_ready = 0;
     spec_t *E = &X->Es[MAXP];
-    if (use_psd) {                                  // x(w) for the means, and what the sign of each pair adds
-        int32_t acc[2 * FW];
-        for (int k = 0; k < 2 * FW; k++) acc[k] = 0;
-        for (int t = 0; t < Q; t++) { const int32_t v = xb[t]; const int32_t *w = Wi[t]; for (int k = 0; k < 2 * FW; k++) acc[k] += v * w[k]; }
-        for (int k = 0; k < 2 * FW; k++) E->v[k] = (int16_t)((acc[k] + (1 << (SCsh - 1))) >> SCsh);
-        for (int i = 0; i < np; i++) {
-            const spec_t *d = &Dt[X->pp[i]][X->pq[i]];
-            if (dl[i] > 0) X->D[i] = *d; else for (int k = 0; k < 2 * FW; k++) X->D[i].v[k] = (int16_t)-d->v[k];
-        }
-        if (nf >= 3) for (int j = 0; j < 8; j++) {
-            const int s2 = j & 4 ? -1 : 1, s1 = j & 2 ? -1 : 1, s0 = j & 1 ? -1 : 1;
-            for (int k = 0; k < 2 * FW; k++) X->C8[j].v[k] = (int16_t)(s2 * X->D[2].v[k] + s1 * X->D[1].v[k] + s0 * X->D[0].v[k]);
+    if (use_psd) {
+        compute_E0(xb, E);
+        for (int i = 0; i < np; i++) X->Dp[i] = &Dt_tri[tri_off[X->pp[i]] + X->pq[i]];
+        if (nf >= 3) {
+            const spec_t *d0 = X->Dp[0], *d1 = X->Dp[1], *d2 = X->Dp[2];
+#if USE_AVX2_PACKED || (defined(__AVX512BW__) && !defined(NO_AVX512) && !defined(GENERIC_SPEC) && FW == 16)
+            if (nf >= 7) {
+                for (int k = 0; k < 2 * FW; k++) {
+                    const int16_t a = d2->v[k], b = d1->v[k], c = d0->v[k];
+                    const int16_t abp = (int16_t)(a + b), abm = (int16_t)(a - b);
+                    X->C8[0].v[k] = (int16_t)(abp + c);
+                    X->C8[1].v[k] = (int16_t)(abp - c);
+                    X->C8[2].v[k] = (int16_t)(abm + c);
+                    X->C8[3].v[k] = (int16_t)(abm - c);
+                }
+            } else
+#endif
+            for (int k = 0; k < 2 * FW; k++) {
+                const int16_t a = d2->v[k], b = d1->v[k], c = d0->v[k];
+                const int16_t c0 = (int16_t)(a + b + c);
+                const int16_t c1 = (int16_t)(a + b - c);
+                const int16_t c2 = (int16_t)(a - b + c);
+                const int16_t c3 = (int16_t)(a - b - c);
+                X->C8[0].v[k] = c0; X->C8[7].v[k] = (int16_t)-c0;
+                X->C8[1].v[k] = c1; X->C8[6].v[k] = (int16_t)-c1;
+                X->C8[2].v[k] = c2; X->C8[5].v[k] = (int16_t)-c2;
+                X->C8[3].v[k] = c3; X->C8[4].v[k] = (int16_t)-c3;
+            }
         }
     }
-    if (np == 0) { static const spec_t zero; leaf_if(X, hk, E, &zero, 1); }
-    else if (nf >= 3) walk(X, hk, L, E, nf);
-    else tree(X, np - 1, hk, L, E);
+    if (nf >= 7) {
+        walk_fast(X, E, nf);
+    } else if (nf >= 3) {
+        walk_small(X, E, nf);
+    } else if (np == 0) {
+        static const spec_t zero;
+        if (!use_psd || spec_ok(E, &zero, 1)) { init_pat27_hash(X, nf); leaf_gen(X, X->hk_base); }
+#ifdef CHECK
+        else if (X->mode < 2) check_dropped(X);
+#endif
+    } else {
+        init_pat27_hash(X, nf);
+        tree(X, np - 1, X->hk_base, X->Fs[MAXP], E);
+    }
 }
 
 // ---------- the digits of one level ----------
-// contributions of all orders of the digits in a group: out[k] = sum_i digit_k[i] * lam[i]
 static void ctab(f3v *out, const uint8_t *arr, const uint8_t *lcp, int n, int m, const f3v *lam) {
     f3v S[NP + 2], l2[NP + 1];
     for (int i = 0; i < m; i++) l2[i] = f3neg(lam[i]);
@@ -789,18 +1529,20 @@ static void ctab(f3v *out, const uint8_t *arr, const uint8_t *lcp, int n, int m,
         out[k] = S[m];
     }
 }
-static inline uint32_t hslot(const ctx_t *X, f3v key) { return (uint32_t)((key * 0x9E3779B97F4A7C15ULL) >> (64 - X->hbits)); }
-// all choices of one order per group whose contributions add up to tau on the digits of mask
-static void solve(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, void (*cb)(ctx_t *, const int *)) {
+static inline uint32_t hslot_b(f3v key, int bits) { return (uint32_t)((key * 0x9E3779B97F4A7C15ULL) >> (64 - bits)); }
+
+static void solve3_compact(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, void (*cb)(ctx_t *, const int *)) {
     int k[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0}, kk[9];
     f3v part[10];
     for (int i = 0; i < pl->nc; i++) tau = f3sub(tau, X->tab[pl->cg[i]][0]);
     tau &= mask;
     const int nl = pl->nl, nr = pl->nr;
     if (!nl) { if (!tau) cb(X, k); return; }
-    // the table of the sums over the groups of L; a slot of another call counts as empty
-    if (++X->hgen == 0) { memset(X->hhead, 0, ((size_t)1 << X->hbits) * 8); X->hgen = 1; }
-    const uint64_t gen = (uint64_t)X->hgen << 32;
+    const int hb = X->hbits3;
+    if (++X->hgen3 == 0) { memset(X->hhead3, 0, ((size_t)1 << hb) * 4); X->hgen3 = 1; }
+    const uint32_t gen = (uint32_t)X->hgen3 << 16;
+    uint32_t *hh = X->hhead3;
+    int32_t *hn = X->hnext; f3v *hk = X->hkey;
     int32_t cnt = 0;
     for (int i = 0; i < nl; i++) kk[i] = 0;
     part[nl] = 0; for (int i = nl - 1; i >= 1; i--) part[i] = f3add(part[i + 1], X->tab[pl->lg[i]][0]);
@@ -809,15 +1551,14 @@ static void solve(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, v
         for (;;) {
             const f3v base = part[1];
             for (int a = 0; a < n0; a++) {
-                const f3v key = f3add(base, t0[a]) & mask; const uint32_t h = hslot(X, key); const uint64_t w = X->hhead[h];
-                X->hkey[cnt] = key; X->hnext[cnt] = (w >> 32 << 32) == gen ? (int32_t)(uint32_t)w : -1; X->hhead[h] = gen | (uint32_t)cnt; cnt++;
+                const f3v key = f3add(base, t0[a]); const uint32_t h = hslot_b(key, hb); const uint32_t w = hh[h];
+                hk[cnt] = key; hn[cnt] = (w & 0xFFFF0000u) == gen ? (int32_t)(w & 0xFFFFu) : -1; hh[h] = gen | (uint32_t)cnt; cnt++;
             }
             int i = 1; while (i < nl && ++kk[i] == n[pl->lg[i]]) { kk[i] = 0; i++; }
             if (i >= nl) break;
             for (int q = i; q >= 1; q--) part[q] = f3add(part[q + 1], X->tab[pl->lg[q]][kk[q]]);
         }
     }
-    // the sums over the groups of R, looked up
     for (int i = 0; i < nr; i++) kk[i] = 0;
     part[nr] = 0; for (int i = nr - 1; i >= 1; i--) part[i] = f3add(part[i + 1], X->tab[pl->rg[i]][0]);
     {
@@ -827,7 +1568,58 @@ static void solve(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, v
         for (;;) {
             const f3v base = nr ? f3sub(tau, part[1]) : tau;
             for (int a = 0; a < n0; a++) {
-                const f3v need = f3add(base, nt[a]) & mask; const uint64_t w = X->hhead[hslot(X, need)];
+                const f3v need = f3add(base, nt[a]); const uint32_t w = hh[hslot_b(need, hb)];
+                if ((w & 0xFFFF0000u) != gen) continue;
+                for (int32_t e = (int32_t)(w & 0xFFFFu); e >= 0; e = hn[e]) if (hk[e] == need) {
+                    uint32_t idx = (uint32_t)e;
+                    for (int i = 0; i < nl; i++) { k[pl->lg[i]] = (int)(idx % (uint32_t)n[pl->lg[i]]); idx /= (uint32_t)n[pl->lg[i]]; }
+                    if (nr) { k[pl->rg[0]] = a; for (int i = 1; i < nr; i++) k[pl->rg[i]] = kk[i]; }
+                    cb(X, k);
+                }
+            }
+            int i = 1; while (i < nr && ++kk[i] == n[pl->rg[i]]) { kk[i] = 0; i++; }
+            if (i >= nr) break;
+            for (int q = i; q >= 1; q--) part[q] = f3add(part[q + 1], X->tab[pl->rg[q]][kk[q]]);
+        }
+    }
+}
+
+static void solve(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, void (*cb)(ctx_t *, const int *)) {
+    int k[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0}, kk[9];
+    f3v part[10];
+    for (int i = 0; i < pl->nc; i++) tau = f3sub(tau, X->tab[pl->cg[i]][0]);
+    tau &= mask;
+    const int nl = pl->nl, nr = pl->nr;
+    if (!nl) { if (!tau) cb(X, k); return; }
+    if (++X->hgen == 0) { memset(X->hhead, 0, ((size_t)1 << X->hbits) * 8); X->hgen = 1; }
+    const uint64_t gen = (uint64_t)X->hgen << 32;
+    const int hb = X->hbits;
+    int32_t cnt = 0;
+    for (int i = 0; i < nl; i++) kk[i] = 0;
+    part[nl] = 0; for (int i = nl - 1; i >= 1; i--) part[i] = f3add(part[i + 1], X->tab[pl->lg[i]][0]);
+    {
+        const f3v *t0 = X->tab[pl->lg[0]]; const int n0 = n[pl->lg[0]];
+        for (;;) {
+            const f3v base = part[1];
+            for (int a = 0; a < n0; a++) {
+                const f3v key = f3add(base, t0[a]) & mask; const uint32_t h = hslot_b(key, hb); const uint64_t w = X->hhead[h];
+                X->hkey[cnt] = key; X->hnext[cnt] = (w >> 32 << 32) == gen ? (int32_t)(uint32_t)w : -1; X->hhead[h] = gen | (uint32_t)cnt; cnt++;
+            }
+            int i = 1; while (i < nl && ++kk[i] == n[pl->lg[i]]) { kk[i] = 0; i++; }
+            if (i >= nl) break;
+            for (int q = i; q >= 1; q--) part[q] = f3add(part[q + 1], X->tab[pl->lg[q]][kk[q]]);
+        }
+    }
+    for (int i = 0; i < nr; i++) kk[i] = 0;
+    part[nr] = 0; for (int i = nr - 1; i >= 1; i--) part[i] = f3add(part[i + 1], X->tab[pl->rg[i]][0]);
+    {
+        const int n0 = nr ? n[pl->rg[0]] : 1;
+        f3v *nt = X->ntab;
+        if (nr) { const f3v *t0 = X->tab[pl->rg[0]]; for (int a = 0; a < n0; a++) nt[a] = f3neg(t0[a]); } else nt[0] = 0;
+        for (;;) {
+            const f3v base = nr ? f3sub(tau, part[1]) : tau;
+            for (int a = 0; a < n0; a++) {
+                const f3v need = f3add(base, nt[a]) & mask; const uint64_t w = X->hhead[hslot_b(need, hb)];
                 if ((w >> 32 << 32) != gen) continue;
                 for (int32_t e = (int32_t)(uint32_t)w; e >= 0; e = X->hnext[e]) if (X->hkey[e] == need) {
                     uint32_t idx = (uint32_t)e;
@@ -843,7 +1635,6 @@ static void solve(ctx_t *X, const plan_t *pl, const int *n, f3v tau, f3v mask, v
     }
 }
 
-// second digits: a pattern modulo 9 is found; keep it
 static void cb2(ctx_t *X, const int *k) {
     const side_t *S = X->S; const int sd = S->isb;
     if (X->n9[sd] == X->cap9[sd]) { X->cap9[sd] = X->cap9[sd] * 2 + 256; X->p9[sd] = realloc(X->p9[sd], X->cap9[sd] * sizeof(p9_t)); }
@@ -853,7 +1644,6 @@ static void cb2(ctx_t *X, const int *k) {
     memcpy(p->lam, X->lam, sizeof p->lam);
     for (int s = 1; s <= J; s++) { int v = 0; for (int t = 0; t < Q; t++) v += p->res[t] * p->res[(t + s) % Q]; p->py[s - 1] = v % 27; }
 }
-// all patterns modulo 9 of one side with P = tgt9[s] modulo 9 for s = 1..J
 static void build_p9(ctx_t *X, const side_t *S, const int *tgt9) {
     const int sd = S->isb;
     X->S = S; X->n9[sd] = 0;
@@ -874,19 +1664,19 @@ static void build_p9(ctx_t *X, const side_t *S, const int *tgt9) {
         solve(X, &S->plan2, S->narr2, tau, Jmask, cb2);
     }
 }
-// third digits: a pattern modulo 27 is found; list its arrangements
 static void cb3(ctx_t *X, const int *k) {
     const side_t *S = X->S; uint8_t r27[Q];
     r27[0] = 0;
     for (int r = 0; r < 9; r++) { const uint8_t *w = S->arr3[r] + (size_t)k[r] * S->m9[r]; for (int i = 0; i < S->m9[r]; i++) r27[X->gp[r][i]] = (uint8_t)(r + 9 * w[i]); }
     pattern27(X, r27);
 }
-// all arrangements of side S in the class tgt[1..J] (modulo 27 for s <= jj, modulo 9 beyond)
 static void run_side(ctx_t *X, const side_t *S, const int *tgt, int mode) {
     const int sd = S->isb;
     X->S = S; X->mode = mode; X->tgt = tgt; X->sign = sd ? -1 : 1;
-    if (mode < 2) memset(X->bcnt[mode], 0, (size_t)X->nbk * 4);
+    if (mode == 0) X->na = 0;
+    else if (mode == 1) X->nb = 0;
     const int w0 = mod27(S->x0) / 9;
+    const int use_c3 = S->plan3.pl < 65535 && X->hhead3 != NULL;
     for (uint64_t ip = 0; ip < X->n9[sd] && !X->overflow; ip++) {
         const p9_t *p = &X->p9[sd][ip];
         f3v tau = 0, l1[NP + 1];
@@ -897,10 +1687,10 @@ static void run_side(ctx_t *X, const side_t *S, const int *tgt, int mode) {
             if (diff % 9) { fprintf(stderr, "a pattern is not in its class modulo 9\n"); exit(2); }
             tau |= (f3v)mod3(diff / 9 - w0 * dig(p->lam[0], s - 1)) << (4 * (s - 1));
         }
-        for (int r = 0; r < 9; r++) { for (int i = 0; i < S->m9[r]; i++) l1[i] = p->lam[X->gp[r][i]]; ctab(X->tab[r], S->arr3[r], S->lcp3[r], S->narr3[r], S->m9[r], l1); }
-        solve(X, &S->plan3, S->narr3, tau, jmask, cb3);
+        for (int r = 0; r < 9; r++) { for (int i = 0; i < S->m9[r]; i++) l1[i] = p->lam[X->gp[r][i]] & jmask; ctab(X->tab[r], S->arr3[r], S->lcp3[r], S->narr3[r], S->m9[r], l1); }
+        if (use_c3) solve3_compact(X, &S->plan3, S->narr3, tau, jmask, cb3);
+        else        solve(X, &S->plan3, S->narr3, tau, jmask, cb3);
     }
-    if (mode < 2) flush_side(X, mode);
 }
 
 // ---------- classes ----------
@@ -909,19 +1699,16 @@ static double mem_gb = 0;
 static uint64_t seed = 1, first_class = 0, num_classes = 1;
 static double tlimit = 1e18, t0;
 static atomic_ullong g_next, g_done, g_a, g_b, g_false, g_redo, g_skip;
-// Stopping and continuing.  A signal (SIGTERM, SIGINT, SIGHUP), -T or -x lets every thread finish the class it has
-// in hand and then stops.  With -R file the place to continue is written to the file every CKPT_SEC seconds and
-// at the end, and read from it at the start: all classes below it are done.
 #ifndef CKPT_SEC
 #define CKPT_SEC 20
 #endif
 static volatile sig_atomic_t g_stop;
 static void on_signal(int sig) { (void)sig; g_stop = 1; }
-static atomic_ullong g_cur[1024];           // the class each thread has in hand
+static atomic_ullong g_cur[1024];
 static atomic_int g_alive;
-static unsigned long long stop_after = 0;   // -x: stop after this many solutions
+static unsigned long long stop_after = 0;
 static const char *rfile; static char rparams[768];
-static uint64_t safe_point(void) {          // every class below this number is done
+static uint64_t safe_point(void) {
     uint64_t nx = atomic_load(&g_next); if (nx > num_classes) nx = num_classes;
     uint64_t m = first_class + nx;
     for (int i = 0; i < nthreads; i++) { const uint64_t c = atomic_load(&g_cur[i]); if (c < m) m = c; }
@@ -934,7 +1721,7 @@ static void save_state(uint64_t next) {
     fprintf(f, "%s\nnext %llu\n", rparams, (unsigned long long)next);
     if (fclose(f) || rename(tmp, rfile)) fprintf(stderr, "could not write %s\n", rfile);
 }
-static double eff_min = 0, eff_ref = 1;     // -e: second digits whose classes are smaller than this are passed over
+static double eff_min = 0, eff_ref = 1;
 static int quiet = 0;
 static unsigned long long status_every = 100;
 static double now(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec + ts.tv_nsec * 1e-9; }
@@ -954,16 +1741,18 @@ static void do_class(ctx_t *X, uint64_t seq) {
         X->skip = a + b > 0 ? a * b / (a + b) < eff_min * eff_ref : 1;
     }
     if (X->skip) { atomic_fetch_add(&g_skip, 1); return; }
+    const side_t *S1 = first_sd ? &SB : &SA, *S2 = second_sd ? &SB : &SA;
+    const int *t1_ = first_sd ? tb : ta, *t2_ = second_sd ? tb : ta;
     X->npass = X->npass0;
     for (;;) {
         int redo = 0; na = nbk = 0;
         for (X->pass = 0; X->pass < X->npass; X->pass++) {
             X->overflow = 0; X->nhit = 0;
-            run_side(X, &SA, ta, 0);
-            if (!X->overflow) run_side(X, &SB, tb, 1);
+            run_side(X, S1, t1_, 0);
             if (X->overflow) { redo = 1; break; }
-            for (uint32_t k = 0; k < X->nbk; k++) nbk += X->bcnt[1][k];
-            join(X); na += X->cnt;
+            build_table(X);
+            run_side(X, S2, t2_, 1);
+            if (first_sd == 0) { na += X->na; nbk += X->nb; } else { nbk += X->na; na += X->nb; }
             if (X->nhit) {
                 X->nfound[0] = X->nfound[1] = 0;
                 run_side(X, &SA, ta, 2); run_side(X, &SB, tb, 3);
@@ -1001,40 +1790,54 @@ static void *worker(void *arg) {
     ctx_t *X = aligned_alloc(64, (sizeof *X + 63) / 64 * 64);
     memset(X, 0, sizeof *X);
     X->tid = (int)(intptr_t)arg; X->cur_c2 = UINT64_MAX;
-    // buckets of about 16000 hashes; room for 1.8 times the average class, or what -m allows
     const double ea = SA.expect * (use_psd ? SA.keep : 1), eb = SB.expect * (use_psd ? SB.keep : 1);
-    double expect = ea > eb ? ea : eb, want = (expect > 1e6 ? 1.8 : 4.0) * expect + 4096, have = mem_gb > 0 ? mem_gb * 1e9 / 16 : want;
+    const double small_exp = ea <= eb ? ea : eb;
+    double want = (small_exp > 1e5 ? 1.8 : 4.0) * small_exp + 4096;
+    double have = mem_gb > 0 ? (mem_gb * 1e9 - 3e6) / 16.0 : want;
+    if (have < 4096) have = 4096;
     X->npass0 = 1; while (want / X->npass0 > have) X->npass0 *= 2;
     if (have > want) have = want;
-    X->pb = 0; while (X->pb < PBMAX && have / (double)(1u << X->pb) > BKT) X->pb++;
-    X->nbk = 1u << X->pb;
-    double per = have / X->nbk; X->bcap = ((uint64_t)(per + 8 * sqrt(per) + 64) + 7) / 8 * 8;
-    uint64_t jts = 16; while (jts < 4 * X->bcap) jts *= 2;
-    for (int sd = 0; sd < 2; sd++) {
-        size_t bytes = ((size_t)X->nbk * X->bcap * 8 + ((size_t)1 << 21) - 1) >> 21 << 21;
-        X->buf[sd] = aligned_alloc((size_t)1 << 21, bytes); X->bcnt[sd] = calloc(X->nbk, 4);
+    X->abuf_cap = (uint64_t)have + 64;
+    uint32_t atcap = 64;
+    while ((uint64_t)atcap < 2 * X->abuf_cap && atcap < (1u << 29)) atcap *= 2;
+    X->atab_cap = atcap;
+    uint32_t bwcap = 64;
+    while ((uint64_t)bwcap * 6 < X->abuf_cap && bwcap < (1u << (BLOOM_MAX_BITS - 6))) bwcap *= 2;
+    X->bwords_cap = bwcap;
+    size_t ab_bytes = ((size_t)X->abuf_cap * 8 + ((size_t)1 << 21) - 1) >> 21 << 21;
+    size_t at_bytes = ((size_t)X->atab_cap * 4 + ((size_t)1 << 21) - 1) >> 21 << 21;
+    X->abuf = aligned_alloc((size_t)1 << 21, ab_bytes);
+    X->atab = aligned_alloc((size_t)1 << 21, at_bytes);
+    X->bloom = aligned_alloc(64, (size_t)X->bwords_cap * 8);
 #if defined(__linux__) && defined(MADV_HUGEPAGE)
-        if (X->buf[sd]) madvise(X->buf[sd], bytes, MADV_HUGEPAGE);
+    if (X->abuf) madvise(X->abuf, ab_bytes, MADV_HUGEPAGE);
+    if (X->atab) madvise(X->atab, at_bytes, MADV_HUGEPAGE);
 #endif
-    }
-    X->wc = aligned_alloc(64, (size_t)X->nbk * 64); X->jt = aligned_alloc(64, jts * 4);
-    if (!X->buf[0] || !X->buf[1] || !X->wc || !X->jt) { fprintf(stderr, "not enough memory for a thread (%.2f GB)\n", X->nbk * X->bcap * 16e-9); exit(1); }
+    if (!X->abuf || !X->atab || !X->bloom) { fprintf(stderr, "not enough memory for a thread\n"); exit(1); }
     if (X->tid == 0) {
+        double tot_gb = (double)(ab_bytes + at_bytes + (size_t)X->bwords_cap * 8) * 1e-9;
         pthread_mutex_lock(&outmx);
-        printf(" each thread: %u buckets of %llu hashes for each side, %.2f GB%s\n", X->nbk, (unsigned long long)X->bcap, X->nbk * X->bcap * 16e-9, X->npass0 > 1 ? ", several passes per class" : "");
+        printf(" each thread: table on side %c (cap %llu, atab %u, bloom %.2f MB), %.3f GB%s\n",
+               first_sd ? 'b' : 'a', (unsigned long long)X->abuf_cap, X->atab_cap,
+               (double)X->bwords_cap * 8e-6, tot_gb, X->npass0 > 1 ? ", several passes per class" : "");
         fflush(stdout); pthread_mutex_unlock(&outmx);
     }
-    int mx = 1; uint64_t ml = 1;
+    int mx = 1; uint64_t ml = 1, ml3 = 1;
     for (int sd = 0; sd < 2; sd++) {
         const side_t *S = sd ? &SB : &SA;
         for (int c = 0; c < 3; c++) if (S->narr2[c] > mx) mx = S->narr2[c];
         for (int r = 0; r < 9; r++) if (S->narr3[r] > mx) mx = S->narr3[r];
         if (S->plan2.pl > ml) ml = S->plan2.pl;
         if (S->plan3.pl > ml) ml = S->plan3.pl;
+        if (S->plan3.pl > ml3) ml3 = S->plan3.pl;
     }
     for (int g = 0; g < 9; g++) X->tab[g] = malloc((size_t)mx * 8);
     X->hbits = 4; while (((uint64_t)1 << X->hbits) < 2 * ml) X->hbits++;
     X->hhead = calloc((size_t)1 << X->hbits, 8); X->hgen = 0;
+    if (ml3 < 65535) {
+        X->hbits3 = 4; while (((uint64_t)1 << X->hbits3) < 2 * ml3) X->hbits3++;
+        X->hhead3 = calloc((size_t)1 << X->hbits3, 4); X->hgen3 = 0;
+    }
     X->hnext = malloc(ml * 4); X->hkey = malloc(ml * 8); X->ntab = malloc((size_t)mx * 8);
 
     for (;;) {
@@ -1050,8 +1853,6 @@ static void *worker(void *arg) {
     return NULL;
 }
 
-// The patterns modulo 3 of the chosen class can be kept in a file (-P): listing them takes a minute for n = 52.
-// The file starts with n, the border, the values of a and the class, so that it is used only for the same search.
 static void pattern_header(uint64_t *h, long long d) {
     memset(h, 0, 40 * 8);
     h[0] = 0x5349455645330001ULL; h[1] = N; h[2] = (uint64_t)(int64_t)U; h[3] = (uint64_t)(int64_t)R; h[4] = (uint64_t)d;
@@ -1063,7 +1864,7 @@ static void save_patterns(const char *name, long long d) {
     if (!f || fwrite(h, 8, 40, f) != 40 || fwrite(SA.pat, 8, SA.npat, f) != SA.npat || fwrite(SB.pat, 8, SB.npat, f) != SB.npat) fprintf(stderr, "could not write %s\n", name);
     if (f) fclose(f);
 }
-static long long load_patterns(const char *name) {     // the class modulo 3 of the file, or -1
+static long long load_patterns(const char *name) {
     uint64_t h[40], g[40];
     FILE *f = fopen(name, "rb"); if (!f) return -1;
     if (fread(g, 8, 40, f) != 40) { fclose(f); return -1; }
@@ -1076,13 +1877,12 @@ static long long load_patterns(const char *name) {     // the class modulo 3 of 
     return (long long)g[4];
 }
 
-// the part of the arrangements that passes the spectral test, from 20000 random ones (only to choose the memory)
 static double keep_estimate(const side_t *S) {
     double co[Q], si[Q]; const double lim = (double)N * ((double)N * N - 1) / 3;
     for (int t = 0; t < Q; t++) { co[t] = cos(2 * acos(-1.0) * t / Q); si[t] = sin(2 * acos(-1.0) * t / Q); }
-    uint64_t st = mix(0x5EC7ULL + (uint64_t)S->isb); int pass = 0, x[Q]; const int R = 20000;
+    uint64_t st = mix(0x5EC7ULL + (uint64_t)S->isb); int pass = 0, x[Q]; const int R_ = 20000;
     x[0] = S->x0;
-    for (int r = 0; r < R; r++) {
+    for (int r = 0; r < R_; r++) {
         for (int i = 0; i < NP; i++) x[i + 1] = S->vals[i];
         for (int k = NP; k > 1; k--) { st = mix(st); const int j = 1 + (int)(st % (uint64_t)k), t = x[k]; x[k] = x[j]; x[j] = t; }
         int ok = 1;
@@ -1093,7 +1893,7 @@ static double keep_estimate(const side_t *S) {
         }
         pass += ok;
     }
-    return (pass + 1.0) / R;
+    return (pass + 1.0) / R_;
 }
 
 static void print_side(const char *name, const side_t *S) {
@@ -1137,17 +1937,17 @@ int main(int argc, char **argv) {
     printf("n=%d q=%d border u=%d r=%d", N, Q, U, R);
     if (!avals) printf(" (seed %llu)", (unsigned long long)seed);
     printf("\n"); print_side("a", &SA); print_side("b", &SB); fflush(stdout);
-    if (id9 >= 0) {                                 // a class of sieve.c: digit s-1 in base 9 is P_a(s) mod 9
+    if (id9 >= 0) {
         uint64_t c = (uint64_t)id9, d = 0, c2 = 0;
         for (int s = 0; s < J; s++) { d += (c % 9 % 3) * (uint64_t)pow3[s]; c2 += (c % 9 / 3) * (uint64_t)pow3[s]; c /= 9; }
         dgiven = (long long)d; c29 = c2;
     }
     if (dgiven >= pow3[J]) { fprintf(stderr, "-d: below %d\n", pow3[J]); return 1; }
-    if (pfile) {                                    // the patterns of an earlier run with the same split
+    if (pfile) {
         long long d = load_patterns(pfile);
         if (d >= 0 && (dgiven < 0 || dgiven == d)) { dgiven = d; loaded = 1; printf(" patterns modulo 3 read from %s\n", pfile); }
     }
-    if (dgiven < 0) {                               // count every class modulo 3 and take the best one
+    if (dgiven < 0) {
         enum_patterns(&SA, 0, nthreads); enum_patterns(&SB, 0, nthreads);
         double best = -1, sa = 0, sb = 0;
         for (int d = 0; d < pow3[J]; d++) {
@@ -1168,17 +1968,20 @@ int main(int argc, char **argv) {
         enum_patterns(&SA, 1, nthreads); enum_patterns(&SB, 1, nthreads);
         if (pfile) save_patterns(pfile, dgiven);
     }
-    double big = 0;                                 // what a class modulo 9 has to store, for the larger side
+    double big = 0;
     for (int sd = 0; sd < 2; sd++) {
         side_t *S = sd ? &SB : &SA;
         double tot = 0; for (int d = 0; !loaded && d < pow3[J]; d++) tot += S->cnt[d];
         const double all = tot * S->A2 * S->A3 * ldexp(1.0, S->npair), fac = exp(lgamma(NP + 1.0));
         if (!loaded && fabs(all / fac - 1) > 1e-9) { fprintf(stderr, "the patterns do not add up to %d! arrangements\n", NP); return 2; }
         S->keep = keep_estimate(S);
+        S->direct_hash = (S->keep * ldexp(0.5, S->npair) < 20.0);
         S->expect = (double)S->npat * S->A2 * S->A3 * ldexp(1.0, S->npair) / pow3[J] / 2;
         if (S->expect * (use_psd ? S->keep : 1) > big) big = S->expect * (use_psd ? S->keep : 1);
     }
-    if (jj < 0) {                                   // the largest classes that fit in 1 GB per thread (or in -m)
+    first_sd = (SA.expect * (use_psd ? SA.keep : 1) <= SB.expect * (use_psd ? SB.keep : 1)) ? 0 : 1;
+    second_sd = 1 - first_sd;
+    if (jj < 0) {
         const double room = (mem_gb > 0 ? mem_gb : 1.0) * 1e9 / (16 * 1.8);
         jj = 0; while (jj < J && big / pow3[jj] > room) jj++;
     }
@@ -1188,7 +1991,7 @@ int main(int argc, char **argv) {
     SA.expect /= pow3[jj]; SB.expect /= pow3[jj];
     if (id9 >= 0) { first_class = c29 * (uint64_t)pow3[jj]; if (!ngiven) num_classes = (uint64_t)pow3[jj]; }
     { const double a = (double)SA.npat * SA.A2 / pow3[J], b = (double)SB.npat * SB.A2 / pow3[J]; eff_ref = a + b > 0 ? a * b / (a + b) : 1; }
-    if (rfile) {                                    // continue where the file says, if it is for this search
+    if (rfile) {
         int o = snprintf(rparams, sizeof rparams, "sieve3 n=%d u=%d r=%d a=", N, U, R);
         for (int i = 0; i < NP; i += 2) o += snprintf(rparams + o, sizeof rparams - (size_t)o, "%d%s", abs(SA.vals[i]), i + 2 < NP ? "," : "");
         snprintf(rparams + o, sizeof rparams - (size_t)o, " d=%lld j=%d", dgiven, jj);
@@ -1247,5 +2050,5 @@ int main(int argc, char **argv) {
         printf("\n");
     }
     fflush(stdout);
-    return started < num_classes && !found ? 10 : 0;       // 10: stopped before the end of the classes asked for
+    return started < num_classes && !found ? 10 : 0;
 }

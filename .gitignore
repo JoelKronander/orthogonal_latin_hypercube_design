@@ -1,1 +1,5 @@
 __pycache__/
+*.pem
+programs/two_circulant/gcp_results/
+programs/two_circulant/gcp_fleet.conf
+
