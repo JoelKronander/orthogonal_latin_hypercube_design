@@ -32,7 +32,9 @@ the upper bounds, and the designs are checked by `designs/check_designs.py`.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 53 printed statements and their axioms.
+`lean/check_output.txt` has the 51 printed statements and their axioms. The compiled proofs were also
+replayed through the Lean kernel and checked by two independent checkers, and `lean/Examples.lean`
+applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
 ## The results in Lean
 
@@ -50,12 +52,12 @@ only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound
 Not in Lean, and checked by programs with exact integer arithmetic: the designs
 (`designs/check_designs.py`), the grid designs
 (`programs/two_circulant/grid_family.py`), the distances between the runs of the designs of Section 5
-(`programs/distances/distances.py`) and the second-order correlations of Section 4.1
-(`programs/second_order/second_order.py`).
+(`programs/distances/distances.py`), the second-order correlations of Section 4.1
+(`programs/second_order/second_order.py`), and the projections and second-order correlations of the
+design with 256 runs of Section 4.2 (`programs/rule/sanity256.py`).
 
 Not in Lean and not proved by a program: the density statement in the remarks on Theorem 1 (Landau's
-theorem), the projections and second-order correlations of the design with 256 runs, which no proof
-uses, and the numbers of columns of published designs.
+theorem) and the numbers of columns of published designs.
 
 On 1 December 2026 the paper was shortened. It no longer has the proposition on four circulant blocks,
 the comparison of all our designs with the published ones (now the table in `designs/README.md`), the

@@ -41,8 +41,9 @@ constructions and the designs of Theorem 3, which are given by a rule for every 
 This program is the check of the designs of Theorem 2. The designs with n − 4 columns for 2^m runs,
 which the paper does not use, are checked by `../programs/rule/check_pow2_n4.py`.
 What the paper says about single designs beyond the definition is checked by programs in
-`../programs`: the distances between runs (`distances/distances.py`) and the second-order correlations
-(`second_order/second_order.py`).
+`../programs`: the grid designs (`two_circulant/grid_family.py`), the distances between runs
+(`distances/distances.py`), the second-order correlations (`second_order/second_order.py`) and the
+projections of the design with 256 runs (`rule/sanity256.py`).
 
 ## Our designs and the published ones
 
@@ -116,9 +117,11 @@ Lin (2008). The Latin hypercubes of Butler (2001) for a prime number of runs, wh
 (2020) list with the orthogonal ones, are not counted here: they are orthogonal for a trigonometric
 regression model (Bingham, Sitter and Tang 2009) but not in the sense of the paper, and for every prime
 from 7 to 61 their columns are correlated, with correlations up to 0.11. The paper has the full
-references, except these four: Bingham, D., Sitter, R. R. and Tang, B. (2009), Orthogonal and nearly
+references, except these five: Bingham, D., Sitter, R. R. and Tang, B. (2009), Orthogonal and nearly
 orthogonal designs for computer experiments, Biometrika 96(1), 51–65; Butler, N. A. (2001), Optimal and
-orthogonal Latin hypercube designs for computer experiments, Biometrika 88(3), 847–857; Lin, C. D. (2008),
+orthogonal Latin hypercube designs for computer experiments, Biometrika 88(3), 847–857; Georgiou, S. D. (2009), Orthogonal Latin hypercube designs from generalized
+orthogonal designs, Journal of Statistical Planning and Inference 139, 1530–1540 (cited from Evangelaras
+2016); Lin, C. D. (2008),
 New developments in designs for computer experiments and physical experiments, PhD thesis, Simon Fraser
 University; Wang, H., Xiao, Q. and Mandal, A. (2020), Musings on constructions of optimal Latin hypercube
 designs with flexible sizes, arXiv:2010.09154.

@@ -4,14 +4,15 @@ import Theorem5.Groups
 import OLH.Entries
 
 /-!
-# The runs of a circulant block (Section 5, "Circulant blocks")
+# The runs of a circulant block
 
-In a design of Proposition 1, two different runs of the block `(A, B)` have inner product
-`P_a(s) + P_b(s) = −V·V`, and every run of the block has squared length `P_a(0) + P_b(0) = S − V·V`, where
-`S` is the squared length of a column.  So two runs of the block are at squared distance `2S`
-(`block_distance`), and the same holds for the block `(−Bᵀ, Aᵀ)`.  The statement is
-`3 * sqdist = 2 n (n² − 1)`.  In a design from four circulant blocks (`four_circulant`) the same holds for each of the four blocks of
-the Goethals–Seidel array, with `ρ` in place of `V·V` (`block_distance4`).
+The first `q` runs of a design of Proposition 1 are the rows of the block `(A, B)` and the next `q` runs
+the rows of the block `(−Bᵀ, Aᵀ)` (`tcb_rows`); `Theorem5/Border.lean` uses this.
+
+In a design from four circulant blocks (`four_circulant`), two different runs of the same block of the
+Goethals–Seidel array have inner product `−ρ`, and every run of a block has squared length `S − ρ`,
+where `S` is the squared length of a column and `ρ` that of a border column.  So two runs of the same
+block are at squared distance `2S` (`block_distance4`).  The statement is `3 * sqdist = 2 n (n² − 1)`.
 -/
 
 namespace OLHCirc
@@ -50,119 +51,6 @@ theorem shift_range {q i i' : ℕ} (hi : i < q) (hi' : i' < q) (hne : i ≠ i') 
     omega
   · rw [Nat.mod_eq_of_lt (by omega)]
     omega
-
-/-- The inner product of two rows of the block `(A, B)`. -/
-theorem dot_rowTop (q : ℕ) (a b : ℕ → ℤ) {i i' : ℕ} (hi : i < q) (hi' : i' < q) :
-    dot (rowTop q a b i) (rowTop q a b i') =
-      pcc q a a ((q - i' + i) % q) + pcc q b b ((q - i' + i) % q) := by
-  unfold rowTop
-  rw [dot_append _ _ _ _ (by simp), dot_map, dot_map]
-  have e : ∀ (x y : ℕ → ℤ),
-      ((List.range q).map (fun j => x ((j + q - i) % q) * y ((j + q - i') % q))).sum =
-        pcc q x y ((q - i' + i) % q) := by
-    intro x y
-    have h := sum_ss q x y (e := q - i) (e' := q - i') (by omega) (by omega)
-    have e0 : q - i' + q - (q - i) = q - i' + i := by omega
-    rw [e0] at h
-    rw [← h]
-    congr 1
-    apply List.map_congr_left
-    intro j _
-    have e1 : j + q - i = j + (q - i) := by omega
-    have e2 : j + q - i' = j + (q - i') := by omega
-    rw [e1, e2]
-  rw [e a a, e b b]
-
-/-- The inner product of two rows of the block `(−Bᵀ, Aᵀ)`. -/
-theorem dot_rowMid (q : ℕ) (a b : ℕ → ℤ) {i i' : ℕ} (hi : i < q) (hi' : i' < q) :
-    dot (rowMid q a b i) (rowMid q a b i') =
-      pcc q b b ((i' + q - i) % q) + pcc q a a ((i' + q - i) % q) := by
-  unfold rowMid
-  rw [dot_append _ _ _ _ (by simp), dot_map, dot_map]
-  have e : ∀ (x y : ℕ → ℤ),
-      ((List.range q).map (fun j => x ((i + (q - j)) % q) * y ((i' + (q - j)) % q))).sum =
-        pcc q x y ((i' + q - i) % q) := by
-    intro x y
-    rw [← sum_rr q x y hi hi']
-    congr 1
-    apply List.map_congr_left
-    intro j hj
-    have hj' := List.mem_range.mp hj
-    have e1 : i + (q - j) = i + q - j := by omega
-    have e2 : i' + (q - j) = i' + q - j := by omega
-    rw [e1, e2]
-  have e' : ((List.range q).map (fun j => -b ((i + (q - j)) % q) * -b ((i' + (q - j)) % q))).sum =
-      ((List.range q).map (fun j => b ((i + (q - j)) % q) * b ((i' + (q - j)) % q))).sum := by
-    congr 1
-    apply List.map_congr_left
-    intro j _
-    exact neg_mul_neg _ _
-  rw [e', e b b, e a a]
-
-/-- **Circulant blocks, Proposition 1.**  Under conditions (i) and (ii) of Proposition 1, two different
-runs of the block `(A, B)` are at squared distance `2S`, and so are two different runs of the block
-`(−Bᵀ, Aᵀ)`. -/
-theorem block_distance (q f : ℕ) (a b V : ℕ → ℤ)
-    (h1 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
-      (List.range f).map V).Perm (levels (q + q + f)))
-    (h2 : ∀ s, 1 ≤ s → s ≤ q / 2 →
-      pcc q a a s + pcc q b b s = -((List.range f).map (fun r => V r * V r)).sum)
-    {i i' : ℕ} (hi : i < q) (hi' : i' < q) (hne : i ≠ i') :
-    3 * sqdist (rowTop q a b i) (rowTop q a b i') =
-        2 * ((q + q + f : ℕ) : ℤ) * (((q + q + f : ℕ) : ℤ) ^ 2 - 1) ∧
-      3 * sqdist (rowMid q a b i) (rowMid q a b i') =
-        2 * ((q + q + f : ℕ) : ℤ) * (((q + q + f : ℕ) : ℤ) ^ 2 - 1) := by
-  have h2all : ∀ s, 1 ≤ s → s < q →
-      pcc q a a s + pcc q b b s = -((List.range f).map (fun r => V r * V r)).sum := by
-    intro s hs1 hs
-    by_cases hh : s ≤ q / 2
-    · exact h2 s hs1 hh
-    · rw [pac_symm q a hs1 hs, pac_symm q b hs1 hs]
-      exact h2 (q - s) (by omega) (by omega)
-  -- the squared length of a column
-  have hS : ((List.range q).map (fun r => a r * a r)).sum + ((List.range q).map (fun r => b r * b r)).sum
-      + ((List.range f).map (fun r => V r * V r)).sum = OLHDist.colN (q + q + f) := by
-    have e1 := sq_perm h1
-    rw [sq_append, sq_append, sq_map, sq_map, sq_map] at e1
-    have e3 : ((List.range q).map (fun r => -b r * -b r)).sum =
-        ((List.range q).map (fun r => b r * b r)).sum := by
-      congr 1
-      apply List.map_congr_left
-      intro t _
-      exact neg_mul_neg _ _
-    rw [e3] at e1
-    rw [e1]
-    unfold sq OLHDist.colN
-    rw [OLHDist.levels_eq, List.map_map, OLHDist.list_sum_range]
-    rfl
-  have h3 := OLHDist.three_colN (q + q + f)
-  have hlenT : (rowTop q a b i).length = (rowTop q a b i').length := by simp [rowTop]
-  have hlenM : (rowMid q a b i).length = (rowMid q a b i').length := by simp [rowMid]
-  have hzero : ∀ j, j < q → (q - j + j) % q = 0 := by
-    intro j hj
-    have e : q - j + j = q := by omega
-    rw [e, Nat.mod_self]
-  have hzero' : ∀ j, j < q → (j + q - j) % q = 0 := by
-    intro j hj
-    have e : j + q - j = q := by omega
-    rw [e, Nat.mod_self]
-  constructor
-  · obtain ⟨s1, s2⟩ := shift_range hi hi' hne
-    rw [sqdist_eq _ _ hlenT, dot_rowTop q a b hi hi, dot_rowTop q a b hi' hi', dot_rowTop q a b hi hi',
-      hzero i hi, hzero i' hi', pcc_zero, pcc_zero, h2all _ s1 s2]
-    linarith
-  · have hs : 1 ≤ (i' + q - i) % q ∧ (i' + q - i) % q < q := by
-      have := shift_range hi' hi (Ne.symm hne)
-      have e : q - i + i' = i' + q - i := by omega
-      rw [e] at this
-      exact this
-    have hm : pcc q b b ((i' + q - i) % q) + pcc q a a ((i' + q - i) % q) =
-        -((List.range f).map (fun r => V r * V r)).sum := by
-      rw [add_comm]
-      exact h2all _ hs.1 hs.2
-    rw [sqdist_eq _ _ hlenM, dot_rowMid q a b hi hi, dot_rowMid q a b hi' hi', dot_rowMid q a b hi hi',
-      hzero' i hi, hzero' i' hi', pcc_zero, pcc_zero, hm]
-    linarith
 
 /-- The first `q` runs of the design of Proposition 1 are the rows of the block `(A, B)`, and the next
 `q` runs the rows of the block `(−Bᵀ, Aᵀ)`. -/

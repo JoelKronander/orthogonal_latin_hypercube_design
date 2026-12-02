@@ -2,7 +2,6 @@ import Remarks.Border
 import Theorem1
 import Remarks.UpTo400
 import Theorem1.Criterion
-import Theorem2.Blocks
 import Theorem2.Grid
 import Theorem5.Rule
 import Theorem5.Border
@@ -93,29 +92,6 @@ theorem levels_modulo {n : ℕ} {x y : ℤ} (hn : n % 2 = 0) (hx : x % 2 = 1) (h
   levels_mod_inj hn hx hy hxl hxu hyl hyu h
 
 /-! ## Section 5: the designs that attain the distance bound -/
-
-/-- **Circulant blocks, Proposition 1.**  Under conditions (i) and (ii) of Proposition 1, two different
-runs of the block `(A, B)` are at squared distance `2S`, and so are two different runs of the block
-`(−Bᵀ, Aᵀ)`.  (`3 d = 2n(n² − 1)` is `d = 2S`; the runs of the design are these rows by
-`circulant_blocks_1_rows`.) -/
-theorem circulant_blocks_1 (q f : ℕ) (a b V : ℕ → ℤ)
-    (h1 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
-      (List.range f).map V).Perm (levels (q + q + f)))
-    (h2 : ∀ s, 1 ≤ s → s ≤ q / 2 →
-      pcc q a a s + pcc q b b s = -((List.range f).map (fun r => V r * V r)).sum)
-    {i i' : ℕ} (hi : i < q) (hi' : i' < q) (hne : i ≠ i') :
-    3 * sqdist (rowTop q a b i) (rowTop q a b i') =
-        2 * ((q + q + f : ℕ) : ℤ) * (((q + q + f : ℕ) : ℤ) ^ 2 - 1) ∧
-      3 * sqdist (rowMid q a b i) (rowMid q a b i') =
-        2 * ((q + q + f : ℕ) : ℤ) * (((q + q + f : ℕ) : ℤ) ^ 2 - 1) :=
-  block_distance q f a b V h1 h2 hi hi' hne
-
-/-- The first `q` runs of the design of Proposition 1 are the rows of `(A, B)`, the next `q` runs the
-rows of `(−Bᵀ, Aᵀ)`. -/
-theorem circulant_blocks_1_rows (q f : ℕ) (a b V W : ℕ → ℤ) {i : ℕ} (hi : i < q) :
-    (tcb q f a b V W).getD i [] = rowTop q a b i ∧
-      (tcb q f a b V W).getD (q + i) [] = rowMid q a b i :=
-  tcb_rows q f a b V W hi
 
 /-- **Circulant blocks with the border of two rows.**  A design of Proposition 1 whose border rows are
 `(u, r)` and `(r, −u)`, that is, `V = (u, r)` and `W = (r, −u)`, attains the bound of Theorem 5.  Its runs

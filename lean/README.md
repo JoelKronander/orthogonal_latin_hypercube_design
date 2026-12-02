@@ -17,6 +17,10 @@ the paper:
 | `Remarks.lean` | The other general statements of the paper that are checked: the remarks after the theorems |
 | `Further.lean` | Statements that the paper does not use: four circulant blocks, the table of `../designs/README.md`, and remarks of earlier versions of the paper |
 
+`Examples.lean` applies the theorems at concrete run sizes, for example k\*(4) = 2, k\*(16) = 14 and
+k\*(256) = 254, no design with 8 runs and 6 columns, none with 64 runs and 62 columns, and a design with
+484 runs and 11 columns. It shows that the hypotheses of the theorems can be met; no other file uses it.
+
 Each of these files is short: it restates the result in the words of the paper and proves it in one
 line from the folder of the same name. To read what is proved, read these files; to read a proof, open
 the folder.
@@ -40,10 +44,33 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes a few minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 53 theorems of the files above and the axioms it
-depends on: the 47 statements of the paper first, then the 6 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
+`Check.lean` prints the statement of each of the 51 theorems of the nine files above and the axioms it
+depends on: the 45 statements of the paper first, then the 6 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
+
+## Independent checks
+
+`check_output.txt` comes from a build that compiled the files one at a time with `lean -o`, in the order
+of their imports, which is the compilation that `lake build` runs. On 2 December 2026 the compiled files
+of that build were checked three more times (Lean 4.36.0, Mathlib v4.36.0):
+
+| Check | Result |
+|---|---|
+| `leanchecker`, which replays the declarations of a compiled module through the Lean kernel: one call for each of the 58 modules (`Examples.lean` included, `Check.lean` not) | no error |
+| `nanoda` 0.4.17, a type checker for Lean 4 that is written in Rust and does not share code with Lean's kernel, on the export (`lean4export` 3.1.0) of the 51 statements of `Check.lean` and of everything they depend on, Mathlib included; the only axioms permitted were `propext`, `Classical.choice` and `Quot.sound` | 72558 declarations checked, no error |
+| `con-ron --verified`, a second checker for the same export | 70024 declarations accepted |
+
+As a control, a false theorem that had been compiled with the kernel switched off
+(`debug.skipKernelTC`) was rejected by each of the three (1 December 2026). These tools are not part of
+`build.sh`. With `LEAN_PATH` set to the compiled files, the calls were
+
+```sh
+leanchecker <Module>                 # one module per call
+leanexport Theorem1 Theorem2 Theorem3 Theorem4 Theorem5 Theorem6 Remarks Further -- <the 51 names> > all.ndjson
+nanoda_bin config.json               # the export file and the three permitted axioms
+con-ron --verified all.ndjson
+```
 
 ## Where each statement is
 
@@ -71,7 +98,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | The runs as a shadow (Section 2): X Xᵀ · X Xᵀ = S · X Xᵀ and every row of X Xᵀ sums to zero, so the runs are the orthogonal projection of a regular simplex | `shadow_of_simplex` | `Theorem5/Shadow.lean` |
 | Of the multiples of 4 up to 400, Theorem 1 (a) allows n − 2 columns for 21 and excludes them for 79 (Section 3) | `allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400` | `Remarks/UpTo400.lean` |
 | Grid designs (Section 4.1): the equation between the small sequences; the congruence between the sequences, between the columns j and q + j, and the distance in these two columns. That the designs with 16, 28 and 40 runs are grid designs: `../programs/two_circulant/grid_family.py` | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance` | `Theorem2/Grid.lean` |
-| The other remarks: run sizes 12m + 4 (`remark_twelve_m_plus_four`); the border equation (`border_iff`, `border_levels`); two levels that are congruent modulo n + 1 are equal (`levels_modulo`); two runs of the same circulant block of a design of Proposition 1 are at squared distance 2S (`circulant_blocks_1`, `circulant_blocks_1_rows`); a design of Proposition 1 with the border rows (u, r) and (r, −u) attains the bound of Theorem 5 (`circulant_blocks_border`, proved in `Theorem5/Border.lean`); the distances of the designs of Theorem 3 (`distances_theorem3_a`) | see `Remarks.lean` | `Remarks/Border.lean`, `Theorem2/Grid.lean`, `Theorem2/Blocks.lean`, `Theorem5/Rule.lean` |
+| The other remarks: run sizes 12m + 4 (`remark_twelve_m_plus_four`); the border equation (`border_iff`, `border_levels`); two levels that are congruent modulo n + 1 are equal (`levels_modulo`); a design of Proposition 1 with the border rows (u, r) and (r, −u) attains the bound of Theorem 5 (`circulant_blocks_border`, proved in `Theorem5/Border.lean`); the distances of the designs of Theorem 3 (`distances_theorem3_a`) | see `Remarks.lean` | `Remarks/Border.lean`, `Theorem2/Grid.lean`, `Theorem5/Border.lean`, `Theorem5/Rule.lean` |
 
 ## What each result takes from Mathlib
 
@@ -130,7 +157,8 @@ Not in Lean, and checked by programs with exact integer arithmetic instead: ever
 (`../designs/check_designs.py`; `../programs/rule/check_pow2_n4.py` for designs that the paper does not use); that the designs with 16, 28 and
 40 runs are grid designs (`../programs/two_circulant/grid_family.py`); the distances between the runs
 of the designs of Section 5 (`../programs/distances/distances.py`); the second-order correlations of
-Section 4.1 (`../programs/second_order/second_order.py`).
+Section 4.1 (`../programs/second_order/second_order.py`); the projections and second-order correlations of
+the design with 256 runs of Section 4.2 (`../programs/rule/sanity256.py`).
 
 Not in Lean: the numbers of columns of published designs, and the values k\*(8) and k\*(9), which
 are taken from the literature; Conjecture 1.
@@ -141,7 +169,7 @@ are taken from the literature; Conjecture 1.
 |---|---|
 | `OLH/` | `Lists.lean`: sums and inner products of lists. `Entries.lean`: a design as a function of row and column. |
 | `Theorem1/` | `Cancellation.lean` (inner products, reflections, the quaternion map), `Reduction.lean` (the cancellation step and the reduction lemma), `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)), `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (at most n − 1 columns; n − 1 columns for odd n), `OddRunSizes.lean` (Theorem 1 (b) as one bound, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
-| `Theorem2/` | `Proposition1.lean`, `Grid.lean` (the grid designs, for `Remarks.lean`), `Blocks.lean` (two runs of the same circulant block are at squared distance 2S, the remark of Section 5), `FourBlocks.lean` (four circulant blocks, for `Further.lean`) |
+| `Theorem2/` | `Proposition1.lean`, `Grid.lean` (the grid designs, for `Remarks.lean`), `FourBlocks.lean` (four circulant blocks, for `Further.lean`), `Blocks.lean` (the runs of a circulant block, for `Theorem5/Border.lean`; two runs of the same block of a design from four circulant blocks are at squared distance 2S, for `Further.lean`) |
 | `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 2), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `PowersOfTwo.lean` (Theorem 3 (b)) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |
 | `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `Rule.lean` (the designs of Theorem 3 attain the bound), `Border.lean` (the designs of Proposition 1 with the border of two rows attain the bound), `Shadow.lean` (the runs as a shadow) |
@@ -161,3 +189,8 @@ The doubling step (Proposition 4 and Theorem 3 (b) of the earlier version of the
 n − 4 columns for 32, 512, … runs, and the doubling step in matrix form) was in Lean until commit
 `bb6919f`, in `Theorem3/Plus.lean`, `Theorem3/Doubling.lean` and `Theorem5/PowersOfTwo.lean`. It was removed
 when the paper dropped the result, because nothing else uses these proofs.
+
+The statement that two runs of the same circulant block of a design of Proposition 1 are at squared
+distance 2S (`circulant_blocks_1`, with any border) was in Lean until commit `94a1b8d`. The paper now
+states the stronger fact for the border of two rows (`circulant_blocks_border`), and nothing else used the
+older proof.
