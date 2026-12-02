@@ -1,5 +1,4 @@
 import Theorem6.TwoClasses
-import Theorem6.ModP
 import Remarks.UpTo400
 
 /-!
@@ -135,16 +134,5 @@ theorem theorem6_52 {rows : List (List ℤ)} (h : IsOLH 52 50 rows) :
     norm_num at this
     omega
   · exact ((hd i j hi hj hij).2 hl).2
-
-/-- **Remark after Theorem 6 (the runs modulo a prime).**  In the situation of Theorem 6 let `p` be a
-prime that divides `(n² − 1)/3`.  For integer coefficients `z`, the combination `Σ z_l · (column l)`
-vanishes modulo `p` exactly when `z` is, modulo `p`, an integer combination of the runs.  So modulo `p`
-the runs generate a code of length `n − 2` that is equal to its dual. -/
-theorem theorem6_mod_p {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : n % 2 = 0)
-    (h3 : n % 3 ≠ 0) (hsf : Squarefree ((n * n - 1) / 3)) (h : IsOLH n (n - 2) rows)
-    {p : ℕ} (hp : p.Prime) (hpA : p ∣ (n * n - 1) / 3) (z : ℕ → ℤ) :
-    (∀ i, i < n → (p : ℤ) ∣ ∑ l ∈ range (n - 2), ent rows i l * z l) ↔
-      ∃ y : ℕ → ℤ, ∀ l, l < n - 2 → (p : ℤ) ∣ z l - ∑ i ∈ range n, y i * ent rows i l :=
-  self_dual_mod_p hn h2 h3 hsf h hp hpA z
 
 end OLH

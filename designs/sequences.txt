@@ -1,4 +1,4 @@
-Sequences and borders of the designs from circulant blocks, in the notation of Propositions 1 and 2 of the paper.
+Sequences and borders of the designs from circulant blocks, in the notation of Proposition 1 of the paper; the array of four blocks is described below.
 For odd n the entries are the centred levels -(n-1)/2, ..., (n-1)/2; for even n they are in the integer scaling
 (the odd numbers -(n-1), ..., n-1).  The full designs are in the files olh<n>_<k>.txt (two circulant blocks)
 and designs_fc.json (four circulant blocks); check_designs.py rebuilds each design from the lines below and compares.
@@ -72,7 +72,7 @@ n = 52, k = 50, q = 25
   b = [11, -17, 1, 27, -25, -1, 29, 9, 45, -7, -9, 25, -29, 35, -19, -37, -47, -45, -27, 37, 17, 7, -35, 47, 19]
   border = [(11, 41), (41, -11)]
 
-Four circulant blocks in the Goethals-Seidel array with a border (Proposition 2): a, b, c, d are the first rows of the
+Four circulant blocks in the Goethals-Seidel array with a border: a, b, c, d are the first rows of the
 circulant blocks, and K is the border, one bracket of four entries for each border row.  For odd n the design has one
 more row of zeros, except when the border has seven or eleven rows: then 0 is an entry of a.
 

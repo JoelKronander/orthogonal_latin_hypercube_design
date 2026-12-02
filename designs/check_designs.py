@@ -5,8 +5,9 @@
 1. Every design: every column is a rearrangement of the n levels, and every two different columns have
    inner product 0.  This is the definition of an orthogonal Latin hypercube in Section 2 of the paper.
 2. The designs from circulant blocks: each is rebuilt from its sequences and its border in sequences.txt
-   by the formulas of Propositions 1 and 2 of the paper, and the result is compared with the design.
-3. Table 2 of the paper, column "Our designs": for every row there is a design with these numbers of
+   by the formula of Proposition 1 of the paper, or as the Goethals-Seidel array of four circulant blocks,
+   and the result is compared with the design.
+3. The table of README.md, column "Our designs": for every row there is a design with these numbers of
    runs and columns.
 
 The script needs Python 3 only.  It stops with exit status 1 if any check fails.
@@ -14,11 +15,11 @@ The script needs Python 3 only.  It stops with exit status 1 if any check fails.
 import ast, os, re, sys
 from designs import HERE, text_files, four_circulant_file, integer_scaling
 
-# Table 2 of the paper, column "Our designs": (runs, columns)
+# The table of README.md, column "Our designs": (runs, columns)
 TABLE2 = [(11, 8), (15, 10), (16, 14), (17, 12), (19, 14), (20, 12), (21, 12), (23, 18), (24, 18), (25, 18),
           (27, 22), (28, 26), (29, 26), (31, 24), (32, 28), (33, 28), (35, 28), (36, 28), (37, 28), (39, 32),
           (40, 38), (41, 36), (43, 36), (44, 36), (45, 36), (47, 40), (48, 40), (49, 40), (51, 44), (52, 50),
-          (53, 44), (55, 48), (56, 52), (57, 52), (59, 48), (60, 52), (61, 52), (64, 60), (128, 112),
+          (53, 44), (55, 48), (56, 52), (57, 52), (59, 48), (60, 52), (61, 52), (64, 60), (128, 124),
           (256, 254), (512, 508)]
 
 def is_olh(rows):
@@ -40,7 +41,7 @@ def two_circulant(q, a, b, border):
     return rows
 
 def four_circulant(n, q, a, b, c, d, K):
-    """Proposition 2: the Goethals-Seidel array of A, B, C, D over the border rows, and a row of zeros
+    """Four circulant blocks: the Goethals-Seidel array of A, B, C, D over the border rows, and a row of zeros
     when one run is left."""
     circ = lambda x: [[x[(j - i) % q] for j in range(q)] for i in range(q)]
     tr = lambda M: [list(r) for r in zip(*M)]
@@ -113,9 +114,9 @@ if __name__ == '__main__':
            and files['olh28_26'] != files['olh28_26_2'] and files['olh16_14'] != files['olh16_14_2'],
            'the five designs with 40 runs and 38 columns are different, and so are the two with 28 runs and the two with 16 runs')
 
-    print('3. Table 2, column "Our designs"')
+    print('3. The table of README.md, column "Our designs"')
     missing = [p for p in TABLE2 if p not in have]
-    report(not missing, f'{len(TABLE2)} rows of Table 2, each with a design in this folder' + (f' (missing: {missing})' if missing else ''))
+    report(not missing, f'{len(TABLE2)} rows of the table, each with a design in this folder' + (f' (missing: {missing})' if missing else ''))
 
     print(f'{len(files) + len(fc)} designs.  ' + ('ALL CHECKS PASS' if not bad else f'{bad} FAILURES'))
     sys.exit(1 if bad else 0)

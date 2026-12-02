@@ -4,7 +4,7 @@ import Theorem1.OddRunSizes
 /-!
 # 11, 12 and 13 runs
 
-* `d11`, `exists_olh_11_8`: the design with 11 runs and 8 columns of Appendix A, here in the integer
+* `d11`, `exists_olh_11_8`: the design with 11 runs and 8 columns of the repository, here in the integer
   scaling (the file `designs/olh11_8.txt` has it in centred levels).  `d12`, `d13`: designs with 8
   columns for 12 and 13 runs; `d12` is the file `designs/olh12_8.txt`.
 * `kstar_11_bounds`, `kstar_12_bounds`: with the upper bounds of Theorem 1, `k*(11)` and `k*(12)` are

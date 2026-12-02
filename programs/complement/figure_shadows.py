@@ -1,4 +1,4 @@
-"""Figure 5 of the paper: the points u_i of the remark on Jung's theorem in Appendix B (the projections of the unit vectors
+"""Figure 5 of the paper until 1 December 2026: the points u_i of the second proof of Theorem 5 by Jung's theorem (the projections of the unit vectors
 onto the space orthogonal to the columns and to the all-ones vector) for four designs.
 
     python3 figure_shadows.py          writes figure_shadows.png

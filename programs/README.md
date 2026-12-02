@@ -13,12 +13,12 @@ in Lean.
 
 | File | What it checks |
 |---|---|
-| `distances/distances.py` | Section 5: the smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; the designs that attain it, with their classes of runs. At the end: in each of the nine designs that Section 5 names, every two runs are at squared distance 2kS/n or 2S, and both occur. |
+| `distances/distances.py` | Section 5: the smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; the designs that attain it, with their classes of runs. At the end: in each of nine designs that attain the bound, among them those that Section 5 names, every two runs are at squared distance 2kS/n or 2S, and both occur. |
 | `second_order/second_order.py` | Section 4.1: the largest correlation between a column and a square or a product of two columns is between 0.555 and 0.556 for the design with 16 runs, between 0.475 and 0.476 for 28 runs, between 0.492 and 0.493 for 40 runs and between 0.436 and 0.437 for 52 runs. |
-| `growth/couple.py` | Section 4.3: the coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base. Builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them against the definition. `python3 couple.py 11 out.txt` writes one of them. The coupling itself is proved in Lean (`squares` in `lean/Remarks.lean`). |
+| `growth/couple.py` | Not in the paper (`squares` in `lean/Further.lean`): the coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base. Builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them against the definition. `python3 couple.py 11 out.txt` writes one of them. The coupling itself is proved in Lean (`squares` in `lean/Remarks.lean`). |
 | `two_classes/check_designs.py` | Section 5: the conclusion of Theorem 6 on the nine designs with n runs and n − 2 columns in `../designs`: equal run lengths, two halves on which every column sums to zero, the inner products. The design with 28 runs, which the theorem does not cover, has the same structure. |
 | `rule/sanity256.py` | Section 4.2: the projections and the second-order correlations of the design with 256 runs (run `rule.py 8` first; floating point for the correlations). |
-| `gen_theorem2_lean.py` | Writes `lean/Theorem2/Examples.lean`, the sequences and borders of the seven designs of Theorem 2, from the files in `../designs`, after rebuilding each design from them. Running it again gives the same file. |
+| `gen_theorem2_lean.py` | Writes `lean/Theorem2/Examples.lean`, the sequences and borders of the five designs of Theorem 2 and of two designs from four circulant blocks, from the files in `../designs`, after rebuilding each design from them. Running it again gives the same file. |
 
 ## `two_circulant/` (Section 4.1)
 
@@ -34,7 +34,7 @@ in Lean.
 | `run_ec2.sh`, `gcp_fleet.sh`, `RUN_52.md` | Runs the search of `sieve3.c` for 52 runs so that it survives being stopped (GCP Spot VMs, AWS EC2 Spot Instances, or any Linux machine), automates a multi-VM GCP Spot fleet, and documents how to replicate the experiment. Tested live on GCP (`n2-highcpu-96` Spot fleet) and AWS (`c8a.4xlarge` benchmark). |
 | `check_solution.py` | Exact check of the solutions that `sieve.c` and `sieve3.c` print; writes each design to a file. |
 
-## `four_circulant/` (Section 4.1, Appendix A)
+## `four_circulant/` (not in the paper: the designs from four circulant blocks)
 
 | File | What it does |
 |---|---|
@@ -45,12 +45,12 @@ in Lean.
 | `fc.c`, `mitm.c`, `small.py` | Searches for the four sequences once the border is fixed (`mitm.c`: meet in the middle; `small.py`: block order at most 5). |
 | `fc2.py`, `fc_build.py`, `run7.py`, `run11.py` | Drivers: border → sequences → design → check. `run7.py` and `run11.py` expect `mitm` compiled next to them (`cc -O3 -o mitm mitm.c`). The search for the sequences is randomised: whether a run finds a design depends on the seeds and on the parameters L, m1 and trials. `python3 enum7.py 27; python3 run7.py 27` finds a design with 27 runs and 20 columns at once. |
 
-## `complement/` (Section 5: Figure 5 and the remark on circulant blocks)
+## `complement/` (Section 5: the remark on circulant blocks; a figure that the paper no longer has)
 
 | File | What it does |
 |---|---|
 | `shadows.py` | For every design in `../designs` with at most 130 runs: the matrix M = S·I − (S/n)·J − X·Xᵀ, which is S times the projection onto the vectors orthogonal to the columns and to the all-ones vector, the number of distinct rows of M and the smallest distance divided by the bound of Theorem 5. For the 43 designs from circulant blocks with a border, M is constant on every block: the runs of a block are pairwise at squared distance exactly 2S. |
-| `figure_shadows.py` | Draws Figure 5 of the paper (`figure_shadows.png`): the points u_i of the remark on Jung's theorem in Appendix B for the designs with 16, 29, 56 and 52 runs. |
+| `figure_shadows.py` | Draws `figure_shadows.png`, which was Figure 5 of the paper until 1 December 2026: the points u_i of the second proof of Theorem 5 by Jung's theorem for the designs with 16, 29, 56 and 52 runs. |
 
 ## `rule/` (Section 4.2)
 
@@ -61,18 +61,21 @@ in Lean.
 | `rule_plus.py` | Theorem 3 (b), with the doubling step in the form of contrasts (one more factor at each step): n = 2^(2^k + t) runs and n − 2^(t+1) columns, built definition by definition as in `lean/Theorem3/Plus.lean`. `python3 rule_plus.py 2 1` builds and checks 32 runs and 28 columns, `2 3` 128 and 112, `3 1` 512 and 508, `3 2` 1024 and 1016; a third argument names a file for the design. |
 | `cito.py` | The complex variant for other powers of two. `python3 cito.py 6 3000` finds the design with 64 runs and 60 columns. |
 | `doubling_rule.py` | The start of the doubling step in the notation of Section 4.2: builds X, Y, S and T as in the proof of Theorem 3 (b) for 16 and 256 runs, applies the steps (to 128 and to 512 runs) and checks the hypotheses of Proposition 4 at every step, and also the classes of runs and the two distances of Section 5. |
-| `doubling.py` | The doubling step in matrix form (the remark of Section 4.2; `doubling_matrix` in `lean/Remarks.lean`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs. |
+| `doubling.py` | The doubling step in matrix form (not in the paper; `doubling_matrix` in `lean/Further.lean`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs. |
+| `check_pow2_n4.py` | Theorem 3 (d) and Table 2 of the paper: builds the designs with n − 4 columns for 32, 64, 128, 512, 1024, 2048 and 4096 runs from their sequences and shifts as full matrices and checks each against the definition, with the two distances of Section 5. Needs numpy; about 5 s. An independent check of the sequences that `pow2_records.py` has for 128, 1024 and 2048 runs. |
+| `gen_array_lean.py` | Writes `lean/Theorem3/ArrayExamples.lean`, the shift registers and the rows of the arrays of Proposition 5 for 8, 64, 128, 1024, 2048 and 4096 runs, from the data of `check_pow2_n4.py`. Running it again gives the same file. |
 | `pow2_variants.py` | Computations only, no proof and not in Lean: weighted complementary sequences in 4 × 4 and 8 × 8 arrangements, with shifts found at random. They give 60 columns for 64 runs and 120 for 128 runs, where the rule with more factors (`rule_plus.py`) gives 56 and 112; with the argument `big` also 4092 columns for 4096 runs, and the two conditions (no design is built) for 2^17 and 2^24 runs with n − 4 columns. |
 | `pow2_records.py` | Zero-dependency Python 3 verifier for 17 new record power-of-two designs OLH(2^m, 2^m − D) (m = 7, 10, 11, 13, 14, 15, 20–23, 25–31) using deterministic full-rank shifts and the inductive Hurwitz–Radon pure-circulant orthogonal designs M_d(x_1, …, x_{d+1}). Improves Theorem 3 (b) to n − 4 for 128, 1024 and 2048 runs (sealing every 2^m up to 4096 at k ≥ n − 4), to n − 8 for 8192, 16384 and 32768 runs, and to deficit O((log_2 n)^2) (e.g. deficit 32 vs 65536 at n = 2^31); `--export-128` writes `designs/olh128_124_rule.txt`. |
 | `verify_pow2_exact.c` | Multi-threaded exact 64-bit integer verifier for the full matrices of `OLH(128, 124)`, `OLH(1024, 1020)` and `OLH(2048, 2044)`: checks every column permutation, every column inner product (XᵀX = S·I), and all n(n−1)/2 pairwise squared row distances against the exact Theorem 5 maximin bound {2kS/n, 2S}. |
 | `solve_exact_triples.c` | Exact 2-signing `(x(1), x(-1))` partition + meet-in-the-middle solver for aperiodic and cyclic-mod-d weighted complementary triples: proves non-existence of aperiodic triples at m = 6 and m = 10, finds the cyclic mod-5 triples T_5(10) for OLH(1024, 1020), and finds aperiodic triples T(7), T(11). |
 | `find_quads.c` | Multi-threaded log-energy Tabu search with 2-adic constraints for 4-sequence real weighted complementary quads (found Q(15) giving OLH(32768, 32760)). |
 
-## `distances/jung.py` (Appendix B)
+## `distances/jung.py` (not in the paper)
 
-The remark on the points u_i and Jung's theorem in Appendix B, which is not in Lean: the projection onto
+The second proof of Theorem 5 by Jung's theorem, which the paper had until 1 December 2026 and which is
+not in Lean: the projection onto
 the space orthogonal to the columns and the all-ones vector, the bound that Jung's theorem gives and the
-case of equality, checked with exact arithmetic on the 54 designs of `../designs`, 19 of which attain the
+case of equality, checked with exact arithmetic on the 55 designs of `../designs`, 20 of which attain the
 bound. Jung's theorem itself is not checked.
 
 ## `upper_bounds/` (Section 1.2)

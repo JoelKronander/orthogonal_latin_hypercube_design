@@ -1,7 +1,7 @@
 # Running the search for 52 runs
 
 `sieve3.c` searches for an orthogonal Latin hypercube with 52 runs and 50 columns (two circulant blocks of
-order 25 with a border). The design `designs/olh52_50.txt` of Theorem 2 (a) was found with it on
+order 25 with a border). The design `designs/olh52_50.txt` of Theorem 2 was found with it on
 1 December 2026; until then this was the smallest open case of Conjecture 1. The search
 is exhaustive inside each class it takes, but which class holds a solution is not known in advance, so the
 time to the first solution is a matter of chance. `run_ec2.sh` runs it so that it survives being stopped (on GCP

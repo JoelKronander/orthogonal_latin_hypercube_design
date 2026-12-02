@@ -2,7 +2,7 @@ import Mathlib.Tactic.Linarith
 import Theorem2.Proposition1
 
 /-!
-# Proposition 2: four circulant blocks in the Goethals–Seidel array, with a border
+# Four circulant blocks in the Goethals–Seidel array, with a border
 
 `a, b, c, d` are sequences of length `q`, `A, B, C, D` the circulant matrices with these
 first rows, and `R` the matrix with ones on the back diagonal.  The Goethals–Seidel array is
@@ -14,11 +14,11 @@ G  =    -BR    A      DᵀR   -CᵀR
         -DR    CᵀR   -BᵀR    A
 ```
 
-The design `gs q f z a b c d k0 k1 k2 k3` of Section 4.1 of the paper consists of `G`, of `f`
+The design `gs q f z a b c d k0 k1 k2 k3` consists of `G`, of `f`
 border rows in which `k_j r` stands under each column of block `j`, and of `z` rows of zeros
 (`z = 0` or `1`).
 
-**Proposition 2** (`four_circulant`): this design is an OLH(4q + f + z, 4q) if (i) for each block `j`
+**The proposition** (`four_circulant`; it is not in the paper): this design is an OLH(4q + f + z, 4q) if (i) for each block `j`
 the entries of `a, b, c, d` with the signs `(a, -b, -c, -d)`, `(a, b, c, -d)`, `(a, -b, c, d)`,
 `(a, b, -c, d)`, the entries of `k_j` and the `z` zeros are together the levels; (ii) the
 `k_j` are mutually orthogonal and have the same squared length `ρ`;
@@ -293,7 +293,7 @@ def zRow (_ : ℕ) : List ℤ :=
   (List.range q).map (fun _ => (0 : ℤ)) ++ (List.range q).map (fun _ => (0 : ℤ)) ++
   (List.range q).map (fun _ => (0 : ℤ)) ++ (List.range q).map (fun _ => (0 : ℤ))
 
-/-- The design `X` of Section 4.1: the Goethals–Seidel array of four circulant blocks, `f`
+/-- The design `X`: the Goethals–Seidel array of four circulant blocks, `f`
 border rows and `z` rows of zeros. -/
 def gs : List (List ℤ) :=
   (List.range q).map (gRow0 q a b c d) ++ (List.range q).map (gRow1 q a b c d) ++
@@ -372,9 +372,9 @@ theorem col_gs3 (hl : l < q) :
 
 end design
 
-/-! ## Proposition 2 -/
+/-! ## The proposition -/
 
-/-- **Proposition 2.** -/
+/-- **Four circulant blocks with a border.** -/
 theorem four_circulant (q f z : ℕ) (a b c d k0 k1 k2 k3 : ℕ → ℤ) (rho : ℤ)
     (hp0 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
       (List.range q).map (fun t => -c t) ++ (List.range q).map (fun t => -d t) ++

@@ -4,7 +4,7 @@ import Mathlib.RingTheory.Coprime.Basic
 import Theorem2.Proposition1
 
 /-!
-# Grid designs (Section 4.1 of the paper)
+# Grid designs (Proposition 2 of the paper)
 
 A design of Proposition 1 with `n` runs is a *grid design* if `a_t + i b_t = (e + g i)(x_t + i y_t)` for
 integers `e`, `g` with `e² + g² = 2 (n + 1)` and integer sequences `x`, `y`, that is,
