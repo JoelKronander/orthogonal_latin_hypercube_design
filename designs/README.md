@@ -15,8 +15,8 @@ and, for odd n, the file `designs_fc.json` have the centred levels −(n−1)/2,
 | `olh32_28_rule.txt`, `olh128_112_rule.txt`, `olh512_508_rule.txt` | The rule with a doubling step, for 32, 128 and 512 runs (output of `programs/rule/rule_plus.py 2 1`, `2 3` and `3 1`) | Not in the paper |
 | `olh128_124_rule.txt` | 128 runs, 124 columns, from three sequences in an array of four blocks (`programs/rule/pow2_records.py --export-128`; `programs/rule/check_pow2_n4.py` builds the same matrix). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 5 | Not in the paper |
 | `olh64_60_rule.txt` | 64 runs, 60 columns, from a pair of sequences with Gaussian-integer weights (output of `programs/rule/cito.py 6 3000`). `programs/rule/check_pow2_n4.py` builds a design with the same sequences and other shifts | Not in the paper |
-| `olh11_8.txt` | 11 runs, 8 columns, in centred levels. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Section 6 |
-| `olh12_8.txt`, `olh13_8.txt` | 12 runs and 13 runs, 8 columns. Designs with these numbers are published (Georgiou 2009; Evangelaras 2016) | Section 6 |
+| `olh11_8.txt` | 11 runs, 8 columns, in centred levels. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Not in the paper |
+| `olh12_8.txt`, `olh13_8.txt` | 12 runs and 13 runs, 8 columns. Designs with these numbers are published (Georgiou 2009; Evangelaras 2016) | Not in the paper |
 | `olh5_2.txt`, `olh7_3.txt` | 5 runs with 2 columns and 7 runs with 3 columns, the most that Theorem 1 allows. Designs with these numbers are published (Prescott 2009) | Section 3 |
 
 ## Checking

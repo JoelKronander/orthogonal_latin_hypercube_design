@@ -121,8 +121,6 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.circulant_blocks_1_rows
 #check @OLH.distances_theorem3_a
 #print axioms OLH.distances_theorem3_a
-#check @OLH.small_run_sizes_upper
-#print axioms OLH.small_run_sizes_upper
 
 -- Further.lean: statements that the paper does not use
 #check @OLH.four_blocks

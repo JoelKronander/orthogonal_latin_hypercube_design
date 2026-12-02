@@ -137,13 +137,4 @@ theorem distances_theorem3_a (k : ℕ) (hk : 2 ≤ k) :
           2 * ((2 ^ (2 ^ k) : ℕ) : ℤ) * ((((2 ^ (2 ^ k) : ℕ) : ℤ)) ^ 2 - 1)) :=
   rule_attains_all k hk
 
-/-! ## Section 6: small run sizes -/
-
-/-- **Section 6, small run sizes, the upper bounds.**  `k*(11)`, `k*(12)` and `k*(13)` are at most 9.
-(Designs with 8 columns: `olh11_8.txt`, `olh12_8.txt` and `olh13_8.txt` in `../designs`.) -/
-theorem small_run_sizes_upper : ColsLe 11 9 ∧ ColsLe 12 9 ∧ ColsLe 13 9 :=
-  ⟨fun _ _ h => odd_bound_upto_61 (i := 3) (by norm_num) h,
-   theorem1_a_mod_twelve (n := 12) (by norm_num) (Or.inl (by norm_num)),
-   fun _ _ h => odd_bound_upto_61 (i := 4) (by norm_num) h⟩
-
 end OLH

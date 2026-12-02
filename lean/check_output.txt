@@ -298,8 +298,6 @@ OLH.distances_theorem3_a : ∀ (k : ℕ),
                   j < 2 ^ 2 ^ k ∧
                     i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * ↑(2 ^ 2 ^ k) * (↑(2 ^ 2 ^ k) ^ 2 - 1)
 'OLH.distances_theorem3_a' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.small_run_sizes_upper : OLH.ColsLe 11 9 ∧ OLH.ColsLe 12 9 ∧ OLH.ColsLe 13 9
-'OLH.small_run_sizes_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.four_blocks : ∀ (q f z : ℕ) (a b c d k0 k1 k2 k3 : ℕ → ℤ) (rho : ℤ),
   (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map (fun t => -c t) (List.range q) ++
               List.map (fun t => -d t) (List.range q) ++

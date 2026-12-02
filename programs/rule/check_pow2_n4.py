@@ -8,7 +8,7 @@ where chi(b, y) is the two-level contrast of the vector (b, y) of F_2^2 x GF(2^(
 The program builds the full n x (n - 4) matrix and tests it directly: every column is a permutation of the levels,
 X^T X = S I, and every two runs are at squared distance 2kS/n or 2S (the bound of Theorem 5 is attained).
 It does not use Proposition 2 of the paper; the three conditions on M are printed for information only.
-These designs are not in the paper; its Section 6 mentions them.
+These designs are not in the paper.
 
 The sequences for m = 7, 10 and 11 and their shifts are those of programs/rule/pow2_records.py (found by Gemini);
 the others are the pair of the rule of Theorem 3 with one more weight (m = 5, 9) and the Gaussian-integer pair (m = 6, 12).

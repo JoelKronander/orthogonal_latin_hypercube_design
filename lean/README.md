@@ -40,8 +40,8 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes a few minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 53 theorems of the files above and the axioms it
-depends on: the 47 statements of the paper first, then the 6 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
+`Check.lean` prints the statement of each of the 52 theorems of the files above and the axioms it
+depends on: the 46 statements of the paper first, then the 6 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
 
@@ -69,7 +69,6 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | **Corollary 1** | `corollary1`, `corollary1_sub_four` | `Theorem5/Converse.lean` |
 | **Theorem 6**: every design with n − 2 columns has two classes when (n² − 1)/3 is squarefree; the bound of Theorem 5 is attained; the statement for integer arrays; the run sizes up to 400; 52 runs | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `Theorem6/TwoClasses.lean` |
 | The runs as a shadow (Section 2): X Xᵀ · X Xᵀ = S · X Xᵀ and every row of X Xᵀ sums to zero, so the runs are the orthogonal projection of a regular simplex | `shadow_of_simplex` | `Theorem5/Shadow.lean` |
-| k\*(11), k\*(12) and k\*(13) are at most 9 (Section 6). Designs with 8 columns: `olh11_8.txt`, `olh12_8.txt`, `olh13_8.txt` in `../designs` | `small_run_sizes_upper` | Theorem 1 |
 | Of the multiples of 4 up to 400, Theorem 1 (a) allows n − 2 columns for 21 and excludes them for 79 (Section 3) | `allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400` | `Remarks/UpTo400.lean` |
 | Grid designs (Section 4.1): the equation between the small sequences; the congruence between the sequences, between the columns j and q + j, and the distance in these two columns. That the designs with 16, 28 and 40 runs are grid designs: `../programs/two_circulant/grid_family.py` | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance` | `Theorem2/Grid.lean` |
 | The other remarks: run sizes 12m + 4 (`remark_twelve_m_plus_four`); the border equation (`border_iff`, `border_levels`); two levels that are congruent modulo n + 1 are equal (`levels_modulo`); two runs of the same circulant block of a design of Proposition 1 are at squared distance 2S (`circulant_blocks_1`, `circulant_blocks_1_rows`); the distances of the designs of Theorem 3 (`distances_theorem3_a`) | see `Remarks.lean` | `Remarks/Border.lean`, `Theorem2/Grid.lean`, `Theorem2/Blocks.lean`, `Theorem5/Rule.lean` |
@@ -89,7 +88,7 @@ Beyond these parts of Mathlib, only the Lean kernel and the three standard axiom
 | Lemmas 1 to 4 and Theorem 4 | `lemma1`, `lemma2`, `lemma3`, `lemma4`, `theorem4_a`, `theorem4_b`, `theorem4_c`. Lemma 4 is proved in the form that its proof uses: an orthogonal array of strength two with s² rows, k columns and s symbols gives an OLH(s², 2⌊k/2⌋) | The finite fields, the quadratic character, Dirichlet's theorem, the primes |
 | Theorem 5 and Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1`, `corollary1_sub_four` | Sums and arithmetic |
 | Theorem 6 | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52`. The third is the statement for integer arrays that the remark after the proof describes | Determinants |
-| The remarks | `Remarks.lean`: the run sizes up to 400 and the run sizes 12m + 4 (Section 3), the border equation and the grid designs (Section 4.1), the runs as a shadow (Section 2), the distances in the designs of Proposition 1 and of Theorem 3 (Section 5), and the upper bounds for the three run sizes of Section 6 | As above |
+| The remarks | `Remarks.lean`: the run sizes up to 400 and the run sizes 12m + 4 (Section 3), the border equation and the grid designs (Section 4.1), the runs as a shadow (Section 2), the distances in the designs of Proposition 1 and of Theorem 3 (Section 5) | As above |
 
 ## Statements that the paper does not use
 
@@ -134,7 +133,7 @@ of the designs of Section 5 (`../programs/distances/distances.py`); the second-o
 Section 4.1 (`../programs/second_order/second_order.py`).
 
 Not in Lean: the numbers of columns of published designs, and the values k\*(8) and k\*(9), which
-are taken from the literature; Conjecture 1 and the open questions.
+are taken from the literature; Conjecture 1.
 
 ## The folders
 
