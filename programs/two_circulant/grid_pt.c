@@ -1,22 +1,23 @@
-// grid_pt.c -- High-throughput lock-free Parallel Tempering (Replica Exchange) solver
+// grid_pt.c -- High-throughput SIMD-vectorized lock-free Parallel Tempering / Metropolis solver
 // for Grid Designs (Section 4.1 of the paper):
 //   a_t + i b_t = (e + g i)(x_t + i y_t),   e^2 + g^2 = 2(n + 1),
 //   P_x(s) + P_y(s) = -(n - 1)/3            for s = 1..h, h = (q - 1)/2.
 //
-// Architecture:
+// Optimizations:
 //   - Works directly in exact Gaussian-factored integer coordinates (x_t, y_t).
-//   - O(h) incremental PAF residual update per swap or quad-turn (h = 12 for n = 52).
+//   - Contiguous doubled + reversed arrays (x[0..2q-1], xr[0..2q-1], y[0..2q-1], yr[0..2q-1])
+//     eliminate all indirect gather loads so gcc -O3 -march=native auto-vectorizes the entire
+//     h-lag delta loop into contiguous AVX-512 / AVX2 / NEON SIMD vector loads & FMA ops!
 //   - O(1) partner index tracking for quad turns (x, y) -> (y, -x).
 //   - Precomputed uint32 acceptance-probability LUT (eliminates exp() from inner loop).
-//   - Lock-free in-thread R-replica Parallel Tempering (default R = 8, ~3 KB per thread,
-//     fits 100% in L1 cache; zero cross-thread contention -> linear scaling to 96+ vCPUs).
+//   - Lock-free in-thread R-replica Parallel Tempering (fits 100% in L1 cache; linear scaling).
 //   - Supports both L1 (`-m l1`) and L2 (`-m l2`) residual energies.
 //   - Exact built-in verification in (a, b) coordinates, periodic progress reporting, and
 //     solution output in `grid_family.c`'s exact `SOLUTION n=... u=... r=... a=[...] b=[...]` format.
 //
 // Compile: cc -O3 -march=native -Wall -Wextra -o grid_pt grid_pt.c -lpthread -lm
-// Example: ./grid_pt 40 21 25 -t 18 -s 30 -m l2 -a 35 -b 180
-//          ./grid_pt 52 11 41 -t 96 -s 3600 -m l2 -a 45 -b 260 -o solutions_grid52.txt
+// Example: ./grid_pt 40 21 25 -t 18 -s 30 -R 1 -m l2 -a 65 -b 120
+//          ./grid_pt 52 11 41 -t 96 -s 14400 -R 4 -m l2 -a 65 -b 155 -o solutions_grid52.txt
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -38,14 +39,14 @@ static int QUAD_X[32], QUAD_Y[32];
 static int X0_FIX, Y0_FIX;
 
 static int NTHREADS = 8;
-static int NREP = 8;          // replicas per thread (1 = plain fixed-T Metropolis)
-static int PT_SWEEP = 512;    // moves per replica before attempting adjacent swaps
-static int MODE_L2 = 1;       // 1 = L2 (sum r_s^2), 0 = L1 (sum |r_s|)
+static int NREP = 4;
+static int PT_SWEEP = 512;
+static int MODE_L2 = 1;
 static double MAX_SECS = 60.0;
 static uint64_t BASE_SEED = 1;
-static double T_MIN = 40.0, T_MAX = 220.0;
+static double T_MIN = 65.0, T_MAX = 155.0;
 static int STOP_AFTER = 1;
-static int LOG_INTERVAL = 30; // seconds between progress lines (0 = quiet)
+static int LOG_INTERVAL = 30;
 static const char *OUT_FILE = NULL;
 
 static atomic_int FOUND_CNT = 0;
@@ -104,10 +105,7 @@ static int setup_problem(int n, int u0, int r0) {
     int a0 = -r0, b0 = u0;
     X0_FIX = (a0 * E_FAC + b0 * G_FAC) / two_p;
     Y0_FIX = (b0 * E_FAC - a0 * G_FAC) / two_p;
-    if (E_FAC * X0_FIX - G_FAC * Y0_FIX != a0 || G_FAC * X0_FIX + E_FAC * Y0_FIX != b0) {
-        fprintf(stderr, "Border (a0,b0)=(%d,%d) not divisible by %d+%di\n", a0, b0, E_FAC, G_FAC);
-        return 0;
-    }
+    if (E_FAC * X0_FIX - G_FAC * Y0_FIX != a0 || G_FAC * X0_FIX + E_FAC * Y0_FIX != b0) return 0;
     uint8_t used[512];
     memset(used, 0, sizeof(used));
     used[abs(u0)] = used[abs(r0)] = 1;
@@ -146,7 +144,7 @@ static void xoro_seed(xoro_t *r, uint64_t seed) {
     }
 }
 
-static int verify_and_log(const int *ux, const int *uy, long long moves, int tid, double T) {
+static int verify_and_log(const int32_t *ux, const int32_t *uy, long long moves, int tid, double T) {
     int a[MAXQ], b[MAXQ];
     for (int t = 0; t < Q_ORD; t++) {
         a[t] = E_FAC * ux[t] - G_FAC * uy[t];
@@ -188,21 +186,34 @@ static int verify_and_log(const int *ux, const int *uy, long long moves, int tid
     return 1;
 }
 
+// Doubled + reversed representation:
+//   x[t] and x[t + q] hold x_t for t = 0..q-1.
+//   xr[q - 1 - t] and xr[2q - 1 - t] hold x_t for t = 0..q-1.
+// Then for any position i in [0..q-1] and lag s in [1..h]:
+//   forward neighbor x[(i + s) % q] == x[i + s]              (contiguous in s = 1..h!)
+//   backward neighbor x[(i - s + q) % q] == xr[(q - 1 - i) + s] (contiguous in s = 1..h!)
 typedef struct {
-    int x[MAXQ], y[MAXQ], part[MAXQ];
-    int res[MAXH + 1];
+    int32_t x[2 * MAXQ], y[2 * MAXQ];
+    int32_t xr[2 * MAXQ], yr[2 * MAXQ];
+    int32_t res[MAXH]; // res[k] = residual at lag s = k + 1 (0-indexed for aligned SIMD!)
+    int part[MAXQ];
     int E;
 } rep_t;
 
+static inline void set_xy(rep_t *rp, int t, int32_t vx, int32_t vy, int q) {
+    rp->x[t] = vx;  rp->x[t + q] = vx;
+    rp->y[t] = vy;  rp->y[t + q] = vy;
+    int rt = q - 1 - t;
+    rp->xr[rt] = vx; rp->xr[rt + q] = vx;
+    rp->yr[rt] = vy; rp->yr[rt + q] = vy;
+}
+
 static int compute_full_res(rep_t *rp) {
-    int e = 0;
-    for (int s = 1; s <= H_LAG; s++) {
-        int acc = -TARGET_XY;
-        for (int t = 0; t < Q_ORD; t++) {
-            int t2 = t + s; if (t2 >= Q_ORD) t2 -= Q_ORD;
-            acc += rp->x[t] * rp->x[t2] + rp->y[t] * rp->y[t2];
-        }
-        rp->res[s] = acc;
+    int q = Q_ORD, h = H_LAG, e = 0;
+    for (int k = 0; k < h; k++) {
+        int s = k + 1, acc = -TARGET_XY;
+        for (int t = 0; t < q; t++) acc += rp->x[t] * rp->x[t + s] + rp->y[t] * rp->y[t + s];
+        rp->res[k] = acc;
         e += MODE_L2 ? (acc * acc) : (acc < 0 ? -acc : acc);
     }
     rp->E = e;
@@ -211,13 +222,15 @@ static int compute_full_res(rep_t *rp) {
 
 static int compute_l1(const rep_t *rp) {
     int l1 = 0;
-    for (int s = 1; s <= H_LAG; s++) l1 += (rp->res[s] < 0 ? -rp->res[s] : rp->res[s]);
+    for (int k = 0; k < H_LAG; k++) l1 += (rp->res[k] < 0 ? -rp->res[k] : rp->res[k]);
     return l1;
 }
 
 static void init_replica(rep_t *rp, xoro_t *rng) {
     int q = Q_ORD;
-    rp->x[0] = X0_FIX; rp->y[0] = Y0_FIX; rp->part[0] = 0;
+    memset(rp, 0, sizeof(*rp));
+    set_xy(rp, 0, X0_FIX, Y0_FIX, q);
+    rp->part[0] = 0;
     int perm[MAXQ];
     for (int i = 0; i < q - 1; i++) perm[i] = i + 1;
     for (int i = q - 2; i > 0; i--) {
@@ -228,8 +241,8 @@ static void init_replica(rep_t *rp, xoro_t *rng) {
         int p1 = perm[2 * k], p2 = perm[2 * k + 1];
         int qx = QUAD_X[k], qy = QUAD_Y[k];
         if (xoro_next(rng) & 1ULL) { int tmp = qx; qx = qy; qy = -tmp; }
-        rp->x[p1] = qx;  rp->y[p1] = qy;  rp->part[p1] = p2;
-        rp->x[p2] = -qx; rp->y[p2] = -qy; rp->part[p2] = p1;
+        set_xy(rp, p1, qx, qy, q);   rp->part[p1] = p2;
+        set_xy(rp, p2, -qx, -qy, q); rp->part[p2] = p1;
     }
     compute_full_res(rp);
 }
@@ -245,24 +258,20 @@ static void *worker(void *arg) {
     xoro_t rng;
     xoro_seed(&rng, BASE_SEED * 0x9e3779b97f4a7c15ULL ^ (uint64_t)(wa->tid + 1) * 0xbf58476d1ce4e5b9ULL);
 
-    int q = Q_ORD, h = H_LAG, qm1 = q - 1, R = NREP;
-    int dist_tbl[MAXQ][MAXQ], fwd[MAXQ][MAXH + 1], bwd[MAXQ][MAXH + 1];
+    const int q = Q_ORD, h = H_LAG, qm1 = q - 1, R = NREP;
+    int dist_k[MAXQ][MAXQ]; // 0-indexed lag (dij - 1)
     for (int i = 0; i < q; i++) {
         for (int j = 0; j < q; j++) {
             int d = j - i; if (d < 0) d += q;
             if (d > h) d = q - d;
-            dist_tbl[i][j] = d;
-        }
-        for (int s = 1; s <= h; s++) {
-            fwd[i][s] = (i + s < q) ? (i + s) : (i + s - q);
-            bwd[i][s] = (i - s >= 0) ? (i - s) : (i - s + q);
+            dist_k[i][j] = d - 1;
         }
     }
 
     double temps[MAXR], betas[MAXR];
     uint32_t luts[MAXR][LUT_MAX];
     rep_t reps[MAXR];
-    int slot_of_T[MAXR]; // slot_of_T[r] = replica index currently at temperature r
+    int slot_of_T[MAXR];
 
     if (R == 1) {
         double frac = (NTHREADS == 1) ? 0.5 : (double)wa->tid / (double)(NTHREADS - 1);
@@ -292,7 +301,7 @@ static void *worker(void *arg) {
         }
     }
 
-    int dres[MAXH + 1];
+    int32_t dres[MAXH];
     long long moves = 0, last_sync = 0;
     int sweep_parity = 0;
     int local_best_E = 1000000000;
@@ -306,11 +315,13 @@ static void *worker(void *arg) {
             if (now_sec() - wa->start_time >= MAX_SECS) break;
         }
 
-        // Run PT_SWEEP Metropolis steps on each temperature slot r = 0..R-1
         for (int r = 0; r < R; r++) {
             rep_t *rp = &reps[slot_of_T[r]];
             const uint32_t *lut = luts[r];
-            int *x = rp->x, *y = rp->y, *part = rp->part, *res = rp->res;
+            int32_t *restrict x = rp->x, *restrict y = rp->y;
+            int32_t *restrict xr = rp->xr, *restrict yr = rp->yr;
+            int32_t *restrict res = rp->res;
+            int *restrict part = rp->part;
             int E = rp->E;
 
             for (int step = 0; step < PT_SWEEP; step++) {
@@ -318,7 +329,8 @@ static void *worker(void *arg) {
                 uint64_t r64 = xoro_next(&rng);
                 int kind = (int)(r64 & 3ULL);
                 int i = 1 + (int)((r64 >> 2) % (uint64_t)qm1);
-                int j, nx_i, ny_i, nx_j, ny_j;
+                int j;
+                int32_t nx_i, ny_i, nx_j, ny_j;
                 if (kind) {
                     j = 1 + (int)((r64 >> 18) % (uint64_t)qm1);
                     if (i == j) continue;
@@ -330,30 +342,48 @@ static void *worker(void *arg) {
                     nx_j = -nx_i; ny_j = -ny_i;
                 }
 
-                int dxi = nx_i - x[i], dyi = ny_i - y[i];
-                int dxj = nx_j - x[j], dyj = ny_j - y[j];
-                int dij = dist_tbl[i][j];
-                int cross = dxi * dxj + dyi * dyj;
-                const int *fi = fwd[i], *bi = bwd[i], *fj = fwd[j], *bj = bwd[j];
+                int32_t dxi = nx_i - x[i], dyi = ny_i - y[i];
+                int32_t dxj = nx_j - x[j], dyj = ny_j - y[j];
+                int dk = dist_k[i][j];
+                int32_t cross = dxi * dxj + dyi * dyj;
+
+                // Contiguous pointers for lags s = 1..h (indices k = 0..h-1)
+                const int32_t *restrict xfi = x + i + 1;
+                const int32_t *restrict xbi = xr + (q - i);
+                const int32_t *restrict yfi = y + i + 1;
+                const int32_t *restrict ybi = yr + (q - i);
+                const int32_t *restrict xfj = x + j + 1;
+                const int32_t *restrict xbj = xr + (q - j);
+                const int32_t *restrict yfj = y + j + 1;
+                const int32_t *restrict ybj = yr + (q - j);
 
                 int dE = 0;
-                if (MODE_L2) {
-                    for (int s = 1; s <= h; s++) {
-                        int d = dxi * (x[fi[s]] + x[bi[s]]) + dyi * (y[fi[s]] + y[bi[s]])
-                              + dxj * (x[fj[s]] + x[bj[s]]) + dyj * (y[fj[s]] + y[bj[s]]);
-                        if (s == dij) d += cross;
-                        dres[s] = d;
-                        int old_r = res[s];
-                        dE += d * (2 * old_r + d);
+                if (h == 12 && MODE_L2) {
+                    for (int k = 0; k < 12; k++) {
+                        dres[k] = dxi * (xfi[k] + xbi[k]) + dyi * (yfi[k] + ybi[k])
+                                + dxj * (xfj[k] + xbj[k]) + dyj * (yfj[k] + ybj[k]);
+                    }
+                    dres[dk] += cross;
+                    for (int k = 0; k < 12; k++) {
+                        int32_t d = dres[k];
+                        dE += d * (2 * res[k] + d);
                     }
                 } else {
-                    for (int s = 1; s <= h; s++) {
-                        int d = dxi * (x[fi[s]] + x[bi[s]]) + dyi * (y[fi[s]] + y[bi[s]])
-                              + dxj * (x[fj[s]] + x[bj[s]]) + dyj * (y[fj[s]] + y[bj[s]]);
-                        if (s == dij) d += cross;
-                        dres[s] = d;
-                        int old_r = res[s], new_r = old_r + d;
-                        dE += (new_r < 0 ? -new_r : new_r) - (old_r < 0 ? -old_r : old_r);
+                    for (int k = 0; k < h; k++) {
+                        dres[k] = dxi * (xfi[k] + xbi[k]) + dyi * (yfi[k] + ybi[k])
+                                + dxj * (xfj[k] + xbj[k]) + dyj * (yfj[k] + ybj[k]);
+                    }
+                    dres[dk] += cross;
+                    if (MODE_L2) {
+                        for (int k = 0; k < h; k++) {
+                            int32_t d = dres[k];
+                            dE += d * (2 * res[k] + d);
+                        }
+                    } else {
+                        for (int k = 0; k < h; k++) {
+                            int32_t old_r = res[k], new_r = old_r + dres[k];
+                            dE += (new_r < 0 ? -new_r : new_r) - (old_r < 0 ? -old_r : old_r);
+                        }
                     }
                 }
 
@@ -362,8 +392,8 @@ static void *worker(void *arg) {
                     accept = ((uint32_t)(r64 >> 32) < lut[dE]);
                 }
                 if (accept) {
-                    x[i] = nx_i; y[i] = ny_i;
-                    x[j] = nx_j; y[j] = ny_j;
+                    set_xy(rp, i, nx_i, ny_i, q);
+                    set_xy(rp, j, nx_j, ny_j, q);
                     if (kind) {
                         int pi = part[i], pj = part[j];
                         if (pi != j) {
@@ -371,7 +401,7 @@ static void *worker(void *arg) {
                             part[j] = pi; part[pi] = j;
                         }
                     }
-                    for (int s = 1; s <= h; s++) res[s] += dres[s];
+                    for (int k = 0; k < h; k++) res[k] += dres[k];
                     E += dE;
                     if (E < local_best_E) {
                         local_best_E = E;
@@ -395,13 +425,10 @@ static void *worker(void *arg) {
             rp->E = E;
         }
 
-        // Parallel Tempering adjacent replica exchange (even/odd alternation)
         if (R > 1) {
             for (int r = sweep_parity; r + 1 < R; r += 2) {
                 int i1 = slot_of_T[r], i2 = slot_of_T[r + 1];
                 int E1 = reps[i1].E, E2 = reps[i2].E;
-                // Swap prob = min(1, exp((beta_r - beta_{r+1}) * (E1 - E2)))
-                // Note beta_r > beta_{r+1}. If E2 <= E1, always swap (cold gets lower E).
                 double delta = (betas[r] - betas[r + 1]) * (double)(E1 - E2);
                 int do_swap = (delta >= 0.0);
                 if (!do_swap && delta > -20.0) {
@@ -461,7 +488,6 @@ int main(int argc, char **argv) {
         pthread_create(&th[i], NULL, worker, &wa[i]);
     }
 
-    // Periodic progress monitor on main thread
     double next_log = t0 + (LOG_INTERVAL > 0 ? LOG_INTERVAL : 1e9);
     while (!atomic_load(&STOP_FLAG) && atomic_load(&FOUND_CNT) < STOP_AFTER) {
         double now = now_sec();
@@ -477,7 +503,7 @@ int main(int argc, char **argv) {
             fflush(stdout);
             next_log = now + LOG_INTERVAL;
         }
-        struct timespec sl = {0, 200000000}; // 0.2s
+        struct timespec sl = {0, 200000000};
         nanosleep(&sl, NULL);
     }
 
