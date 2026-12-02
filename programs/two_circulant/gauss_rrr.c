@@ -19,6 +19,11 @@
 //       P_u(s) + P_v(s) = -(n - 1)/3   for s = 1, ..., h,
 //
 //   cutting the PAF constraint volume by p^(h-1) (e.g., 10^13 at n=40, 10^19 at n=52, 10^39 at n=88).
+//   Moreover, when q = 3 (mod 4) (n = 16, 40, 88, ...), rotating every quad so all u[t] share
+//   the parity of w0 (e.g. all u[t] even, all v[t] odd) forces P_u(s) = 0 (mod 4) and
+//   P_v(s) = q = 3 = -(n-1)/3 (mod 4) identically for EVERY permutation, making all raw PAF
+//   residuals divisible by 8*(n + 1) and cutting D by a further 2^(h-1) (256x at n=40, 10^6x at n=88)
+//   without restricting any permutations.
 //
 // Algorithm:
 //   Elser's RRR iteration x <- x + beta * (P_Pi(2 P_F(x) - x) - P_F(x)) in 2D Gaussian space,
@@ -388,9 +393,15 @@ static void *worker(void *arg) {
             hung_reset(&hung2, H);
         } else {
             pts_u[0] = W0U; pts_v[0] = W0V;
+            int align_parity = ((Q & 3) == 3); // q = 3 (mod 4): all-even-u / all-odd-v forces res = 0 (mod 4) identically!
+            int u_par = W0U & 1;
             for (int k = 0; k < H; k++) {
                 int u = QU[k], v = QV[k];
-                if (rng_next(&rng) & 1) { int t = -v; v = u; u = t; }
+                if (align_parity) {
+                    if ((u & 1) != u_par) { int t = -v; v = u; u = t; }
+                } else {
+                    if (rng_next(&rng) & 1) { int t = -v; v = u; u = t; }
+                }
                 pts_u[1 + 2 * k] =  u; pts_v[1 + 2 * k] =  v;
                 pts_u[2 + 2 * k] = -u; pts_v[2 + 2 * k] = -v;
             }
