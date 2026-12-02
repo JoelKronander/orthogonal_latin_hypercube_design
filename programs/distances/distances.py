@@ -6,28 +6,19 @@ Integer scaling; S = n(n^2 - 1)/3 is the squared length of a column.  For every 
 smallest squared distance between two runs and the bound 2kS/n of Theorem 5, and it stops with an error
 if a design with k <= n - 2 columns exceeds the bound.  The designs that attain the bound are listed with
 their classes of runs: two runs are in the same class when their squared distance is 2S.
+At the end the script checks the nine designs that Section 5 names: all squared distances between two runs
+are 2kS/n or 2S, and both occur.
 Exact integer arithmetic (NumPy int64).
 """
-import json, os, re, sys
+import os, sys
 from fractions import Fraction
 import numpy as np
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'designs')
-
-def read_txt(path):
-    designs, cur = [], []
-    for line in open(path):
-        s = line.strip()
-        if s and re.fullmatch(r'[-\d\s,]+', s):
-            cur.append([int(v) for v in s.replace(',', ' ').split()])
-        elif cur:
-            designs.append(cur); cur = []
-    if cur: designs.append(cur)
-    return designs
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'designs'))
+from designs import all_designs
 
 def to_int_scaling(rows):
     X = np.array(rows, dtype=np.int64); n = X.shape[0]
-    if n % 2 == 1 and X.max() == (n - 1) // 2: X = 2 * X
     assert sorted(X[:, 0]) == list(range(-(n - 1), n, 2))
     return X
 
@@ -46,19 +37,13 @@ def classes(X):
             g += 1
     return lab, g
 
-def all_designs():
-    for fn in sorted(os.listdir(D)):
-        p = os.path.join(D, fn)
-        if fn.endswith('.txt'):
-            ds = read_txt(p)
-            for i, rows in enumerate(ds): yield (fn if len(ds) == 1 else f"{fn}[{i + 1}]"), rows
-        elif fn == 'designs_fc.json':
-            for e in json.load(open(p)): yield f"designs_fc.json n={e['n']} border={e['border_rows']}", e['rows']
-        elif fn == 'all_designs.json':
-            for key, v in json.load(open(p)).items(): yield f"all_designs.json {key}", v['X']
+# The designs that Section 5 of the paper lists as attaining the bound (name in ../../designs, runs, columns)
+SECTION5 = [('olh16_14', 16, 14), ('olh28_26', 28, 26), ('olh40_38', 40, 38), ('olh52_50', 52, 50),
+            ('olh256_254_rule', 256, 254), ('designs_fc.json 56,52', 56, 52), ('olh64_60_rule', 64, 60),
+            ('designs_fc.json 32,28', 32, 28), ('designs_fc.json 40,36', 40, 36)]
 
 if __name__ == '__main__':
-    count = 0
+    count = 0; found = {}
     for name, rows in all_designs():
         X = to_int_scaling(rows); n, k = X.shape; S = n * (n * n - 1) // 3
         D2 = sqdist(X); vals = D2[np.triu_indices(n, 1)]; dmin = int(vals.min())
@@ -71,4 +56,11 @@ if __name__ == '__main__':
             zero = all((X[[i for i in range(n) if lab[i] == c]].sum(0) == 0).all() for c in range(g))
             line += f"  ATTAINED; distances {sorted(set(vals.tolist()))}; {g} classes of sizes {sizes}; column sums zero on every class: {zero}"
         print(line)
+        found[name] = (n, k, sorted(set(vals.tolist())))
     print(f"{count} designs; none exceeds the bound of Theorem 5")
+    print("The designs of Section 5: every two runs are at squared distance 2kS/n or 2S, and both occur")
+    for name, n, k in SECTION5:
+        S = n * (n * n - 1) // 3
+        ok = found[name] == (n, k, [2 * k * S // n, 2 * S]) and (2 * k * S) % n == 0
+        print(f"{'ok  ' if ok else 'FAIL'} {name}: {n} runs, {k} columns, squared distances {found[name][2]}")
+        if not ok: sys.exit(1)

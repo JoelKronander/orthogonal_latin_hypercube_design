@@ -275,10 +275,6 @@ OLH.theorem6_run_sizes : ∀ n ∈ OLH.allowed400,
           OLHDist.colN n * ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l) ∧
       ∀ (i : ℕ), ∑ j ∈ Finset.range n, ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l = 0
 'OLH.shadow_of_simplex' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.not_pow_two : ∀ (m b : ℕ), m < 2 ^ b → (∀ k < b, m ≠ 2 ^ k) → ¬∃ k, m = 2 ^ k
-'OLH.not_pow_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.table2_designs : ∀ p ∈ OLH.table2Designs, OLH.HasOLH p.1 p.2
-'OLH.table2_designs' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.table2_upper_bounds : ∀ p ∈ OLH.table2Bounds, OLH.ColsLe p.1 p.2
 'OLH.table2_upper_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.table2_known_values : OLH.KStar 4 2 ∧
@@ -287,20 +283,8 @@ OLH.table2_known_values : OLH.KStar 4 2 ∧
       OLH.KStar 16 14 ∧ OLH.KStar 28 26 ∧ OLH.KStar 29 26 ∧ OLH.KStar 40 38 ∧ OLH.KStar 52 50 ∧ OLH.KStar 256 254
 'OLH.table2_known_values' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.small_run_sizes : (OLH.HasOLH 11 8 ∧ OLH.ColsLe 11 9) ∧
-  (OLH.HasOLH 12 8 ∧ OLH.ColsLe 12 9) ∧
-    (OLH.HasOLH 13 8 ∧ OLH.ColsLe 13 9) ∧
-      (OLH.HasOLH 15 10 ∧ OLH.ColsLe 15 11) ∧
-        (OLH.HasOLH 17 12 ∧ OLH.ColsLe 17 13) ∧ OLH.HasOLH 23 18 ∧ OLH.ColsLe 23 19
+  (OLH.HasOLH 12 8 ∧ OLH.ColsLe 12 9) ∧ OLH.HasOLH 13 8 ∧ OLH.ColsLe 13 9
 'OLH.small_run_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.further_two_circulant : OLH.HasOLH 15 10 ∧
-  OLH.HasOLH 17 10 ∧
-    OLH.HasOLH 19 14 ∧ OLH.HasOLH 20 10 ∧ OLH.HasOLH 23 18 ∧ OLH.HasOLH 24 18 ∧ OLH.HasOLH 25 18 ∧ OLH.HasOLH 27 22
-'OLH.further_two_circulant' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.further_four_circulant : OLH.HasOLH 32 28 ∧ OLH.HasOLH 40 36
-'OLH.further_four_circulant' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.three_more_40 : OLH.IsOLH 40 38 OLH.m40b ∧
-  OLH.IsOLH 40 38 OLH.m40c ∧ OLH.IsOLH 40 38 OLH.m40d ∧ [OLH.m40, OLH.m40b, OLH.m40c, OLH.m40d].Nodup
-'OLH.three_more_40' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.allowed400_eq : OLH.allowed400 =
   [4, 16, 28, 40, 52, 88, 112, 124, 136, 148, 184, 196, 220, 244, 256, 268, 292, 304, 352, 364, 376]
 'OLH.allowed400_eq' does not depend on any axioms
@@ -321,24 +305,6 @@ OLH.border_iff : ∀ (n : ℕ),
 OLH.border_levels : ∀ (n u r : ℕ),
   n % 4 = 0 → 3 * (u * u + r * r) + 2 = 2 * (n * n) → u % 2 = 1 ∧ r % 2 = 1 ∧ u ≠ r ∧ u < n ∧ r < n
 'OLH.border_levels' depends on axioms: [propext, Quot.sound]
-OLH.second_order_16_columns : OLH.colsOf 14 OLH.m16 = OLH.t16
-'OLH.second_order_16_columns' depends on axioms: [propext]
-OLH.second_order_16_le : OLH.aliasLe 16 1360 706 OLH.t16 = true
-'OLH.second_order_16_le' depends on axioms: [propext]
-OLH.second_order_16_ge : OLH.aliasGe 16 1360 705 OLH.t16_1 OLH.t16_0 OLH.t16_3 = true
-'OLH.second_order_16_ge' depends on axioms: [propext]
-OLH.second_order_28_columns : OLH.colsOf 26 OLH.m28 = OLH.t28
-'OLH.second_order_28_columns' depends on axioms: [propext]
-OLH.second_order_28_le : OLH.aliasLe 28 7308 588 OLH.t28 = true
-'OLH.second_order_28_le' depends on axioms: [propext]
-OLH.second_order_28_ge : OLH.aliasGe 28 7308 587 OLH.t28_23 OLH.t28_13 OLH.t28_14 = true
-'OLH.second_order_28_ge' depends on axioms: [propext]
-OLH.second_order_40_columns : OLH.colsOf40 38 OLH.m40 = OLH.t40
-'OLH.second_order_40_columns' depends on axioms: [propext]
-OLH.second_order_40_le : OLH.aliasLe40 40 21320 560 OLH.t40 = true
-'OLH.second_order_40_le' depends on axioms: [propext]
-OLH.second_order_40_ge : OLH.aliasGe40 40 21320 559 OLH.t40_22 OLH.t40_19 OLH.t40_27 = true
-'OLH.second_order_40_ge' depends on axioms: [propext]
 OLH.doubling_matrix_step : ∀ (n : ℕ) (P D : List OLH.SCol),
   OLH.AdjF n P D → OLH.AdjF (n + n) (OLH.dstep (↑n) n P D) (OLH.dstep (-↑n) n D P)
 'OLH.doubling_matrix_step' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -353,20 +319,6 @@ OLH.multiples_of_28 : ∀ (m : ℕ), ∃ D, OLH.IsOLH (28 * m) 26 D
 'OLH.multiples_of_28' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.squares : ∀ {q p : ℕ}, IsPrimePow q → (∃ L, OLH.IsOLH q p L) → ∃ D, OLH.IsOLH (q * q) (p * (2 * ((q + 1) / 2))) D
 'OLH.squares' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.squares_121 : ∃ D, OLH.IsOLH 121 96 D
-'OLH.squares_121' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.squares_289 : ∃ D, OLH.IsOLH 289 216 D
-'OLH.squares_289' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.squares_361 : ∃ D, OLH.IsOLH 361 280 D
-'OLH.squares_361' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.squares_529 : ∃ D, OLH.IsOLH 529 432 D
-'OLH.squares_529' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.squares_625 : ∃ D, OLH.IsOLH 625 468 D
-'OLH.squares_625' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.squares_729 : ∃ D, OLH.IsOLH 729 616 D
-'OLH.squares_729' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.squares_841 : ∃ D, OLH.IsOLH 841 780 D
-'OLH.squares_841' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.circulant_blocks_1 : ∀ (q f : ℕ) (a b V : ℕ → ℤ),
   (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map V (List.range f)).Perm
       (OLH.levels (q + q + f)) →
@@ -410,40 +362,6 @@ OLH.circulant_blocks_2 : ∀ (q f z : ℕ) (a b c d k0 : ℕ → ℤ) (rho : ℤ
                       3 * OLH.sqdist (OLHCirc.gRow3 q a b c d i) (OLHCirc.gRow3 q a b c d i') =
                         2 * ↑(q + q + q + q + f + z) * (↑(q + q + q + q + f + z) ^ 2 - 1)
 'OLH.circulant_blocks_2' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_16 : OLH.twoDist OLH.m16 2720 2380 = true
-'OLH.distances_16' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_16_max : OLH.sqdist (OLH.m16.getD 0 []) (OLH.m16.getD 1 []) = 2720
-'OLH.distances_16_max' depends on axioms: [propext]
-OLH.distances_16_min : OLH.sqdist (OLH.m16.getD 0 []) (OLH.m16.getD 7 []) = 2380
-'OLH.distances_16_min' depends on axioms: [propext]
-OLH.distances_28 : OLH.twoDist OLH.m28 14616 13572 = true
-'OLH.distances_28' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_28_max : OLH.sqdist (OLH.m28.getD 0 []) (OLH.m28.getD 1 []) = 14616
-'OLH.distances_28_max' depends on axioms: [propext]
-OLH.distances_28_min : OLH.sqdist (OLH.m28.getD 0 []) (OLH.m28.getD 13 []) = 13572
-'OLH.distances_28_min' depends on axioms: [propext]
-OLH.distances_40 : OLH.twoDist40 OLH.m40 42640 40508 = true
-'OLH.distances_40' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_40_max : OLH.sqdist40 (OLH.m40.getD 0 []) (OLH.m40.getD 1 []) = 42640
-'OLH.distances_40_max' depends on axioms: [propext]
-OLH.distances_40_min : OLH.sqdist40 (OLH.m40.getD 0 []) (OLH.m40.getD 19 []) = 40508
-'OLH.distances_40_min' depends on axioms: [propext]
-OLH.distances_32 : ∀ i < 32, OLH.rowTwoDist OLH.fc32 21824 19096 i = true
-'OLH.distances_32' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_32_both : (OLH.hasDist OLH.fc32 21824 && OLH.hasDist OLH.fc32 19096) = true
-'OLH.distances_32_both' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_40_36 : ∀ i < 40, OLH.rowTwoDist OLH.fc40 42640 38376 i = true
-'OLH.distances_40_36' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_40_36_both : (OLH.hasDist OLH.fc40 42640 && OLH.hasDist OLH.fc40 38376) = true
-'OLH.distances_40_36_both' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_56 : ∀ i < 56, OLH.rowTwoDist OLH.fc56 117040 108680 i = true
-'OLH.distances_56' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_56_both : (OLH.hasDist OLH.fc56 117040 && OLH.hasDist OLH.fc56 108680) = true
-'OLH.distances_56_both' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_64 : ∀ i < 64, OLH.rowTwoDist OLH.rule64 174720 163800 i = true
-'OLH.distances_64' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.distances_64_both : (OLH.hasDist OLH.rule64 174720 && OLH.hasDist OLH.rule64 163800) = true
-'OLH.distances_64_both' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.distances_theorem3_a : ∀ (k : ℕ),
   2 ≤ k →
     ∃ rows,

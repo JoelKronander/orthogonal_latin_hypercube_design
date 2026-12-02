@@ -2,6 +2,7 @@
 tetrahedron.  The runs are (-3,-1), (-1,3), (1,-3), (3,1); the third coordinate is sqrt(5) e_i with
 e = (1,-1,-1,1), the two classes of Theorem 6.  usage: python3 figure_simplex.py out.png"""
 import sys, itertools
+import os
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -34,5 +35,6 @@ for i in range(4):
     ax.text(R[i, 0] * 1.42, R[i, 1] * 1.42, 0, "(%d, %d)" % tuple(R[i]), fontsize=8.5, color=INK, ha="center", va="center", zorder=7)
 ax.set_box_aspect((1, 1, 1.35)); ax.set_xlim(-4.6, 4.6); ax.set_ylim(-4.6, 4.6); ax.set_zlim(0, 12.4); ax.set_axis_off()
 fig.subplots_adjust(left=-0.1, right=1.1, bottom=-0.08, top=1.1)
-fig.savefig(sys.argv[1], facecolor="white")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figure_simplex.png')
+fig.savefig(OUT, facecolor="white")
 print("ok: orthogonal columns, zero sums, regular tetrahedron with squared edge 40")

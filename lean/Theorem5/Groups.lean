@@ -32,11 +32,4 @@ def GroupsOK (rows : List (List Int)) (lab : List Nat) (n k g s : Nat) : Prop :=
 def sqdist (r s : List Int) : Int :=
   dot (List.zipWith (fun x y => x - y) r s) (List.zipWith (fun x y => x - y) r s)
 
-/-- Every two different rows are at squared distance `d1` or `d2`. -/
-def twoDist (rows : List (List Int)) (d1 d2 : Int) : Bool :=
-  (List.range rows.length).all fun i =>
-    (List.range rows.length).all fun j =>
-      i == j || (sqdist (rows.getD i []) (rows.getD j []) == d1
-                 || sqdist (rows.getD i []) (rows.getD j []) == d2)
-
 end OLH

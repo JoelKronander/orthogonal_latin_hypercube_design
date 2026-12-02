@@ -4,7 +4,7 @@ import Theorem3
 import Theorem4
 import Theorem5
 import Theorem6
-import Designs
+import Table2
 import Remarks
 
 /-!
@@ -105,23 +105,13 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #check @OLH.shadow_of_simplex
 #print axioms OLH.shadow_of_simplex
 
--- Designs.lean
-#check @OLH.not_pow_two
-#print axioms OLH.not_pow_two
-#check @OLH.table2_designs
-#print axioms OLH.table2_designs
+-- Table2.lean
 #check @OLH.table2_upper_bounds
 #print axioms OLH.table2_upper_bounds
 #check @OLH.table2_known_values
 #print axioms OLH.table2_known_values
 #check @OLH.small_run_sizes
 #print axioms OLH.small_run_sizes
-#check @OLH.further_two_circulant
-#print axioms OLH.further_two_circulant
-#check @OLH.further_four_circulant
-#print axioms OLH.further_four_circulant
-#check @OLH.three_more_40
-#print axioms OLH.three_more_40
 
 -- Remarks/UpTo400.lean
 #check @OLH.allowed400_eq
@@ -140,24 +130,6 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.border_iff
 #check @OLH.border_levels
 #print axioms OLH.border_levels
-#check @OLH.second_order_16_columns
-#print axioms OLH.second_order_16_columns
-#check @OLH.second_order_16_le
-#print axioms OLH.second_order_16_le
-#check @OLH.second_order_16_ge
-#print axioms OLH.second_order_16_ge
-#check @OLH.second_order_28_columns
-#print axioms OLH.second_order_28_columns
-#check @OLH.second_order_28_le
-#print axioms OLH.second_order_28_le
-#check @OLH.second_order_28_ge
-#print axioms OLH.second_order_28_ge
-#check @OLH.second_order_40_columns
-#print axioms OLH.second_order_40_columns
-#check @OLH.second_order_40_le
-#print axioms OLH.second_order_40_le
-#check @OLH.second_order_40_ge
-#print axioms OLH.second_order_40_ge
 #check @OLH.doubling_matrix_step
 #print axioms OLH.doubling_matrix_step
 #check @OLH.doubling_matrix
@@ -170,60 +142,12 @@ three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.multiples_of_28
 #check @OLH.squares
 #print axioms OLH.squares
-#check @OLH.squares_121
-#print axioms OLH.squares_121
-#check @OLH.squares_289
-#print axioms OLH.squares_289
-#check @OLH.squares_361
-#print axioms OLH.squares_361
-#check @OLH.squares_529
-#print axioms OLH.squares_529
-#check @OLH.squares_625
-#print axioms OLH.squares_625
-#check @OLH.squares_729
-#print axioms OLH.squares_729
-#check @OLH.squares_841
-#print axioms OLH.squares_841
 #check @OLH.circulant_blocks_1
 #print axioms OLH.circulant_blocks_1
 #check @OLH.circulant_blocks_1_rows
 #print axioms OLH.circulant_blocks_1_rows
 #check @OLH.circulant_blocks_2
 #print axioms OLH.circulant_blocks_2
-#check @OLH.distances_16
-#print axioms OLH.distances_16
-#check @OLH.distances_16_max
-#print axioms OLH.distances_16_max
-#check @OLH.distances_16_min
-#print axioms OLH.distances_16_min
-#check @OLH.distances_28
-#print axioms OLH.distances_28
-#check @OLH.distances_28_max
-#print axioms OLH.distances_28_max
-#check @OLH.distances_28_min
-#print axioms OLH.distances_28_min
-#check @OLH.distances_40
-#print axioms OLH.distances_40
-#check @OLH.distances_40_max
-#print axioms OLH.distances_40_max
-#check @OLH.distances_40_min
-#print axioms OLH.distances_40_min
-#check @OLH.distances_32
-#print axioms OLH.distances_32
-#check @OLH.distances_32_both
-#print axioms OLH.distances_32_both
-#check @OLH.distances_40_36
-#print axioms OLH.distances_40_36
-#check @OLH.distances_40_36_both
-#print axioms OLH.distances_40_36_both
-#check @OLH.distances_56
-#print axioms OLH.distances_56
-#check @OLH.distances_56_both
-#print axioms OLH.distances_56_both
-#check @OLH.distances_64
-#print axioms OLH.distances_64
-#check @OLH.distances_64_both
-#print axioms OLH.distances_64_both
 #check @OLH.distances_theorem3_a
 #print axioms OLH.distances_theorem3_a
 #check @OLH.distances_theorem3_b

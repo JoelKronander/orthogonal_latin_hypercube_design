@@ -3,6 +3,7 @@ three-dimensional space of vectors that sum to zero.  They are the vertices of a
 Two orthogonal columns (a design with 4 runs and 2 columns) are marked.
 usage: python3 figure_permutohedron.py out.png"""
 import itertools, sys
+import os
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -45,5 +46,6 @@ lim = 4.3
 ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_zlim(-lim, lim)
 ax.set_axis_off()
 fig.subplots_adjust(left=-0.03, right=1.21, bottom=-0.12, top=1.12)
-fig.savefig(sys.argv[1], facecolor="white")
-print("wrote", sys.argv[1], "| vertices", len(V), "| edges", len(edges), "| a.b =", a @ b)
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figure_permutohedron.png')
+fig.savefig(OUT, facecolor="white")
+print("wrote", OUT, "| vertices", len(V), "| edges", len(edges), "| a.b =", a @ b)

@@ -1,21 +1,17 @@
-import Theorem2.Examples1_52
 import Theorem1
-import Theorem2.Examples1
-import Theorem2.Examples1_40
-import Theorem2.Examples2
+import Theorem2.Examples
 
 /-!
 # Theorem 2 (exact values from circulant blocks) and Propositions 1 and 2
 
-**Theorem 2.** (a) `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26` and `k*(40) = 38`.  (b) Orthogonal Latin
-hypercubes with `n − 4` columns exist for 52 and 56 runs.  So `48 ≤ k*(52) ≤ 50` and
-`52 ≤ k*(56) ≤ 53`.
+**Theorem 2.** (a) `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26`, `k*(40) = 38` and `k*(52) = 50`.
+(b) Orthogonal Latin hypercubes with `n − 4` columns exist for 52 and 56 runs.  So `52 ≤ k*(56) ≤ 53`.
 
 As in the paper, the designs are designs of Proposition 1 (two circulant blocks with a border) and of
 Proposition 2 (four circulant blocks in the Goethals–Seidel array, with a border), and the upper bounds
-are those of Theorem 1.  For each design, `Theorem2/Examples1.lean`, `Examples1_40.lean` and
-`Examples2.lean` give the sequences and the border, check conditions (i) to (iii) of the proposition, and
-check that the rows listed in `Designs/` are the rows of the construction.
+are those of Theorem 1.  `Theorem2/Examples.lean` gives the sequences and the border of each design, as
+in Appendix A, and checks conditions (i) to (iii) of the proposition for them.  The design is the array
+of the proposition; Lean has no table of its rows.
 -/
 
 namespace OLH
@@ -73,16 +69,16 @@ theorem proposition2 (q f z : ℕ) (a b c d k0 k1 k2 k3 : ℕ → ℤ) (rho : �
 
 /-- **Theorem 2 (a).**  `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26`, `k*(40) = 38` and `k*(52) = 50`. -/
 theorem theorem2_a : KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 40 38 ∧ KStar 52 50 :=
-  ⟨⟨⟨m16, m16_two_circulant⟩, theorem1_a (n := 16) (by norm_num) (by norm_num)⟩,
-   ⟨⟨m28, m28_two_circulant⟩, theorem1_a (n := 28) (by norm_num) (by norm_num)⟩,
-   ⟨⟨m29, m29_two_circulant⟩, (theorem1_b (n := 29) (by norm_num)).2.1 (Or.inl (by norm_num))⟩,
-   ⟨⟨m40, m40_two_circulant⟩, theorem1_a (n := 40) (by norm_num) (by norm_num)⟩,
-   ⟨⟨m52, m52_two_circulant⟩, theorem1_a (n := 52) (by norm_num) (by norm_num)⟩⟩
+  ⟨⟨⟨_, olh_16_14⟩, theorem1_a (n := 16) (by norm_num) (by norm_num)⟩,
+   ⟨⟨_, olh_28_26⟩, theorem1_a (n := 28) (by norm_num) (by norm_num)⟩,
+   ⟨⟨_, olh_29_26⟩, (theorem1_b (n := 29) (by norm_num)).2.1 (Or.inl (by norm_num))⟩,
+   ⟨⟨_, olh_40_38⟩, theorem1_a (n := 40) (by norm_num) (by norm_num)⟩,
+   ⟨⟨_, olh_52_50⟩, theorem1_a (n := 52) (by norm_num) (by norm_num)⟩⟩
 
 /-- **Theorem 2 (b).**  Designs with `n − 4` columns for 52 and 56 runs, and `k*(52) ≤ 50`,
 `k*(56) ≤ 53`. -/
 theorem theorem2_b : HasOLH 52 48 ∧ HasOLH 56 52 ∧ ColsLe 52 50 ∧ ColsLe 56 53 :=
-  ⟨⟨fc52, olh_52_48_four_circulant⟩, ⟨fc56, olh_56_52_four_circulant⟩,
+  ⟨⟨_, olh_52_48⟩, ⟨_, olh_56_52⟩,
    theorem1_a (n := 52) (by norm_num) (by norm_num),
    theorem1_a_mod_twelve (n := 56) (by norm_num) (Or.inr (by norm_num))⟩
 

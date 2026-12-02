@@ -9,20 +9,10 @@
 #     n a + b   and   -a + n b,     a_i = L[B[i][c0]][l],   b_i = L[B[i][c1]][l].
 # It has n^2 runs and 2 p floor(k/2) columns.  For p = 1 and L the column of levels this is Lemma 4 of the paper.
 # Proved in general in lean/Remarks/Couple.lean (couple_isOLH).
-import json, os, re, sys
+import os, sys
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__))
-DES = os.path.join(HERE, '..', '..', 'designs')
-
-def read_txt(path):
-    """blocks of rows of integers; any other line ends a block"""
-    designs, cur = [], []
-    for line in open(path):
-        t = line.strip()
-        if t and re.fullmatch(r'[-\d\s,]+', t): cur.append([int(v) for v in t.replace(',', ' ').split()])
-        elif cur: designs.append(cur); cur = []
-    if cur: designs.append(cur)
-    return designs
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'designs'))
+from designs import all_designs
 
 def is_olh(X):
     n, k = X.shape; lev = np.arange(-(n - 1), n, 2); G = X.T @ X
@@ -35,11 +25,8 @@ def base(n):
         nonlocal best
         X = np.array(rows, dtype=np.int64)
         if X.shape[0] != n: return
-        if n % 2 and X.max() <= (n - 1) // 2: X = 2 * X          # centred levels for odd n
         if is_olh(X) and (best is None or X.shape[1] > best.shape[1]): best = X
-    for f in ('designs_many.txt', 'olh11_8.txt', 'olh12_8.txt', 'olh40_38.txt'):
-        for rows in read_txt(os.path.join(DES, f)): take(rows)
-    for e in json.load(open(os.path.join(DES, 'designs_fc.json'))): take(e['rows'])
+    for _, rows in all_designs(): take(rows)
     return best
 
 def field(q):

@@ -1,4 +1,4 @@
-"""Figure 1 of the paper: the points u_i of the proof of Theorem 5 (the projections of the unit vectors
+"""Figure 5 of the paper: the points u_i of the remark on Jung's theorem in Appendix B (the projections of the unit vectors
 onto the space orthogonal to the columns and to the all-ones vector) for four designs.
 
     python3 figure_shadows.py          writes figure_shadows.png
@@ -7,7 +7,7 @@ A filled circle is a point that several runs share, with their number; an open c
 single run; the cross is the origin.  Runs with the same point are at squared distance 2S, and the farther
 apart two points are, the nearer the two runs.  The designs with three dimensions are drawn in parallel
 projection, with the edges between the four block points dashed."""
-import json, os
+import os, sys
 from collections import OrderedDict
 import numpy as np
 import matplotlib
@@ -15,9 +15,9 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DES = os.path.join(HERE, '..', '..', 'designs')
-A2 = json.load(open(os.path.join(DES, 'all_designs.json')))
-FC = {(v['n'], v['k']): v for v in json.load(open(os.path.join(DES, 'designs_fc.json')))}
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'designs'))
+from designs import design, four_circulant_file, integer_scaling
+FC = {(v['n'], v['k']): integer_scaling(v['rows']) for v in four_circulant_file()}
 
 def shadow(X):
     n, k = X.shape
@@ -39,10 +39,10 @@ def rot(ax, ay):
     cx, sx, cy, sy = np.cos(ax), np.sin(ax), np.cos(ay), np.sin(ay)
     return np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
 
-panels = [('16 runs, 14 columns', np.array(A2['16,14']['X'])),
-          ('29 runs, 26 columns', np.array(A2['29,26']['X'])),
-          ('56 runs, 52 columns', np.array(FC[(56, 52)]['rows'])),
-          ('52 runs, 48 columns', np.array(FC[(52, 48)]['rows']))]
+panels = [('16 runs, 14 columns', np.array(design(16, 14))),
+          ('29 runs, 26 columns', np.array(design(29, 26))),
+          ('56 runs, 52 columns', np.array(FC[(56, 52)])),
+          ('52 runs, 48 columns', np.array(FC[(52, 48)]))]
 fig, axes = plt.subplots(1, 4, figsize=(11, 3.1), dpi=200)
 ink, fill, soft = '#222222', '#4a6fa5', '#b5b5b5'
 for ax, (title, X) in zip(axes, panels):

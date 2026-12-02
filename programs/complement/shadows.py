@@ -9,45 +9,46 @@ their shadows are close, and two runs with the same shadow are at squared distan
 1. For every design in ../../designs with at most 130 runs: the rank of M, the number of distinct
    shadows, the sizes of the largest sets of runs with the same shadow, and the smallest squared distance
    between two runs divided by the bound 2kS/n of Theorem 5.
-2. For the 40 designs from circulant blocks with a border (Propositions 1 and 2): M is constant on every
+2. For the designs from circulant blocks with a border (Propositions 1 and 2): M is constant on every
    circulant block, so all runs of a block have the same shadow and are pairwise at squared distance 2S.
    (Reason: the cyclic shift of the blocks maps the design to itself, and there are as many blocks of
    columns as blocks of runs, so the columns span every vector that sums to zero on each block and
    vanishes on the border; the complement is orthogonal to these.)
 """
-import glob, json, os, re
+import os, sys
 from collections import Counter
 import numpy as np
 
-DES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'designs')
-
-def scale(X):
-    n = X.shape[0]; lev = sorted(X[:, 0].tolist())
-    if lev == list(range(-(n - 1), n, 2)): return X
-    if lev == list(range(-(n - 1) // 2, (n - 1) // 2 + 1)): return 2 * X      # centred levels, odd n
-    raise ValueError('levels %s' % lev[:4])
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'designs'))
+from designs import text_files, four_circulant_file, integer_scaling
 
 def complement(X):
     """3n M, an integer matrix"""
     n = X.shape[0]; S3 = n * (n * n - 1)
     return S3 * n * np.eye(n, dtype=np.int64) - S3 - 3 * n * (X @ X.T)
 
+def two_circulant_order(rows):
+    """q if the design has the form of Proposition 1 (two circulant blocks of order q and a border), else None"""
+    k = len(rows[0]); q = k // 2
+    if k % 2 or len(rows) < 2 * q: return None
+    a, b = rows[0][:q], rows[0][q:]
+    top = all(rows[i] == [a[(j - i) % q] for j in range(q)] + [b[(j - i) % q] for j in range(q)] for i in range(q))
+    mid = all(rows[q + i] == [-b[(i - j) % q] for j in range(q)] + [a[(i - j) % q] for j in range(q)] for i in range(q))
+    brd = all(len(set(r[:q])) == 1 and len(set(r[q:])) == 1 for r in rows[2 * q:])
+    return q if top and mid and brd else None
+
 designs = []
-for p in sorted(glob.glob(os.path.join(DES, 'olh*_*.txt'))):
-    X = np.array([[int(t) for t in re.split(r'[ ,\t]+', l.strip())] for l in open(p) if l.strip() and not l.startswith('#')], dtype=np.int64)
-    designs.append((os.path.basename(p)[:-4], X, None))
-for key, v in json.load(open(os.path.join(DES, 'all_designs.json'))).items():
-    X = np.array(v['X'], dtype=np.int64)
-    blocks = (X.shape[1] // 2, 2) if v['kind'].startswith('two circulant') else None
-    designs.append((v['kind'] + ' ' + key, X, blocks))
-for v in json.load(open(os.path.join(DES, 'designs_fc.json'))):
-    X = np.array(v['rows'], dtype=np.int64)
-    designs.append(('four circulant blocks %d,%d' % (v['n'], v['k']), X, (v['block_order'], (v['n'] - v['border_rows']) // v['block_order'])))
+for name, rows in text_files():
+    q = two_circulant_order(rows)
+    designs.append((name, np.array(integer_scaling(rows), dtype=np.int64), (q, 2) if q else None))
+for v in four_circulant_file():
+    X = np.array(integer_scaling(v['rows']), dtype=np.int64)
+    designs.append(('four circulant blocks %d,%d' % (v['n'], v['k']), X, (v['block_order'], 4)))
 
 print('%4s %4s %5s %8s  %-26s %-9s %s' % ('n', 'k', 'rank', 'shadows', 'largest sets', 'dist/bnd', 'design'))
 rows = []; nblock = okblock = 0
 for name, X, blocks in designs:
-    X = scale(X); n, k = X.shape
+    n, k = X.shape
     if n > 130: continue
     S = n * (n * n - 1) // 3
     assert (X.T @ X == S * np.eye(k, dtype=np.int64)).all(), name

@@ -1,6 +1,7 @@
 """Figure of Section 4.2 of the paper: the 8 corners of a cube, seen along the direction (1, 2, 4), are at
 8 equally spaced heights -7, -5, ..., 7.  usage: python3 figure_cube.py out.png"""
 import itertools, sys
+import os
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -29,5 +30,6 @@ for v, (x, y) in zip(V, P):
     ax.text(x - 0.42, y + 0.45, lab, fontsize=8, color=INK, ha="right", va="center", zorder=6)
 ax.set_xlim(-6.4, 7.6); ax.set_ylim(-8.4, 8.4); ax.set_aspect("equal"); ax.axis("off")
 fig.subplots_adjust(left=0.01, right=0.99, bottom=0.01, top=0.99)
-fig.savefig(sys.argv[1], facecolor="white")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figure_cube.png')
+fig.savefig(OUT, facecolor="white")
 print("ok: heights", levels)

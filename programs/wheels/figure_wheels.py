@@ -4,6 +4,7 @@ weights 1, 8 on the first wheel and -4, 2 on the second; u(tau) is the same sten
 The script checks that the 14 weight vectors u(g), v(g) are mutually orthogonal.
 usage: python3 figure_wheels.py out.png"""
 import sys, math, itertools
+import os
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -41,5 +42,6 @@ ax.text(1.35, -1.75, "inside: the weights of u(τ)", color=ORANGE, fontsize=9, h
 ax.text(0, -2.12, "shared slots: 1 · 8 + 2 · (−4) = 0", color=INK, fontsize=9.5, ha="center", va="center")
 ax.set_xlim(-3.3, 3.3); ax.set_ylim(-2.35, 2.0); ax.set_aspect("equal"); ax.axis("off")
 fig.subplots_adjust(left=0.01, right=0.99, bottom=0.01, top=0.99)
-fig.savefig(sys.argv[1], facecolor="white")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figure_wheels.png')
+fig.savefig(OUT, facecolor="white")
 print("ok: the 14 weight vectors are mutually orthogonal")

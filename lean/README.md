@@ -1,7 +1,7 @@
 # Lean proofs
 
 Every theorem, proposition, lemma and corollary of the paper has one statement in Lean and one proof.
-The statements are in seven files, named after the paper:
+The statements are in nine files, named after the paper:
 
 | File | What it states |
 |---|---|
@@ -12,12 +12,19 @@ The statements are in seven files, named after the paper:
 | `Theorem4.lean` | Theorem 4 (growth) and Lemmas 1 to 4 |
 | `Theorem5.lean` | Theorem 5 (distances between runs) and Corollary 1 |
 | `Theorem6.lean` | Theorem 6 (designs with n − 2 columns have two classes) |
-| `Designs.lean` | Table 2 and the designs of Appendix A |
-| `Remarks.lean` | The other statements of the paper that are checked: the remarks after the theorems, the second-order correlations, the distances of single designs |
+| `Table2.lean` | The upper bounds and the known values of Table 2 |
+| `Remarks.lean` | The other general statements of the paper that are checked: the remarks after the theorems |
 
 Each of these files is short: it restates the result in the words of the paper and proves it in one
 line from the folder of the same name. To read what is proved, read these files; to read a proof, open
 the folder.
+
+Lean has the theorems and no tables of designs. The seven designs of Theorem 2 are given by their
+sequences and borders, as in Appendix A, and Lean evaluates the conditions of Propositions 1 and 2 for
+them (`Theorem2/Examples.lean`); the designs of Theorem 3 are proved for every run size. All design
+files are in `../designs`, where `check_designs.py` checks each against the definition with exact
+integer arithmetic, and what the paper says about single designs (distances between runs, second-order
+correlations, the designs with a square number of runs) is checked by the programs in `../programs`.
 
 ## Building
 
@@ -27,10 +34,10 @@ the folder.
 
 This needs [elan](https://github.com/leanprover/elan). It runs `lake exe cache get` (Lean 4.36.0,
 Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
-`lake env lean Check.lean > check_output.txt`. After the download the build takes about ten minutes on
+`lake env lean Check.lean > check_output.txt`. After the download the build takes a few minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 99 theorems of the files above and the axioms it
+`Check.lean` prints the statement of each of the 61 theorems of the files above and the axioms it
 depends on. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
@@ -48,8 +55,8 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | **Theorem 1 (b)** | `theorem1_b` | n − 1 columns in `Theorem1/SaturatedOdd.lean` (the determinant of the columns and the all-ones vector) and `Theorem1/Saturated.lean` (the factor 3). The classes start from the reduction lemma: n ≡ 7 (mod 8) in `Theorem1/ThreeSquares.lean` (three squares); n ≡ 5 (mod 8) in `Theorem1/FiveModEight.lean` (three aligning reflections and a descent modulo 8); n ≡ 13, 17, 21 (mod 24) in `Theorem1/ClassesMod24.lean` (the same with a descent modulo a prime q ≡ 3 (mod 4)); n ≡ 19 (mod 24) in `Theorem1/NineteenMod24.lean` (the vector product of two vectors of ℚ³, and a descent modulo a prime q ≡ 3 (mod 4)) |
 | **Proposition 1**: two circulant blocks with a border | `proposition1` | `Theorem2/Proposition1.lean` |
 | **Proposition 2**: four circulant blocks with a border | `proposition2` | `Theorem2/Proposition2.lean` |
-| **Theorem 2 (a)**: k\*(16) = 14, k\*(28) = 26, k\*(29) = 26, k\*(40) = 38 | `theorem2_a` | `Theorem2/Examples1.lean`, `Examples1_40.lean` for the designs; Theorem 1 for the bounds |
-| **Theorem 2 (b)**: 48 ≤ k\*(52) ≤ 50 and 52 ≤ k\*(56) ≤ 53 | `theorem2_b` | `Theorem2/Examples2.lean`; Theorem 1 |
+| **Theorem 2 (a)**: k\*(16) = 14, k\*(28) = 26, k\*(29) = 26, k\*(40) = 38, k\*(52) = 50 | `theorem2_a` | `Theorem2/Examples.lean` for the designs (conditions (i) to (iii) of Proposition 1 on the sequences of Appendix A); Theorem 1 for the bounds |
+| **Theorem 2 (b)**: designs with n − 4 columns for 52 and 56 runs; 52 ≤ k\*(56) ≤ 53 | `theorem2_b` | `Theorem2/Examples.lean` (Proposition 2); Theorem 1 |
 | **Proposition 3** | `proposition3_levels`, `proposition3_inner_product` | `Theorem3/Latin.lean`, `Theorem3/Sum.lean` |
 | **Proposition 4** (doubling, for marked columns) | `proposition4_step`, `proposition4` | `Theorem3/Plus.lean` |
 | **Theorem 3 (a)**: k\*(n) = n − 2 for n = 2^m, m ≥ 4 a power of 2 | `theorem3_a` | `Theorem3/Rule.lean`, with `Weights.lean`, `FieldModel.lean`, `Field.lean` |
@@ -64,10 +71,10 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | **Theorem 6**: every design with n − 2 columns has two classes when (n² − 1)/3 is squarefree; the bound of Theorem 5 is attained; the statement for integer arrays; the run sizes up to 400; 52 runs | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `Theorem6/TwoClasses.lean` |
 | The runs as a shadow (Section 2): X Xᵀ · X Xᵀ = S · X Xᵀ and every row of X Xᵀ sums to zero, so the runs are the orthogonal projection of a regular simplex | `shadow_of_simplex` | `Theorem5/Shadow.lean` |
 | Remark after Theorem 6: for a prime p dividing (n² − 1)/3, a combination of the columns vanishes modulo p exactly when its coefficients are, modulo p, a combination of the runs (the runs generate a self-dual code modulo p) | `theorem6_mod_p` | `Theorem6/ModP.lean` |
-| **Table 2**: every design of the column "Our designs" exists; the column "Upper bound"; the known values | `table2_designs`, `table2_upper_bounds`, `table2_known_values` | `Designs.lean` |
-| The further designs of Section 4.1 and Appendix A; the bounds for the small run sizes in Section 6 | `further_two_circulant`, `further_four_circulant`, `three_more_40`, `small_run_sizes` | `Designs.lean` |
+| **Table 2**: the column "Upper bound" and the known values | `table2_upper_bounds`, `table2_known_values` | `Table2.lean` |
+| The bounds for 11, 12 and 13 runs in Section 6 | `small_run_sizes` | `Table2.lean`, `Table2/Small.lean` |
 | Of the multiples of 4 up to 400, Theorem 1 (a) allows n − 2 columns for 21 and excludes them for 79 (Section 3) | `allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400` | `Remarks/UpTo400.lean` |
-| The other remarks: run sizes 12m + 4; the border equation; second-order correlations; doubling from two runs; multiples of 16 and of 28; squares; the distances of the designs with 16 to 64 runs and of the designs of Theorem 3; the runs of a circulant block (`circulant_blocks_1`, `circulant_blocks_2`) | see `Remarks.lean` | `Remarks/`, `Designs/Distances/`, `Designs/SecondOrder/`, `Theorem5/Rule.lean`, `Theorem5/PowersOfTwo.lean` |
+| The other remarks: run sizes 12m + 4; the border equation; doubling from two runs and in matrix form; multiples of 16 and of 28; the coupling for squares; the distances of the designs of Theorem 3; the runs of a circulant block (`circulant_blocks_1`, `circulant_blocks_2`) | see `Remarks.lean` | `Remarks/`, `Theorem2/Blocks.lean`, `Theorem3/Doubling.lean`, `Theorem5/Rule.lean`, `Theorem5/PowersOfTwo.lean` |
 
 ## How the proofs follow the paper
 
@@ -80,8 +87,8 @@ should show nothing. No theorem depends on an axiom other than the three standar
   descent each. The statements on n − 1 columns, and that a design has at most n − 1 columns
   (`cols_le_pred`), are proved with determinants.
 * **Theorem 2.** Each design is given by its sequences and its border, and Lean checks conditions (i)
-  to (iii) of Proposition 1 or 2 for it. The designs are also in `Designs/` as lists of rows, and Lean
-  checks that the two agree.
+  to (iii) of Proposition 1 or 2 for them. The design is the array of the proposition; no table of its
+  rows is needed.
 * **Theorem 3.** As in the paper. (a): the orthogonality of the columns is checked contrast by
   contrast, for a primitive element of the finite field from Mathlib. (b): Proposition 4, the doubling
   step for marked columns, applied t times to the rule and to the rule with the second weight sequence
@@ -93,9 +100,15 @@ should show nothing. No theorem depends on an axiom other than the three standar
 * **Theorem 5.** As in Appendix B.3: the bound and the case of equality are computed from the matrix of
   the inner products of the runs. The remark on the points u_i and Jung's theorem is not in Lean.
 * **Theorem 6.** The proof is the one of Appendix B.4.
-* **The designs.** A design is checked by the Lean kernel (`decide +kernel`): through Proposition 1 or 2
-  for the designs from circulant blocks, column by column for the design with 64 runs
-  (`Designs/Run64.lean`), and at once for the designs with 5 to 13 runs.
+* **Table 2.** The upper bounds are those of Theorem 1, and the known values follow from Theorems 1
+  to 3 and the designs with 4, 5 and 7 runs. The designs with 5, 7, 11, 12 and 13 runs are small tables,
+  checked at once by the kernel (`decide +kernel`).
+
+Not in Lean, and checked by programs with exact integer arithmetic instead: the column "Our designs" of
+Table 2 and the further designs of Section 4.1 and Appendix A (`../designs/check_designs.py`); the
+distances between the runs of the nine designs of Section 5 (`../programs/distances/distances.py`); the
+second-order correlations of Section 4.1 (`../programs/second_order/second_order.py`); the seven designs
+from the coupling in Section 4.3 (`../programs/growth/couple.py`).
 
 Not in Lean: the numbers of columns of published designs in Table 2, and the values k\*(8) and k\*(9),
 which are taken from the literature; Conjecture 1 and the open questions.
@@ -106,19 +119,18 @@ which are taken from the literature; Conjecture 1 and the open questions.
 |---|---|
 | `OLH/` | `Lists.lean`: sums and inner products of lists. `Entries.lean`: a design as a function of row and column. |
 | `Theorem1/` | `Cancellation.lean` (inner products, reflections, the quaternion map), `Reduction.lean` (the cancellation step and the reduction lemma), `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)), `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (at most n − 1 columns; n − 1 columns for odd n), `OddRunSizes.lean` (Theorem 1 (b) as one bound, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
-| `Theorem2/` | `Proposition1.lean`, `Proposition2.lean`, and the designs as designs of these propositions: `Examples1.lean`, `Examples1_40.lean`, `Examples2.lean`. `Blocks.lean`: two runs of the same circulant block are at squared distance 2S (the remark of Section 5) |
+| `Theorem2/` | `Proposition1.lean`, `Proposition2.lean`, `Examples.lean` (the seven designs of Theorem 2 as designs of these propositions), `Blocks.lean` (two runs of the same circulant block are at squared distance 2S, the remark of Section 5) |
 | `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 3), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `Plus.lean` (Proposition 4 and Theorem 3 (b)), `PowersOfTwo.lean` (Theorem 3 (b) and (c)), `Doubling.lean` (the doubling step in matrix form, a remark) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |
 | `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `Rule.lean`, `PowersOfTwo.lean` (the designs of Theorem 3 attain the bound) |
 | `Theorem6/` | `TwoClasses.lean` (Theorem 6), `ModP.lean` (the remark on the runs modulo a prime) |
-| `Designs/` | The designs as lists of rows: `TwoCirculant.lean` (15 to 29 runs), `TwoCirculant40.lean` and `40b`, `40c`, `40d`, `FourCirculant/Run<n>.lean` (27 designs), `Run64/` and `Run64.lean`, `Small.lean` (11, 12 and 13 runs). `Distances/` and `SecondOrder/`: the distances between the runs and the second-order correlations of single designs. |
-| `Remarks/` | `UpTo400.lean`, `Border.lean`, `Multiples.lean`, `Couple.lean`, `CoupleExamples.lean` |
+| `Table2/` | `Small.lean`: the designs with 11, 12 and 13 runs and 8 columns |
+| `Remarks/` | `UpTo400.lean`, `Border.lean`, `Multiples.lean`, `Couple.lean` |
 
-The design files and the files `Theorem2/Examples*.lean` are written by the scripts `gen_*.py` in
-`../programs` from the files in `../designs`; running a script again gives the same file.
+`Theorem2/Examples.lean` is written by `../programs/gen_theorem2_lean.py` from the files in
+`../designs`; running the script again gives the same file.
 
-Earlier versions of this folder had second proofs of several results (an elementary proof of
-Theorem 1 (a) with Lagrange's four-square theorem, entry-by-entry checks of the designs with 16, 256 and
-65536 runs, a second route to Theorem 3 (b)) and designs that the paper no longer uses. They were
-removed so that each result has one proof; they are in the history of the repository up to commit
-`904efdf`.
+Earlier versions of this folder had second proofs of several results, statements outside the paper and,
+until 1 December 2026, every design as a table of rows with checks of single designs (78 files). They
+were removed so that each result has one proof and the folder has the theorems only; they are in the
+history of the repository up to commit `cbf37e8`.

@@ -6,10 +6,10 @@ with 28 runs (A = 261 = 9 * 29) is outside it and is checked all the same.
 
     python3 check_designs.py
 """
-import glob, json, os, re
+import os, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DESIGNS = os.path.join(HERE, '..', '..', 'designs')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'designs'))
+from designs import all_designs
 
 def squarefree(a):
     p = 2
@@ -36,10 +36,5 @@ def check(name, X):
           % (name, n, A, squarefree(A), lengths, gram, halves))
     assert lengths and gram and halves
 
-for p in sorted(glob.glob(os.path.join(DESIGNS, 'olh*_*.txt'))):
-    X = [[int(t) for t in re.split(r'[ ,\t]+', line.strip())]
-         for line in open(p) if line.strip() and not line.startswith('#')]
-    check(os.path.basename(p), X)
-D = json.load(open(os.path.join(DESIGNS, 'all_designs.json')))
-for key in ('16,14', '28,26'):
-    check('all_designs.json ' + key, D[key]['X'])
+for name, X in all_designs():
+    check(name, X)
