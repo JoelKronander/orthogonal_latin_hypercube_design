@@ -29,8 +29,8 @@ theorem olh_16_14 : IsOLH 16 14 (tcb 7 2 a16 b16 V16 W16) := by
   all_goals decide +kernel
 
 /-- 28 runs, 26 columns (Theorem 2 (a)): the sequences `a`, `b` and the border `V`, `W`. -/
-def a28 : ℕ → ℤ := fun t => [1, 5, 7, -5, -11, -3, -21, 11, 15, 3, -1, -7, -15].getD t 0
-def b28 : ℕ → ℤ := fun t => [9, 27, -13, 23, 19, 25, -27, -23, 13, -25, 17, -19, -17].getD t 0
+def a28 : ℕ → ℤ := fun t => [-21, 1, -25, -1, -15, 25, 15, -13, 13, 27, -27, 3, -3].getD t 0
+def b28 : ℕ → ℤ := fun t => [9, -17, 19, 17, 23, -19, -23, -11, 11, 5, -5, 7, -7].getD t 0
 def V28 : ℕ → ℤ := fun t => [9, 21].getD t 0
 def W28 : ℕ → ℤ := fun t => [21, -9].getD t 0
 
@@ -38,6 +38,20 @@ def W28 : ℕ → ℤ := fun t => [21, -9].getD t 0
 theorem olh_28_26 : IsOLH 28 26 (tcb 13 2 a28 b28 V28 W28) := by
   apply two_circulant 13 2 a28 b28 V28 W28
   all_goals decide +kernel
+
+/-- The design with 28 runs is a grid design (Section 4.1): `a + i b = (3 + 7 i)(x + i y)`. -/
+def x28 : ℕ → ℤ := fun t => [0, -2, 1, 2, 2, -1, -2, -2, 2, 2, -2, 1, -1].getD t 0
+def y28 : ℕ → ℤ := fun t => [3, -1, 4, 1, 3, -4, -3, 1, -1, -3, 3, 0, 0].getD t 0
+
+theorem grid_28_26 : ∀ t, t < 13 →
+    a28 t = 3 * x28 t - 7 * y28 t ∧ b28 t = 7 * x28 t + 3 * y28 t := by
+  decide +kernel
+
+/-- In every run the entry of column `13 + l` is congruent to 12 times the entry of column `l`
+modulo 29. -/
+theorem grid_28_26_columns : ∀ l, l < 13 →
+    ∀ z ∈ List.zip (col (tcb 13 2 a28 b28 V28 W28) l) (col (tcb 13 2 a28 b28 V28 W28) (13 + l)), (z.2 - 12 * z.1) % 29 = 0 := by
+  decide +kernel
 
 /-- 29 runs, 26 columns (Theorem 2 (a)): the sequences `a`, `b` and the border `V`, `W`. -/
 def a29 : ℕ → ℤ := fun t => [2, 8, 28, 6, -2, -8, -28, 4, 18, -10, 10, -6, -4].getD t 0
@@ -51,15 +65,29 @@ theorem olh_29_26 : IsOLH 29 26 (tcb 13 3 a29 b29 V29 W29) := by
   all_goals decide +kernel
 
 /-- 40 runs, 38 columns (Theorem 2 (a)): the sequences `a`, `b` and the border `V`, `W`. -/
-def a40 : ℕ → ℤ := fun t => [29, -3, -31, -39, -11, 31, -17, 39, -21, 17, 27, 5, 11, 3, -5, -27, 21, -23, 23].getD t 0
-def b40 : ℕ → ℤ := fun t => [15, 1, -9, 33, 9, -7, 7, 19, -25, 35, 25, -37, -35, -1, -19, -13, -33, 37, 13].getD t 0
-def V40 : ℕ → ℤ := fun t => [15, -29].getD t 0
-def W40 : ℕ → ℤ := fun t => [-29, -15].getD t 0
+def a40 : ℕ → ℤ := fun t => [-25, -31, 29, 27, -9, -5, -39, 35, 5, 9, 7, 39, -7, 17, -17, -27, -29, -35, 31].getD t 0
+def b40 : ℕ → ℤ := fun t => [21, -33, 15, -3, 1, 37, -23, -13, -37, -1, -19, 23, 19, -11, 11, 3, -15, 13, 33].getD t 0
+def V40 : ℕ → ℤ := fun t => [21, 25].getD t 0
+def W40 : ℕ → ℤ := fun t => [25, -21].getD t 0
 
 /-- Proposition 1 applies: an orthogonal Latin hypercube with 40 runs and 38 columns. -/
 theorem olh_40_38 : IsOLH 40 38 (tcb 19 2 a40 b40 V40 W40) := by
   apply two_circulant 19 2 a40 b40 V40 W40
   all_goals decide +kernel
+
+/-- The design with 40 runs is a grid design (Section 4.1): `a + i b = (1 + 9 i)(x + i y)`. -/
+def x40 : ℕ → ℤ := fun t => [2, -4, 2, 0, 0, 4, -3, -1, -4, 0, -2, 3, 2, -1, 1, 0, -2, 1, 4].getD t 0
+def y40 : ℕ → ℤ := fun t => [3, 3, -3, -3, 1, 1, 4, -4, -1, -1, -1, -4, 1, -2, 2, 3, 3, 4, -3].getD t 0
+
+theorem grid_40_38 : ∀ t, t < 19 →
+    a40 t = 1 * x40 t - 9 * y40 t ∧ b40 t = 9 * x40 t + 1 * y40 t := by
+  decide +kernel
+
+/-- In every run the entry of column `19 + l` is congruent to 9 times the entry of column `l`
+modulo 41. -/
+theorem grid_40_38_columns : ∀ l, l < 19 →
+    ∀ z ∈ List.zip (col (tcb 19 2 a40 b40 V40 W40) l) (col (tcb 19 2 a40 b40 V40 W40) (19 + l)), (z.2 - 9 * z.1) % 41 = 0 := by
+  decide +kernel
 
 /-- 52 runs, 50 columns (Theorem 2 (a)): the sequences `a`, `b` and the border `V`, `W`. -/
 def a52 : ℕ → ℤ := fun t => [-41, -23, 51, -33, -5, -31, 39, 3, 31, -39, 33, 23, -51, 15, 13, -13, 49, 43, -15, -43, -21, -49, -3, 5, 21].getD t 0

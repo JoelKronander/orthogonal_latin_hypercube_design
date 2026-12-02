@@ -37,7 +37,7 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes a few minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 61 theorems of the files above and the axioms it
+`Check.lean` prints the statement of each of the 67 theorems of the files above and the axioms it
 depends on. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
@@ -74,7 +74,7 @@ should show nothing. No theorem depends on an axiom other than the three standar
 | **Table 2**: the column "Upper bound" and the known values | `table2_upper_bounds`, `table2_known_values` | `Table2.lean` |
 | The bounds for 11, 12 and 13 runs in Section 6 | `small_run_sizes` | `Table2.lean`, `Table2/Small.lean` |
 | Of the multiples of 4 up to 400, Theorem 1 (a) allows n − 2 columns for 21 and excludes them for 79 (Section 3) | `allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400` | `Remarks/UpTo400.lean` |
-| The other remarks: run sizes 12m + 4; the border equation; doubling from two runs and in matrix form; multiples of 16 and of 28; the coupling for squares; the distances of the designs of Theorem 3; the runs of a circulant block (`circulant_blocks_1`, `circulant_blocks_2`) | see `Remarks.lean` | `Remarks/`, `Theorem2/Blocks.lean`, `Theorem3/Doubling.lean`, `Theorem5/Rule.lean`, `Theorem5/PowersOfTwo.lean` |
+| The other remarks: run sizes 12m + 4; the border equation; grid designs (`grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance`, `levels_modulo`, `grid_designs_28_40`); doubling from two runs and in matrix form; multiples of 16 and of 28; the coupling for squares; the distances of the designs of Theorem 3; the runs of a circulant block (`circulant_blocks_1`, `circulant_blocks_2`) | see `Remarks.lean` | `Remarks/`, `Theorem2/Blocks.lean`, `Theorem2/Grid.lean`, `Theorem3/Doubling.lean`, `Theorem5/Rule.lean`, `Theorem5/PowersOfTwo.lean` |
 
 ## How the proofs follow the paper
 
@@ -119,7 +119,7 @@ which are taken from the literature; Conjecture 1 and the open questions.
 |---|---|
 | `OLH/` | `Lists.lean`: sums and inner products of lists. `Entries.lean`: a design as a function of row and column. |
 | `Theorem1/` | `Cancellation.lean` (inner products, reflections, the quaternion map), `Reduction.lean` (the cancellation step and the reduction lemma), `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)), `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (at most n − 1 columns; n − 1 columns for odd n), `OddRunSizes.lean` (Theorem 1 (b) as one bound, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
-| `Theorem2/` | `Proposition1.lean`, `Proposition2.lean`, `Examples.lean` (the seven designs of Theorem 2 as designs of these propositions), `Blocks.lean` (two runs of the same circulant block are at squared distance 2S, the remark of Section 5) |
+| `Theorem2/` | `Proposition1.lean`, `Proposition2.lean`, `Examples.lean` (the seven designs of Theorem 2 as designs of these propositions, and u, v for the grid designs with 28 and 40 runs), `Grid.lean` (grid designs, Section 4.1), `Blocks.lean` (two runs of the same circulant block are at squared distance 2S, the remark of Section 5) |
 | `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 3), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `Plus.lean` (Proposition 4 and Theorem 3 (b)), `PowersOfTwo.lean` (Theorem 3 (b) and (c)), `Doubling.lean` (the doubling step in matrix form, a remark) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |
 | `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `Rule.lean`, `PowersOfTwo.lean` (the designs of Theorem 3 attain the bound) |

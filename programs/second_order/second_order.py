@@ -6,15 +6,15 @@ For three columns c_i, c_j, c_l of a design (j <= l, so squares are included) le
 of c_j and c_l.  Every column sums to zero, so the correlation between c_i and p is
     m / sqrt(S (|p|^2 - (sum p)^2 / n)),    m = c_i . p,    S = n (n^2 - 1) / 3.
 The script finds the largest absolute value over all i, j, l and checks, with exact integer arithmetic, that
-it lies between the two bounds given below: 0.705 and 0.706 for 16 runs, 0.587 and 0.588 for 28 runs,
-0.559 and 0.560 for 40 runs.  The paper quotes 0.71, 0.59 and 0.56.
+it lies between the two bounds given below: 0.705 and 0.706 for 16 runs, 0.475 and 0.476 for 28 runs,
+0.492 and 0.493 for 40 runs, 0.436 and 0.437 for 52 runs.  The paper quotes 0.71, 0.48, 0.49 and 0.44.
 """
 import math, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'designs'))
 from designs import design
 
-CASES = [(16, 14, 705, 706), (28, 26, 587, 588), (40, 38, 559, 560)]      # runs, columns, bounds times 1000
+CASES = [(16, 14, 705, 706), (28, 26, 475, 476), (40, 38, 492, 493), (52, 50, 436, 437)]      # runs, columns, bounds times 1000
 
 ok = True
 for n, k, lo, hi in CASES:

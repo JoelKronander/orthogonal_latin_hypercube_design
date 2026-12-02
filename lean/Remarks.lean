@@ -4,6 +4,8 @@ import Remarks.Multiples
 import Remarks.UpTo400
 import Theorem1.Criterion
 import Theorem2.Blocks
+import Theorem2.Examples
+import Theorem2.Grid
 import Theorem3.Doubling
 import Theorem5.PowersOfTwo
 
@@ -49,6 +51,55 @@ theorem border_levels (n u r : Nat) (h4 : n % 4 = 0)
     (h : 3 * (u * u + r * r) + 2 = 2 * (n * n)) :
     u % 2 = 1 ∧ r % 2 = 1 ∧ u ≠ r ∧ u < n ∧ r < n :=
   border_shape n u r h4 h
+
+/-! ## Section 4.1: grid designs -/
+
+/-- Grid designs, the equations: if `a_t + i b_t = (e + g i)(x_t + i y_t)` for every `t`, the sum of the
+autocorrelations of `a` and `b` is `e² + g²` times that of `x` and `y`. -/
+theorem grid_designs_equations (q : ℕ) (e g : ℤ) (x y a b : ℕ → ℤ)
+    (ha : ∀ t, a t = e * x t - g * y t) (hb : ∀ t, b t = g * x t + e * y t) (s : ℕ) :
+    pcc q a a s + pcc q b b s = (e * e + g * g) * (pcc q x x s + pcc q y y s) :=
+  grid_paf q e g x y a b ha hb s
+
+/-- Grid designs: if `I² ≡ -1` and `g ≡ I e` modulo `p`, then `b_t ≡ I a_t` modulo `p`. -/
+theorem grid_designs_congruence {p I e g : ℤ} (hI : p ∣ I * I + 1) (hg : p ∣ g - I * e) (x y : ℤ) :
+    p ∣ (g * x + e * y) - I * (e * x - g * y) :=
+  grid_congr hI hg x y
+
+/-- Grid designs, the columns: if `b_t ≡ I a_t` for every `t` and the border has `W_r ≡ I V_r`, then in
+the design of Proposition 1 every entry of column `q + l` is congruent to `I` times the entry of
+column `l` in the same run. -/
+theorem grid_designs_columns (q f : ℕ) (a b V W : ℕ → ℤ) {p I : ℤ} (hI : p ∣ I * I + 1)
+    (hab : ∀ t, p ∣ b t - I * a t) (hVW : ∀ r, p ∣ W r - I * V r) {l : ℕ} (hl : l < q) :
+    ∀ z ∈ List.zip (col (tcb q f a b V W) l) (col (tcb q f a b V W) (q + l)),
+      p ∣ z.2 - I * z.1 :=
+  grid_columns q f a b V W hI hab hVW hl
+
+/-- Grid designs, the distance: two runs with the entries `(x, y)` and `(x', y')` in the columns `l` and
+`q + l` are at squared distance at least `4 p` in these two columns. -/
+theorem grid_designs_distance {p I x x' y y' : ℤ} (hp : 0 < p) (hodd : p % 2 = 1)
+    (hI : p ∣ I * I + 1) (hy : p ∣ y - I * x) (hy' : p ∣ y' - I * x') (hx2 : 2 ∣ x - x')
+    (hy2 : 2 ∣ y - y') (hne : x ≠ x') :
+    4 * p ≤ (x - x') * (x - x') + (y - y') * (y - y') :=
+  grid_distance hp hodd hI hy hy' hx2 hy2 hne
+
+/-- Two levels of a design with an even number `n` of runs that are congruent modulo `n + 1` are equal. -/
+theorem levels_modulo {n : ℕ} {x y : ℤ} (hn : n % 2 = 0) (hx : x % 2 = 1) (hy : y % 2 = 1)
+    (hxl : -(n : ℤ) < x) (hxu : x < n) (hyl : -(n : ℤ) < y) (hyu : y < n)
+    (h : ((n : ℤ) + 1) ∣ x - y) : x = y :=
+  levels_mod_inj hn hx hy hxl hxu hyl hyu h
+
+/-- The designs with 28 and 40 runs of Theorem 2 are grid designs, with `e + g i = 3 + 7 i`, `I = 12`
+and `e + g i = 1 + 9 i`, `I = 9`: the sequences `x`, `y`, and the congruence between the columns `l`
+and `q + l` modulo 29 and modulo 41. -/
+theorem grid_designs_28_40 :
+    (∀ t, t < 13 → a28 t = 3 * x28 t - 7 * y28 t ∧ b28 t = 7 * x28 t + 3 * y28 t) ∧
+    (∀ t, t < 19 → a40 t = 1 * x40 t - 9 * y40 t ∧ b40 t = 9 * x40 t + 1 * y40 t) ∧
+    (∀ l, l < 13 → ∀ z ∈ List.zip (col (tcb 13 2 a28 b28 V28 W28) l)
+      (col (tcb 13 2 a28 b28 V28 W28) (13 + l)), (z.2 - 12 * z.1) % 29 = 0) ∧
+    (∀ l, l < 19 → ∀ z ∈ List.zip (col (tcb 19 2 a40 b40 V40 W40) l)
+      (col (tcb 19 2 a40 b40 V40 W40) (19 + l)), (z.2 - 9 * z.1) % 41 = 0) :=
+  ⟨grid_28_26, grid_40_38, grid_28_26_columns, grid_40_38_columns⟩
 
 /-! ## Section 4.2: the smallest start of the doubling step -/
 
