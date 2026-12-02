@@ -36,8 +36,8 @@ MAX_SECS=${MAX_SECS:-14400}
 STOP_AFTER=${STOP_AFTER:-1}
 
 # FLEET entries: name:zone:u:r:solver(rrr|l1|l2):R:Tmin:Tmax:seed
-# Hybrid 384-vCPU portfolio: 192 vCPUs gauss_rrr (both borders) + 192 vCPUs grid_pt L2 (both borders)
-FLEET=${FLEET:-"grid52-1:us-central1-a:11:41:rrr:0:0:0:1001 grid52-2:us-central1-b:11:41:l2:4:65:155:2002 grid52-3:us-east1-d:29:31:rrr:0:0:0:3003 grid52-4:us-east1-c:29:31:l2:1:70:145:4004"}
+# Hybrid 384-vCPU portfolio: 192 vCPUs gauss_rrr (both borders) + 192 vCPUs SIMD grid_pt L2 (calibrated T=[110,205])
+FLEET=${FLEET:-"grid52-1:us-central1-a:11:41:rrr:0:0:0:1001 grid52-2:us-central1-b:11:41:l2:4:110:205:2102 grid52-3:us-east1-d:29:31:rrr:0:0:0:3003 grid52-4:us-east1-c:29:31:l2:1:115:195:4104"}
 
 need_project() {
     if [ -z "$PROJECT" ] || [ "$PROJECT" = "(unset)" ]; then
