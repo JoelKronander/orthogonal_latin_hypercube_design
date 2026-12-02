@@ -13,6 +13,7 @@ and, for odd n, the file `designs_fc.json` have the centred levels −(n−1)/2,
 | `sequences.txt` | The sequences and the borders of the designs from circulant blocks, in the notation of Propositions 1 and 2. The paper prints those of Theorem 2 | Section 4.1, Appendix A |
 | `olh16_14_rule.txt`, `olh256_254_rule.txt` | The designs of Theorem 3 (a) for 16 and 256 runs (output of `programs/rule/rule.py 4` and `8`) | Section 4.2 |
 | `olh32_28_rule.txt`, `olh128_112_rule.txt`, `olh512_508_rule.txt` | The designs of Theorem 3 (b) for 32, 128 and 512 runs (output of `programs/rule/rule_plus.py 2 1`, `2 3` and `3 1`) | Section 4.2, Table 2 |
+| `olh128_124_rule.txt` | 128 runs, 124 columns (n − 4), attaining the Theorem 5 maximin bound `[1354328, 1398016]`; from the weighted complementary triple T(7) in `programs/rule/pow2_records.py` | Section 4.2 |
 | `olh64_60_rule.txt` | 64 runs, 60 columns, from the variant of the rule (output of `programs/rule/cito.py 6 3000`) | Section 4.2 |
 | `olh11_8.txt` | 11 runs, 8 columns | Appendix A |
 | `olh12_8.txt` | 12 runs, 8 columns: the design `d12` of `lean/Table2/Small.lean` | Section 6 |
