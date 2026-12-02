@@ -4,6 +4,7 @@ import Theorem3
 import Theorem4
 import Theorem5
 import Theorem6
+import Remarks
 
 /-!
 # The theorems at concrete run sizes
@@ -48,6 +49,14 @@ example : ¬ HasOLH 8 6 := fun h => by
   have ha : a ≤ 13 := by nlinarith
   have hb : b ≤ 13 := by nlinarith
   interval_cases a <;> interval_cases b <;> omega
+
+/-- The remark on rational matrices: for 16 runs there are 14 mutually orthogonal rational vectors of
+squared length `S` that sum to zero, because `3 · 255 = 765 = 27² + 6²`. -/
+example : ∃ x : ℕ → ℕ → ℚ,
+    (∀ l, l < 14 → ∀ l', l' < 14 →
+      OLHCancel.dot 16 (x l) (x l') = if l = l' then ((OLHDist.colN 16 : ℤ) : ℚ) else 0) ∧
+    (∀ l, l < 14 → ∑ i ∈ range 16, x l i = 0) :=
+  (rational_matrices_iff (n := 16) (by norm_num) (by norm_num)).mpr ⟨27, 6, by norm_num⟩
 
 /-- (b): `k*(5) ≤ 2`, `k*(7) ≤ 3` and `k*(9) ≤ 7`. -/
 example : ColsLe 5 2 := (theorem1_b (n := 5) (by norm_num)).2.1 (by norm_num)

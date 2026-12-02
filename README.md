@@ -19,7 +19,7 @@ which one exists.
 
 ```sh
 python3 designs/check_designs.py      # every design file against the definition, exact integers, a few seconds
-python3 programs/rule/check_pow2_n4.py   # designs with n − 4 columns for 2^m runs, not in the paper (numpy, 5 s)
+python3 programs/rule/check_pow2_n4.py   # designs with n − 4 columns for 2^m runs, a remark of Section 4.2 (numpy, 5 s)
 cd lean && ./build.sh                 # all Lean proofs: downloads Mathlib (about 6 GB), then a few minutes
 ```
 
@@ -32,7 +32,7 @@ the upper bounds, and the designs are checked by `designs/check_designs.py`.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 51 printed statements and their axioms. The compiled proofs were also
+`lean/check_output.txt` has the 56 printed statements and their axioms. The compiled proofs were also
 replayed through the Lean kernel and checked by two independent checkers, and `lean/Examples.lean`
 applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
@@ -59,6 +59,12 @@ design with 256 runs of Section 4.2 (`programs/rule/sanity256.py`).
 Not in Lean and not proved by a program: the density statement in the remarks on Theorem 1 (Landau's
 theorem) and the numbers of columns of published designs.
 
+On 2 December 2026 three remarks were added, each with its Lean statement in `lean/Remarks.lean`: the
+reduction lemma holds for rational matrices whose columns are mutually orthogonal, have squared length S
+and sum to zero, and for such matrices the condition of Theorem 1 (a) is also sufficient
+(`rational_reduction_lemma`, `rational_matrices_iff`); and k\*(2^m) ≤ 2^m − 3 when m is not a power of 2
+(`powers_of_two_upper`).
+
 On 1 December 2026 the paper was shortened. It no longer has the proposition on four circulant blocks,
 the comparison of all our designs with the published ones (now the table in `designs/README.md`), the
 design with 11 runs, the coupling for squares, the doubling step in matrix form, the runs modulo a prime
@@ -69,7 +75,8 @@ Later on 1 December 2026 the paper was shortened again. It no longer has the dou
 and Theorem 3 (b) of the earlier version, with the designs for 32 and 512 runs), the designs with n − 4
 columns from four blocks of sequences (Proposition 5, Table 2 and Theorem 3 (d)), and the proposition on
 grid designs, which is now a remark of Section 4.1. So Proposition 3 became Proposition 2, and Theorem 3 (c)
-became Theorem 3 (b). The designs and the programs are still here. The Lean proofs of the doubling step
+became Theorem 3 (b). The designs and the programs are still here, and since 2 December 2026 a remark of Section 4.2 names the
+designs with n − 4 columns for 32 to 4096 runs. The Lean proofs of the doubling step
 (`Theorem3/Plus.lean`, `Theorem3/Doubling.lean`, `Theorem5/PowersOfTwo.lean`) were removed, because nothing
 else uses them; they are in the history of the repository up to commit `bb6919f`.
 

@@ -7,11 +7,14 @@ import Theorem1.Cancellation
 `n + r`.  Then there are `r + 1` mutually orthogonal vectors with `n + r − k` rational coordinates, the
 first of squared length `S n` and the others of squared length `S`.
 
-Proof, as in Section 3 of the paper: add `r` coordinates, which are 0 for every column; by Lagrange's
-theorem `S` is a sum of four squares, and the quaternion map `quat` on blocks of four coordinates
-multiplies all inner products by `S`, so the images of the columns, divided by `S`, are orthonormal;
-the images of the all-ones vector and of the `r` new coordinate vectors are orthogonal to them; and
-`cancelF` removes the orthonormal vectors by reflections, keeping the inner products of the others.
+The proof uses of a design only that its columns are mutually orthogonal, have squared length `S` and sum
+to zero (`olh_vectors`), so the lemma is proved for rational vectors with these properties
+(`reduction_rat`).  Proof, as in Section 3 of the paper: add `r` coordinates, which are 0 for every
+column; by Lagrange's theorem `S` is a sum of four squares, and the quaternion map `quat` on blocks of
+four coordinates multiplies all inner products by `S`, so the images of the columns, divided by `S`, are
+orthonormal; the images of the all-ones vector and of the `r` new coordinate vectors are orthogonal to
+them; and `cancelF` removes the orthonormal vectors by reflections, keeping the inner products of the
+others.
 
 Every part of Theorem 1 except the statement on `n − 1` columns starts from this lemma:
 `law_of_four_dvd` below (`r = 0`), `Theorem1/ThreeSquares.lean` and `Theorem1/NineteenMod24.lean`
@@ -115,7 +118,7 @@ theorem cancelF (r k : ℕ) : ∀ (p : ℕ) (v : ℕ → ℕ → ℚ) (a : ℕ �
     rw [ha' j hj j' hj', ← hm, hdrop (a j) (a j') (hak j hj)]
 
 theorem dot_comm (m : ℕ) (x y : ℕ → ℚ) : dot m x y = dot m y x :=
-  sum_congr rfl (fun t _ => mul_comm _ _)
+  sum_congr rfl (fun _ _ => mul_comm _ _)
 
 theorem dot_smul_right (m : ℕ) (e : ℚ) (x y : ℕ → ℚ) :
     dot m x (fun t => e * y t) = e * dot m x y := by
@@ -130,11 +133,11 @@ def ind (q : ℕ) : ℕ → ℚ := fun i => if i = q then 1 else 0
 
 theorem ind_self (q : ℕ) : ind q q = 1 := by
   show (if q = q then (1 : ℚ) else 0) = 1
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem ind_ne {q i : ℕ} (h : i ≠ q) : ind q i = 0 := by
   show (if i = q then (1 : ℚ) else 0) = 0
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 theorem dot_ind (m q : ℕ) (x : ℕ → ℚ) (hq : q < m) : dot m x (ind q) = x q := by
   unfold dot
@@ -147,17 +150,19 @@ theorem dot_two (x y : ℕ → ℚ) : dot 2 x y = x 0 * y 0 + x 1 * y 1 := by
   unfold dot
   rw [sum_range_succ, sum_range_succ, sum_range_zero, zero_add]
 
-/-- **The reduction.**  Let an OLH(n, k) exist and let 4 divide `n + r`.  Then there are vectors
-`a' 0, …, a' r` with `n + r − k` rational coordinates that are mutually orthogonal, with
-`a' 0 · a' 0 = S n` and `a' j · a' j = S` for `1 ≤ j ≤ r`. -/
-theorem reduction {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k ≤ n)
-    {rows : List (List ℤ)} (h : OLH.IsOLH n k rows) :
+/-- **The reduction for rational vectors.**  Let `x l`, `l < k`, be vectors with `n` rational
+coordinates that are mutually orthogonal, have squared length `S`, and whose coordinates sum to zero,
+and let 4 divide `n + r`.  Then there are vectors `a' 0, …, a' r` with `n + r − k` rational coordinates
+that are mutually orthogonal, with `a' 0 · a' 0 = S n` and `a' j · a' j = S` for `1 ≤ j ≤ r`.
+Nothing else is used of a design. -/
+theorem reduction_rat {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k ≤ n)
+    (x : ℕ → ℕ → ℚ)
+    (hxx : ∀ l, l < k → ∀ l', l' < k →
+      dot n (x l) (x l') = if l = l' then ((colN n : ℤ) : ℚ) else 0)
+    (hx1 : ∀ l, l < k → ∑ i ∈ range n, x l i = 0) :
     ∃ a' : ℕ → ℕ → ℚ, ∀ j, j < r + 1 → ∀ j', j' < r + 1 →
       dot (n + r - k) (a' j) (a' j')
         = if j = j' then (if j = 0 then ((colN n : ℤ) : ℚ) * n else ((colN n : ℤ) : ℚ)) else 0 := by
-  have horth := olh_orth h
-  have hsum := olh_sum h
-  have hlen : rows.length = n := h.1
   have hSpos : (0 : ℤ) < colN n := colN_pos n hn
   obtain ⟨S, hS⟩ : ∃ S : ℚ, S = ((colN n : ℤ) : ℚ) := ⟨_, rfl⟩
   have hS0 : S ≠ 0 := by rw [hS]; exact_mod_cast hSpos.ne'
@@ -166,51 +171,44 @@ theorem reduction {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k �
     have e1 : (((colN n).toNat : ℤ)) = colN n := Int.toNat_of_nonneg hSpos.le
     have e2 : ((α ^ 2 + β ^ 2 + γ ^ 2 + δ ^ 2 : ℕ) : ℤ) = colN n := by rw [hL, e1]
     rw [hS, ← e2]; push_cast; ring
-  obtain ⟨xq, hxq⟩ : ∃ xq : ℕ → ℕ → ℚ, xq = fun l i => ((ent rows i l : ℤ) : ℚ) := ⟨_, rfl⟩
+  -- the vectors with `r` more coordinates, which are 0
+  obtain ⟨xq, hxq⟩ : ∃ xq : ℕ → ℕ → ℚ, xq = fun l i => if i < n then x l i else 0 := ⟨_, rfl⟩
   obtain ⟨one, hone⟩ : ∃ one : ℕ → ℚ, one = fun i => if i < n then 1 else 0 := ⟨_, rfl⟩
-  have hent : ∀ i l, n ≤ i → ent rows i l = 0 := by
-    intro i l hi
-    have e0 : rows.getD i [] = [] := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hlen]; exact hi)]
-      rfl
-    unfold ent
-    rw [e0]
-    rfl
+  have hxlt : ∀ l i, i < n → xq l i = x l i := by
+    intro l i hi
+    rw [hxq]
+    show (if i < n then x l i else 0) = x l i
+    rw [ite_eq_left hi]
   have hxz : ∀ l i, n ≤ i → xq l i = 0 := by
     intro l i hi
     rw [hxq]
-    show ((ent rows i l : ℤ) : ℚ) = 0
-    rw [hent i l hi]; simp
+    show (if i < n then x l i else 0) = 0
+    rw [ite_eq_right (not_lt.mpr hi)]
   have ho : ∀ i, i < n → one i = 1 := by
     intro i hi
     rw [hone]
     show (if i < n then (1 : ℚ) else 0) = 1
-    rw [if_pos hi]
+    rw [ite_eq_left hi]
   have hoz : ∀ i, n ≤ i → one i = 0 := by
     intro i hi
     rw [hone]
     show (if i < n then (1 : ℚ) else 0) = 0
-    rw [if_neg (not_lt.mpr hi)]
+    rw [ite_eq_right (not_lt.mpr hi)]
   have tail0 : ∀ x y : ℕ → ℚ, (∀ i, n ≤ i → x i = 0) → ∑ t ∈ range r, x (n + t) * y (n + t) = 0 :=
     fun x y hx => sum_eq_zero (fun t _ => by rw [hx (n + t) (Nat.le_add_right n t), zero_mul])
   have hXX : ∀ l, l < k → ∀ l', l' < k →
       dot (n + r) (xq l) (xq l') = if l = l' then S else 0 := by
     intro l hl l' hl'
     rw [dot_split n r, tail0 _ _ (hxz l), add_zero]
-    have := horth l (mem_range.mpr hl) l' (mem_range.mpr hl')
-    have e : dot n (xq l) (xq l') = ((∑ i ∈ range n, ent rows i l * ent rows i l' : ℤ) : ℚ) := by
-      rw [hxq]; unfold dot; push_cast; rfl
-    rw [e, this, hS]
-    split_ifs <;> simp
+    have e : dot n (xq l) (xq l') = dot n (x l) (x l') :=
+      sum_congr rfl (fun i hi => by rw [hxlt l i (mem_range.mp hi), hxlt l' i (mem_range.mp hi)])
+    rw [e, hxx l hl l' hl', hS]
   have hX1 : ∀ l, l < k → dot (n + r) (xq l) one = 0 := by
     intro l hl
     rw [dot_split n r, tail0 _ _ (hxz l), add_zero]
-    have := hsum l (mem_range.mpr hl)
-    have e : dot n (xq l) one = ((∑ i ∈ range n, ent rows i l : ℤ) : ℚ) := by
-      unfold dot
-      rw [sum_congr rfl (fun i hi => by rw [ho i (mem_range.mp hi), mul_one]), hxq]
-      push_cast; rfl
-    rw [e, this]; simp
+    have e : dot n (xq l) one = ∑ i ∈ range n, x l i :=
+      sum_congr rfl (fun i hi => by rw [ho i (mem_range.mp hi), mul_one, hxlt l i (mem_range.mp hi)])
+    rw [e, hx1 l hl]
   have h11 : dot (n + r) one one = (n : ℚ) := by
     rw [dot_split n r, tail0 _ _ hoz, add_zero]
     unfold dot
@@ -227,8 +225,8 @@ theorem reduction {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k �
     intro j hj j' hj'
     rw [dot_ind _ _ _ (by omega)]
     by_cases hjj : j = j'
-    · subst hjj; rw [ind_self, if_pos rfl]
-    · rw [ind_ne (by omega), if_neg hjj]
+    · subst hjj; rw [ind_self, ite_eq_left rfl]
+    · rw [ind_ne (by omega), ite_eq_right hjj]
   -- the vectors that are carried through the cancellation
   obtain ⟨A, hA0, hAs⟩ : ∃ A : ℕ → ℕ → ℚ,
       A 0 = (fun t => (1 : ℚ) * quat α β γ δ one t) ∧
@@ -263,16 +261,51 @@ theorem reduction {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k �
     · subst e; simp
     · simp [e]
 
-/-- **Theorem 1 (a), the rational form.**  If 4 divides `n` and an orthogonal Latin hypercube with `n`
-runs and `n − 2` columns exists, then `3(n² − 1) = x² + y²` with rational `x` and `y`. -/
-theorem rat_sq_add_sq {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {rows : List (List ℤ)}
-    (h : OLH.IsOLH n (n - 2) rows) :
-    ∃ x y : ℚ, x * x + y * y = 3 * ((n : ℚ) * n - 1) := by
+/-- The columns of a design, as rational vectors: they are mutually orthogonal, have squared length
+`S`, and sum to zero. -/
+theorem olh_vectors {n k : ℕ} {rows : List (List ℤ)} (h : OLH.IsOLH n k rows) :
+    ∃ x : ℕ → ℕ → ℚ,
+      (∀ l, l < k → ∀ l', l' < k →
+        dot n (x l) (x l') = if l = l' then ((colN n : ℤ) : ℚ) else 0) ∧
+      (∀ l, l < k → ∑ i ∈ range n, x l i = 0) := by
+  have horth := olh_orth h
+  have hsum := olh_sum h
+  obtain ⟨xq, hxq⟩ : ∃ xq : ℕ → ℕ → ℚ, xq = fun l i => ((ent rows i l : ℤ) : ℚ) := ⟨_, rfl⟩
+  refine ⟨xq, fun l hl l' hl' => ?_, fun l hl => ?_⟩
+  · have := horth l (mem_range.mpr hl) l' (mem_range.mpr hl')
+    have e : dot n (xq l) (xq l') = ((∑ i ∈ range n, ent rows i l * ent rows i l' : ℤ) : ℚ) := by
+      rw [hxq]; unfold dot; push_cast; rfl
+    rw [e, this]
+    split_ifs <;> simp
+  · have := hsum l (mem_range.mpr hl)
+    have e : ∑ i ∈ range n, xq l i = ((∑ i ∈ range n, ent rows i l : ℤ) : ℚ) := by
+      rw [hxq]; push_cast; rfl
+    rw [e, this]; simp
+
+/-- **The reduction.**  Let an OLH(n, k) exist and let 4 divide `n + r`.  Then there are vectors
+`a' 0, …, a' r` with `n + r − k` rational coordinates that are mutually orthogonal, with
+`a' 0 · a' 0 = S n` and `a' j · a' j = S` for `1 ≤ j ≤ r`. -/
+theorem reduction {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k ≤ n)
+    {rows : List (List ℤ)} (h : OLH.IsOLH n k rows) :
+    ∃ a' : ℕ → ℕ → ℚ, ∀ j, j < r + 1 → ∀ j', j' < r + 1 →
+      dot (n + r - k) (a' j) (a' j')
+        = if j = j' then (if j = 0 then ((colN n : ℤ) : ℚ) * n else ((colN n : ℤ) : ℚ)) else 0 := by
+  obtain ⟨x, hxx, hx1⟩ := olh_vectors h
+  exact reduction_rat hn hM hk x hxx hx1
+
+/-- **Theorem 1 (a) for rational vectors.**  If 4 divides `n` and there are `n − 2` vectors with `n`
+rational coordinates that are mutually orthogonal, have squared length `S` and sum to zero, then
+`3(n² − 1) = p² + q²` with rational `p` and `q`. -/
+theorem rat_sq_add_sq_vec {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) (x : ℕ → ℕ → ℚ)
+    (hxx : ∀ l, l < n - 2 → ∀ l', l' < n - 2 →
+      dot n (x l) (x l') = if l = l' then ((colN n : ℤ) : ℚ) else 0)
+    (hx1 : ∀ l, l < n - 2 → ∑ i ∈ range n, x l i = 0) :
+    ∃ p q : ℚ, p * p + q * q = 3 * ((n : ℚ) * n - 1) := by
   obtain ⟨M, hM⟩ : ∃ M, n + 0 = 4 * M := ⟨n / 4, by omega⟩
-  obtain ⟨a', ha'⟩ := reduction (k := n - 2) (by omega) hM (by omega) h
+  obtain ⟨a', ha'⟩ := reduction_rat (k := n - 2) (by omega) hM (by omega) x hxx hx1
   have h0 := ha' 0 (by norm_num) 0 (by norm_num)
   have e : n + 0 - (n - 2) = 2 := by omega
-  rw [if_pos rfl, if_pos rfl, e, dot_two] at h0
+  rw [ite_eq_left rfl, ite_eq_left rfl, e, dot_two] at h0
   have h3Sq : 3 * ((colN n : ℤ) : ℚ) = (n : ℚ) * ((n : ℚ) ^ 2 - 1) := by
     exact_mod_cast three_colN n
   have hn0 : (n : ℚ) ≠ 0 := by
@@ -282,12 +315,18 @@ theorem rat_sq_add_sq {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {rows : List (Li
   rw [div_mul_div_comm, div_mul_div_comm, ← add_div, div_eq_iff (mul_ne_zero hn0 hn0)]
   linear_combination 9 * h0 + (3 * (n : ℚ)) * h3Sq
 
-/-- **Theorem 1 (a), the equation.**  If 4 divides `n` and an orthogonal Latin hypercube with `n` runs
-and `n − 2` columns exists, then `x² + y² = 3(n² − 1)z²` has an integer solution with `z ≠ 0`. -/
-theorem law_of_four_dvd {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {rows : List (List ℤ)}
+/-- **Theorem 1 (a), the rational form.**  If 4 divides `n` and an orthogonal Latin hypercube with `n`
+runs and `n − 2` columns exists, then `3(n² − 1) = x² + y²` with rational `x` and `y`. -/
+theorem rat_sq_add_sq {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {rows : List (List ℤ)}
     (h : OLH.IsOLH n (n - 2) rows) :
+    ∃ x y : ℚ, x * x + y * y = 3 * ((n : ℚ) * n - 1) := by
+  obtain ⟨x, hxx, hx1⟩ := olh_vectors h
+  exact rat_sq_add_sq_vec hn h4 x hxx hx1
+
+/-- A rational solution of `p² + q² = 3(n² − 1)` gives an integer solution of
+`x² + y² = 3(n² − 1)z²` with `z ≠ 0`. -/
+theorem law_of_rat (n : ℕ) {p q : ℚ} (hpq : p * p + q * q = 3 * ((n : ℚ) * n - 1)) :
     ∃ x y z : ℤ, z ≠ 0 ∧ x * x + y * y = 3 * ((n : ℤ) * n - 1) * (z * z) := by
-  obtain ⟨p, q, hpq⟩ := rat_sq_add_sq hn h4 h
   refine ⟨p.num * q.den, q.num * p.den, p.den * q.den, ?_, ?_⟩
   · exact mul_ne_zero (by exact_mod_cast p.den_ne_zero) (by exact_mod_cast q.den_ne_zero)
   · have e1 := Rat.mul_den_eq_num p
@@ -298,5 +337,13 @@ theorem law_of_four_dvd {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {rows : List (
       rw [← e1, ← e2]
       linear_combination ((p.den : ℚ) * (q.den : ℚ)) ^ 2 * hpq
     exact_mod_cast hQ
+
+/-- **Theorem 1 (a), the equation.**  If 4 divides `n` and an orthogonal Latin hypercube with `n` runs
+and `n − 2` columns exists, then `x² + y² = 3(n² − 1)z²` has an integer solution with `z ≠ 0`. -/
+theorem law_of_four_dvd {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {rows : List (List ℤ)}
+    (h : OLH.IsOLH n (n - 2) rows) :
+    ∃ x y z : ℤ, z ≠ 0 ∧ x * x + y * y = 3 * ((n : ℤ) * n - 1) * (z * z) := by
+  obtain ⟨p, q, hpq⟩ := rat_sq_add_sq hn h4 h
+  exact law_of_rat n hpq
 
 end OLHCancel

@@ -1,5 +1,6 @@
 import Remarks.Border
 import Theorem1
+import Theorem3
 import Remarks.UpTo400
 import Theorem1.Criterion
 import Theorem2.Grid
@@ -23,6 +24,31 @@ namespace OLH
 open OLHForms OLHDist OLHCirc
 
 /-! ## Section 3: remarks on Theorem 1 -/
+
+/-- **Rational matrices, the reduction lemma.**  The reduction lemma holds for every family of `k` vectors
+with `n` rational coordinates that are mutually orthogonal, have squared length `S` (`colN n`) and whose
+coordinates sum to zero.  Nothing else is used of a design. -/
+theorem rational_reduction_lemma {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k ≤ n)
+    (x : ℕ → ℕ → ℚ)
+    (hxx : ∀ l, l < k → ∀ l', l' < k →
+      OLHCancel.dot n (x l) (x l') = if l = l' then ((colN n : ℤ) : ℚ) else 0)
+    (hx1 : ∀ l, l < k → ∑ i ∈ Finset.range n, x l i = 0) :
+    ∃ a : ℕ → ℕ → ℚ, ∀ j, j < r + 1 → ∀ j', j' < r + 1 →
+      OLHCancel.dot (n + r - k) (a j) (a j')
+        = if j = j' then (if j = 0 then ((colN n : ℤ) : ℚ) * n else ((colN n : ℤ) : ℚ)) else 0 :=
+  OLHCancel.reduction_rat hn hM hk x hxx hx1
+
+/-- **Rational matrices, Theorem 1 (a).**  Let 4 divide `n`.  There are `n − 2` vectors with `n` rational
+coordinates that are mutually orthogonal, have squared length `S` and sum to zero, that is, an
+`n × (n − 2)` rational matrix with these three properties of a design, if and only if `3(n² − 1)` is a sum
+of two squares. -/
+theorem rational_matrices_iff {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) :
+    (∃ x : ℕ → ℕ → ℚ,
+      (∀ l, l < n - 2 → ∀ l', l' < n - 2 →
+        OLHCancel.dot n (x l) (x l') = if l = l' then ((colN n : ℤ) : ℚ) else 0) ∧
+      (∀ l, l < n - 2 → ∑ i ∈ Finset.range n, x l i = 0)) ↔
+    ∃ a b : ℕ, 3 * (n * n - 1) = a ^ 2 + b ^ 2 :=
+  rat_vectors_iff hn h4
 
 /-- For `n = 12m + 4`, the condition of Theorem 1 (a) holds exactly when `4m + 1` and `12m + 5` are both
 sums of two squares. -/
@@ -90,6 +116,17 @@ theorem levels_modulo {n : ℕ} {x y : ℤ} (hn : n % 2 = 0) (hx : x % 2 = 1) (h
     (hxl : -(n : ℤ) < x) (hxu : x < n) (hyl : -(n : ℤ) < y) (hyu : y < n)
     (h : ((n : ℤ) + 1) ∣ x - y) : x = y :=
   levels_mod_inj hn hx hy hxl hxu hyl hyu h
+
+/-! ## Section 4.2: the other powers of two -/
+
+/-- If `m ≥ 2` is not a power of 2, then `k*(2^m) ≤ 2^m − 3`. -/
+theorem powers_of_two_upper (m : ℕ) (hm : 2 ≤ m) (h : ¬ ∃ k : ℕ, m = 2 ^ k) :
+    ColsLe (2 ^ m) (2 ^ m - 3) := by
+  apply colsLe_of_not_has
+  have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
+  have e : 2 ^ m - 3 + 1 = 2 ^ m - 2 := by omega
+  rw [e]
+  exact fun hD => h ((theorem3_b m hm).mp hD)
 
 /-! ## Section 5: the designs that attain the distance bound -/
 

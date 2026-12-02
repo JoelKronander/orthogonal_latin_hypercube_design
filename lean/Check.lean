@@ -91,6 +91,10 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 -- Remarks.lean, with Theorem5/Shadow.lean and Remarks/UpTo400.lean
 #check @OLH.shadow_of_simplex
 #print axioms OLH.shadow_of_simplex
+#check @OLH.rational_reduction_lemma
+#print axioms OLH.rational_reduction_lemma
+#check @OLH.rational_matrices_iff
+#print axioms OLH.rational_matrices_iff
 #check @OLH.remark_twelve_m_plus_four
 #print axioms OLH.remark_twelve_m_plus_four
 #check @OLH.allowed400_eq
@@ -115,6 +119,8 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.grid_designs_distance
 #check @OLH.levels_modulo
 #print axioms OLH.levels_modulo
+#check @OLH.powers_of_two_upper
+#print axioms OLH.powers_of_two_upper
 #check @OLH.circulant_blocks_border
 #print axioms OLH.circulant_blocks_border
 #check @OLH.distances_theorem3_a
@@ -127,6 +133,10 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.four_blocks_distance
 #check @OLH.table_upper_bounds
 #print axioms OLH.table_upper_bounds
+#check @OLH.prime_divisor_bound
+#print axioms OLH.prime_divisor_bound
+#check @OLH.prime_divisor_125
+#print axioms OLH.prime_divisor_125
 #check @OLH.corollary1_52_48
 #print axioms OLH.corollary1_52_48
 #check @OLH.runs_modulo_p

@@ -204,6 +204,27 @@ OLH.theorem6_run_sizes : ∀ n ∈ OLH.allowed400,
           OLHDist.colN n * ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l) ∧
       ∀ (i : ℕ), ∑ j ∈ Finset.range n, ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l = 0
 'OLH.shadow_of_simplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.rational_reduction_lemma : ∀ {n k r M : ℕ},
+  2 ≤ n →
+    n + r = 4 * M →
+      k ≤ n →
+        ∀ (x : ℕ → ℕ → ℚ),
+          (∀ l < k, ∀ l' < k, OLHCancel.dot n (x l) (x l') = if l = l' then ↑(OLHDist.colN n) else 0) →
+            (∀ l < k, ∑ i ∈ Finset.range n, x l i = 0) →
+              ∃ a,
+                ∀ j < r + 1,
+                  ∀ j' < r + 1,
+                    OLHCancel.dot (n + r - k) (a j) (a j') =
+                      if j = j' then if j = 0 then ↑(OLHDist.colN n) * ↑n else ↑(OLHDist.colN n) else 0
+'OLH.rational_reduction_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.rational_matrices_iff : ∀ {n : ℕ},
+  4 ≤ n →
+    n % 4 = 0 →
+      ((∃ x,
+          (∀ l < n - 2, ∀ l' < n - 2, OLHCancel.dot n (x l) (x l') = if l = l' then ↑(OLHDist.colN n) else 0) ∧
+            ∀ l < n - 2, ∑ i ∈ Finset.range n, x l i = 0) ↔
+        ∃ a b, 3 * (n * n - 1) = a ^ 2 + b ^ 2)
+'OLH.rational_matrices_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.remark_twelve_m_plus_four : ∀ (m : ℕ),
   (∃ x y z, z ≠ 0 ∧ x * x + y * y = 3 * (↑(12 * m + 4) * ↑(12 * m + 4) - 1) * (z * z)) ↔
     (∃ a b, 4 * m + 1 = a ^ 2 + b ^ 2) ∧ ∃ c d, 12 * m + 5 = c ^ 2 + d ^ 2
@@ -252,6 +273,8 @@ OLH.grid_designs_columns : ∀ (q f : ℕ) (a b V W : ℕ → ℤ) {p I : ℤ},
 @OLH.levels_modulo : ∀ {n : ℕ} {x y : ℤ},
   n % 2 = 0 → x % 2 = 1 → y % 2 = 1 → -↑n < x → x < ↑n → -↑n < y → y < ↑n → ↑n + 1 ∣ x - y → x = y
 'OLH.levels_modulo' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.powers_of_two_upper : ∀ (m : ℕ), 2 ≤ m → (¬∃ k, m = 2 ^ k) → OLH.ColsLe (2 ^ m) (2 ^ m - 3)
+'OLH.powers_of_two_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.circulant_blocks_border : ∀ (q : ℕ) (a b V W : ℕ → ℤ),
   (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map V (List.range 2)).Perm
       (OLH.levels (q + q + 2)) →
@@ -364,6 +387,12 @@ OLH.four_blocks_distance : ∀ (q f z : ℕ) (a b c d k0 : ℕ → ℤ) (rho : �
 'OLH.four_blocks_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.table_upper_bounds : ∀ p ∈ OLH.tableBounds, OLH.ColsLe p.1 p.2
 'OLH.table_upper_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.prime_divisor_bound : ∀ {n q e : ℕ} {T : ℤ},
+  n % 4 = 1 →
+    5 ≤ n → Nat.Prime q → q % 4 = 3 → q ∣ n + 1 → OLHDist.colN n = ↑q ^ (2 * e + 1) * T → ¬↑q ∣ T → OLH.ColsLe n (n - 4)
+'OLH.prime_divisor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.prime_divisor_125 : OLH.ColsLe 125 121
+'OLH.prime_divisor_125' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.corollary1_52_48 : ∀ {rows : List (List ℤ)},
   OLH.IsOLH 52 48 rows →
     ∃ i j, i < 52 ∧ j < 52 ∧ i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) < 2 * ↑48 * (↑52 ^ 2 - 1)

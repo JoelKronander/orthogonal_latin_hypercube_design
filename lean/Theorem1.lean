@@ -1,5 +1,6 @@
 import Theorem1.Criterion
 import Theorem1.Reduction
+import Theorem1.Rational
 import Theorem1.ThreeSquares
 import Theorem1.FiveModEight
 import Theorem1.ClassesMod24
@@ -30,6 +31,10 @@ Mathlib (`Theorem1/SumOfTwoSquares.lean`); `n ≡ 7 (mod 8)`: `r = 1`, two vecto
 (`Theorem1/FiveModEight.lean`); `n ≡ 13, 17, 21 (mod 24)`: `r = 3`, four vectors of `ℚ⁶`
 (`Theorem1/ClassesMod24.lean`).  The statements on `n − 1` columns are proved with determinants and
 congruences (`Theorem1/Saturated.lean`, `Theorem1/SaturatedOdd.lean`).  The files are in `Theorem1/`.
+
+The reduction lemma is proved for rational vectors that are mutually orthogonal, have squared length `S`
+and sum to zero (`reduction_rat`), and for such vectors the condition of (a) is also sufficient
+(`Theorem1/Rational.lean`); `Remarks.lean` states both.
 -/
 
 namespace OLH

@@ -44,8 +44,8 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 `lake env lean Check.lean > check_output.txt`. After the download the build takes a few minutes on
 two cores and needs about 4 GB of memory.
 
-`Check.lean` prints the statement of each of the 51 theorems of the nine files above and the axioms it
-depends on: the 45 statements of the paper first, then the 6 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
+`Check.lean` prints the statement of each of the 56 theorems of the nine files above and the axioms it
+depends on: the 48 statements of the paper first, then the 8 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
 
@@ -57,9 +57,9 @@ of that build were checked three more times (Lean 4.36.0, Mathlib v4.36.0):
 
 | Check | Result |
 |---|---|
-| `leanchecker`, which replays the declarations of a compiled module through the Lean kernel: one call for each of the 58 modules (`Examples.lean` included, `Check.lean` not) | no error |
-| `nanoda` 0.4.17, a type checker for Lean 4 that is written in Rust and does not share code with Lean's kernel, on the export (`lean4export` 3.1.0) of the 51 statements of `Check.lean` and of everything they depend on, Mathlib included; the only axioms permitted were `propext`, `Classical.choice` and `Quot.sound` | 72558 declarations checked, no error |
-| `con-ron --verified`, a second checker for the same export | 70024 declarations accepted |
+| `leanchecker`, which replays the declarations of a compiled module through the Lean kernel: one call for each of the 59 modules (`Examples.lean` included, `Check.lean` not) | no error |
+| `nanoda` 0.4.17, a type checker for Lean 4 that is written in Rust and does not share code with Lean's kernel, on the export (`lean4export` 3.1.0) of the 56 statements of `Check.lean` and of everything they depend on, Mathlib included; the only axioms permitted were `propext`, `Classical.choice` and `Quot.sound` | 72595 declarations checked, no error |
+| `con-ron --verified`, a second checker for the same export | 70061 declarations accepted |
 
 As a control, a false theorem that had been compiled with the kernel switched off
 (`debug.skipKernelTC`) was rejected by each of the three (1 December 2026). These tools are not part of
@@ -67,7 +67,7 @@ As a control, a false theorem that had been compiled with the kernel switched of
 
 ```sh
 leanchecker <Module>                 # one module per call
-leanexport Theorem1 Theorem2 Theorem3 Theorem4 Theorem5 Theorem6 Remarks Further -- <the 51 names> > all.ndjson
+leanexport Theorem1 Theorem2 Theorem3 Theorem4 Theorem5 Theorem6 Remarks Further -- <the 56 names> > all.ndjson
 nanoda_bin config.json               # the export file and the three permitted axioms
 con-ron --verified all.ndjson
 ```
@@ -98,7 +98,7 @@ con-ron --verified all.ndjson
 | The runs as a shadow (Section 2): X Xᵀ · X Xᵀ = S · X Xᵀ and every row of X Xᵀ sums to zero, so the runs are the orthogonal projection of a regular simplex | `shadow_of_simplex` | `Theorem5/Shadow.lean` |
 | Of the multiples of 4 up to 400, Theorem 1 (a) allows n − 2 columns for 21 and excludes them for 79 (Section 3) | `allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400` | `Remarks/UpTo400.lean` |
 | Grid designs (Section 4.1): the equation between the small sequences; the congruence between the sequences, between the columns j and q + j, and the distance in these two columns. That the designs with 16, 28 and 40 runs are grid designs: `../programs/two_circulant/grid_family.py` | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance` | `Theorem2/Grid.lean` |
-| The other remarks: run sizes 12m + 4 (`remark_twelve_m_plus_four`); the border equation (`border_iff`, `border_levels`); two levels that are congruent modulo n + 1 are equal (`levels_modulo`); a design of Proposition 1 with the border rows (u, r) and (r, −u) attains the bound of Theorem 5 (`circulant_blocks_border`, proved in `Theorem5/Border.lean`); the distances of the designs of Theorem 3 (`distances_theorem3_a`) | see `Remarks.lean` | `Remarks/Border.lean`, `Theorem2/Grid.lean`, `Theorem5/Border.lean`, `Theorem5/Rule.lean` |
+| The other remarks: the reduction lemma for rational matrices whose columns are mutually orthogonal, have squared length S and sum to zero (`rational_reduction_lemma`), and for 4 dividing n such a matrix with n − 2 columns exists if and only if 3(n² − 1) is a sum of two squares (`rational_matrices_iff`, proved in `Theorem1/Rational.lean`); run sizes 12m + 4 (`remark_twelve_m_plus_four`); the border equation (`border_iff`, `border_levels`); two levels that are congruent modulo n + 1 are equal (`levels_modulo`); k\*(2^m) ≤ 2^m − 3 when m is not a power of 2 (`powers_of_two_upper`); a design of Proposition 1 with the border rows (u, r) and (r, −u) attains the bound of Theorem 5 (`circulant_blocks_border`, proved in `Theorem5/Border.lean`); the distances of the designs of Theorem 3 (`distances_theorem3_a`) | see `Remarks.lean` | `Theorem1/Reduction.lean`, `Theorem1/Rational.lean`, `Remarks/Border.lean`, `Theorem2/Grid.lean`, `Theorem5/Border.lean`, `Theorem5/Rule.lean` |
 
 ## What each result takes from Mathlib
 
@@ -127,6 +127,7 @@ in `../designs`.
 | Four circulant blocks in the Goethals–Seidel array with a border: conditions (i) to (iii) give an OLH(n, 4q) | `four_blocks` | `Theorem2/FourBlocks.lean` |
 | Two runs of the same block of such a design are at squared distance 2S | `four_blocks_distance` | `Theorem2/Blocks.lean` |
 | The table of `../designs/README.md`: the column "Upper bound" | `table_upper_bounds` | `Further.lean` |
+| The general form behind the classes modulo 24 of Theorem 1 (b): if n ≡ 1 (mod 4) and a prime q ≡ 3 (mod 4) divides n + 1 and divides S to an odd power, then k\*(n) ≤ n − 4; for example k\*(125) ≤ 121 | `prime_divisor_bound`, `prime_divisor_125` | `Theorem1/ClassesMod24.lean` |
 | Every OLH(52, 48) has two runs closer than the bound of Theorem 5 | `corollary1_52_48` | `Theorem5/Converse.lean` |
 | In the situation of Theorem 6, for a prime p dividing (n² − 1)/3, a combination of the columns vanishes modulo p exactly when its coefficients are, modulo p, a combination of the runs (the runs generate a self-dual code modulo p) | `runs_modulo_p` | `Theorem6/ModP.lean` |
 | The coupling of Lin, Mukerjee and Tang (2009): an OLH(q, p) with q a prime power gives an OLH(q², 2⌊(q + 1)/2⌋p) | `squares` | `Further/Couple.lean` |
@@ -136,7 +137,8 @@ in `../designs`.
 * **Theorem 1.** As in Section 3 and, for part (b), Appendix B.1. Apart from the statements on n − 1 columns, every part starts from
   the reduction lemma (`reduction` in `Theorem1/Reduction.lean`): if 4 divides n + r, a design with k
   columns gives r + 1 mutually orthogonal vectors with n + r − k rational coordinates and squared
-  lengths Sn, S, …, S. Its proof uses Lagrange's four-square theorem (Mathlib), a quaternion matrix on
+  lengths Sn, S, …, S. It is proved for rational vectors that are mutually orthogonal, have squared
+  length S and sum to zero (`reduction_rat`), which is all that is used of a design. Its proof uses Lagrange's four-square theorem (Mathlib), a quaternion matrix on
   blocks of four coordinates, and reflections that remove the columns one at a time (`cancelF`). Part
   (a) then needs the theorem on sums of two squares from Mathlib; the classes of part (b) need a
   descent each. The statements on n − 1 columns, and that a design has at most n − 1 columns
@@ -168,7 +170,7 @@ are taken from the literature; Conjecture 1.
 | Folder | Files |
 |---|---|
 | `OLH/` | `Lists.lean`: sums and inner products of lists. `Entries.lean`: a design as a function of row and column. |
-| `Theorem1/` | `Cancellation.lean` (inner products, reflections, the quaternion map), `Reduction.lean` (the cancellation step and the reduction lemma), `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)), `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (at most n − 1 columns; n − 1 columns for odd n), `OddRunSizes.lean` (Theorem 1 (b) as one bound, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
+| `Theorem1/` | `Cancellation.lean` (inner products, reflections, the quaternion map), `Reduction.lean` (the cancellation step and the reduction lemma, proved for rational vectors), `Rational.lean` (the converse for rational vectors), `SumOfTwoSquares.lean`, `MultiplesOfFour.lean` (Theorem 1 (a)), `ThreeSquares.lean`, `FiveModEight.lean`, `ClassesMod24.lean`, `NineteenMod24.lean` (the classes of Theorem 1 (b)), `Saturated.lean` (no n − 1 columns when 4 or 3 divides n), `SaturatedOdd.lean` (at most n − 1 columns; n − 1 columns for odd n), `OddRunSizes.lean` (Theorem 1 (b) as one bound, and the bounds of Table 2 for odd run sizes), `Criterion.lean` (remarks on the condition of Theorem 1 (a)) |
 | `Theorem2/` | `Proposition1.lean`, `Grid.lean` (the grid designs, for `Remarks.lean`), `FourBlocks.lean` (four circulant blocks, for `Further.lean`), `Blocks.lean` (the runs of a circulant block, for `Theorem5/Border.lean`; two runs of the same block of a design from four circulant blocks are at squared distance 2S, for `Further.lean`) |
 | `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 2), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `PowersOfTwo.lean` (Theorem 3 (b)) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `Dirichlet.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |

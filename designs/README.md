@@ -39,7 +39,8 @@ needs Python 3 only and takes a few seconds. With exact integer arithmetic it ch
 The designs are not in the Lean files. Lean has the proofs: the upper bounds, the general
 constructions and the designs of Theorem 3, which are given by a rule for every run size.
 This program is the check of the designs of Theorem 2. The designs with n − 4 columns for 2^m runs,
-which the paper does not use, are checked by `../programs/rule/check_pow2_n4.py`.
+which the paper names in a remark of Section 4.2 and does not use, are checked by
+`../programs/rule/check_pow2_n4.py`.
 What the paper says about single designs beyond the definition is checked by programs in
 `../programs`: the grid designs (`two_circulant/grid_family.py`), the distances between runs
 (`distances/distances.py`), the second-order correlations (`second_order/second_order.py`) and the
