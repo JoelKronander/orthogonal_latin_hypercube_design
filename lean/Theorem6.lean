@@ -120,7 +120,7 @@ theorem theorem6_run_sizes :
 /-- **Theorem 6, 52 runs.**  In every orthogonal Latin hypercube with 52 runs and 50 columns the
 runs split into two classes of 26 on which every column sums to zero; every run has squared length
 45050; two runs of the same class have inner product −1802, and two runs of different classes are
-orthogonal.  (52 runs is the smallest open case of Conjecture 1.) -/
+orthogonal.  (Theorem 2 (a) has such a design.) -/
 theorem theorem6_52 {rows : List (List ℤ)} (h : IsOLH 52 50 rows) :
     ∃ e : ℕ → ℤ, (∀ i, i < 52 → e i = 1 ∨ e i = -1) ∧ ∑ i ∈ range 52, e i = 0 ∧
       (∀ l, l < 50 → ∑ i ∈ range 52, e i * ent rows i l = 0) ∧
