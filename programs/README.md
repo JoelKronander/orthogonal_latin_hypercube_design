@@ -14,7 +14,7 @@ in Lean.
 | File | What it checks |
 |---|---|
 | `distances/distances.py` | Section 5: the smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; the designs that attain it, with their classes of runs. At the end: in each of the nine designs that Section 5 names, every two runs are at squared distance 2kS/n or 2S, and both occur. |
-| `second_order/second_order.py` | Section 4.1: the largest correlation between a column and a square or a product of two columns is between 0.705 and 0.706 for the design with 16 runs, between 0.587 and 0.588 for 28 runs and between 0.559 and 0.560 for 40 runs. |
+| `second_order/second_order.py` | Section 4.1: the largest correlation between a column and a square or a product of two columns is between 0.705 and 0.706 for the design with 16 runs, between 0.475 and 0.476 for 28 runs, between 0.492 and 0.493 for 40 runs and between 0.436 and 0.437 for 52 runs. |
 | `growth/couple.py` | Section 4.3: the coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base. Builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them against the definition. `python3 couple.py 11 out.txt` writes one of them. The coupling itself is proved in Lean (`squares` in `lean/Remarks.lean`). |
 | `two_classes/check_designs.py` | Section 5: the conclusion of Theorem 6 on the nine designs with n runs and n − 2 columns in `../designs`: equal run lengths, two halves on which every column sums to zero, the inner products. The design with 28 runs, which the theorem does not cover, has the same structure. |
 | `rule/sanity256.py` | Section 4.2: the projections and the second-order correlations of the design with 256 runs (run `rule.py 8` first; floating point for the correlations). |
@@ -25,7 +25,9 @@ in Lean.
 | File | What it does |
 |---|---|
 | `tcb.py` | Two circulant blocks with a border: lists the admissible splits of the levels and meets in the middle between the two sequences. `python3 tcb.py 16 7` finds a design with 16 runs and 14 columns at once. |
-| `sieve.c` | The search that found the designs with 40 runs and 38 columns: meet in the middle, cut into residue classes modulo 9. |
+| `sieve.c` | The search that found the designs `olh40_38_2.txt` to `olh40_38_5.txt` with 40 runs and 38 columns: meet in the middle, cut into residue classes modulo 9. |
+| `grid_family.c` | Grid designs (Section 4.1): the designs of Proposition 1 in which b_t is the level congruent to I a_t modulo n + 1. Complete enumeration for 16 and 28 runs (18 designs for each border, and 133), and a Metropolis search, which found `designs/olh40_38.txt`. The usage is in its header. |
+| `grid_family.py` | Checks of Section 4.1 for the grid designs `olh28_26.txt` and `olh40_38.txt`: the sequences u and v and their equation, the congruence between the columns j and q + j, the square grid and its smallest distance; the 18 grid designs for each border at 16 runs; with `select`, the second-order correlation of every design in an output file of `grid_family.c` (this chose `olh28_26.txt` among the 133). |
 | `brute.c` | Reference count for `sieve.c` at 16 and 28 runs. |
 | `sieve3.c` | The search that found the design with 52 runs and 50 columns (`designs/olh52_50.txt`, 1 December 2026): the search of `sieve.c` with finer classes (residues modulo 27) and a spectral test, with AVX-512 and AVX2 code for 52 runs. The header of the file has the method and the options. Checked on 1 December 2026 with the options that `class_of.py` prints: it finds the design with 52 runs again in its class (class 3023943224 for the border (11, 41); one second after a set-up of one minute on two cores), and each of the four designs `designs/olh40_38*.txt` again in its class. |
 | `class_of.py` | The class of `sieve3.c` that holds a given solution or design, as the options that search exactly this class; used for the check just described. |
@@ -66,7 +68,7 @@ in Lean.
 
 The remark on the points u_i and Jung's theorem in Appendix B, which is not in Lean: the projection onto
 the space orthogonal to the columns and the all-ones vector, the bound that Jung's theorem gives and the
-case of equality, checked with exact arithmetic on the 51 designs of `../designs`, 16 of which attain the
+case of equality, checked with exact arithmetic on the 53 designs of `../designs`, 18 of which attain the
 bound. Jung's theorem itself is not checked.
 
 ## `upper_bounds/` (Section 1.2)

@@ -4,7 +4,8 @@
 
 For each design the Lean file has its sequences and its border, taken from the files in ../designs, and
 the statement that conditions (i), (ii) and (iii) of the proposition hold, which the Lean kernel
-evaluates.  The file has no table of rows: the design is the array of the proposition.  Before writing,
+evaluates.  For the grid designs with 28 and 40 runs (Section 4.1) it also has the sequences x, y and the
+statements that a + i b = (e + g i)(x + i y) and that column q + l is I times column l modulo n + 1.  The file has no table of rows: the design is the array of the proposition.  Before writing,
 the script rebuilds each design from the sequences and compares it with the file in ../designs.
 Running it again gives the same file.
 """
@@ -24,6 +25,7 @@ T = ['import Theorem2.Proposition1', 'import Theorem2.Proposition2', '', '/-!', 
      'The design is the array of the proposition, `tcb q f a b V W` or `gs q f z a b c d k0 k1 k2 k3`; the',
      'file has no table of rows.', '-/', '', 'set_option maxRecDepth 100000', '', 'namespace OLHCirc', '', 'open OLH', '']
 
+GRID = {(28, 26): (3, 7, 12, 29), (40, 38): (1, 9, 9, 41)}      # grid designs: e, g, I, p (Section 4.1)
 for n, k in [(16, 14), (28, 26), (29, 26), (40, 38), (52, 50)]:
     X = design(n, k); q = k // 2; f = n - 2 * q
     a, b = X[0][:q], X[0][q:]
@@ -39,6 +41,23 @@ for n, k in [(16, 14), (28, 26), (29, 26), (40, 38), (52, 50)]:
           f'theorem olh_{n}_{k} : IsOLH {n} {k} (tcb {q} {f} a{t} b{t} V{t} W{t}) := by',
           f'  apply two_circulant {q} {f} a{t} b{t} V{t} W{t}',
           '  all_goals decide +kernel', '']
+    if (n, k) in GRID:
+        e, g, I, p = GRID[(n, k)]; N = e * e + g * g
+        xs = [(c * e + d * g) // N for c, d in zip(a, b)]; ys = [(d * e - c * g) // N for c, d in zip(a, b)]
+        assert all(c == e * s - g * w and d == g * s + e * w for c, d, s, w in zip(a, b, xs, ys))
+        assert N == 2 * p == 2 * (n + 1) and (I * I + 1) % p == 0 and (g - I * e) % p == 0
+        D = f'tcb {q} {f} a{t} b{t} V{t} W{t}'
+        T += [f'/-- The design with {n} runs is a grid design (Section 4.1): `a + i b = ({e} + {g} i)(x + i y)`. -/',
+              f'def x{t} : ℕ → ℤ := fun t => {fl(xs)}.getD t 0',
+              f'def y{t} : ℕ → ℤ := fun t => {fl(ys)}.getD t 0', '',
+              f'theorem grid_{n}_{k} : ∀ t, t < {q} →',
+              f'    a{t} t = {e} * x{t} t - {g} * y{t} t ∧ b{t} t = {g} * x{t} t + {e} * y{t} t := by',
+              '  decide +kernel', '',
+              f'/-- In every run the entry of column `{q} + l` is congruent to {I} times the entry of column `l`',
+              f'modulo {p}. -/',
+              f'theorem grid_{n}_{k}_columns : ∀ l, l < {q} →',
+              f'    ∀ z ∈ List.zip (col ({D}) l) (col ({D}) ({q} + l)), (z.2 - {I} * z.1) % {p} = 0 := by',
+              '  decide +kernel', '']
 
 FC = {(e['n'], e['k']): e for e in four_circulant_file()}
 for n, k in [(52, 48), (56, 52)]:
