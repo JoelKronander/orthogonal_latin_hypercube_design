@@ -6,15 +6,15 @@ and, for odd n, the file `designs_fc.json` have the centred levels −(n−1)/2,
 
 | File | Contents | Paper |
 |---|---|---|
-| `olh16_14.txt`, `olh28_26.txt`, `olh29_26.txt`, `olh40_38.txt`, `olh52_50.txt` | The five designs of Theorem 2, from two circulant blocks with a border; those with 16, 28 and 40 runs are grid designs (Proposition 2), found by `programs/two_circulant/grid_family.c` | Theorem 2, Appendix A |
+| `olh16_14.txt`, `olh28_26.txt`, `olh29_26.txt`, `olh40_38.txt`, `olh52_50.txt` | The five designs of Theorem 2, from two circulant blocks with a border; those with 16, 28 and 40 runs are grid designs (Section 4.1), found by `programs/two_circulant/grid_family.c` | Theorem 2, Appendix A |
 | `olh15_10.txt`, `olh17_10.txt`, `olh19_14.txt`, `olh20_10.txt`, `olh23_18.txt`, `olh24_18.txt`, `olh25_18.txt`, `olh27_22.txt` | The eight further designs from two circulant blocks | Not in the paper; the table below |
 | `olh16_14_2.txt`, `olh28_26_2.txt`, `olh40_38_2.txt` to `olh40_38_5.txt` | One more design with 16 runs, one more with 28 runs and four more with 40 runs, found earlier by search over all designs of Proposition 1; they are not grid designs | Appendix A |
 | `designs_fc.json` | The 27 designs from four circulant blocks with a border, 17 to 61 runs, one on each line; among them the designs with 52 runs and 48 columns and with 56 runs and 52 columns, which attain the bounds of `table_upper_bounds` in `lean/Further.lean` up to two columns and one column. For each design: `n`, `k`, `block_order`, `border_rows`, `sequences`, `border`, `rows` | Not in the paper; the table below |
 | `sequences.txt` | The sequences and the borders of the designs from circulant blocks, in the notation of Proposition 1 of the paper and, for four blocks, of `four_blocks` in `lean/Further.lean`. The paper prints those of Theorem 2 | Section 4.1, Appendix A |
 | `olh16_14_rule.txt`, `olh256_254_rule.txt` | The designs of Theorem 3 (a) for 16 and 256 runs (output of `programs/rule/rule.py 4` and `8`) | Section 4.2 |
-| `olh32_28_rule.txt`, `olh128_112_rule.txt`, `olh512_508_rule.txt` | The designs of Theorem 3 (b) for 32, 128 and 512 runs (output of `programs/rule/rule_plus.py 2 1`, `2 3` and `3 1`) | Section 4.2 |
-| `olh128_124_rule.txt` | 128 runs, 124 columns: the design of Theorem 3 (d), from the three sequences of Table 2 of the paper (`programs/rule/pow2_records.py --export-128`; `programs/rule/check_pow2_n4.py` builds the same matrix). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 5 | Section 4.2 |
-| `olh64_60_rule.txt` | 64 runs, 60 columns, from a pair of sequences with Gaussian-integer weights (output of `programs/rule/cito.py 6 3000`). The design of Theorem 3 (d) for 64 runs has the same sequences with the shifts of Table 2 of the paper; `programs/rule/check_pow2_n4.py` builds it | Section 4.2 |
+| `olh32_28_rule.txt`, `olh128_112_rule.txt`, `olh512_508_rule.txt` | The rule with a doubling step, for 32, 128 and 512 runs (output of `programs/rule/rule_plus.py 2 1`, `2 3` and `3 1`) | Not in the paper |
+| `olh128_124_rule.txt` | 128 runs, 124 columns, from three sequences in an array of four blocks (`programs/rule/pow2_records.py --export-128`; `programs/rule/check_pow2_n4.py` builds the same matrix). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 5 | Not in the paper |
+| `olh64_60_rule.txt` | 64 runs, 60 columns, from a pair of sequences with Gaussian-integer weights (output of `programs/rule/cito.py 6 3000`). `programs/rule/check_pow2_n4.py` builds a design with the same sequences and other shifts | Not in the paper |
 | `olh11_8.txt` | 11 runs, 8 columns, in centred levels. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Section 6 |
 | `olh12_8.txt`, `olh13_8.txt` | 12 runs and 13 runs, 8 columns. Designs with these numbers are published (Georgiou 2009; Evangelaras 2016) | Section 6 |
 | `olh5_2.txt`, `olh7_3.txt` | 5 runs with 2 columns and 7 runs with 3 columns, the most that Theorem 1 allows. Designs with these numbers are published (Prescott 2009) | Section 3 |
@@ -37,9 +37,9 @@ needs Python 3 only and takes a few seconds. With exact integer arithmetic it ch
 `designs.py` reads the files; the programs in `../programs` use it.
 
 The designs are not in the Lean files. Lean has the proofs: the upper bounds, the general
-constructions and the designs of Theorem 3 (a) to (c), which are given by a rule for every run size.
-This program is the check of the designs of Theorem 2, and `../programs/rule/check_pow2_n4.py` is the
-check of the designs of Theorem 3 (d).
+constructions and the designs of Theorem 3, which are given by a rule for every run size.
+This program is the check of the designs of Theorem 2. The designs with n − 4 columns for 2^m runs,
+which the paper does not use, are checked by `../programs/rule/check_pow2_n4.py`.
 What the paper says about single designs beyond the definition is checked by programs in
 `../programs`: the distances between runs (`distances/distances.py`) and the second-order correlations
 (`second_order/second_order.py`).
@@ -123,8 +123,8 @@ designs with flexible sizes, arXiv:2010.09154.
 
 **Our designs.** The design with 11 runs (`olh11_8.txt`); the designs from two circulant blocks for 15,
 16, 19, 23, 24, 25, 27, 28, 29, 40 and 52 runs; the designs from four circulant blocks for 17, 20, 21, 31,
-33, 35, 36, 37, 39, 41, 43, 44, 45, 47, 48, 49, 51, 53, 55, 56, 57, 59, 60 and 61 runs; the designs of
-Theorem 3 for 32, 256 and 512 runs; the designs with n − 4 columns for 64 and 128 runs
+33, 35, 36, 37, 39, 41, 43, 44, 45, 47, 48, 49, 51, 53, 55, 56, 57, 59, 60 and 61 runs; the design of
+Theorem 3 for 256 runs; the designs from the doubling step for 32 and 512 runs; the designs with n − 4 columns for 64 and 128 runs
 (`olh64_60_rule.txt`, `olh128_124_rule.txt`). `check_designs.py` checks that each entry has its design.
 
 **Upper bounds and known values.** The upper bound is that of Theorem 1. The best design meets it at 4,

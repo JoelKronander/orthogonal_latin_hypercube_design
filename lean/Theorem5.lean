@@ -14,7 +14,7 @@ different classes are at squared distance `2kS/n`.
 OLH(n, k) has two runs at squared distance less than `2kS/n`.
 
 Distances are written without fractions: `3 d ≤ 2k(n² − 1)` is `d ≤ 2kS/n`, and `3 d = 2n(n² − 1)` is
-`d = 2S`.  The proof is that of the paper (Appendix B.3): a direct computation with
+`d = 2S`.  The proof is that of the paper (Appendix B.4): a direct computation with
 the matrix of the inner products of the runs.  The files are in `Theorem5/`.
 -/
 

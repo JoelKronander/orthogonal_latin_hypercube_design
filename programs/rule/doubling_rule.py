@@ -1,4 +1,4 @@
-# The start of the doubling step for Theorem 3 (b), in the notation of Section 4.2 of the paper.
+# The start of the doubling step (not in the paper), in the notation of Section 4.2 of the paper.
 #   python3 doubling_rule.py       16 runs -> 32, 64, 128;   256 runs -> 512
 # n0 = 2^m, m a power of 2, h = m/2, K = F_2[t]/(f), tau = t, c = tau/(tau+1)  (gamma in the paper).
 #   X: u(g) = sum_e [ p_e chi(0, g tau^-e) - q_e chi(1, g c tau^e) ],   v(g) = sum_e [ q_e chi(0, g tau^-e / c) + p_e chi(1, g tau^e) ]
@@ -6,11 +6,11 @@
 #   S: chi(1, g c tau^(h-1)) for u(g),  chi(0, g / c) for v(g)
 #   T: chi(1, g c) for u~(g),           chi(0, g tau^(1-h) / c) for v~(g)
 # Checked: X, Y are orthogonal Latin hypercubes, the columns of S and of T are orthogonal, S splits X, T splits Y,
-# X^T T = S^T Y, and the same after every step.  (In Lean: the step is lean/Theorem3/Doubling.lean; Theorem 3 (b) is
-# proved in lean/Theorem3/Plus.lean, with the same step written for contrasts.)
+# X^T T = S^T Y, and the same after every step.  (Lean proofs of the step were in lean/Theorem3/Doubling.lean
+# and lean/Theorem3/Plus.lean until commit bb6919f.)
 # Also checked (Section 5): the runs of X split into n - k classes of consecutive runs, each a class of the design
 # before the step in the upper or in the lower half; every column sums to zero on every class; two runs of the same
-# class are at squared distance 2S and two runs of different classes at 2kS/n.  (lean/Theorem5/PowersOfTwo.lean.)
+# class are at squared distance 2S and two runs of different classes at 2kS/n.  (lean/Theorem5/PowersOfTwo.lean until commit bb6919f.)
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

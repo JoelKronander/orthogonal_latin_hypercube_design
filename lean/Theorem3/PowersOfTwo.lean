@@ -4,21 +4,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.IntervalCases
 import Theorem1.Criterion
 import Theorem3.Field
-import Theorem3.Plus
 
 /-!
-# Theorem 3 (b) and (c): the powers of two `n = 2^m`
+# Theorem 3 (b): the powers of two `n = 2^m`
 
-* `rule_plus_all`: for every `k ≥ 2` and every `t` there is an orthogonal Latin hypercube with
-  `2^(2^k + t)` runs and `2^(2^k + t) - 2^(t+1)` columns (the field data of `Theorem3/Field.lean`
-  in `OLH.rule_plus`).
-* `pow_two_all`: for every `m ≥ 4` there is a design with `2^m` runs and `2^m - c` columns with
-  `c² ≤ 2 · 2^m`.
 * `pow_two_law`: for `m ≥ 1`, `3 (4^m - 1)` is a sum of two squares exactly when `m` is a power of 2.
 * `olh_pow_two_iff`: for `m ≥ 2`, a design with `2^m` runs and `2^m - 2` columns exists exactly when
   `m` is a power of 2.
-* `pow_two_plus_one`: for `k ≥ 2` and `n = 2^(2^k + 1)` a design with `n - 4` columns exists and
-  none with `n - 2` columns.
 -/
 
 namespace OLH
@@ -147,14 +139,6 @@ theorem pow_two_law : ∀ (m : ℕ), 1 ≤ m →
 
 /-! ## Designs -/
 
-/-- **The rule with `t` more factors, with no hypothesis.**  For every `k ≥ 2` and every `t` there
-is an orthogonal Latin hypercube with `2^(2^k + t)` runs and `2^(2^k + t) - 2^(t+1)` columns. -/
-theorem rule_plus_all (k t : ℕ) (hk : 2 ≤ k) :
-    ∃ rows : List (List ℤ), IsOLH (2 ^ (2 ^ k + t)) (2 ^ (2 ^ k + t) - 2 ^ (t + 1)) rows := by
-  obtain ⟨D⟩ := primData_exists k hk
-  have := rule_plus k t (by omega) D
-  simpa using this
-
 /-- If `m ≥ 2` is not a power of 2, no design with `2^m` runs has `2^m - 2` columns. -/
 theorem no_olh_pow_two (m : ℕ) (hm : 2 ≤ m) (hnp : ¬ ∃ k : ℕ, m = 2 ^ k) :
     ¬ ∃ D : List (List ℤ), IsOLH (2 ^ m) (2 ^ m - 2) D := by
@@ -186,44 +170,5 @@ theorem olh_pow_two_iff (m : ℕ) (hm : 2 ≤ m) :
       subst hk1
       exact ⟨_, olh_4_2⟩
     · exact rule_all k hk
-
-/-- **`n = 2^(2^k + 1)`, `k ≥ 2`: a design with `n - 4` columns exists and none with `n - 2`.** -/
-theorem pow_two_plus_one (k : ℕ) (hk : 2 ≤ k) :
-    (∃ D : List (List ℤ), IsOLH (2 ^ (2 ^ k + 1)) (2 ^ (2 ^ k + 1) - 4) D)
-      ∧ ¬ ∃ D : List (List ℤ), IsOLH (2 ^ (2 ^ k + 1)) (2 ^ (2 ^ k + 1) - 2) D := by
-  refine ⟨rule_plus_all k 1 hk, ?_⟩
-  have h4 : 4 ≤ 2 ^ k := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  apply no_olh_pow_two (2 ^ k + 1) (by omega)
-  rintro ⟨j, hj⟩
-  cases j with
-  | zero => rw [pow_zero] at hj; omega
-  | succ j =>
-    have h2 : 2 ^ k % 2 = 0 := by
-      obtain ⟨u, rfl⟩ : ∃ u, k = u + 1 := ⟨k - 1, by omega⟩
-      rw [pow_succ]; omega
-    rw [pow_succ] at hj
-    omega
-
-/-- **Every power of two from 16 on.**  For every `m ≥ 4` there is an orthogonal Latin hypercube
-with `n = 2^m` runs and `n - c` columns, where `c² ≤ 2n`: write `m = 2^k + t` with `t < 2^k` and
-take `c = 2^(t+1)`. -/
-theorem pow_two_all (m : ℕ) (hm : 4 ≤ m) :
-    ∃ c : ℕ, c * c ≤ 2 * 2 ^ m ∧ ∃ D : List (List ℤ), IsOLH (2 ^ m) (2 ^ m - c) D := by
-  have hk1 : 2 ^ Nat.log 2 m ≤ m := Nat.pow_log_le_self 2 (by omega)
-  have hk2 : m < 2 ^ (Nat.log 2 m + 1) := Nat.lt_pow_succ_log_self (by norm_num) m
-  have hk : 2 ≤ Nat.log 2 m := by
-    by_contra h
-    have h1 : Nat.log 2 m + 1 ≤ 2 := by omega
-    have h2 : 2 ^ (Nat.log 2 m + 1) ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) h1
-    omega
-  generalize Nat.log 2 m = k at hk1 hk2 hk
-  obtain ⟨t, rfl⟩ : ∃ t, m = 2 ^ k + t := ⟨m - 2 ^ k, by omega⟩
-  have ht : t < 2 ^ k := by rw [pow_succ] at hk2; omega
-  refine ⟨2 ^ (t + 1), ?_, rule_plus_all k t hk⟩
-  calc 2 ^ (t + 1) * 2 ^ (t + 1) = 2 ^ (t + 1 + (t + 1)) := (pow_add 2 (t + 1) (t + 1)).symm
-    _ ≤ 2 ^ (1 + (2 ^ k + t)) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    _ = 2 * 2 ^ (2 ^ k + t) := by rw [pow_add, pow_one]
 
 end OLH

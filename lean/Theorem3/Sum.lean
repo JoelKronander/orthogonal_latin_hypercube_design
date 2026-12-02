@@ -1,7 +1,7 @@
 import OLH.Lists
 
 /-!
-# Proposition 3, second statement: the inner product of two weighted sums of contrasts
+# Proposition 2, second statement: the inner product of two weighted sums of contrasts
 
 * `allBits n`: all bit vectors of length `n` (the runs of the design).
 * `chi y x = (-1)^<y,x>`.

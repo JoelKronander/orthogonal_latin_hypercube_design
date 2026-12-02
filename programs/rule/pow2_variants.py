@@ -6,7 +6,7 @@
 # M is a 2^d x 2^d matrix of polynomials in z (exponents mod q) with M M^dagger = lambda I, where ^dagger is transpose
 # and z -> 1/z.  Column (c, g), g in K*:  sum over blocks b and terms v z^e of M[c][b] of  v * chi(eps_b, g tau^(e + kappa_b)).
 # Orthogonal because M M^dagger is scalar; Latin when in each row the weights are 1, 2, ..., 2^(m-1) and the m vectors
-# (eps_b, tau^(e + kappa_b)) are linearly independent (Proposition 3 of the paper).
+# (eps_b, tau^(e + kappa_b)) are linearly independent (Proposition 2 of the paper).
 import sys, random, numpy as np
 PRIM = {1: 0b11, 2: 0b111, 3: 0b1011, 4: 0b10011, 5: 0b100101, 6: 0b1000011, 7: 0b10001001, 8: 0b100011101,
         9: 0b1000010001, 10: 0b10000001001, 15: (1 << 15) | 3, 22: (1 << 22) | 3}

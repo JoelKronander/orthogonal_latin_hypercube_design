@@ -2,7 +2,7 @@ import Theorem1.SaturatedOdd
 import Theorem1.NineteenMod24
 
 /-!
-# The odd run sizes: Theorem 1 (b) as one bound, and Table 2
+# The odd run sizes: Theorem 1 (b) as one bound, and the table of `designs/README.md`
 
 Theorem 1 (b) is proved in `Theorem1/SaturatedOdd.lean` (`n − 1` columns), `Theorem1/FiveModEight.lean`,
 `Theorem1/ThreeSquares.lean`, `Theorem1/ClassesMod24.lean` and `Theorem1/NineteenMod24.lean`.  This file
@@ -63,14 +63,14 @@ theorem odd_bound {n k : ℕ} {D : List (List Int)} (hn : 3 ≤ n) (hodd : n % 2
     have := lt_of_no_olh hno h
     omega
 
-/-! ## Table 2: the upper bounds for the odd run sizes from 5 to 61 -/
+/-! ## The table of `designs/README.md`: the upper bounds for the odd run sizes from 5 to 61 -/
 
-/-- The upper bounds of Table 2 of the paper for the odd run sizes 5, 7, …, 61. -/
+/-- The upper bounds of the table of `designs/README.md` for the odd run sizes 5, 7, …, 61. -/
 def oddBounds : List ℕ :=
   [2, 3, 7, 9, 9, 11, 13, 16, 17, 19, 24, 25, 26, 27, 31, 33, 33, 35, 37, 40, 41, 43, 48, 49,
     50, 51, 55, 57, 57]
 
-/-- **Table 2, odd run sizes.** A design with `n = 2 i + 5 ≤ 61` runs has at most
+/-- **The table, odd run sizes.** A design with `n = 2 i + 5 ≤ 61` runs has at most
 `oddBounds[i]` columns. -/
 theorem odd_bound_upto_61 {i k : ℕ} {D : List (List Int)} (hi : i < 29)
     (h : OLH.IsOLH (2 * i + 5) k D) : k ≤ oddBounds.getD i 0 := by

@@ -4,8 +4,7 @@ import Remarks.UpTo400
 import Theorem1.Criterion
 import Theorem2.Blocks
 import Theorem2.Grid
-import Theorem3.Doubling
-import Theorem5.PowersOfTwo
+import Theorem5.Rule
 
 /-!
 # The other statements of the paper that are checked
@@ -48,6 +47,41 @@ theorem border_levels (n u r : Nat) (h4 : n % 4 = 0)
     (h : 3 * (u * u + r * r) + 2 = 2 * (n * n)) :
     u % 2 = 1 ∧ r % 2 = 1 ∧ u ≠ r ∧ u < n ∧ r < n :=
   border_shape n u r h4 h
+
+/-! ## Section 4.1: grid designs
+
+The designs with 16, 28 and 40 runs of Theorem 2 have `a_t + i b_t = (e + g i)(x_t + i y_t)`; that they do
+is checked by the program `programs/two_circulant/grid_family.py`.  These are the general statements
+behind the remark of Section 4.1. -/
+
+/-- **Grid designs, the equations.**  If `a_t + i b_t = (e + g i)(x_t + i y_t)` for every `t`, the sum of the
+autocorrelations of `a` and `b` is `e² + g²` times that of `x` and `y`. -/
+theorem grid_designs_equations (q : ℕ) (e g : ℤ) (x y a b : ℕ → ℤ)
+    (ha : ∀ t, a t = e * x t - g * y t) (hb : ∀ t, b t = g * x t + e * y t) (s : ℕ) :
+    pcc q a a s + pcc q b b s = (e * e + g * g) * (pcc q x x s + pcc q y y s) :=
+  grid_paf q e g x y a b ha hb s
+
+/-- **Grid designs, the sequences.**  If `I² ≡ -1` and `g ≡ I e` modulo `p`, then `b_t ≡ I a_t` modulo `p`. -/
+theorem grid_designs_congruence {p I e g : ℤ} (hI : p ∣ I * I + 1) (hg : p ∣ g - I * e) (x y : ℤ) :
+    p ∣ (g * x + e * y) - I * (e * x - g * y) :=
+  grid_congr hI hg x y
+
+/-- **Grid designs, the columns.**  If `b_t ≡ I a_t` for every `t` and the border has `W_r ≡ I V_r`, then in
+the design of Proposition 1 every entry of column `q + l` is congruent to `I` times the entry of
+column `l` in the same run. -/
+theorem grid_designs_columns (q f : ℕ) (a b V W : ℕ → ℤ) {p I : ℤ} (hI : p ∣ I * I + 1)
+    (hab : ∀ t, p ∣ b t - I * a t) (hVW : ∀ r, p ∣ W r - I * V r) {l : ℕ} (hl : l < q) :
+    ∀ z ∈ List.zip (col (tcb q f a b V W) l) (col (tcb q f a b V W) (q + l)),
+      p ∣ z.2 - I * z.1 :=
+  grid_columns q f a b V W hI hab hVW hl
+
+/-- **Grid designs, the distance.**  Two runs with the entries `(x, y)` and `(x', y')` in the columns `l` and
+`q + l` are at squared distance at least `4 p` in these two columns. -/
+theorem grid_designs_distance {p I x x' y y' : ℤ} (hp : 0 < p) (hodd : p % 2 = 1)
+    (hI : p ∣ I * I + 1) (hy : p ∣ y - I * x) (hy' : p ∣ y' - I * x') (hx2 : 2 ∣ x - x')
+    (hy2 : 2 ∣ y - y') (hne : x ≠ x') :
+    4 * p ≤ (x - x') * (x - x') + (y - y') * (y - y') :=
+  grid_distance hp hodd hI hy hy' hx2 hy2 hne
 
 /-! ## Section 4.1: the levels modulo `n + 1` -/
 
@@ -102,26 +136,6 @@ theorem distances_theorem3_a (k : ℕ) (hk : 2 ≤ k) :
         3 * sqdist (rows.getD i []) (rows.getD j []) =
           2 * ((2 ^ (2 ^ k) : ℕ) : ℤ) * ((((2 ^ (2 ^ k) : ℕ) : ℤ)) ^ 2 - 1)) :=
   rule_attains_all k hk
-
-/-- The designs of Theorem 3 (b): with `n = 2^(2^k + t)` runs and `K = n − 2^(t+1)` columns, every two runs are
-at squared distance `2S` or `2KS/n`, no two runs are closer than the bound of Theorem 5, and two runs are at
-that distance. -/
-theorem distances_theorem3_b (k t : ℕ) (hk : 2 ≤ k) :
-    ∃ rows : List (List ℤ), IsOLH (2 ^ (2 ^ k + t)) (2 ^ (2 ^ k + t) - 2 ^ (t + 1)) rows ∧
-      (∀ i j, i < 2 ^ (2 ^ k + t) → j < 2 ^ (2 ^ k + t) → i ≠ j →
-        3 * sqdist (rows.getD i []) (rows.getD j []) =
-            2 * ((2 ^ (2 ^ k + t) : ℕ) : ℤ) * ((((2 ^ (2 ^ k + t) : ℕ) : ℤ)) ^ 2 - 1) ∨
-          3 * sqdist (rows.getD i []) (rows.getD j []) =
-            2 * ((2 ^ (2 ^ k + t) - 2 ^ (t + 1) : ℕ) : ℤ)
-              * ((((2 ^ (2 ^ k + t) : ℕ) : ℤ)) ^ 2 - 1)) ∧
-      (∀ i j, i < 2 ^ (2 ^ k + t) → j < 2 ^ (2 ^ k + t) → i ≠ j →
-        2 * ((2 ^ (2 ^ k + t) - 2 ^ (t + 1) : ℕ) : ℤ) * ((((2 ^ (2 ^ k + t) : ℕ) : ℤ)) ^ 2 - 1) ≤
-          3 * sqdist (rows.getD i []) (rows.getD j [])) ∧
-      (∃ i j, i < 2 ^ (2 ^ k + t) ∧ j < 2 ^ (2 ^ k + t) ∧ i ≠ j ∧
-        3 * sqdist (rows.getD i []) (rows.getD j []) =
-          2 * ((2 ^ (2 ^ k + t) - 2 ^ (t + 1) : ℕ) : ℤ)
-            * ((((2 ^ (2 ^ k + t) : ℕ) : ℤ)) ^ 2 - 1)) :=
-  pow_two_attains_all k t hk
 
 /-! ## Section 6: small run sizes -/
 

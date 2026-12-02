@@ -1,5 +1,6 @@
 # The rule with t more factors: n = 2^(2^k + t) runs, n - 2^(t+1) columns.
-# The construction of lean/Theorem3/Plus.lean, definition by definition (ruleSys, rv, negl, up1, up2, stepG, iterPD).
+# Not in the paper.  The construction of lean/Theorem3/Plus.lean (in the repository until commit bb6919f), definition by
+# definition (ruleSys, rv, negl, up1, up2, stepG, iterPD).
 #
 #   python3 rule_plus.py K T            builds the design and checks it (Latin, orthogonal, the adjoint pair)
 #   python3 rule_plus.py K T out.txt    also writes the design, one run per line
