@@ -1,6 +1,6 @@
 // sieve3.c -- the search of sieve.c with classes modulo 27, for n up to 52 runs
 //
-// The problem is the one of sieve.c (Proposition 2 of the paper): first rows a, b of two circulant blocks of
+// The problem is the one of sieve.c (Proposition 1 of the paper): first rows a, b of two circulant blocks of
 // order q = (n - 2)/2, a = {-r} and (q-1)/2 pairs +-v, b = {u} and the other pairs, u^2 + r^2 = 2(n^2 - 1)/3, and
 //        P_a(s) + P_b(s) = -(u^2 + r^2)   for s = 1, ..., h = (q-1)/2,                              (*)
 // where P_x(s) = sum_t x[t] x[t+s].  The method is the same: meet in the middle inside a class.  For n = 52 a

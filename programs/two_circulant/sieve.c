@@ -5,7 +5,7 @@
 //        u      r            two border rows (u, r) and (r, -u), constant on each half,
 //        r     -u
 //
-// (Proposition 2 of the paper).  Conditions: a = {-r} and (q-1)/2 pairs +-v, b = {u} and the other pairs,
+// (Proposition 1 of the paper).  Conditions: a = {-r} and (q-1)/2 pairs +-v, b = {u} and the other pairs,
 // u^2 + r^2 = 2(n^2 - 1)/3, and
 //        P_a(s) + P_b(s) = -(u^2 + r^2)   for s = 1, ..., h = (q-1)/2,                              (*)
 // where P_x(s) = sum_t x[t] x[t+s] is the periodic autocorrelation.  (The sum of the h equations holds by itself.)

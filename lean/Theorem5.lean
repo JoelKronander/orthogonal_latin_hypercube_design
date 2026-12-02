@@ -76,10 +76,4 @@ theorem corollary1_sub_four {n k : ℕ} {rows : List (List ℤ)} (h : IsOLH n k 
       3 * sqdist (rows.getD i []) (rows.getD j []) < 2 * k * ((n : ℤ) ^ 2 - 1) :=
   below_bound_sub_four h hk hn2 h8 hn6
 
-/-- **Corollary 1, 52 runs.**  Every OLH(52, 48) has two runs closer than the bound. -/
-theorem corollary1_52_48 {rows : List (List ℤ)} (h : IsOLH 52 48 rows) :
-    ∃ i j, i < 52 ∧ j < 52 ∧ i ≠ j ∧
-      3 * sqdist (rows.getD i []) (rows.getD j []) < 2 * (48 : ℕ) * (((52 : ℕ) : ℤ) ^ 2 - 1) :=
-  below_bound_52_48 h
-
 end OLH

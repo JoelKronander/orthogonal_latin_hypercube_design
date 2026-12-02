@@ -1,5 +1,5 @@
 import Theorem2.Proposition1
-import Theorem2.Proposition2
+import Theorem2.FourBlocks
 import Theorem5.Groups
 import OLH.Entries
 
@@ -10,7 +10,7 @@ In a design of Proposition 1, two different runs of the block `(A, B)` have inne
 `P_a(s) + P_b(s) = −V·V`, and every run of the block has squared length `P_a(0) + P_b(0) = S − V·V`, where
 `S` is the squared length of a column.  So two runs of the block are at squared distance `2S`
 (`block_distance`), and the same holds for the block `(−Bᵀ, Aᵀ)`.  The statement is
-`3 * sqdist = 2 n (n² − 1)`.  In a design of Proposition 2 the same holds for each of the four blocks of
+`3 * sqdist = 2 n (n² − 1)`.  In a design from four circulant blocks (`four_circulant`) the same holds for each of the four blocks of
 the Goethals–Seidel array, with `ρ` in place of `V·V` (`block_distance4`).
 -/
 
@@ -177,7 +177,7 @@ theorem tcb_rows (q f : ℕ) (a b V W : ℕ → ℤ) {i : ℕ} (hi : i < q) :
       List.getElem?_append_right (by simp)]
     simp [hi]
 
-/-! ## Proposition 2: the four blocks of the Goethals–Seidel array
+/-! ## Four circulant blocks: the four blocks of the Goethals–Seidel array
 
 A block read along a row at position `l` is a sequence read at one of three kinds of indices:
 `(l + q - i) % q` for `A`, `(q - 1 - l + q - i) % q` for `BR, CR, DR`, and `(i + (l + 1)) % q` for
@@ -302,7 +302,7 @@ theorem dot_gRow3 (hi : i < q) (hi' : i' < q) :
 
 end blocks4
 
-/-- **Circulant blocks, Proposition 2.**  Under conditions (i) and (iii) of Proposition 2 and with
+/-- **Four circulant blocks.**  Under conditions (i) and (iii) of `four_circulant` and with
 `ρ` the squared length of the first column of `K`, two different runs of the same block of the
 Goethals–Seidel array are at squared distance `2S`. -/
 theorem block_distance4 (q f z : ℕ) (a b c d k0 : ℕ → ℤ) (rho : ℤ)

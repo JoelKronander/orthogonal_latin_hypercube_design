@@ -1,17 +1,21 @@
 import Theorem1
 import Theorem2.Examples
+import Theorem2.Grid
 
 /-!
 # Theorem 2 (exact values from circulant blocks) and Propositions 1 and 2
 
-**Theorem 2.** (a) `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26`, `k*(40) = 38` and `k*(52) = 50`.
-(b) Orthogonal Latin hypercubes with `n − 4` columns exist for 52 and 56 runs.  So `52 ≤ k*(56) ≤ 53`.
+**Theorem 2.** `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26`, `k*(40) = 38` and `k*(52) = 50`.
 
-As in the paper, the designs are designs of Proposition 1 (two circulant blocks with a border) and of
-Proposition 2 (four circulant blocks in the Goethals–Seidel array, with a border), and the upper bounds
-are those of Theorem 1.  `Theorem2/Examples.lean` gives the sequences and the border of each design, as
-in Appendix A, and checks conditions (i) to (iii) of the proposition for them.  The design is the array
-of the proposition; Lean has no table of its rows.
+As in the paper, the designs are designs of Proposition 1 (two circulant blocks with a border), and the
+upper bounds are those of Theorem 1.  `Theorem2/Examples.lean` gives the sequences and the border of
+each design, as in Appendix A, and checks conditions (i) to (iii) of the proposition for them.  The
+design is the array of the proposition; Lean has no table of its rows.
+
+**Proposition 2 (grid designs)** is stated in four parts: the equation of (a), and for (b) the
+congruence between the sequences, the congruence between the columns `j` and `q + j` of the array, and
+the distance in these two columns.  That the designs with 16, 28 and 40 runs are grid designs is
+`grid_designs_16_28_40` in `Remarks.lean`.
 -/
 
 namespace OLH
@@ -32,54 +36,41 @@ theorem proposition1 (q f : ℕ) (a b V W : ℕ → ℤ)
     IsOLH (q + q + f) (q + q) (tcb q f a b V W) :=
   two_circulant q f a b V W h1 h1' h2 h3
 
-/-- **Proposition 2.**  `gs q f z a b c d k0 k1 k2 k3` is the Goethals–Seidel array of the four circulant
-blocks with the `f` border rows `(k0, k1, k2, k3)` and `z` rows of zeros.  The hypotheses are
-conditions (i), (ii) and (iii), with `rho` the squared length of a border column. -/
-theorem proposition2 (q f z : ℕ) (a b c d k0 k1 k2 k3 : ℕ → ℤ) (rho : ℤ)
-    (hp0 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
-      (List.range q).map (fun t => -c t) ++ (List.range q).map (fun t => -d t) ++
-      (List.range f).map k0 ++ (List.range z).map (fun _ => (0 : ℤ))).Perm
-        (levels (q + q + q + q + f + z)))
-    (hp1 : ((List.range q).map a ++ (List.range q).map b ++
-      (List.range q).map c ++ (List.range q).map (fun t => -d t) ++
-      (List.range f).map k1 ++ (List.range z).map (fun _ => (0 : ℤ))).Perm
-        (levels (q + q + q + q + f + z)))
-    (hp2 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
-      (List.range q).map c ++ (List.range q).map d ++
-      (List.range f).map k2 ++ (List.range z).map (fun _ => (0 : ℤ))).Perm
-        (levels (q + q + q + q + f + z)))
-    (hp3 : ((List.range q).map a ++ (List.range q).map b ++
-      (List.range q).map (fun t => -c t) ++ (List.range q).map d ++
-      (List.range f).map k3 ++ (List.range z).map (fun _ => (0 : ℤ))).Perm
-        (levels (q + q + q + q + f + z)))
-    (hk01 : ((List.range f).map (fun r => k0 r * k1 r)).sum = 0)
-    (hk02 : ((List.range f).map (fun r => k0 r * k2 r)).sum = 0)
-    (hk03 : ((List.range f).map (fun r => k0 r * k3 r)).sum = 0)
-    (hk12 : ((List.range f).map (fun r => k1 r * k2 r)).sum = 0)
-    (hk13 : ((List.range f).map (fun r => k1 r * k3 r)).sum = 0)
-    (hk23 : ((List.range f).map (fun r => k2 r * k3 r)).sum = 0)
-    (hk00 : ((List.range f).map (fun r => k0 r * k0 r)).sum = rho)
-    (hk11 : ((List.range f).map (fun r => k1 r * k1 r)).sum = rho)
-    (hk22 : ((List.range f).map (fun r => k2 r * k2 r)).sum = rho)
-    (hk33 : ((List.range f).map (fun r => k3 r * k3 r)).sum = rho)
-    (h3 : ∀ s, 1 ≤ s → s ≤ q / 2 →
-      pcc q a a s + pcc q b b s + pcc q c c s + pcc q d d s = -rho) :
-    IsOLH (q + q + q + q + f + z) (q + q + q + q) (gs q f z a b c d k0 k1 k2 k3) :=
-  four_circulant q f z a b c d k0 k1 k2 k3 rho hp0 hp1 hp2 hp3 hk01 hk02 hk03 hk12 hk13 hk23 hk00 hk11 hk22 hk33 h3
+/-- **Proposition 2 (a).**  The equations: if `a_t + i b_t = (e + g i)(x_t + i y_t)` for every `t`, the sum of the
+autocorrelations of `a` and `b` is `e² + g²` times that of `x` and `y`. -/
+theorem proposition2_equations (q : ℕ) (e g : ℤ) (x y a b : ℕ → ℤ)
+    (ha : ∀ t, a t = e * x t - g * y t) (hb : ∀ t, b t = g * x t + e * y t) (s : ℕ) :
+    pcc q a a s + pcc q b b s = (e * e + g * g) * (pcc q x x s + pcc q y y s) :=
+  grid_paf q e g x y a b ha hb s
 
-/-- **Theorem 2 (a).**  `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26`, `k*(40) = 38` and `k*(52) = 50`. -/
-theorem theorem2_a : KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 40 38 ∧ KStar 52 50 :=
+/-- **Proposition 2 (b), the sequences.**  If `I² ≡ -1` and `g ≡ I e` modulo `p`, then `b_t ≡ I a_t` modulo `p`. -/
+theorem proposition2_congruence {p I e g : ℤ} (hI : p ∣ I * I + 1) (hg : p ∣ g - I * e) (x y : ℤ) :
+    p ∣ (g * x + e * y) - I * (e * x - g * y) :=
+  grid_congr hI hg x y
+
+/-- **Proposition 2 (b), the columns.**  if `b_t ≡ I a_t` for every `t` and the border has `W_r ≡ I V_r`, then in
+the design of Proposition 1 every entry of column `q + l` is congruent to `I` times the entry of
+column `l` in the same run. -/
+theorem proposition2_columns (q f : ℕ) (a b V W : ℕ → ℤ) {p I : ℤ} (hI : p ∣ I * I + 1)
+    (hab : ∀ t, p ∣ b t - I * a t) (hVW : ∀ r, p ∣ W r - I * V r) {l : ℕ} (hl : l < q) :
+    ∀ z ∈ List.zip (col (tcb q f a b V W) l) (col (tcb q f a b V W) (q + l)),
+      p ∣ z.2 - I * z.1 :=
+  grid_columns q f a b V W hI hab hVW hl
+
+/-- **Proposition 2 (b), the distance.**  two runs with the entries `(x, y)` and `(x', y')` in the columns `l` and
+`q + l` are at squared distance at least `4 p` in these two columns. -/
+theorem proposition2_distance {p I x x' y y' : ℤ} (hp : 0 < p) (hodd : p % 2 = 1)
+    (hI : p ∣ I * I + 1) (hy : p ∣ y - I * x) (hy' : p ∣ y' - I * x') (hx2 : 2 ∣ x - x')
+    (hy2 : 2 ∣ y - y') (hne : x ≠ x') :
+    4 * p ≤ (x - x') * (x - x') + (y - y') * (y - y') :=
+  grid_distance hp hodd hI hy hy' hx2 hy2 hne
+
+/-- **Theorem 2.**  `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26`, `k*(40) = 38` and `k*(52) = 50`. -/
+theorem theorem2 : KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 40 38 ∧ KStar 52 50 :=
   ⟨⟨⟨_, olh_16_14⟩, theorem1_a (n := 16) (by norm_num) (by norm_num)⟩,
    ⟨⟨_, olh_28_26⟩, theorem1_a (n := 28) (by norm_num) (by norm_num)⟩,
    ⟨⟨_, olh_29_26⟩, (theorem1_b (n := 29) (by norm_num)).2.1 (Or.inl (by norm_num))⟩,
    ⟨⟨_, olh_40_38⟩, theorem1_a (n := 40) (by norm_num) (by norm_num)⟩,
    ⟨⟨_, olh_52_50⟩, theorem1_a (n := 52) (by norm_num) (by norm_num)⟩⟩
-
-/-- **Theorem 2 (b).**  Designs with `n − 4` columns for 52 and 56 runs, and `k*(52) ≤ 50`,
-`k*(56) ≤ 53`. -/
-theorem theorem2_b : HasOLH 52 48 ∧ HasOLH 56 52 ∧ ColsLe 52 50 ∧ ColsLe 56 53 :=
-  ⟨⟨_, olh_52_48⟩, ⟨_, olh_56_52⟩,
-   theorem1_a (n := 52) (by norm_num) (by norm_num),
-   theorem1_a_mod_twelve (n := 56) (by norm_num) (Or.inr (by norm_num))⟩
 
 end OLH

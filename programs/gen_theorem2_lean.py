@@ -1,4 +1,4 @@
-"""Writes lean/Theorem2/Examples.lean: the seven designs of Theorem 2 as designs of Propositions 1 and 2.
+"""Writes lean/Theorem2/Examples.lean: the five designs of Theorem 2 as designs of Proposition 1, and two designs from four circulant blocks.
 
     python3 gen_theorem2_lean.py [output file]
 
@@ -18,21 +18,22 @@ from check_designs import two_circulant, four_circulant
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'lean', 'Theorem2', 'Examples.lean')
 fl = lambda v: '[' + ', '.join(str(x) for x in v) + ']'
 
-T = ['import Theorem2.Proposition1', 'import Theorem2.Proposition2', '', '/-!', '# The designs of Theorem 2', '',
+T = ['import Theorem2.Proposition1', 'import Theorem2.FourBlocks', '', '/-!', '# The designs of Theorem 2, and two designs from four circulant blocks', '',
      'Written by `programs/gen_theorem2_lean.py` from the files in `designs/`.  For each design: its sequences',
      'and its border, as in Appendix A of the paper (for 29 runs in the integer scaling, twice the printed',
-     'entries), and conditions (i), (ii) and (iii) of Proposition 1 or 2 for them, which the kernel evaluates.',
+     'entries), and conditions (i), (ii) and (iii) of Proposition 1 for them, which the kernel evaluates.  The',
+     'two designs from four circulant blocks (`four_blocks_52_56` in `Further.lean`) are not in the paper.',
      'The design is the array of the proposition, `tcb q f a b V W` or `gs q f z a b c d k0 k1 k2 k3`; the',
      'file has no table of rows.', '-/', '', 'set_option maxRecDepth 100000', '', 'namespace OLHCirc', '', 'open OLH', '']
 
-GRID = {(16, 14): (3, 5, 13, 17), (28, 26): (3, 7, 12, 29), (40, 38): (1, 9, 9, 41)}      # grid designs: e, g, I, p (Section 4.1)
+GRID = {(16, 14): (3, 5, 13, 17), (28, 26): (3, 7, 12, 29), (40, 38): (1, 9, 9, 41)}      # grid designs: e, g, I, p (Proposition 2)
 for n, k in [(16, 14), (28, 26), (29, 26), (40, 38), (52, 50)]:
     X = design(n, k); q = k // 2; f = n - 2 * q
     a, b = X[0][:q], X[0][q:]
     V = [X[2 * q + r][0] for r in range(f)]; W = [X[2 * q + r][q] for r in range(f)]
     assert two_circulant(q, a, b, list(zip(V, W))) == X, (n, k)
     t = str(n)
-    T += [f'/-- {n} runs, {k} columns (Theorem 2 (a)): the sequences `a`, `b` and the border `V`, `W`. -/',
+    T += [f'/-- {n} runs, {k} columns (Theorem 2): the sequences `a`, `b` and the border `V`, `W`. -/',
           f'def a{t} : ℕ → ℤ := fun t => {fl(a)}.getD t 0',
           f'def b{t} : ℕ → ℤ := fun t => {fl(b)}.getD t 0',
           f'def V{t} : ℕ → ℤ := fun t => {fl(V)}.getD t 0',
@@ -66,10 +67,10 @@ for n, k in [(52, 48), (56, 52)]:
     assert n % 2 == 0 and z == 0 and four_circulant(n, q, a, b, c, d, K) == e['rows'], (n, k)
     rho = sum(K[r][0] ** 2 for r in range(f))
     t = str(n); args = f'sa{t} sb{t} sc{t} sd{t} k{t}_0 k{t}_1 k{t}_2 k{t}_3'
-    T.append(f'/-- {n} runs, {k} columns (Theorem 2 (b)): the four sequences and the four columns of the border. -/')
+    T.append(f'/-- {n} runs, {k} columns (four circulant blocks, not in the paper): the four sequences and the four columns of the border. -/')
     T += [f'def s{nm}{t} : ℕ → ℤ := fun t => {fl(s)}.getD t 0' for nm, s in zip('abcd', (a, b, c, d))]
     T += [f'def k{t}_{j} : ℕ → ℤ := fun r => {fl([K[r][j] for r in range(f)])}.getD r 0' for j in range(4)]
-    T += ['', f'/-- Proposition 2 applies: an orthogonal Latin hypercube with {n} runs and {k} columns. -/',
+    T += ['', f'/-- `four_circulant` applies: an orthogonal Latin hypercube with {n} runs and {k} columns. -/',
           f'theorem olh_{n}_{k} : IsOLH {n} {k} (gs {q} {f} {z} {args}) := by',
           f'  apply four_circulant {q} {f} {z} {args} {rho}',
           '  all_goals decide +kernel', '']

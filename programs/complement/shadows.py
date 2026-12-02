@@ -9,7 +9,7 @@ their shadows are close, and two runs with the same shadow are at squared distan
 1. For every design in ../../designs with at most 130 runs: the rank of M, the number of distinct
    shadows, the sizes of the largest sets of runs with the same shadow, and the smallest squared distance
    between two runs divided by the bound 2kS/n of Theorem 5.
-2. For the designs from circulant blocks with a border (Propositions 1 and 2): M is constant on every
+2. For the designs from circulant blocks with a border (Proposition 1, or four blocks): M is constant on every
    circulant block, so all runs of a block have the same shadow and are pairwise at squared distance 2S.
    (Reason: the cyclic shift of the blocks maps the design to itself, and there are as many blocks of
    columns as blocks of runs, so the columns span every vector that sums to zero on each block and

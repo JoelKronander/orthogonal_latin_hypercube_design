@@ -6,7 +6,7 @@ Integer scaling; S = n(n^2 - 1)/3 is the squared length of a column.  For every 
 smallest squared distance between two runs and the bound 2kS/n of Theorem 5, and it stops with an error
 if a design with k <= n - 2 columns exceeds the bound.  The designs that attain the bound are listed with
 their classes of runs: two runs are in the same class when their squared distance is 2S.
-At the end the script checks the nine designs that Section 5 names: all squared distances between two runs
+At the end the script checks nine designs that attain the bound, among them those that Section 5 names: all squared distances between two runs
 are 2kS/n or 2S, and both occur.
 Exact integer arithmetic (NumPy int64).
 """
