@@ -91,6 +91,10 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 -- Remarks.lean, with Theorem5/Shadow.lean and Remarks/UpTo400.lean
 #check @OLH.shadow_of_simplex
 #print axioms OLH.shadow_of_simplex
+#check @OLH.prime_divisor_bound
+#print axioms OLH.prime_divisor_bound
+#check @OLH.prime_divisor_125
+#print axioms OLH.prime_divisor_125
 #check @OLH.rational_reduction_lemma
 #print axioms OLH.rational_reduction_lemma
 #check @OLH.rational_matrices_iff
@@ -133,10 +137,6 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.four_blocks_distance
 #check @OLH.table_upper_bounds
 #print axioms OLH.table_upper_bounds
-#check @OLH.prime_divisor_bound
-#print axioms OLH.prime_divisor_bound
-#check @OLH.prime_divisor_125
-#print axioms OLH.prime_divisor_125
 #check @OLH.corollary1_52_48
 #print axioms OLH.corollary1_52_48
 #check @OLH.runs_modulo_p

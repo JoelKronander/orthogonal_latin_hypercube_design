@@ -45,7 +45,7 @@ Mathlib v4.36.0 and its prebuilt cache, about 6 GB), then `lake build`, then
 two cores and needs about 4 GB of memory.
 
 `Check.lean` prints the statement of each of the 56 theorems of the nine files above and the axioms it
-depends on: the 48 statements of the paper first, then the 8 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
+depends on: the 50 statements of the paper first, then the 6 of `Further.lean`. `check_output.txt` is its output from our build; after yours, `git diff check_output.txt`
 should show nothing. No theorem depends on an axiom other than the three standard ones of Lean
 (`propext`, `Classical.choice`, `Quot.sound`). No file contains `sorry` or `native_decide`.
 
@@ -96,6 +96,7 @@ con-ron --verified all.ndjson
 | **Corollary 1** | `corollary1`, `corollary1_sub_four` | `Theorem5/Converse.lean` |
 | **Theorem 6**: every design with n − 2 columns has two classes when (n² − 1)/3 is squarefree; the bound of Theorem 5 is attained; the statement for integer arrays; the run sizes up to 400; 52 runs | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `Theorem6/TwoClasses.lean` |
 | The runs as a shadow (Section 2): X Xᵀ · X Xᵀ = S · X Xᵀ and every row of X Xᵀ sums to zero, so the runs are the orthogonal projection of a regular simplex | `shadow_of_simplex` | `Theorem5/Shadow.lean` |
+| The general form behind the classes modulo 24 of Theorem 1 (b) (Section 3, the idea of the proof of (b)): if n ≡ 1 (mod 4) and a prime q ≡ 3 (mod 4) divides n + 1 and divides S to an odd power, then k\*(n) ≤ n − 4; for example k\*(125) ≤ 121 | `prime_divisor_bound`, `prime_divisor_125` | `Theorem1/ClassesMod24.lean` |
 | Of the multiples of 4 up to 400, Theorem 1 (a) allows n − 2 columns for 21 and excludes them for 79 (Section 3) | `allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400` | `Remarks/UpTo400.lean` |
 | Grid designs (Section 4.1): the equation between the small sequences; the congruence between the sequences, between the columns j and q + j, and the distance in these two columns. That the designs with 16, 28 and 40 runs are grid designs: `../programs/two_circulant/grid_family.py` | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance` | `Theorem2/Grid.lean` |
 | The other remarks: the reduction lemma for rational matrices whose columns are mutually orthogonal, have squared length S and sum to zero (`rational_reduction_lemma`), and for 4 dividing n such a matrix with n − 2 columns exists if and only if 3(n² − 1) is a sum of two squares (`rational_matrices_iff`, proved in `Theorem1/Rational.lean`); run sizes 12m + 4 (`remark_twelve_m_plus_four`); the border equation (`border_iff`, `border_levels`); two levels that are congruent modulo n + 1 are equal (`levels_modulo`); k\*(2^m) ≤ 2^m − 3 when m is not a power of 2 (`powers_of_two_upper`); a design of Proposition 1 with the border rows (u, r) and (r, −u) attains the bound of Theorem 5 (`circulant_blocks_border`, proved in `Theorem5/Border.lean`); the distances of the designs of Theorem 3 (`distances_theorem3_a`) | see `Remarks.lean` | `Theorem1/Reduction.lean`, `Theorem1/Rational.lean`, `Remarks/Border.lean`, `Theorem2/Grid.lean`, `Theorem5/Border.lean`, `Theorem5/Rule.lean` |
@@ -115,7 +116,7 @@ Beyond these parts of Mathlib, only the Lean kernel and the three standard axiom
 | Lemmas 1 to 4 and Theorem 4 | `lemma1`, `lemma2`, `lemma3`, `lemma4`, `theorem4_a`, `theorem4_b`, `theorem4_c`. Lemma 4 is proved in the form that its proof uses: an orthogonal array of strength two with s² rows, k columns and s symbols gives an OLH(s², 2⌊k/2⌋) | The finite fields, the quadratic character, Dirichlet's theorem, the primes |
 | Theorem 5 and Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1`, `corollary1_sub_four` | Sums and arithmetic |
 | Theorem 6 | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52`. The third is the statement for integer arrays that the remark after the proof describes | Determinants |
-| The remarks | `Remarks.lean`: the run sizes up to 400 and the run sizes 12m + 4 (Section 3), the border equation and the grid designs (Section 4.1), the runs as a shadow (Section 2), the distances in the designs of Proposition 1 and of Theorem 3 (Section 5) | As above |
+| The remarks | `Remarks.lean`: the general form behind the classes modulo 24, the rational matrices, the run sizes up to 400 and the run sizes 12m + 4 (Section 3), the border equation and the grid designs (Section 4.1), the runs as a shadow (Section 2), the distances in the designs of Proposition 1 and of Theorem 3 (Section 5) | As above |
 
 ## Statements that the paper does not use
 
@@ -127,7 +128,6 @@ in `../designs`.
 | Four circulant blocks in the Goethals–Seidel array with a border: conditions (i) to (iii) give an OLH(n, 4q) | `four_blocks` | `Theorem2/FourBlocks.lean` |
 | Two runs of the same block of such a design are at squared distance 2S | `four_blocks_distance` | `Theorem2/Blocks.lean` |
 | The table of `../designs/README.md`: the column "Upper bound" | `table_upper_bounds` | `Further.lean` |
-| The general form behind the classes modulo 24 of Theorem 1 (b): if n ≡ 1 (mod 4) and a prime q ≡ 3 (mod 4) divides n + 1 and divides S to an odd power, then k\*(n) ≤ n − 4; for example k\*(125) ≤ 121 | `prime_divisor_bound`, `prime_divisor_125` | `Theorem1/ClassesMod24.lean` |
 | Every OLH(52, 48) has two runs closer than the bound of Theorem 5 | `corollary1_52_48` | `Theorem5/Converse.lean` |
 | In the situation of Theorem 6, for a prime p dividing (n² − 1)/3, a combination of the columns vanishes modulo p exactly when its coefficients are, modulo p, a combination of the runs (the runs generate a self-dual code modulo p) | `runs_modulo_p` | `Theorem6/ModP.lean` |
 | The coupling of Lin, Mukerjee and Tang (2009): an OLH(q, p) with q a prime power gives an OLH(q², 2⌊(q + 1)/2⌋p) | `squares` | `Further/Couple.lean` |

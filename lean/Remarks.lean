@@ -25,6 +25,34 @@ open OLHForms OLHDist OLHCirc
 
 /-! ## Section 3: remarks on Theorem 1 -/
 
+/-- **The general form behind the classes modulo 24 of Theorem 1 (b).**  Let `n ≡ 1 (mod 4)` and
+`n ≥ 5`.  If a prime `q ≡ 3 (mod 4)` divides `n + 1` and divides the squared length `S` of a column to
+an odd power, then `k*(n) ≤ n − 4`.  In the classes `n ≡ 13, 17, 21 (mod 24)` of Theorem 1 (b) such a
+prime exists for every `n`. -/
+theorem prime_divisor_bound {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 1) (hn5 : 5 ≤ n) (hq : q.Prime)
+    (hq4 : q % 4 = 3) (hqn : q ∣ n + 1) (hS : colN n = (q : ℤ) ^ (2 * e + 1) * T)
+    (hT : ¬ (q : ℤ) ∣ T) : ColsLe n (n - 4) := by
+  apply colsLe_of_not_has
+  rintro ⟨D, hD⟩
+  have e1 : n - 4 + 1 = n - 3 := by omega
+  rw [e1] at hD
+  obtain ⟨X1, X2, Y, W, hW, hrep⟩ := OLHCancel.rep_three_cols h4 hn5 D hD
+  rw [hS] at hrep
+  have hqn' : (q : ℤ) ∣ (n : ℤ) + 1 := by
+    have := Int.natCast_dvd_natCast.mpr hqn
+    push_cast at this
+    exact this
+  exact OLHCancel.no_rep_prime hq hq4 hqn' hT e W.natAbs X1 X2 Y W rfl hW hrep
+
+/-- For example `k*(125) ≤ 121`, with `q = 3`: `S = 651000 = 3 · 217000`.  Theorem 1 (b) gives 122. -/
+theorem prime_divisor_125 : ColsLe 125 121 := by
+  have h3 := three_colN 125
+  have hS : colN 125 = (3 : ℤ) ^ (2 * 0 + 1) * 217000 := by
+    norm_num at h3 ⊢
+    omega
+  exact prime_divisor_bound (n := 125) (q := 3) (e := 0) (T := 217000) (by norm_num) (by norm_num)
+    Nat.prime_three (by norm_num) (by norm_num) (by exact_mod_cast hS) (by norm_num)
+
 /-- **Rational matrices, the reduction lemma.**  The reduction lemma holds for every family of `k` vectors
 with `n` rational coordinates that are mutually orthogonal, have squared length `S` (`colN n`) and whose
 coordinates sum to zero.  Nothing else is used of a design. -/

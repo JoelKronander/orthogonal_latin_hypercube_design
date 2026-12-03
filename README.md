@@ -48,7 +48,7 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 | Theorem 5: the distances between runs; Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1` | `lean/Theorem5.lean` |
 | Theorem 6: designs with n − 2 columns have two classes when (n² − 1)/3 is squarefree | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `lean/Theorem6.lean` |
 | The general remarks of the paper that are checked, among them the statements behind the grid designs | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance` and others | `lean/Remarks.lean` |
-| Statements that the paper does not use: four circulant blocks, the upper bounds of the table of `designs/README.md`, remarks of earlier versions of the paper | `four_blocks`, `four_blocks_distance`, `table_upper_bounds` and five more | `lean/Further.lean` |
+| Statements that the paper does not use: four circulant blocks, the upper bounds of the table of `designs/README.md`, remarks of earlier versions of the paper | `four_blocks`, `four_blocks_distance`, `table_upper_bounds` and three more | `lean/Further.lean` |
 
 Not in Lean, and checked by programs with exact integer arithmetic: the designs
 (`designs/check_designs.py`), the grid designs
@@ -60,11 +60,12 @@ design with 256 runs of Section 4.2 (`programs/rule/sanity256.py`).
 Not in Lean and not proved by a program: the density statement in the remarks on Theorem 1 (Landau's
 theorem) and the numbers of columns of published designs.
 
-On 2 December 2026 three remarks were added, each with its Lean statement in `lean/Remarks.lean`: the
+On 2 December 2026 four remarks were added, each with its Lean statement in `lean/Remarks.lean`: the
 reduction lemma holds for rational matrices whose columns are mutually orthogonal, have squared length S
 and sum to zero, and for such matrices the condition of Theorem 1 (a) is also sufficient
-(`rational_reduction_lemma`, `rational_matrices_iff`); and k\*(2^m) ≤ 2^m − 3 when m is not a power of 2
-(`powers_of_two_upper`).
+(`rational_reduction_lemma`, `rational_matrices_iff`); k\*(2^m) ≤ 2^m − 3 when m is not a power of 2
+(`powers_of_two_upper`); and the general form behind the classes modulo 24 of Theorem 1 (b), with
+k\*(125) ≤ 121 (`prime_divisor_bound`, `prime_divisor_125`).
 
 On 1 December 2026 the paper was shortened. It no longer has the proposition on four circulant blocks,
 the comparison of all our designs with the published ones (now the table in `designs/README.md`), the

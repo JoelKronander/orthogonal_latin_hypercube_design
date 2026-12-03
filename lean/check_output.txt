@@ -204,6 +204,12 @@ OLH.theorem6_run_sizes : ∀ n ∈ OLH.allowed400,
           OLHDist.colN n * ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l) ∧
       ∀ (i : ℕ), ∑ j ∈ Finset.range n, ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l = 0
 'OLH.shadow_of_simplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.prime_divisor_bound : ∀ {n q e : ℕ} {T : ℤ},
+  n % 4 = 1 →
+    5 ≤ n → Nat.Prime q → q % 4 = 3 → q ∣ n + 1 → OLHDist.colN n = ↑q ^ (2 * e + 1) * T → ¬↑q ∣ T → OLH.ColsLe n (n - 4)
+'OLH.prime_divisor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.prime_divisor_125 : OLH.ColsLe 125 121
+'OLH.prime_divisor_125' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.rational_reduction_lemma : ∀ {n k r M : ℕ},
   2 ≤ n →
     n + r = 4 * M →
@@ -387,12 +393,6 @@ OLH.four_blocks_distance : ∀ (q f z : ℕ) (a b c d k0 : ℕ → ℤ) (rho : �
 'OLH.four_blocks_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.table_upper_bounds : ∀ p ∈ OLH.tableBounds, OLH.ColsLe p.1 p.2
 'OLH.table_upper_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.prime_divisor_bound : ∀ {n q e : ℕ} {T : ℤ},
-  n % 4 = 1 →
-    5 ≤ n → Nat.Prime q → q % 4 = 3 → q ∣ n + 1 → OLHDist.colN n = ↑q ^ (2 * e + 1) * T → ¬↑q ∣ T → OLH.ColsLe n (n - 4)
-'OLH.prime_divisor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.prime_divisor_125 : OLH.ColsLe 125 121
-'OLH.prime_divisor_125' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.corollary1_52_48 : ∀ {rows : List (List ℤ)},
   OLH.IsOLH 52 48 rows →
     ∃ i j, i < 52 ∧ j < 52 ∧ i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) < 2 * ↑48 * (↑52 ^ 2 - 1)
