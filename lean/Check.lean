@@ -5,15 +5,13 @@ import Theorem4
 import Theorem5
 import Theorem6
 import Remarks
-import Further
 
 /-!
 Prints the statement of every theorem of the top-level files (and of `Theorem5/Shadow.lean` and
 `Remarks/UpTo400.lean`) and the axioms it depends on:  `lake env lean Check.lean > check_output.txt`.
-The statements of the paper come first, in the order of the paper; the statements of `Further.lean`,
-which the paper does not use, come last.  The files have no designs: for Theorem 2 Lean has the upper
-bounds, and the designs are checked by a program.  The only axioms that may appear are the three standard ones
-of Lean: `propext`, `Classical.choice` and `Quot.sound`.
+The statements are those of the paper, in the order of the paper.  The files have no designs: for
+Theorem 2 Lean has the upper bounds, and the designs are checked by a program.  The only axioms that may
+appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 -/
 
 -- Theorem1.lean
@@ -101,6 +99,8 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.rational_matrices_iff
 #check @OLH.remark_twelve_m_plus_four
 #print axioms OLH.remark_twelve_m_plus_four
+#check @OLH.table_upper_bounds
+#print axioms OLH.table_upper_bounds
 #check @OLH.allowed400_eq
 #print axioms OLH.allowed400_eq
 #check @OLH.allowed400_length
@@ -129,17 +129,3 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.circulant_blocks_border
 #check @OLH.distances_theorem3_a
 #print axioms OLH.distances_theorem3_a
-
--- Further.lean: statements that the paper does not use
-#check @OLH.four_blocks
-#print axioms OLH.four_blocks
-#check @OLH.four_blocks_distance
-#print axioms OLH.four_blocks_distance
-#check @OLH.table_upper_bounds
-#print axioms OLH.table_upper_bounds
-#check @OLH.corollary1_52_48
-#print axioms OLH.corollary1_52_48
-#check @OLH.runs_modulo_p
-#print axioms OLH.runs_modulo_p
-#check @OLH.squares
-#print axioms OLH.squares

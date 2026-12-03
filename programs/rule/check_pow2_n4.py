@@ -8,12 +8,18 @@ where chi(b, y) is the two-level contrast of the vector (b, y) of F_2^2 x GF(2^(
 The program builds the full n x (n - 4) matrix and tests it directly: every column is a permutation of the levels,
 X^T X = S I, and every two runs are at squared distance 2kS/n or 2S (the bound of Theorem 5 is attained).
 It does not use Proposition 2 of the paper; the three conditions on M are printed for information only.
-These designs are not in the paper.
+The paper names these designs in a remark of Section 4.2 and does not use them.
 
-The sequences for m = 7, 10 and 11 and their shifts are those of programs/rule/pow2_records.py (found by Gemini);
-the others are the pair of the rule of Theorem 3 with one more weight (m = 5, 9) and the Gaussian-integer pair (m = 6, 12).
+The sequences for m = 7, 10 and 11 and their shifts were found by Gemini; the others are the pair of the rule of
+Theorem 3 with one more weight (m = 5, 9) and the Gaussian-integer pair (m = 6, 12).
+
+    python3 check_pow2_n4.py                  checks the seven designs, and that designs/olh128_124_rule.txt
+                                              is the design for m = 7
+    python3 check_pow2_n4.py --export 7 OUT   writes the design for 2^7 runs to the file OUT
+
 Needs numpy.  Run time about 5 s.
 """
+import os, sys
 import numpy as np
 
 PRIM = {3: 0b1011, 4: 0b10011, 5: 0b100101, 7: 0b10001001, 8: 0b100011101, 9: 0b1000010001, 10: 0b10000001001}
@@ -129,16 +135,30 @@ CASES = [
     (12, "Gaussian-integer pair",                              array2(*gauss_pair(12)),                           [0, 198, 504, 106]),
 ]
 
+def design(m):
+    name, Mc, kap = [c[1:] for c in CASES if c[0] == m][0]
+    M = real_form(Mc); assert len(M) == 4
+    r = m - 2; q, pw = field(r)
+    return name, conditions(M, m, kap, r, q, pw), build(M, m, kap, r, q, pw)
+
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "--export":
+        X = design(int(sys.argv[2]))[2]
+        with open(sys.argv[3], "w") as f:
+            for row in X: f.write(" ".join(str(int(v)) for v in row) + "\n")
+        print("wrote %d runs, %d columns to %s" % (X.shape[0], X.shape[1], sys.argv[3]))
+        sys.exit(0)
     good = True
-    for m, name, Mc, kap in CASES:
-        M = real_form(Mc); assert len(M) == 4
-        r = m - 2; q, pw = field(r)
-        cond = conditions(M, m, kap, r, q, pw)
-        X = build(M, m, kap, r, q, pw); n, k = X.shape
+    for m in [c[0] for c in CASES]:
+        name, cond, X = design(m); n, k = X.shape
         latin, orth, two, lo, hi = test(X)
         ok = cond and latin and orth and two and k == n - 4
         good = good and ok
         print("%s m = %2d  %4d runs, %4d columns  Latin %s, orthogonal %s, distances only %d and %d: %s, conditions on M: %s   %s"
               % ("ok  " if ok else "FAIL", m, n, k, latin, orth, lo, hi, two, cond, name), flush=True)
+    stored = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "designs", "olh128_124_rule.txt")
+    Y = np.array([[int(v) for v in line.split()] for line in open(stored) if line.strip()], dtype=np.int64)
+    same = Y.shape == (128, 124) and bool((Y == design(7)[2]).all())
+    good = good and same
+    print("%s designs/olh128_124_rule.txt is the design for m = 7" % ("ok  " if same else "FAIL"))
     print("ALL CHECKS PASS" if good else "SOME CHECK FAILED")

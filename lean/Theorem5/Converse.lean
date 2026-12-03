@@ -22,8 +22,6 @@ sums to zero (`two_distances_olh`).  This file proves the converse.
 `below_bound_of_parity`: for an even number of runs the entries are odd, so a class on which a
 column sums to zero has an even number of runs.  Hence a design with `n` even, `1 ≤ k < n`
 and `2 (n - k) ∤ n` has two runs at squared distance less than `2kS/n`.
-`below_bound_52_48`: this holds for every orthogonal Latin hypercube with 52 runs and 48
-columns.
 
 The proof keeps the equalities in the proof of the bound.  With `B` the matrix of inner
 products of the runs and `J` the 0/1 matrix of `SameClass`, they give
@@ -554,12 +552,5 @@ theorem below_bound_sub_four (hk : k + 4 = n) (hn2 : n % 2 = 0) (h8 : n % 8 ≠ 
   omega
 
 end design
-
-/-- **52 runs.**  Every orthogonal Latin hypercube with 52 runs and 48 columns has two runs at
-squared distance less than `2kS/n`. -/
-theorem below_bound_52_48 {rows : List (List ℤ)} (h : OLH.IsOLH 52 48 rows) :
-    ∃ i j, i < 52 ∧ j < 52 ∧ i ≠ j ∧
-      3 * OLH.sqdist (rows.getD i []) (rows.getD j []) < 2 * (48 : ℕ) * (((52 : ℕ) : ℤ) ^ 2 - 1) :=
-  below_bound_sub_four h (by decide) (by decide) (by decide) (by decide)
 
 end OLHDist

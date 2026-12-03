@@ -39,8 +39,8 @@ def classes(X):
 
 # The designs that Section 5 of the paper lists as attaining the bound (name in ../../designs, runs, columns)
 SECTION5 = [('olh16_14', 16, 14), ('olh28_26', 28, 26), ('olh40_38', 40, 38), ('olh52_50', 52, 50),
-            ('olh256_254_rule', 256, 254), ('designs_fc.json 56,52', 56, 52), ('olh64_60_rule', 64, 60),
-            ('designs_fc.json 32,28', 32, 28), ('designs_fc.json 40,36', 40, 36)]
+            ('olh256_254_rule', 256, 254), ('olh56_52', 56, 52), ('olh64_60_rule', 64, 60),
+            ('olh32_28', 32, 28), ('olh40_36', 40, 36)]
 
 if __name__ == '__main__':
     count = 0; found = {}

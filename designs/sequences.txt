@@ -1,7 +1,7 @@
 Sequences and borders of the designs from circulant blocks, in the notation of Proposition 1 of the paper; the array of four blocks is described below.
 For odd n the entries are the centred levels -(n-1)/2, ..., (n-1)/2; for even n they are in the integer scaling
-(the odd numbers -(n-1), ..., n-1).  The full designs are in the files olh<n>_<k>.txt (two circulant blocks)
-and designs_fc.json (four circulant blocks); check_designs.py rebuilds each design from the lines below and compares.
+(the odd numbers -(n-1), ..., n-1).  The full designs are in the files olh<n>_<k>.txt, in the integer scaling;
+check_designs.py rebuilds each design from the lines below and compares.
 
 Two circulant blocks with a border (Proposition 1): A and B are the circulant matrices with first rows a and b, row i of
 A is a rotated i places to the right; a border row (v, w) has v in the first q columns and w in the last q.
@@ -17,20 +17,10 @@ n = 16, k = 14, q = 7
   b = [1, 5, -11, 15, -5, -15, 11]
   border = [(1, 13), (13, -1)]
 
-n = 17, k = 10, q = 5
-  a = [2, -7, 7, 8, -8]
-  b = [1, -3, -6, 6, 4]
-  border = [(1, -1), (-3, 3), (4, 5), (-2, -5), (5, -4), (-5, 0), (0, -2)]
-
 n = 19, k = 14, q = 7
   a = [1, -1, 4, -9, 9, 6, -6]
   b = [2, -3, -7, 0, -8, 7, 8]
   border = [(2, -5), (-3, -4), (-4, -2), (5, 3), (-5, 5)]
-
-n = 20, k = 10, q = 5
-  a = [7, 13, -17, 17, -13]
-  b = [1, 15, 19, -19, -15]
-  border = [(1, -1), (3, 3), (-3, -3), (5, 5), (-5, 9), (-7, 11), (9, -5), (-9, -9), (11, -7), (-11, -11)]
 
 n = 23, k = 18, q = 9
   a = [1, 4, -8, 7, -1, 8, 0, -7, -4]

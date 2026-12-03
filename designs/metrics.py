@@ -129,7 +129,7 @@ HEAD = """# Measures of the designs
 
 Written by `metrics.py`; `python3 metrics.py --check` computes the table again and compares. Every design is
 an orthogonal Latin hypercube, so its columns are uncorrelated; the table says how well its runs fill the
-space. A name `designs_fc.json n,k` is the design with n runs and k columns of that file.
+space. The name of a design is its file without `.txt`.
 
 | Column | Meaning | Good values |
 |---|---|---|
@@ -164,7 +164,7 @@ def main():
     if check:
         old = open(OUT).read()
         cells = lambda s: [[c.strip() for c in l.strip('|\n').split('|')] for l in s.splitlines()
-                           if re.match(r'\| (olh|designs_fc)', l)]
+                           if re.match(r'\| olh', l)]
         a, b = cells(old), cells(text)
         bad = [x[0] for x, y in zip(a, b) if x != y] + (['number of designs'] if len(a) != len(b) else [])
         print('METRICS.md agrees with this run: %d designs' % len(b) if not bad else 'DIFFERENT: %s' % bad)
