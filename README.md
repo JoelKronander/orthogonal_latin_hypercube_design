@@ -14,11 +14,13 @@ which one exists.
 | [`lean/`](lean/) | The Lean 4 proofs of the theorems, propositions, lemmas and corollary of the paper. Lean has no designs: they are checked by programs. [`lean/README.md`](lean/README.md) has the table from the statements of the paper to the Lean theorems. |
 | [`designs/`](designs/) | The designs, one text file for each; `check_designs.py`, which checks all of them against the definition with exact integers; and [`METRICS.md`](designs/METRICS.md), written by `metrics.py`, with space-filling measures of every design (distances, MaxPro, second-order correlations, two-column projections), and [`COMPARISON.md`](designs/COMPARISON.md), which compares the designs with n − 2 columns with Latin hypercubes optimised for space filling. |
 | [`programs/`](programs/) | The programs that found the designs, that check what the paper says about single designs, and that draw the figures. `programs/README.md` has one line for each. |
+| [`paper/`](paper/) | The LaTeX source of the paper. `latexmk -pdf olh.tex` in that folder builds it; the figures are read from `programs/`. |
 
 ## How to check
 
 ```sh
 python3 designs/check_designs.py      # every design file against the definition, exact integers, a few seconds
+python3 designs/check_olh.py designs/olh52_50.txt   # one design file against the definition, the short version
 python3 designs/metrics.py --check    # the measures of designs/METRICS.md, computed again (numpy, one minute)
 python3 programs/rule/check_pow2_n4.py   # designs with n − 4 columns for 2^m runs, a remark of Section 4.2 (numpy, 5 s)
 cd lean && ./build.sh                 # all Lean proofs: downloads Mathlib (about 6 GB), then a few minutes

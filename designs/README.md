@@ -34,6 +34,9 @@ needs Python 3 only and takes a few seconds. With exact integer arithmetic it ch
 3. every row of the table below with an entry in the column "Our designs" has a design with these
    numbers of runs and columns here.
 
+To check a single file, `python3 check_olh.py olh52_50.txt` is the short version: about twenty lines that
+read one design and test the definition, and nothing else.
+
 `designs.py` reads the files; the programs in `../programs` use it.
 
 The designs are not in the Lean files. Lean has the proofs: the upper bounds, the general

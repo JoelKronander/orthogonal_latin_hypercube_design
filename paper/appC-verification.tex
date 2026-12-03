@@ -1,0 +1,31 @@
+\section{Formal verification}\label{app:C}
+
+The paper has proofs and it has designs, and the two are checked in different ways. The proofs are checked by the Lean 4 proof assistant (\cy{moura2021}{de Moura and Ullrich 2021}): Theorems~\ref{thm:1}, \ref{thm:3}, \ref{thm:4}, \ref{thm:5} and \ref{thm:6}, the upper bounds of Theorem~\ref{thm:2}, Propositions~\ref{prop:1} to \ref{prop:4}, Corollary~\ref{cor:1}, Lemmas~\ref{lem:1} to \ref{lem:4} and the reduction lemma of Section~\ref{sec:3}. The file \file{lean/README.md} of the repository names the Lean statement of every result and of the remarks, and says where its proof is and what it takes from the Mathlib library; beyond that, only the Lean kernel and the three standard axioms of Lean have to be trusted. The formal proofs follow the printed ones. In the formal proof of Theorem~\ref{thm:3} the bilinear form on $K$ is the dot product of the coordinates in the basis $1,\tau,\dots,\tau^{m-2}$; another form only reorders the runs. Two statements have another form in Lean than in print: in Proposition~\ref{prop:2}, linear independence is stated as the proof uses it, as the injectivity of the map from the runs to the values of the $m$ contrasts; and Lemma~\ref{lem:4} is stated for an orthogonal array of strength two with $s^2$ rows, $k$ columns and $s$ symbols, which gives an $\OLH(s^2,2\lfloor k/2\rfloor)$. The finite fields, the quadratic character, determinants, the Chinese remainder theorem, Lagrange's four-square theorem and the theorem on sums of two squares are taken from Mathlib.
+
+\head{The designs.} The five designs of Theorem~\ref{thm:2} are single designs. Each is a finite table, and a program checks it against the definition of Section~\ref{sec:2} with exact integer arithmetic; these designs are not in Lean. The program \file{check_designs.py} of the repository checks every design file, among them the five designs of Theorem~\ref{thm:2}, and it rebuilds each of these five from its sequences and its border in Appendix~\ref{app:A} by the formulas of Proposition~\ref{prop:1}. Programs of the same kind check what the paper says about single designs: that the designs with 16, 28 and 40 runs are grid designs and the design with 52 runs is not, the distances between the runs of the designs of Section~\ref{sec:5}, and the projections and second-order correlations of Sections~\ref{sec:4.1} and \ref{sec:4.2}, and the array of four rows in the remark on what the proof of Theorem~\ref{thm:6} uses (Appendix~\ref{app:B}). So for Theorem~\ref{thm:2}, Lean has the upper bounds and a program has the designs.
+
+Not formalised are the density statement in the remarks on Theorem~\ref{thm:1}, which rests on Landau's theorem; the remark after Lemma~\ref{lem:2} on the multiples of 16 and of 28, which needs Hadamard matrices of these orders; the step in Section~\ref{sec:4.1} that derives the border equation from condition (ii) of Proposition~\ref{prop:1}; and the two geometric remarks, that the runs are the projection of the vertices of a regular simplex (Section~\ref{sec:2}) and that the two classes of Theorem~\ref{thm:6} are two simplices (Section~\ref{sec:5}). For these two, Lean has the properties of $XX\T$ and the inner products of Theorem~\ref{thm:6} on which they rest.
+
+\head{The formal statement.} In Lean a design is a list of rows of integers, and the definition of Section~\ref{sec:2}, in the integer scaling, reads:
+\begin{leancode}
+def levels (n : Nat) : List Int :=
+  (List.range n).map (fun (i : Nat) => 2 * (i : Int) - ((n : Int) - 1))
+
+def IsOLH (n k : Nat) (rows : List (List Int)) : Prop :=
+  rows.length = n
+  ∧ (∀ r ∈ rows, r.length = k)
+  ∧ (∀ j, j < k → (col rows j).Perm (levels n))
+  ∧ (∀ i, i < k → ∀ j, j < k → i ≠ j → dot (col rows i) (col rows j) = 0)
+\end{leancode}
+Here \texttt{col rows j} is column $j$ and \texttt{dot} is the inner product. Three further definitions say that a design with $n$ runs and $k$ columns exists, that no design with $n$ runs has more than $k$ columns, and that $\ks(n)=k$. With them Theorem~\ref{thm:3} (a), for example, is the statement
+\begin{leancode}
+def HasOLH (n k : Nat) : Prop := ∃ D : List (List Int), IsOLH n k D
+
+def ColsLe (n k : Nat) : Prop := ∀ (j : Nat) (D : List (List Int)), IsOLH n j D → j ≤ k
+
+def KStar (n k : Nat) : Prop := HasOLH n k ∧ ColsLe n k
+
+theorem theorem3_a (j : ℕ) (hj : 2 ≤ j) : KStar (2 ^ 2 ^ j) (2 ^ 2 ^ j - 2)
+\end{leancode}
+
+\head{The files.} The Lean files are for Lean 4, version 4.36.0, with the Mathlib library (v4.36.0). None contains \texttt{sorry} or \file{native_decide}, and no theorem depends on an axiom other than the three standard ones of Lean. The compiled files were also replayed through the Lean kernel with \texttt{leanchecker}, and the statements, with everything in Mathlib that they depend on, were exported and checked with nanoda, an independent type checker for Lean written in Rust; neither found an error. The file \file{OLH.lean} holds the definitions. The files \file{Theorem1.lean} to \file{Theorem6.lean} state the six theorems with their propositions, lemmas and corollary, and \file{Remarks.lean} states the remarks; the proofs are in the folders of the same names. One command builds all files and prints every Lean statement with the axioms it depends on. The file \file{Examples.lean} applies the theorems at concrete run sizes. The Lean files, the designs and the search programs are at \href{https://github.com/JoelKronander/orthogonal_latin_hypercube_design}{github.com/JoelKronander/orthogonal\_latin\_hypercube\_design}.

@@ -1,0 +1,13 @@
+% Normal build: figures and tables float.  A build with \def\checkmode{1} on the command line,
+%   pdflatex -jobname=olh-check '\def\checkmode{1}\input{olh}'
+% has no hyphenation, ragged right lines and floats in place, so that the text of the PDF can be
+% compared word by word with another copy of the text.
+\ifdefined\checkmode
+  \usepackage[none]{hyphenat}
+  \raggedright
+  \newenvironment{fig}{\begin{figure}[H]\centering}{\end{figure}}
+  \newenvironment{tab}{\begin{table}[H]\centering}{\end{table}}
+\else
+  \newenvironment{fig}{\begin{figure}[tbp]\centering}{\end{figure}}
+  \newenvironment{tab}{\begin{table}[tbp]\centering}{\end{table}}
+\fi
