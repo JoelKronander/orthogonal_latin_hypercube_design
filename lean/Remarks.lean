@@ -86,6 +86,83 @@ theorem remark_twelve_m_plus_four (m : ℕ) :
       (∃ a b : ℕ, 4 * m + 1 = a ^ 2 + b ^ 2) ∧ (∃ c d : ℕ, 12 * m + 5 = c ^ 2 + d ^ 2) :=
   law_iff_twelve m
 
+/-! ## Section 3: where the bound is attained
+
+The paper compares the best design known for every admissible run size from 4 to 61 with the upper
+bound of Theorem 1, and `designs/README.md` has the table, also for 64, 128, 256 and 512 runs.  The
+bounds of that table are instances of Theorem 1 and, for 64 runs, of Theorem 3 (b). -/
+
+/-- The table of `designs/README.md`, the column "Upper bound": runs and bound. -/
+def tableBounds : List (ℕ × ℕ) :=
+  [(4, 2), (5, 2), (7, 3), (8, 5), (9, 7), (11, 9), (12, 9), (13, 9), (15, 11), (16, 14), (17, 13),
+   (19, 16), (20, 17), (21, 17), (23, 19), (24, 21), (25, 24), (27, 25), (28, 26), (29, 26),
+   (31, 27), (32, 29), (33, 31), (35, 33), (36, 33), (37, 33), (39, 35), (40, 38), (41, 37),
+   (43, 40), (44, 41), (45, 41), (47, 43), (48, 45), (49, 48), (51, 49), (52, 50), (53, 50),
+   (55, 51), (56, 53), (57, 55), (59, 57), (60, 57), (61, 57), (64, 61), (128, 125), (256, 254),
+   (512, 509)]
+
+/-- A number below `2^b` that is none of `2^0, …, 2^(b−1)` is not a power of 2. -/
+theorem not_pow_two (m b : ℕ) (hb : m < 2 ^ b) (h : ∀ k < b, m ≠ 2 ^ k) : ¬ ∃ k : ℕ, m = 2 ^ k := by
+  rintro ⟨k, rfl⟩
+  by_cases hk : k < b
+  · exact h k hk rfl
+  · have := Nat.pow_le_pow_right (by norm_num : 0 < 2) (Nat.le_of_not_lt hk)
+    omega
+
+/-- **The table, "Upper bound".**  No design with `n` runs has more columns than the bound. -/
+theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
+  simp only [tableBounds, List.forall_mem_cons]
+  exact
+    ⟨theorem1_a (n := 4) (by norm_num) (by norm_num),
+     fun _ _ h => odd_bound_upto_61 (i := 0) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 1) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 8) (by norm_num) (Or.inr (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 2) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 3) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 12) (by norm_num) (Or.inl (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 4) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 5) (by norm_num) h,
+     theorem1_a (n := 16) (by norm_num) (by norm_num),
+     fun _ _ h => odd_bound_upto_61 (i := 6) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 7) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 20) (by norm_num) (Or.inr (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 8) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 9) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 24) (by norm_num) (Or.inl (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 10) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 11) (by norm_num) h,
+     theorem1_a (n := 28) (by norm_num) (by norm_num),
+     fun _ _ h => odd_bound_upto_61 (i := 12) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 13) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 32) (by norm_num) (Or.inr (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 14) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 15) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 36) (by norm_num) (Or.inl (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 16) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 17) (by norm_num) h,
+     theorem1_a (n := 40) (by norm_num) (by norm_num),
+     fun _ _ h => odd_bound_upto_61 (i := 18) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 19) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 44) (by norm_num) (Or.inr (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 20) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 21) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 48) (by norm_num) (Or.inl (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 22) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 23) (by norm_num) h,
+     theorem1_a (n := 52) (by norm_num) (by norm_num),
+     fun _ _ h => odd_bound_upto_61 (i := 24) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 25) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 56) (by norm_num) (Or.inr (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 26) (by norm_num) h,
+     fun _ _ h => odd_bound_upto_61 (i := 27) (by norm_num) h,
+     theorem1_a_mod_twelve (n := 60) (by norm_num) (Or.inl (by norm_num)),
+     fun _ _ h => odd_bound_upto_61 (i := 28) (by norm_num) h,
+     colsLe_of_not_has (no_olh_pow_two 6 (by norm_num) (not_pow_two 6 3 (by norm_num) (by decide))),
+     theorem1_a_mod_twelve (n := 128) (by norm_num) (Or.inr (by norm_num)),
+     theorem1_a (n := 256) (by norm_num) (by norm_num),
+     theorem1_a_mod_twelve (n := 512) (by norm_num) (Or.inr (by norm_num)),
+     fun _ h => by cases h⟩
+
 /-! ## Section 4.1: the border -/
 
 /-- The border equation `u² + r² = 2(n² − 1)/3` has a solution exactly when the equation of Theorem 1

@@ -1,4 +1,4 @@
-import Theorem2.Blocks
+import Theorem2.Proposition1
 import Theorem5.Bound
 
 /-!

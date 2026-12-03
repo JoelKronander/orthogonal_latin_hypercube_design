@@ -12,7 +12,7 @@ which one exists.
 | Folder | Contents |
 |---|---|
 | [`lean/`](lean/) | The Lean 4 proofs of the theorems, propositions, lemmas and corollary of the paper. Lean has no designs: they are checked by programs. [`lean/README.md`](lean/README.md) has the table from the statements of the paper to the Lean theorems. |
-| [`designs/`](designs/) | The designs of the paper as text and JSON files; `check_designs.py`, which checks all of them against the definition with exact integers; and [`METRICS.md`](designs/METRICS.md), written by `metrics.py`, with space-filling measures of every design (distances, MaxPro, second-order correlations, two-column projections), and [`COMPARISON.md`](designs/COMPARISON.md), which compares the designs with n − 2 columns with Latin hypercubes optimised for space filling. |
+| [`designs/`](designs/) | The designs, one text file for each; `check_designs.py`, which checks all of them against the definition with exact integers; and [`METRICS.md`](designs/METRICS.md), written by `metrics.py`, with space-filling measures of every design (distances, MaxPro, second-order correlations, two-column projections), and [`COMPARISON.md`](designs/COMPARISON.md), which compares the designs with n − 2 columns with Latin hypercubes optimised for space filling. |
 | [`programs/`](programs/) | The programs that found the designs, that check what the paper says about single designs, and that draw the figures. `programs/README.md` has one line for each. |
 
 ## How to check
@@ -33,7 +33,7 @@ the upper bounds, and the designs are checked by `designs/check_designs.py`.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 56 printed statements and their axioms. The compiled proofs were also
+`lean/check_output.txt` has the 51 printed statements and their axioms. The compiled proofs were also
 replayed through the Lean kernel and checked by two independent checkers, and `lean/Examples.lean`
 applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
@@ -47,8 +47,7 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 | Theorem 4: growth; Lemmas 1 to 4 | `theorem4_a`, `theorem4_b`, `theorem4_c`, `lemma1` to `lemma4` | `lean/Theorem4.lean` |
 | Theorem 5: the distances between runs; Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1` | `lean/Theorem5.lean` |
 | Theorem 6: designs with n − 2 columns have two classes when (n² − 1)/3 is squarefree | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `lean/Theorem6.lean` |
-| The general remarks of the paper that are checked, among them the statements behind the grid designs | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance` and others | `lean/Remarks.lean` |
-| Statements that the paper does not use: four circulant blocks, the upper bounds of the table of `designs/README.md`, remarks of earlier versions of the paper | `four_blocks`, `four_blocks_distance`, `table_upper_bounds` and three more | `lean/Further.lean` |
+| The general remarks of the paper that are checked, among them the statements behind the grid designs and the upper bounds of the table of `designs/README.md` | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance`, `table_upper_bounds` and others | `lean/Remarks.lean` |
 
 Not in Lean, and checked by programs with exact integer arithmetic: the designs
 (`designs/check_designs.py`), the grid designs
@@ -60,33 +59,11 @@ design with 256 runs of Section 4.2 (`programs/rule/sanity256.py`).
 Not in Lean and not proved by a program: the density statement in the remarks on Theorem 1 (Landau's
 theorem) and the numbers of columns of published designs.
 
-On 2 December 2026 four remarks were added, each with its Lean statement in `lean/Remarks.lean`: the
-reduction lemma holds for rational matrices whose columns are mutually orthogonal, have squared length S
-and sum to zero, and for such matrices the condition of Theorem 1 (a) is also sufficient
-(`rational_reduction_lemma`, `rational_matrices_iff`); k\*(2^m) ≤ 2^m − 3 when m is not a power of 2
-(`powers_of_two_upper`); and the general form behind the classes modulo 24 of Theorem 1 (b), with
-k\*(125) ≤ 121 (`prime_divisor_bound`, `prime_divisor_125`).
+## Earlier versions
 
-On 1 December 2026 the paper was shortened. It no longer has the proposition on four circulant blocks,
-the comparison of all our designs with the published ones (now the table in `designs/README.md`), the
-design with 11 runs, the coupling for squares, the doubling step in matrix form, the runs modulo a prime
-and the second proof of Theorem 5 by Jung's theorem. Their designs and programs are still here, and
-their Lean statements are in `lean/Further.lean`, except for the doubling step.
-
-Later on 1 December 2026 the paper was shortened again. It no longer has the doubling step (Proposition 4
-and Theorem 3 (b) of the earlier version, with the designs for 32 and 512 runs), the designs with n − 4
-columns from four blocks of sequences (Proposition 5, Table 2 and Theorem 3 (d)), and the proposition on
-grid designs, which is now a remark of Section 4.1. So Proposition 3 became Proposition 2, and Theorem 3 (c)
-became Theorem 3 (b). The designs and the programs are still here, and since 2 December 2026 a remark of Section 4.2 names the
-designs with n − 4 columns for 32 to 4096 runs. The Lean proofs of the doubling step
-(`Theorem3/Plus.lean`, `Theorem3/Doubling.lean`, `Theorem5/PowersOfTwo.lean`) were removed, because nothing
-else uses them; they are in the history of the repository up to commit `bb6919f`.
-
-Programs, Lean files and text for results that are not in the paper were removed on 1 December 2026:
-the exhaustive searches for 11 and 12 runs, the cyclic designs, the general cube lemma, the statements
-on designs with n − 2 columns when (n² − 1)/3 is not squarefree, second proofs of several results, and
-Proposition 5 (the condition from the Hasse invariants of rational quadratic forms, proved in Lean with
-the p-adic Hilbert symbol of the ATLAS project). The Lean tables of the designs and the Lean checks of
-single designs were removed on the same day. All of it is in the history of the repository: everything
-up to commit `cbf37e8`, where `programs/removed_from_paper.md` describes the removed results;
-Proposition 5 up to commit `1400225`; the second proofs up to commit `904efdf`.
+Earlier versions of the paper had more results. Their Lean proofs, programs and designs were removed here
+when the paper dropped them, and they are in the history of this repository: what was removed last (four
+circulant blocks, the coupling for squares and the runs modulo a prime in Lean, the programs of the
+doubling step, the designs as one JSON file) is in commit `b7cc41b`, the Lean proofs of the doubling step
+are in `bb6919f`, and the older material is in `cbf37e8`, where `programs/removed_from_paper.md` describes
+it.

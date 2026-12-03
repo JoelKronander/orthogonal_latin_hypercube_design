@@ -6,7 +6,7 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.36.0"
 
-# The paper.  `lake build` compiles the nine files of statements, `Examples.lean` and everything they import.
+# The paper.  `lake build` compiles the eight files of statements, `Examples.lean` and everything they import.
 [[lean_lib]]
 name = "Paper"
-roots = ["OLH", "Theorem1", "Theorem2", "Theorem3", "Theorem4", "Theorem5", "Theorem6", "Remarks", "Further", "Examples"]
+roots = ["OLH", "Theorem1", "Theorem2", "Theorem3", "Theorem4", "Theorem5", "Theorem6", "Remarks", "Examples"]

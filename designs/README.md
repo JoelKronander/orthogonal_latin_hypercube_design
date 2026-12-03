@@ -1,21 +1,21 @@
 # Designs
 
-Rows are runs, columns are factors. Entries are in the integer scaling of the paper: the levels of an
-n-run design are the integers −(n−1), −(n−3), …, n−1 (twice the centred levels). The file `olh11_8.txt`
-and, for odd n, the file `designs_fc.json` have the centred levels −(n−1)/2, …, (n−1)/2 instead.
+Every file `olh<n>_<k>.txt` or `olh<n>_<k>_<tag>.txt` holds one design with n runs and k columns: rows are
+runs, columns are factors. Entries are in the integer scaling of the paper: the levels of an n-run design
+are the integers −(n−1), −(n−3), …, n−1 (twice the centred levels).
 
 | File | Contents | Paper |
 |---|---|---|
 | `olh16_14.txt`, `olh28_26.txt`, `olh29_26.txt`, `olh40_38.txt`, `olh52_50.txt` | The five designs of Theorem 2, from two circulant blocks with a border; those with 16, 28 and 40 runs are grid designs (Section 4.1), found by `programs/two_circulant/grid_family.c` | Theorem 2, Appendix A |
-| `olh15_10.txt`, `olh17_10.txt`, `olh19_14.txt`, `olh20_10.txt`, `olh23_18.txt`, `olh24_18.txt`, `olh25_18.txt`, `olh27_22.txt` | The eight further designs from two circulant blocks | Not in the paper; the table below |
+| `olh15_10.txt`, `olh19_14.txt`, `olh23_18.txt`, `olh24_18.txt`, `olh25_18.txt`, `olh27_22.txt` | The six further designs from two circulant blocks | Not in the paper; the table below |
 | `olh16_14_2.txt`, `olh28_26_2.txt`, `olh40_38_2.txt` to `olh40_38_5.txt` | One more design with 16 runs, one more with 28 runs and four more with 40 runs, found earlier by search over all designs of Proposition 1; they are not grid designs | Appendix A |
-| `designs_fc.json` | The 27 designs from four circulant blocks with a border, 17 to 61 runs, one on each line; among them the designs with 52 runs and 48 columns and with 56 runs and 52 columns, which attain the bounds of `table_upper_bounds` in `lean/Further.lean` up to two columns and one column. For each design: `n`, `k`, `block_order`, `border_rows`, `sequences`, `border`, `rows` | Not in the paper; the table below |
-| `sequences.txt` | The sequences and the borders of the designs from circulant blocks, in the notation of Proposition 1 of the paper and, for four blocks, of `four_blocks` in `lean/Further.lean`. The paper prints those of Theorem 2 | Section 4.1, Appendix A |
+| `olh17_12.txt`, `olh20_12.txt`, `olh21_12.txt`, `olh31_24.txt`, `olh32_28.txt`, `olh33_28.txt`, `olh35_28.txt`, `olh36_28.txt`, `olh37_28.txt`, `olh39_32.txt`, `olh41_36.txt`, `olh43_36.txt`, `olh44_36.txt`, `olh45_36.txt`, `olh47_40.txt`, `olh48_40.txt`, `olh49_40.txt`, `olh51_44.txt`, `olh53_44.txt`, `olh55_48.txt`, `olh56_52.txt`, `olh57_52.txt`, `olh59_48.txt`, `olh60_52.txt`, `olh61_52.txt` | The 25 designs from four circulant blocks in the Goethals–Seidel array with a border, 17 to 61 runs; among them the design with 56 runs and 52 columns, which is one column below the upper bound | Not in the paper; the table below |
+| `sequences.txt` | The sequences and the borders of the designs from circulant blocks, in the notation of Proposition 1 of the paper; the file describes the array of four blocks. The paper prints those of Theorem 2 | Section 4.1, Appendix A |
 | `olh16_14_rule.txt`, `olh256_254_rule.txt` | The designs of Theorem 3 (a) for 16 and 256 runs (output of `programs/rule/rule.py 4` and `8`) | Section 4.2 |
-| `olh32_28_rule.txt`, `olh128_112_rule.txt`, `olh512_508_rule.txt` | The rule with a doubling step, for 32, 128 and 512 runs (output of `programs/rule/rule_plus.py 2 1`, `2 3` and `3 1`) | Not in the paper |
-| `olh128_124_rule.txt` | 128 runs, 124 columns, from three sequences in an array of four blocks (`programs/rule/pow2_records.py --export-128`; `programs/rule/check_pow2_n4.py` builds the same matrix). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 5 | Not in the paper |
+| `olh32_28_rule.txt`, `olh512_508_rule.txt` | The rule with one more factor, for 32 and 512 runs and n − 4 columns (output of `programs/rule/rule_plus.py 2 1` and `3 1`) | Not in the paper |
+| `olh128_124_rule.txt` | 128 runs, 124 columns, from three sequences in an array of four blocks (output of `programs/rule/check_pow2_n4.py --export 7`; the program checks that the file is this design). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 5 | Not in the paper |
 | `olh64_60_rule.txt` | 64 runs, 60 columns, from a pair of sequences with Gaussian-integer weights (output of `programs/rule/cito.py 6 3000`). `programs/rule/check_pow2_n4.py` builds a design with the same sequences and other shifts | Not in the paper |
-| `olh11_8.txt` | 11 runs, 8 columns, in centred levels. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Not in the paper |
+| `olh11_8.txt` | 11 runs, 8 columns. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Not in the paper |
 | `olh12_8.txt`, `olh13_8.txt` | 12 runs and 13 runs, 8 columns. Designs with these numbers are published (Georgiou 2009; Evangelaras 2016) | Not in the paper |
 | `olh5_2.txt`, `olh7_3.txt` | 5 runs with 2 columns and 7 runs with 3 columns, the most that Theorem 1 allows. Designs with these numbers are published (Prescott 2009) | Section 3 |
 
@@ -76,7 +76,7 @@ not from the R packages of the cited papers.
 The paper prints the five designs of Theorem 2 and compares them, and the designs of Section 4.2, with
 the published ones (its Table 1). This table is the full comparison, for every run size up to 61 that is
 not congruent to 2 modulo 4, and for 64, 128, 256 and 512 runs. A dash means that we have no design with
-more columns than the published one. The paper had the table until 1 December 2026.
+more columns than the published one.
 
 | Runs n | Most columns published | Our designs | Upper bound | k\*(n) where known |
 |---|---|---|---|---|
@@ -163,7 +163,7 @@ Theorem 3 for 256 runs; the designs from the doubling step for 32 and 512 runs; 
 64, 128 and 512 runs. The value of k\*(n) is known at 4, 5 and 7 runs, where the published design meets
 the upper bound; at 8 and 9 runs (Prescott 2009; Evangelaras 2016); at 16, 28, 29, 40 and 52 runs
 (Theorem 2); and at 256 runs (Theorem 3). In Lean: the upper bounds, `table_upper_bounds` in
-`lean/Further.lean`.
+`lean/Remarks.lean`.
 
 **The borders of the designs from four circulant blocks** have four, seven, eight or eleven rows; they
 are listed with the sequences in `sequences.txt`. A border of seven or of eleven rows goes with 0 in the

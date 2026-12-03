@@ -13,7 +13,7 @@
 The script needs Python 3 only.  It stops with exit status 1 if any check fails.
 """
 import ast, os, re, sys
-from designs import HERE, text_files, four_circulant_file, integer_scaling
+from designs import HERE, all_designs
 
 # The table of README.md, column "Our designs": (runs, columns)
 TABLE2 = [(11, 8), (15, 10), (16, 14), (17, 12), (19, 14), (20, 12), (21, 12), (23, 18), (24, 18), (25, 18),
@@ -23,13 +23,12 @@ TABLE2 = [(11, 8), (15, 10), (16, 14), (17, 12), (19, 14), (20, 12), (21, 12), (
           (256, 254), (512, 508)]
 
 def is_olh(rows):
-    """The definition.  The levels may be in the integer scaling or, for odd n, centred."""
+    """The definition, in the integer scaling: the levels are -(n-1), -(n-3), ..., n-1."""
     n, k = len(rows), len(rows[0])
     if any(len(r) != k for r in rows): return False
     cols = list(zip(*rows))
-    doubled = list(range(-(n - 1), n, 2))
-    centred = list(range(-(n - 1) // 2, (n - 1) // 2 + 1)) if n % 2 else None
-    latin = all(sorted(c) == doubled for c in cols) or (centred is not None and all(sorted(c) == centred for c in cols))
+    levels = list(range(-(n - 1), n, 2))
+    latin = all(sorted(c) == levels for c in cols)
     orthogonal = all(sum(x * y for x, y in zip(cols[i], cols[j])) == 0 for i in range(k) for j in range(i + 1, k))
     return latin and orthogonal
 
@@ -77,15 +76,11 @@ def report(ok, text):
 if __name__ == '__main__':
     have = {}                                                 # (n, k) -> names
     print('1. The definition')
-    files = dict(text_files())
+    files = dict(all_designs())
     for name, rows in files.items():
-        report(is_olh(rows), f'{name}: {len(rows)} runs, {len(rows[0])} columns')
-        have.setdefault((len(rows), len(rows[0])), []).append(name)
-    fc = {(e['n'], e['k']): e for e in four_circulant_file()}
-    for (n, k), e in fc.items():
-        report(is_olh(e['rows']) and len(e['rows']) == n and len(e['rows'][0]) == k,
-               f'designs_fc.json: {n} runs, {k} columns, {e["border_rows"]} border rows')
-        have.setdefault((n, k), []).append('designs_fc.json')
+        n, k = (int(v) for v in re.match(r'olh(\d+)_(\d+)', name).groups())
+        report(is_olh(rows) and (len(rows), len(rows[0])) == (n, k), f'{name}: {len(rows)} runs, {len(rows[0])} columns')
+        have.setdefault((n, k), []).append(name)
 
     print('2. The designs from circulant blocks, rebuilt from sequences.txt')
     seen = set()
@@ -93,23 +88,20 @@ if __name__ == '__main__':
         n, k, q = s['n'], s['k'], s['q']
         sc = 2 if n % 2 else 1                                # for odd n the sequences are centred levels
         dbl = lambda x: [sc * v for v in x]
+        name = f'olh{n}_{k}'; seen.add(name)
         if 'border' in s:
             built = two_circulant(q, dbl(s['a']), dbl(s['b']), [dbl(r) for r in s['border']])
-            name = f'olh{n}_{k}'; stored = integer_scaling(files[name]); seen.add(name)
-            report(k == 2 * q and built == stored, f'{name}: two circulant blocks of order {q}, {len(s["border"])} border rows')
+            report(k == 2 * q and built == files[name], f'{name}: two circulant blocks of order {q}, {len(s["border"])} border rows')
         else:
             built = four_circulant(n, q, dbl(s['a']), dbl(s['b']), dbl(s['c']), dbl(s['d']), [dbl(r) for r in s['K']])
-            e = fc[(n, k)]; seen.add((n, k))
-            own = four_circulant(n, q, *e['sequences'], e['border'])
-            report(k == 4 * q and built == integer_scaling(e['rows']) and own == e['rows'] and q == e['block_order'],
-                   f'designs_fc.json {n},{k}: four circulant blocks of order {q}, {len(s["K"])} border rows')
+            report(k == 4 * q and built == files[name], f'{name}: four circulant blocks of order {q}, {len(s["K"])} border rows')
     for name in ('olh16_14_2', 'olh28_26_2', 'olh40_38_2', 'olh40_38_3', 'olh40_38_4', 'olh40_38_5'):   # the designs from the search of sieve.c, not in sequences.txt
         X = files[name]; q = len(X[0]) // 2
         built = two_circulant(q, X[0][:q], X[0][q:], [(r[0], r[q]) for r in X[2 * q:]])
         report(built == X, f'{name}: two circulant blocks of order {q}, {len(X) - 2 * q} border rows (its own first row and border)')
         seen.add(name)
     rest = sorted(name for name in files if name not in seen and not name.endswith('_rule') and name not in ('olh5_2', 'olh7_3', 'olh11_8', 'olh12_8', 'olh13_8'))
-    report(not rest and all(key in seen for key in fc), 'every design from circulant blocks has its sequences in sequences.txt' + (f' (missing: {rest})' if rest else ''))
+    report(not rest, 'every design from circulant blocks has its sequences in sequences.txt' + (f' (missing: {rest})' if rest else ''))
     report(len({tuple(map(tuple, files[x])) for x in ('olh40_38', 'olh40_38_2', 'olh40_38_3', 'olh40_38_4', 'olh40_38_5')}) == 5
            and files['olh28_26'] != files['olh28_26_2'] and files['olh16_14'] != files['olh16_14_2'],
            'the five designs with 40 runs and 38 columns are different, and so are the two with 28 runs and the two with 16 runs')
@@ -118,5 +110,5 @@ if __name__ == '__main__':
     missing = [p for p in TABLE2 if p not in have]
     report(not missing, f'{len(TABLE2)} rows of the table, each with a design in this folder' + (f' (missing: {missing})' if missing else ''))
 
-    print(f'{len(files) + len(fc)} designs.  ' + ('ALL CHECKS PASS' if not bad else f'{bad} FAILURES'))
+    print(f'{len(files)} designs.  ' + ('ALL CHECKS PASS' if not bad else f'{bad} FAILURES'))
     sys.exit(1 if bad else 0)

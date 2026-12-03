@@ -12,10 +12,9 @@ Sequences of length `q` are functions `ℕ → ℤ` read at the indices `0, …,
 
 * `pcc q x y s` is the periodic cross-correlation `Σ_t x_t y_(t+s)`, indices modulo `q`;
   `pcc q x x s` is the periodic autocorrelation `P_x(s)` of the paper.
-* `conv q x y w` is the cyclic convolution `Σ_t x_t y_(w-t)`.
-* `sum_rr`, `sum_ss`, `sum_rs`, `sum_sr`: a sum `Σ_i x(φ i) y(ψ i)` in which `φ` and `ψ` are
-  each a reflection `i ↦ c - i` or a shift `i ↦ i + e` modulo `q` is a correlation or a
-  convolution.  These are the sums that the entries of circulant blocks produce.
+* `sum_rr`, `sum_ss`: a sum `Σ_i x(φ i) y(ψ i)` in which `φ` and `ψ` are both reflections `i ↦ c - i`
+  or both shifts `i ↦ i + e` modulo `q` is a correlation.  These are the sums that the entries of
+  circulant blocks produce.
 
 **Proposition 1** (`two_circulant`): the design `tcb q f a b V W` of Section 4.1 of the paper, two
 circulant blocks with a border,
@@ -101,15 +100,11 @@ theorem sum_map_neg (L : List ℕ) (g : ℕ → ℤ) :
       rw [List.map_cons, List.sum_cons, ih, List.map_cons, List.sum_cons]
       ring
 
-/-! ## Correlations and convolutions -/
+/-! ## Correlations -/
 
 /-- The periodic cross-correlation `Σ_t x_t y_(t+s)`. -/
 def pcc (q : ℕ) (x y : ℕ → ℤ) (s : ℕ) : ℤ :=
   ((List.range q).map (fun t => x t * y ((t + s) % q))).sum
-
-/-- The cyclic convolution `Σ_t x_t y_(w-t)`. -/
-def conv (q : ℕ) (x y : ℕ → ℤ) (w : ℕ) : ℤ :=
-  ((List.range q).map (fun t => x t * y ((w + q - t) % q))).sum
 
 /-- Two reflections. -/
 theorem sum_rr (q : ℕ) (x y : ℕ → ℤ) {c c' : ℕ} (hc : c < q) (_hc' : c' < q) :
@@ -144,52 +139,6 @@ theorem sum_ss (q : ℕ) (x y : ℕ → ℤ) {e e' : ℕ} (he : e ≤ q) (_he' :
   show x _ * y _ = x _ * y _
   rw [h0]
 
-/-- A reflection and a shift. -/
-theorem sum_rs (q : ℕ) (x y : ℕ → ℤ) {c e : ℕ} (hc : c < q) (he : e ≤ q) :
-    ((List.range q).map (fun i => x ((c + q - i) % q) * y ((i + e) % q))).sum =
-      conv q x y ((c + e) % q) := by
-  unfold conv
-  rw [← sum_reindex (refl_perm q c hc) (fun t => x t * y (((c + e) % q + q - t) % q))]
-  congr 1
-  apply List.map_congr_left
-  intro i hi
-  have hi' := List.mem_range.mp hi
-  have hq : 0 < q := by omega
-  have h0 : ((c + e) % q + q - (c + q - i) % q) % q = (i + e) % q := by
-    have b1 : (c + e) % q < q := Nat.mod_lt _ hq
-    have b2 : (c + q - i) % q < q := Nat.mod_lt _ hq
-    rcases mod_cases (x := c + e) (q := q) (by omega) with ⟨_, e1⟩ | ⟨_, e1⟩ <;>
-      rcases mod_cases (x := c + q - i) (q := q) (by omega) with ⟨_, e2⟩ | ⟨_, e2⟩ <;>
-      rcases mod_cases (x := i + e) (q := q) (by omega) with ⟨_, e3⟩ | ⟨_, e3⟩ <;>
-      rcases mod_cases (x := (c + e) % q + q - (c + q - i) % q) (q := q) (by omega)
-        with ⟨_, e4⟩ | ⟨_, e4⟩ <;>
-      omega
-  show x _ * y _ = x _ * y _
-  rw [h0]
-
-/-- A shift and a reflection. -/
-theorem sum_sr (q : ℕ) (x y : ℕ → ℤ) {c e : ℕ} (hc : c < q) (he : e ≤ q) :
-    ((List.range q).map (fun i => x ((i + e) % q) * y ((c + q - i) % q))).sum =
-      conv q x y ((c + e) % q) := by
-  unfold conv
-  rw [← sum_reindex (shift_perm q e he) (fun t => x t * y (((c + e) % q + q - t) % q))]
-  congr 1
-  apply List.map_congr_left
-  intro i hi
-  have hi' := List.mem_range.mp hi
-  have hq : 0 < q := by omega
-  have h0 : ((c + e) % q + q - (i + e) % q) % q = (c + q - i) % q := by
-    have b1 : (c + e) % q < q := Nat.mod_lt _ hq
-    have b2 : (i + e) % q < q := Nat.mod_lt _ hq
-    rcases mod_cases (x := c + e) (q := q) (by omega) with ⟨_, e1⟩ | ⟨_, e1⟩ <;>
-      rcases mod_cases (x := c + q - i) (q := q) (by omega) with ⟨_, e2⟩ | ⟨_, e2⟩ <;>
-      rcases mod_cases (x := i + e) (q := q) (by omega) with ⟨_, e3⟩ | ⟨_, e3⟩ <;>
-      rcases mod_cases (x := (c + e) % q + q - (i + e) % q) (q := q) (by omega)
-        with ⟨_, e4⟩ | ⟨_, e4⟩ <;>
-      omega
-  show x _ * y _ = x _ * y _
-  rw [h0]
-
 /-- `Σ_t x_t y_(t+u) = Σ_t y_t x_(t-u)`. -/
 theorem pcc_swap (q : ℕ) (x y : ℕ → ℤ) {c c' : ℕ} (hc : c < q) (hc' : c' < q) :
     pcc q x y ((c' + q - c) % q) = pcc q y x ((c + q - c') % q) := by
@@ -209,24 +158,6 @@ theorem pac_symm (q : ℕ) (x : ℕ → ℤ) {s : ℕ} (hs1 : 1 ≤ s) (hs : s <
     rw [Nat.zero_add, Nat.mod_eq_of_lt (by omega)]
   rw [e1, e2] at h
   exact h
-
-/-- The convolution is commutative. -/
-theorem conv_comm (q : ℕ) (x y : ℕ → ℤ) {w : ℕ} (hw : w < q) : conv q x y w = conv q y x w := by
-  unfold conv
-  rw [← sum_reindex (refl_perm q w hw) (fun t => x t * y ((w + q - t) % q))]
-  congr 1
-  apply List.map_congr_left
-  intro i hi
-  have hi' := List.mem_range.mp hi
-  have h0 : (w + q - (w + q - i) % q) % q = i := by
-    have b2 : (w + q - i) % q < q := Nat.mod_lt _ (by omega)
-    rcases mod_cases (x := w + q - i) (q := q) (by omega) with ⟨_, e2⟩ | ⟨_, e2⟩ <;>
-      rcases mod_cases (x := w + q - (w + q - i) % q) (q := q) (by omega)
-        with ⟨_, e4⟩ | ⟨_, e4⟩ <;>
-      omega
-  show x _ * y _ = y _ * x _
-  rw [h0]
-  exact mul_comm _ _
 
 /-! ## Lists of two blocks of length `q` -/
 
@@ -460,5 +391,20 @@ theorem two_circulant (q f : ℕ) (a b V W : ℕ → ℤ)
           omega
         · have := hs (by omega) (by omega)
           omega
+
+/-! ## The runs of a circulant block -/
+
+/-- The first `q` runs of the design of Proposition 1 are the rows of the block `(A, B)`, and the next
+`q` runs the rows of the block `(−Bᵀ, Aᵀ)`. -/
+theorem tcb_rows (q f : ℕ) (a b V W : ℕ → ℤ) {i : ℕ} (hi : i < q) :
+    (tcb q f a b V W).getD i [] = rowTop q a b i ∧
+      (tcb q f a b V W).getD (q + i) [] = rowMid q a b i := by
+  unfold tcb
+  constructor
+  · rw [List.getD_eq_getElem?_getD, List.append_assoc, List.getElem?_append_left (by simp [hi])]
+    simp [hi]
+  · rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by simp; omega),
+      List.getElem?_append_right (by simp)]
+    simp [hi]
 
 end OLHCirc

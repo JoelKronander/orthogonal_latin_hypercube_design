@@ -235,6 +235,8 @@ OLH.remark_twelve_m_plus_four : ∀ (m : ℕ),
   (∃ x y z, z ≠ 0 ∧ x * x + y * y = 3 * (↑(12 * m + 4) * ↑(12 * m + 4) - 1) * (z * z)) ↔
     (∃ a b, 4 * m + 1 = a ^ 2 + b ^ 2) ∧ ∃ c d, 12 * m + 5 = c ^ 2 + d ^ 2
 'OLH.remark_twelve_m_plus_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.table_upper_bounds : ∀ p ∈ OLH.tableBounds, OLH.ColsLe p.1 p.2
+'OLH.table_upper_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.allowed400_eq : OLH.allowed400 =
   [4, 16, 28, 40, 52, 88, 112, 124, 136, 148, 184, 196, 220, 244, 256, 268, 292, 304, 352, 364, 376]
 'OLH.allowed400_eq' does not depend on any axioms
@@ -329,86 +331,3 @@ OLH.distances_theorem3_a : ∀ (k : ℕ),
                   j < 2 ^ 2 ^ k ∧
                     i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * ↑(2 ^ 2 ^ k) * (↑(2 ^ 2 ^ k) ^ 2 - 1)
 'OLH.distances_theorem3_a' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.four_blocks : ∀ (q f z : ℕ) (a b c d k0 k1 k2 k3 : ℕ → ℤ) (rho : ℤ),
-  (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map (fun t => -c t) (List.range q) ++
-              List.map (fun t => -d t) (List.range q) ++
-            List.map k0 (List.range f) ++
-          List.map (fun x => 0) (List.range z)).Perm
-      (OLH.levels (q + q + q + q + f + z)) →
-    (List.map a (List.range q) ++ List.map b (List.range q) ++ List.map c (List.range q) ++
-                List.map (fun t => -d t) (List.range q) ++
-              List.map k1 (List.range f) ++
-            List.map (fun x => 0) (List.range z)).Perm
-        (OLH.levels (q + q + q + q + f + z)) →
-      (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map c (List.range q) ++
-                  List.map d (List.range q) ++
-                List.map k2 (List.range f) ++
-              List.map (fun x => 0) (List.range z)).Perm
-          (OLH.levels (q + q + q + q + f + z)) →
-        (List.map a (List.range q) ++ List.map b (List.range q) ++ List.map (fun t => -c t) (List.range q) ++
-                    List.map d (List.range q) ++
-                  List.map k3 (List.range f) ++
-                List.map (fun x => 0) (List.range z)).Perm
-            (OLH.levels (q + q + q + q + f + z)) →
-          (List.map (fun r => k0 r * k1 r) (List.range f)).sum = 0 →
-            (List.map (fun r => k0 r * k2 r) (List.range f)).sum = 0 →
-              (List.map (fun r => k0 r * k3 r) (List.range f)).sum = 0 →
-                (List.map (fun r => k1 r * k2 r) (List.range f)).sum = 0 →
-                  (List.map (fun r => k1 r * k3 r) (List.range f)).sum = 0 →
-                    (List.map (fun r => k2 r * k3 r) (List.range f)).sum = 0 →
-                      (List.map (fun r => k0 r * k0 r) (List.range f)).sum = rho →
-                        (List.map (fun r => k1 r * k1 r) (List.range f)).sum = rho →
-                          (List.map (fun r => k2 r * k2 r) (List.range f)).sum = rho →
-                            (List.map (fun r => k3 r * k3 r) (List.range f)).sum = rho →
-                              (∀ (s : ℕ),
-                                  1 ≤ s →
-                                    s ≤ q / 2 →
-                                      OLHCirc.pcc q a a s + OLHCirc.pcc q b b s + OLHCirc.pcc q c c s +
-                                          OLHCirc.pcc q d d s =
-                                        -rho) →
-                                OLH.IsOLH (q + q + q + q + f + z) (q + q + q + q) (OLHCirc.gs q f z a b c d k0 k1 k2 k3)
-'OLH.four_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.four_blocks_distance : ∀ (q f z : ℕ) (a b c d k0 : ℕ → ℤ) (rho : ℤ),
-  (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map (fun t => -c t) (List.range q) ++
-              List.map (fun t => -d t) (List.range q) ++
-            List.map k0 (List.range f) ++
-          List.map (fun x => 0) (List.range z)).Perm
-      (OLH.levels (q + q + q + q + f + z)) →
-    (List.map (fun r => k0 r * k0 r) (List.range f)).sum = rho →
-      (∀ (s : ℕ),
-          1 ≤ s →
-            s ≤ q / 2 → OLHCirc.pcc q a a s + OLHCirc.pcc q b b s + OLHCirc.pcc q c c s + OLHCirc.pcc q d d s = -rho) →
-        ∀ {i i' : ℕ},
-          i < q →
-            i' < q →
-              i ≠ i' →
-                3 * OLH.sqdist (OLHCirc.gRow0 q a b c d i) (OLHCirc.gRow0 q a b c d i') =
-                    2 * ↑(q + q + q + q + f + z) * (↑(q + q + q + q + f + z) ^ 2 - 1) ∧
-                  3 * OLH.sqdist (OLHCirc.gRow1 q a b c d i) (OLHCirc.gRow1 q a b c d i') =
-                      2 * ↑(q + q + q + q + f + z) * (↑(q + q + q + q + f + z) ^ 2 - 1) ∧
-                    3 * OLH.sqdist (OLHCirc.gRow2 q a b c d i) (OLHCirc.gRow2 q a b c d i') =
-                        2 * ↑(q + q + q + q + f + z) * (↑(q + q + q + q + f + z) ^ 2 - 1) ∧
-                      3 * OLH.sqdist (OLHCirc.gRow3 q a b c d i) (OLHCirc.gRow3 q a b c d i') =
-                        2 * ↑(q + q + q + q + f + z) * (↑(q + q + q + q + f + z) ^ 2 - 1)
-'OLH.four_blocks_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.table_upper_bounds : ∀ p ∈ OLH.tableBounds, OLH.ColsLe p.1 p.2
-'OLH.table_upper_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.corollary1_52_48 : ∀ {rows : List (List ℤ)},
-  OLH.IsOLH 52 48 rows →
-    ∃ i j, i < 52 ∧ j < 52 ∧ i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) < 2 * ↑48 * (↑52 ^ 2 - 1)
-'OLH.corollary1_52_48' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.runs_modulo_p : ∀ {n : ℕ} {rows : List (List ℤ)},
-  4 ≤ n →
-    n % 2 = 0 →
-      n % 3 ≠ 0 →
-        Squarefree ((n * n - 1) / 3) →
-          OLH.IsOLH n (n - 2) rows →
-            ∀ {p : ℕ},
-              Nat.Prime p →
-                p ∣ (n * n - 1) / 3 →
-                  ∀ (z : ℕ → ℤ),
-                    (∀ i < n, ↑p ∣ ∑ l ∈ Finset.range (n - 2), OLHDist.ent rows i l * z l) ↔
-                      ∃ y, ∀ l < n - 2, ↑p ∣ z l - ∑ i ∈ Finset.range n, y i * OLHDist.ent rows i l
-'OLH.runs_modulo_p' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.squares : ∀ {q p : ℕ}, IsPrimePow q → (∃ L, OLH.IsOLH q p L) → ∃ D, OLH.IsOLH (q * q) (p * (2 * ((q + 1) / 2))) D
-'OLH.squares' depends on axioms: [propext, Classical.choice, Quot.sound]

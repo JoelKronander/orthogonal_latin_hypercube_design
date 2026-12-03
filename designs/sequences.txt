@@ -1,7 +1,7 @@
 Sequences and borders of the designs from circulant blocks, in the notation of Proposition 1 of the paper; the array of four blocks is described below.
 For odd n the entries are the centred levels -(n-1)/2, ..., (n-1)/2; for even n they are in the integer scaling
-(the odd numbers -(n-1), ..., n-1).  The full designs are in the files olh<n>_<k>.txt (two circulant blocks)
-and designs_fc.json (four circulant blocks); check_designs.py rebuilds each design from the lines below and compares.
+(the odd numbers -(n-1), ..., n-1).  The full designs are in the files olh<n>_<k>.txt, in the integer scaling;
+check_designs.py rebuilds each design from the lines below and compares.
 
 Two circulant blocks with a border (Proposition 1): A and B are the circulant matrices with first rows a and b, row i of
 A is a rotated i places to the right; a border row (v, w) has v in the first q columns and w in the last q.
@@ -17,20 +17,10 @@ n = 16, k = 14, q = 7
   b = [1, 5, -11, 15, -5, -15, 11]
   border = [(1, 13), (13, -1)]
 
-n = 17, k = 10, q = 5
-  a = [2, -7, 7, 8, -8]
-  b = [1, -3, -6, 6, 4]
-  border = [(1, -1), (-3, 3), (4, 5), (-2, -5), (5, -4), (-5, 0), (0, -2)]
-
 n = 19, k = 14, q = 7
   a = [1, -1, 4, -9, 9, 6, -6]
   b = [2, -3, -7, 0, -8, 7, 8]
   border = [(2, -5), (-3, -4), (-4, -2), (5, 3), (-5, 5)]
-
-n = 20, k = 10, q = 5
-  a = [7, 13, -17, 17, -13]
-  b = [1, 15, 19, -19, -15]
-  border = [(1, -1), (3, 3), (-3, -3), (5, 5), (-5, 9), (-7, 11), (9, -5), (-9, -9), (11, -7), (-11, -11)]
 
 n = 23, k = 18, q = 9
   a = [1, 4, -8, 7, -1, 8, 0, -7, -4]
@@ -146,13 +136,6 @@ n = 39, k = 32, q = 8
   d = [8, -11, 11, 19, -1, -8, 1, -19]
   K = (-14, -12, -6, -2), (2, -10, -4, -14), (-4, 4, -12, 12), (10, 6, -10, -6), (12, -14, 6, 10), (6, -6, -14, 4), (-6, -2, 2, 6)
 
-n = 40, k = 36, q = 9
-  a = [27, 13, -29, 29, -13, -9, -21, 9, 21]
-  b = [37, 15, 1, 35, 23, -35, -1, -15, -23]
-  c = [5, -11, 17, -7, 25, 7, -25, 11, -17]
-  d = [3, 31, -31, 19, 33, -39, -33, -19, 39]
-  K = (-27, -37, -5, -3), (3, -5, 37, -27), (5, 3, -27, -37), (37, -27, -3, 5)
-
 n = 41, k = 36, q = 9
   a = [5, -9, 4, -3, 3, -4, 9, -6, 6]
   b = [10, 18, 13, -18, -13, -12, 15, -15, 12]
@@ -208,13 +191,6 @@ n = 51, k = 44, q = 11
   c = [11, -9, 12, -7, 7, -8, 9, -24, 24, -12, 8]
   d = [20, 13, 18, -22, 3, -13, -3, -18, -19, 19, 22]
   K = (-10, -15, -20, 5), (-15, -10, 5, -20), (2, -2, -11, 11), (11, -11, 2, -2), (20, -5, -5, -10), (5, 5, -15, -15), (-5, 20, -10, -5)
-
-n = 52, k = 48, q = 12
-  a = [25, -21, 39, -39, 49, 27, -11, 11, -49, 21, 47, -47]
-  b = [9, -33, -29, -3, -9, -1, 29, 17, 3, -17, 1, 33]
-  c = [15, -31, 41, -23, 31, 23, -41, -51, -13, -45, 13, 51]
-  d = [35, 37, -35, -37, -7, 5, -43, -5, 19, 7, -19, 43]
-  K = (-45, -27, -25, 15), (-27, 45, -15, -25), (-25, -15, 45, -27), (15, -25, -27, -45)
 
 n = 53, k = 44, q = 11
   a = [-9, 8, -20, 1, 21, 20, -8, -21, 16, 12, -12]
