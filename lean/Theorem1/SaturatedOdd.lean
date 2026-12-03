@@ -3,6 +3,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Data.Rat.Lemmas
 import OLH.Entries
 import Theorem1.Saturated
+import Theorem1.Reduction
 
 /-!
 # At most `n − 1` columns, and `n − 1` columns for odd `n`
@@ -19,7 +20,8 @@ even.
 `saturated_only_odd_square` is the first statement of Theorem 1 (b): a design with `n ≥ 3` runs and
 `n − 1` columns exists only if `n` is an odd perfect square that is not divisible by 3.  It also uses
 `le_one_of_two_mod_four` (no two orthogonal columns for `n ≡ 2 (mod 4)`) and
-`no_saturated_of_four_dvd`, `no_saturated_of_three_dvd` of `Theorem1/Saturated.lean`.
+`no_saturated_of_four_dvd` of `Theorem1/Reduction.lean` and `no_saturated_of_three_dvd` of
+`Theorem1/Saturated.lean`.
 -/
 
 open Finset
@@ -192,7 +194,7 @@ theorem saturated_only_odd_square {n : ℕ} (hn : 3 ≤ n) (rows : List (List In
     by_contra hcon
     have h4 : n % 4 = 0 ∨ n % 4 = 2 := by omega
     rcases h4 with h4 | h4
-    · exact OLH.no_saturated_of_four_dvd n (by omega) h4 rows h
+    · exact OLHCancel.no_saturated_of_four_dvd (by omega) h4 h
     · have := le_one_of_two_mod_four h h4
       omega
   exact ⟨h2, h3, OLHDist.saturated_square_det hn h2 rows h⟩

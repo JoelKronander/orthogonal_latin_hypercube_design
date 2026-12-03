@@ -6,13 +6,14 @@ import Theorem3.Latin
 Notation: `m = 2^k`, `h = m/2`, `d = m - 1`, `Q = 2^d - 1`, `n = 2^m`.
 
 * `PrimData k`: the field data (the powers `v j` of a primitive element of `F_(2^d)` in the
-  polynomial basis, the exponent `kappa`, and the transpose `U` of multiplication by the primitive
-  element), with the properties (R1)-(R5) used in the proof.
+  polynomial basis and the transpose `U` of multiplication by the primitive element), with the
+  properties (R1), (R2), (R3), (R5) used in the proof.
 * `ruleDesign k D`: the design.  The runs are all bit vectors `δ :: ξ` of length `m`; for `j < Q`
   there are two columns,
-    `spec1 j = Σ_{e<h}   p_e  χ(false :: v (j + (h-1-e))) + Σ_{e<h} (-q_e) χ(true :: v (j + κ + e))`,
-    `spec2 j = Σ_{e<h}   q_e  χ(false :: v (j + (h-1-e))) + Σ_{e<h}   p_e  χ(true :: v (j + κ + e))`,
-  where `(p, q) = weights (k - 1)` and `χ y x = (-1)^<y,x>`.
+    `spec1 j = Σ_{e<h}   p_e  χ(false :: v (j + (h-1-e))) + Σ_{e<h} (-q_e) χ(true :: v (j + (h-1) + e))`,
+    `spec2 j = Σ_{e<h}   q_e  χ(false :: v (j + (h-1-e))) + Σ_{e<h}   p_e  χ(true :: v (j + (h-1) + e))`,
+  where `(p, q) = weights (k - 1)` and `χ y x = (-1)^<y,x>`.  With `g = τ^(j + h - 1)` these are the
+  columns `u(g)` and `v(g)` of the paper: the contrasts are `(0, g τ^(-e))` and `(1, g τ^e)`.
 * `ruleDesign_isOLH`: `ruleDesign k D` is an orthogonal Latin hypercube with `2^(2^k)` runs and
   `2^(2^k) - 2` columns, for every `k ≥ 1` and every `D : PrimData k`.
 * `rule_general`: the same as an existence statement.
@@ -81,17 +82,14 @@ theorem ext_getD (n : Nat) (l l' : List Bool) (hl : l.length = n) (hl' : l'.leng
 * `len_v` (R1): every `v j` is a bit vector of length `d`.
 * `unit_v` (R2): `v j` is the `j`-th unit vector for `j < d`.
 * `v_eq_iff` (R3): `v a = v b` exactly when `a ≡ b (mod Q)`.
-* `rec_v` (R4): `v (κ+1+j) + v (κ+j) = v (h+j)`.
 * `len_U`, `inj_U`, `adj_U` (R5): `U` maps vectors of length `d` to vectors of length `d`,
   injectively, and `<v (j+1), ξ> = <v j, U ξ>`. -/
 structure PrimData (k : Nat) where
   v : Nat → List Bool
-  kappa : Nat
   U : List Bool → List Bool
   len_v : ∀ j : Nat, (v j).length = 2 ^ k - 1
   unit_v : ∀ j : Nat, j < 2 ^ k - 1 → v j = unitv (2 ^ k - 1) j
   v_eq_iff : ∀ a b : Nat, v a = v b ↔ a % (2 ^ (2 ^ k - 1) - 1) = b % (2 ^ (2 ^ k - 1) - 1)
-  rec_v : ∀ j : Nat, vxor (v (kappa + 1 + j)) (v (kappa + j)) = v (2 ^ (k - 1) + j)
   len_U : ∀ ξ : List Bool, ξ.length = 2 ^ k - 1 → (U ξ).length = 2 ^ k - 1
   inj_U : ∀ ξ ξ' : List Bool, ξ.length = 2 ^ k - 1 → ξ'.length = 2 ^ k - 1 → U ξ = U ξ' → ξ = ξ'
   adj_U : ∀ (j : Nat) (ξ : List Bool), ξ.length = 2 ^ k - 1 → bdot (v (j + 1)) ξ = bdot (v j) (U ξ)
@@ -317,44 +315,41 @@ theorem adj_iterU (d : Nat) (v : Nat → List Bool) (U : List Bool → List Bool
       rw [e, hadj (n + i) ξ h, adj_iterU d v U hU hadj n i (U ξ) (hU ξ h)]
       rfl
 
-theorem bool_cancel : ∀ (a a' x x' y y' : Bool),
-    xor a x = xor a' x' → xor a y = xor a' y' → xor y x = xor y' x' := by decide
-
 theorem bool_cancel' : ∀ (a a' x : Bool), xor a x = xor a' x → a = a' := by decide
 
-/-- The digits of the `j = 0` columns determine the run. -/
+theorem bool_cancel_left : ∀ (a x y : Bool), xor a x = xor a y → x = y := by decide
+
+/-- The digits of the `j = 0` columns determine the run.  The contrasts are `(0, v f)` and
+`(1, v (h - 1 + e))` for `f, e < h`.  The two with `f = h - 1` and `e = 0` give `δ`; then the others
+give all `d = 2h - 1` coordinates of `η`, because `v 0, …, v (d - 1)` are the unit vectors. -/
 theorem digits_inj (h d : Nat) (hd : d + 1 = 2 * h)
-    (v : Nat → List Bool) (κ : Nat)
-    (R1 : ∀ j : Nat, (v j).length = d)
+    (v : Nat → List Bool)
     (R2 : ∀ j : Nat, j < d → v j = unitv d j)
-    (R4 : ∀ j : Nat, vxor (v (κ + 1 + j)) (v (κ + j)) = v (h + j))
     (δ δ' : Bool) (η η' : List Bool) (hη : η.length = d) (hη' : η'.length = d)
     (hF : ∀ f : Nat, f < h → bdot (v f) η = bdot (v f) η')
-    (hT : ∀ e : Nat, e < h → xor δ (bdot (v (κ + e)) η) = xor δ' (bdot (v (κ + e)) η')) :
+    (hT : ∀ e : Nat, e < h → xor δ (bdot (v (h - 1 + e)) η) = xor δ' (bdot (v (h - 1 + e)) η')) :
     η = η' ∧ δ = δ' := by
-  have hηeq : η = η' := by
-    apply ext_getD d η η' hη hη'
-    intro i hi
-    by_cases hih : i < h
-    · have := hF i hih
-      rw [R2 i hi, bdot_unitv d i η hi, bdot_unitv d i η' hi] at this
-      exact this
-    · have hie : i = h + (i - h) := by omega
-      have h0 := hT (i - h) (by omega)
-      have h1 := hT (i - h + 1) (by omega)
-      have h2 := bool_cancel _ _ _ _ _ _ h0 h1
-      have e : κ + (i - h + 1) = κ + 1 + (i - h) := by omega
-      rw [e, ← bdot_vxor _ _ _ (by rw [R1, R1]), ← bdot_vxor _ _ _ (by rw [R1, R1]),
-        R4 (i - h), ← hie, R2 i hi, bdot_unitv d i η hi, bdot_unitv d i η' hi] at h2
-      exact h2
-  subst hηeq
-  exact ⟨rfl, bool_cancel' _ _ _ (hT 0 (by omega))⟩
+  have hδ : δ = δ' := by
+    have h0 := hT 0 (by omega)
+    rw [Nat.add_zero, hF (h - 1) (by omega)] at h0
+    exact bool_cancel' _ _ _ h0
+  subst hδ
+  refine ⟨?_, rfl⟩
+  apply ext_getD d η η' hη hη'
+  intro i hi
+  by_cases hih : i < h
+  · have := hF i hih
+    rw [R2 i hi, bdot_unitv d i η hi, bdot_unitv d i η' hi] at this
+    exact this
+  · have h0 := hT (i - h + 1) (by omega)
+    have e : h - 1 + (i - h + 1) = i := by omega
+    rw [e, R2 i hi, bdot_unitv d i η hi, bdot_unitv d i η' hi] at h0
+    exact bool_cancel_left _ _ _ h0
 
 theorem spec_inj (h d : Nat) (hd : d + 1 = 2 * h)
     (v : Nat → List Bool) (κ : Nat) (U : List Bool → List Bool)
-    (R1 : ∀ j : Nat, (v j).length = d)
     (R2 : ∀ j : Nat, j < d → v j = unitv d j)
-    (R4 : ∀ j : Nat, vxor (v (κ + 1 + j)) (v (κ + j)) = v (h + j))
+    (hκ : κ = h - 1)
     (hU : ∀ ξ : List Bool, ξ.length = d → (U ξ).length = d)
     (hinj : ∀ ξ ξ' : List Bool, ξ.length = d → ξ'.length = d → U ξ = U ξ' → ξ = ξ')
     (hadj : ∀ (j : Nat) (ξ : List Bool), ξ.length = d → bdot (v (j + 1)) ξ = bdot (v j) (U ξ))
@@ -363,6 +358,7 @@ theorem spec_inj (h d : Nat) (hd : d + 1 = 2 * h)
     ∀ x ∈ allBits (2 * h), ∀ x' ∈ allBits (2 * h),
       (spec v h κ A B j).map (fun a => bdot a.2 x) = (spec v h κ A B j).map (fun a => bdot a.2 x')
         → x = x' := by
+  subst hκ
   intro x hx x' hx' hmap
   have hxl := (mem_allBits _ _).mp hx
   have hxl' := (mem_allBits _ _).mp hx'
@@ -378,25 +374,25 @@ theorem spec_inj (h d : Nat) (hd : d + 1 = 2 * h)
       have hF : ∀ f : Nat, f < h → bdot (v f) (iterU U j ξ) = bdot (v f) (iterU U j ξ') := by
         intro f hf
         obtain ⟨w, hw⟩ := hA (h - 1 - f) (by omega)
-        have hm : (w, false :: v (j + (h - 1 - (h - 1 - f)))) ∈ spec v h κ A B j :=
+        have hm : (w, false :: v (j + (h - 1 - (h - 1 - f)))) ∈ spec v h (h - 1) A B j :=
           List.mem_append_left _ (List.mem_map.mpr ⟨(w, h - 1 - f), hw, rfl⟩)
         have := hall _ hm
         have e : h - 1 - (h - 1 - f) = f := by omega
         simp only [bdot, e, Bool.false_and, Bool.false_xor] at this
         rw [adj_iterU d v U hU hadj j f ξ hξ, adj_iterU d v U hU hadj j f ξ' hξ'] at this
         exact this
-      have hT : ∀ e : Nat, e < h → xor δ (bdot (v (κ + e)) (iterU U j ξ))
-          = xor δ' (bdot (v (κ + e)) (iterU U j ξ')) := by
+      have hT : ∀ e : Nat, e < h → xor δ (bdot (v (h - 1 + e)) (iterU U j ξ))
+          = xor δ' (bdot (v (h - 1 + e)) (iterU U j ξ')) := by
         intro e he
         obtain ⟨w, hw⟩ := hB e he
-        have hm : (w, true :: v (j + κ + e)) ∈ spec v h κ A B j :=
+        have hm : (w, true :: v (j + (h - 1) + e)) ∈ spec v h (h - 1) A B j :=
           List.mem_append_right _ (List.mem_map.mpr ⟨(w, e), hw, rfl⟩)
         have := hall _ hm
         simp only [bdot, Bool.true_and, Nat.add_assoc] at this
-        rw [adj_iterU d v U hU hadj j (κ + e) ξ hξ, adj_iterU d v U hU hadj j (κ + e) ξ' hξ']
+        rw [adj_iterU d v U hU hadj j (h - 1 + e) ξ hξ, adj_iterU d v U hU hadj j (h - 1 + e) ξ' hξ']
           at this
         exact this
-      have := digits_inj h d hd v κ R1 R2 R4 δ δ' _ _ (len_iterU d U hU j ξ hξ)
+      have := digits_inj h d hd v R2 δ δ' _ _ (len_iterU d U hU j ξ hξ)
         (len_iterU d U hU j ξ' hξ') hF hT
       have hξeq := inj_iterU d U hU hinj j ξ ξ' hξ hξ' this.1
       rw [hξeq, this.2]
@@ -413,9 +409,8 @@ theorem spec_fun_len (d h κ : Nat) (v : Nat → List Bool) (R1 : ∀ j : Nat, (
 /-- The Latin property of a column of the rule. -/
 theorem spec_latin (h d : Nat) (hd : d + 1 = 2 * h)
     (v : Nat → List Bool) (κ : Nat) (U : List Bool → List Bool)
-    (R1 : ∀ j : Nat, (v j).length = d)
     (R2 : ∀ j : Nat, j < d → v j = unitv d j)
-    (R4 : ∀ j : Nat, vxor (v (κ + 1 + j)) (v (κ + j)) = v (h + j))
+    (hκ : κ = h - 1)
     (hU : ∀ ξ : List Bool, ξ.length = d → (U ξ).length = d)
     (hinj : ∀ ξ ξ' : List Bool, ξ.length = d → ξ'.length = d → U ξ = U ξ' → ξ = ξ')
     (hadj : ∀ (j : Nat) (ξ : List Bool), ξ.length = d → bdot (v (j + 1)) ξ = bdot (v j) (U ξ))
@@ -430,7 +425,7 @@ theorem spec_latin (h d : Nat) (hd : d + 1 = 2 * h)
       show (wl x 0).map Prod.fst ++ (wl y 0).map Prod.fst = x ++ y
       rw [map_fst_wl, map_fst_wl]
     rw [e]; exact hW
-  · exact spec_inj h d hd v κ U R1 R2 R4 hU hinj hadj (wl x 0) (wl y 0)
+  · exact spec_inj h d hd v κ U R2 hκ hU hinj hadj (wl x 0) (wl y 0)
       (fun i hi => mem_wl_pos x 0 i (by omega) (by omega))
       (fun e he => mem_wl_pos y 0 e (by omega) (by omega)) j
 
@@ -457,7 +452,7 @@ theorem rule_core (h d Q : Nat) (hd : d + 1 = 2 * h) (hQ : Q + 1 = 2 ^ d)
     (R1 : ∀ j : Nat, (v j).length = d)
     (R2 : ∀ j : Nat, j < d → v j = unitv d j)
     (R3 : ∀ a b : Nat, v a = v b ↔ a % Q = b % Q)
-    (R4 : ∀ j : Nat, vxor (v (κ + 1 + j)) (v (κ + j)) = v (h + j))
+    (hκ : κ = h - 1)
     (hU : ∀ ξ : List Bool, ξ.length = d → (U ξ).length = d)
     (hinj : ∀ ξ ξ' : List Bool, ξ.length = d → ξ'.length = d → U ξ = U ξ' → ξ = ξ')
     (hadj : ∀ (j : Nat) (ξ : List Bool), ξ.length = d → bdot (v (j + 1)) ξ = bdot (v j) (U ξ)) :
@@ -515,14 +510,14 @@ theorem rule_core (h d Q : Nat) (hd : d + 1 = 2 * h) (hQ : Q + 1 = 2 ^ d)
   · intro s hs
     rcases List.mem_append.mp hs with hs | hs
     · obtain ⟨j, _, rfl⟩ := List.mem_map.mp hs
-      refine spec_latin h d hd v κ U R1 R2 R4 hU hinj hadj p _ hp hnq ?_ j
+      refine spec_latin h d hd v κ U R2 hκ hU hinj hadj p _ hp hnq ?_ j
       have e : (p ++ q.map (fun a => -a)).map Int.natAbs = (p ++ q).map Int.natAbs := by
         simp only [List.map_append, List.map_map]
         congr 1
         exact List.map_congr_left (fun a _ => by simp)
       rw [e]; exact hW1
     · obtain ⟨j, _, rfl⟩ := List.mem_map.mp hs
-      refine spec_latin h d hd v κ U R1 R2 R4 hU hinj hadj q p hq hp ?_ j
+      refine spec_latin h d hd v κ U R2 hκ hU hinj hadj q p hq hp ?_ j
       exact ((List.perm_append_comm).map _).trans hW1
   · intro i j hi hj hij
     rw [hget i hi, hget j hj]
@@ -536,7 +531,7 @@ theorem rule_core (h d Q : Nat) (hd : d + 1 = 2 * h) (hQ : Q + 1 = 2 ^ d)
 length `2^k`, and the columns are `spec1 j`, `spec2 j` for `j < 2^(2^k - 1) - 1`, with the weights
 `(p, q) = weights (k - 1)`. -/
 def ruleDesign (k : Nat) (D : PrimData k) : List (List Int) :=
-  design (2 ^ k) (ruleSpecs D.v (2 ^ (k - 1)) D.kappa (2 ^ (2 ^ k - 1) - 1)
+  design (2 ^ k) (ruleSpecs D.v (2 ^ (k - 1)) (2 ^ (k - 1) - 1) (2 ^ (2 ^ k - 1) - 1)
     (weights (k - 1)).1 (weights (k - 1)).2)
 
 /-- **The rule.**  For every `k ≥ 1` and all field data `D : PrimData k`, the design `ruleDesign k D`
@@ -556,7 +551,7 @@ theorem ruleDesign_isOLH (k : Nat) (hk : 1 ≤ k) (D : PrimData k) :
   rw [e0] at h1
   have hrows := rule_core (2 ^ (k - 1)) (2 ^ k - 1) (2 ^ (2 ^ k - 1) - 1) hd hQ
     (weights (k - 1)).1 (weights (k - 1)).2 hw.1 hw.2 h1 (weights_corr (k - 1))
-    D.v D.kappa D.U D.len_v D.unit_v D.v_eq_iff D.rec_v D.len_U D.inj_U D.adj_U
+    D.v (2 ^ (k - 1) - 1) D.U D.len_v D.unit_v D.v_eq_iff rfl D.len_U D.inj_U D.adj_U
   have e2 : 2 * (2 ^ (2 ^ k - 1) - 1) = 2 ^ (2 ^ k) - 2 := by
     have e3 : 2 ^ (2 ^ k) = 2 ^ (2 ^ k - 1) * 2 := by
       rw [← Nat.pow_succ]; congr 1; omega

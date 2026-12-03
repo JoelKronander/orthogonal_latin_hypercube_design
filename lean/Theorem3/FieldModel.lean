@@ -1,10 +1,10 @@
-import Theorem1.Saturated
+import Theorem1.Reduction
 import Theorem3.Rule
 
 /-!
 # Field data from an abstract model of the field with `2^d` elements
 
-`Theorem3/Rule.lean` proves the rule from field data `PrimData k` (hypotheses R1-R5).  This file reduces
+`Theorem3/Rule.lean` proves the rule from field data `PrimData k` (hypotheses R1, R2, R3, R5).  This file reduces
 the existence of such data to a short list of properties of a "model" (`primData_of_field`), with
 `d = 2^k - 1` and `Q = 2^d - 1`:
 
@@ -13,14 +13,12 @@ the existence of such data to a short list of properties of a "model" (`primData
   (the powers of the primitive element) with `mulg (pw j) = pw (j + 1)`, `mulg` additive;
 * coordinate functions `co i : K → Bool` (`i < d`), additive, jointly injective, with
   `co i (pw j) = [i = j]` for `i, j < d` (so `pw 0, ..., pw (d-1)` is the basis of the coordinates);
-* `pw a = pw b ↔ a % Q = b % Q`;
-* one relation `add (pw (m + 1)) (pw m) = pw 0`.
+* `pw a = pw b ↔ a % Q = b % Q`.
 
 Nothing else about `K` is used: no associativity, no commutativity, no field axioms.  From this,
 `primData_of_field` constructs `PrimData k` with
 
 * `v j` = the coordinate vector of `pw j`,
-* `kappa = m + 2^(k-1)`,
 * `U ξ` = the list of the values `<v (i + 1), ξ>`, `i < d`.
 
 (R5) needs that every element is the sum of the `pw l` selected by its coordinates; this is proved
@@ -291,20 +289,6 @@ theorem inj_of_period (d Q : Nat) (hQ : 0 < Q) (v : Nat → List Bool) (U : List
   rw [a1, a2] at a3
   exact a3
 
-/-! ## (R4) -/
-
-/-- The relation `pw (m + 1) + pw m = pw 0`, multiplied by `pw t`. -/
-theorem shift_rel {K : Type u} (add : K → K → K) (mulg : K → K) (pw : Nat → K)
-    (mulg_add : ∀ x y : K, mulg (add x y) = add (mulg x) (mulg y))
-    (mulg_pw : ∀ j : Nat, mulg (pw j) = pw (j + 1)) (m : Nat)
-    (h1 : add (pw (m + 1)) (pw m) = pw 0) :
-    ∀ t : Nat, add (pw (m + 1 + t)) (pw (m + t)) = pw t
-  | 0 => h1
-  | t + 1 => by
-      have ih := congrArg mulg (shift_rel add mulg pw mulg_add mulg_pw m h1 t)
-      rw [mulg_add, mulg_pw, mulg_pw, mulg_pw] at ih
-      exact ih
-
 /-! ## Arithmetic -/
 
 /-- For `k ≥ 2`: `d = 2^k - 1 ≥ 3` and `Q = 2^d - 1 ≥ 7`. -/
@@ -326,15 +310,14 @@ the two equations as hypotheses, so that a user of this theorem never has to rew
 See the header of the file for the meaning of the other hypotheses. -/
 theorem primData_of_field (k : Nat) (hk : 1 ≤ k) (d Q : Nat) (hd : d = 2 ^ k - 1)
     (hQ : Q = 2 ^ d - 1) {K : Type u} (zero : K) (add : K → K → K)
-    (mulg : K → K) (pw : Nat → K) (co : Nat → K → Bool) (m : Nat)
+    (mulg : K → K) (pw : Nat → K) (co : Nat → K → Bool)
     (add_zero : add zero zero = zero)
     (mulg_add : ∀ x y : K, mulg (add x y) = add (mulg x) (mulg y))
     (mulg_pw : ∀ j : Nat, mulg (pw j) = pw (j + 1))
     (co_add : ∀ (i : Nat) (x y : K), i < d → co i (add x y) = xor (co i x) (co i y))
     (co_pw : ∀ i j : Nat, i < d → j < d → co i (pw j) = decide (i = j))
     (co_inj : ∀ x y : K, (∀ i : Nat, i < d → co i x = co i y) → x = y)
-    (pw_eq : ∀ a b : Nat, pw a = pw b ↔ a % Q = b % Q)
-    (one_rel : add (pw (m + 1)) (pw m) = pw 0) :
+    (pw_eq : ∀ a b : Nat, pw a = pw b ↔ a % Q = b % Q) :
     Nonempty (PrimData k) := by
   subst hd
   subst hQ
@@ -365,21 +348,10 @@ theorem primData_of_field (k : Nat) (hk : 1 ≤ k) (d Q : Nat) (hd : d = 2 ^ k -
       co_add co_pw co_inj j ξ
   exact ⟨{
     v := fun j => Prim.cv co (2 ^ k - 1) (pw j)
-    kappa := m + 2 ^ (k - 1)
     U := Prim.Umap pw co (2 ^ k - 1)
     len_v := fun j => Prim.length_cv co (2 ^ k - 1) (pw j)
     unit_v := hunit
     v_eq_iff := hv_eq
-    rec_v := by
-      intro j
-      have h := Prim.shift_rel add mulg pw mulg_add mulg_pw m one_rel (2 ^ (k - 1) + j)
-      have e1 : m + 1 + (2 ^ (k - 1) + j) = m + 2 ^ (k - 1) + 1 + j := by omega
-      have e2 : m + (2 ^ (k - 1) + j) = m + 2 ^ (k - 1) + j := by omega
-      rw [e1, e2] at h
-      show vxor (Prim.cv co (2 ^ k - 1) (pw (m + 2 ^ (k - 1) + 1 + j)))
-          (Prim.cv co (2 ^ k - 1) (pw (m + 2 ^ (k - 1) + j)))
-        = Prim.cv co (2 ^ k - 1) (pw (2 ^ (k - 1) + j))
-      rw [← Prim.cv_add add co (2 ^ k - 1) co_add, h]
     len_U := hlenU
     inj_U := Prim.inj_of_period (2 ^ k - 1) (2 ^ (2 ^ k - 1) - 1) hQ
       (fun j => Prim.cv co (2 ^ k - 1) (pw j)) (Prim.Umap pw co (2 ^ k - 1)) hunit
@@ -403,7 +375,10 @@ theorem no_saturated_two_pow (k : Nat) (hk : 1 ≤ k) :
   have h4 : 2 ^ (2 ^ k) % 4 = 0 := by
     rw [hr, Nat.pow_add]
     exact Nat.mul_mod_left _ _
-  exact no_saturated_of_four_dvd (2 ^ (2 ^ k)) (Nat.two_pow_pos _) h4 D hD
+  have h4le : 4 ≤ 2 ^ (2 ^ k) := by
+    have := Nat.pow_le_pow_right (n := 2) (by omega) hk2
+    simpa using this
+  exact OLHCancel.no_saturated_of_four_dvd h4le h4 hD
 
 /-- If field data exist for `k`, then with `n = 2^(2^k)` runs `n - 2` columns are possible and
 `n - 1` are not. -/

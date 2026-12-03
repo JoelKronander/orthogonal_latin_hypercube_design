@@ -67,7 +67,7 @@ theorem theorem1_a {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) : ColsLe n (n - 2) 
   rintro ⟨D, hD⟩
   have e : n - 2 + 1 = n - 1 := by omega
   rw [e] at hD
-  exact no_saturated_of_four_dvd n (by omega) h4 D hD
+  exact OLHCancel.no_saturated_of_four_dvd hn h4 hD
 
 /-- **Theorem 1 (a), the condition.**  If 4 divides `n` and an orthogonal Latin hypercube with `n` runs
 and `n − 2` columns exists, then `3(n² − 1)` is a sum of two squares. -/

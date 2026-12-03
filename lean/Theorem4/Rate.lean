@@ -14,7 +14,7 @@ run size of an orthogonal Latin hypercube with `k` columns.
 
 Both are proved with no hypothesis.  The parts:
 
-* `exists_olh_four_primePow`: for every prime power `q ≡ 3 (mod 4)` with `q ≥ 11` there is an
+* `exists_olh_four_primePow`: for every prime power `q ≡ 3 (mod 4)` there is an
   orthogonal Latin hypercube with `4 q²` runs and `q` columns.  The field with `q` elements
   is Mathlib's `GaloisField`; it gives the Paley tournament (`paley_isDRT`) and the design
   with `q²` runs and `q` columns (`exists_olh_sq`), and `exists_olh_four_sq` lifts it to
@@ -41,8 +41,8 @@ theorem three_pow_odd (m : ℕ) : 3 ^ (2 * m + 3) % 4 = 3 := by
         norm_num
       omega
 
-/-- **`k*(4 q²) ≥ q`** for every prime power `q ≡ 3 (mod 4)` with `q ≥ 11`. -/
-theorem exists_olh_four_primePow {q : ℕ} (hq : IsPrimePow q) (h3 : q % 4 = 3) (h10 : 10 ≤ q) :
+/-- **`k*(4 q²) ≥ q`** for every prime power `q ≡ 3 (mod 4)`. -/
+theorem exists_olh_four_primePow {q : ℕ} (hq : IsPrimePow q) (h3 : q % 4 = 3) :
     ∃ D : List (List ℤ), IsOLH (4 * (q * q)) q D := by
   classical
   obtain ⟨p, n, hp, hn, rfl⟩ := (isPrimePow_nat_iff q).mp hq
@@ -53,7 +53,7 @@ theorem exists_olh_four_primePow {q : ℕ} (hq : IsPrimePow q) (h3 : q % 4 = 3) 
     exact GaloisField.card p n (by omega)
   have h := exists_olh_four_sq
     (paley_isDRT (by rw [hcard]; exact h3) (Fintype.equivFin (GaloisField p n)))
-    (by rw [hcard]; exact h10)
+    (by rw [hcard]; omega)
     (exists_olh_sq (Fintype.equivFin (GaloisField p n)) (by rw [hcard]; omega))
   rw [hcard] at h
   exact h
@@ -62,9 +62,7 @@ theorem exists_olh_four_primePow {q : ℕ} (hq : IsPrimePow q) (h3 : q % 4 = 3) 
 theorem exists_olh_four_nine (m : ℕ) :
     ∃ D : List (List ℤ),
       IsOLH (4 * (3 ^ (2 * m + 3) * 3 ^ (2 * m + 3))) (3 ^ (2 * m + 3)) D := by
-  have h27 : 3 ^ 3 ≤ 3 ^ (2 * m + 3) := Nat.pow_le_pow_right (by norm_num) (by omega)
   exact exists_olh_four_primePow (Nat.prime_three.isPrimePow.pow (by omega)) (three_pow_odd m)
-    (by omega)
 
 /-- An odd power of 3, at least 27, between `K` and `9 K`. -/
 theorem exists_pow (K : ℕ) (hK : 4 ≤ K) : ∃ m, K ≤ 3 ^ (2 * m + 3) ∧ 3 ^ (2 * m + 3) < 9 * K := by

@@ -1,13 +1,11 @@
 import OLH.Lists
 
 /-!
-# No design with `n − 1` columns when 4 or 3 divides `n`
+# No design with `n − 1` columns when 3 divides `n`
 
-* `no_saturated_of_four_dvd`: if 4 divides `n`, no orthogonal Latin hypercube with `n` runs has `n − 1`
-  columns.  With `n − 1` columns, the columns and the all-ones vector form an orthogonal basis, so
-  every run has squared length `(n − 1)(n² − 1)/3`; a sum of `n − 1` odd squares is `n − 1` modulo 8.
-  This is the first step of the proof of Theorem 1 (a).
-* `no_saturated_of_three_dvd`: the same when 3 divides `n`, used for Theorem 1 (b).
+* `no_saturated_of_three_dvd`: if 3 divides `n`, no orthogonal Latin hypercube with `n` runs has `n − 1`
+  columns.  With `n − 1` columns, the columns and the all-ones vector form an orthogonal basis, so two
+  different runs have inner product `−(n² − 1)/3`, which is not an integer.  Used for Theorem 1 (b).
 
 Core Lean only.
 -/
@@ -88,66 +86,6 @@ theorem row_norm_of_saturated (n k : Nat) (rows : List (List Int)) (h : IsOLH n 
   have := lsum_eq_zero rows (fun r => a * S - (n : Int) * dot r r) key total r hr
   try simp only at this
   rw [← ha]; omega
-
-theorem sq_mod8_of_odd (a : Int) (h : a % 2 = 1) : a * a % 8 = 1 := by
-  have h8 : a % 8 = 1 ∨ a % 8 = 3 ∨ a % 8 = 5 ∨ a % 8 = 7 := by omega
-  rw [Int.mul_emod]
-  rcases h8 with h | h | h | h <;> rw [h] <;> decide
-
-theorem dot_self_mod8 (l : List Int) (h : ∀ a ∈ l, a % 2 = 1) :
-    dot l l % 8 = (l.length : Int) % 8 := by
-  induction l with
-  | nil => simp [dot]
-  | cons a l ih =>
-    have h1 := sq_mod8_of_odd a (h a (List.mem_cons_self ..))
-    have h2 := ih (fun b hb => h b (List.mem_cons_of_mem _ hb))
-    simp only [dot, List.length_cons]
-    have : ((l.length + 1 : Nat) : Int) = (l.length : Int) + 1 := by simp
-    rw [this]; omega
-
-/-- **No design with `n - 1` columns when `n` is divisible by 4.** -/
-theorem no_saturated_of_four_dvd (n : Nat) (hn : 0 < n) (h4 : n % 4 = 0) (rows : List (List Int)) :
-    ¬ IsOLH n (n - 1) rows := by
-  intro h
-  have hid := row_norm_of_saturated n (n - 1) rows h (by omega) (by omega)
-  obtain ⟨hlen, hrow, hperm, horth⟩ := h
-  obtain ⟨r, hr⟩ : ∃ r, r ∈ rows := by
-    cases rows with
-    | nil => simp at hlen; omega
-    | cons r _ => exact ⟨r, List.mem_cons_self ..⟩
-  have hrl := hrow r hr
-  have hodd : ∀ a ∈ r, a % 2 = 1 := by
-    intro a ha
-    obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem ha
-    have hck : c < n - 1 := by omega
-    have hmem : r[c] ∈ col rows c := by
-      unfold col
-      exact List.mem_map.mpr ⟨r, hr, by simp [List.getD_eq_getElem?_getD, hc]⟩
-    have hl := (hperm c hck).mem_iff.mp hmem
-    unfold levels at hl
-    obtain ⟨i, _, hi⟩ := List.mem_map.mp hl
-    omega
-  have hmod := dot_self_mod8 r hodd
-  have h3 := dot_levels n
-  have hg := hid r hr
-  obtain ⟨t, ht⟩ : ∃ t : Nat, n = 4 * t := ⟨n / 4, by omega⟩
-  have hnI : (n : Int) = 4 * (t : Int) := by omega
-  have hlI : (r.length : Int) = 4 * (t : Int) - 1 := by omega
-  rw [hlI] at hmod
-  rw [hnI] at hg h3
-  generalize dot r r = g at hg hmod
-  generalize dot (levels n) (levels n) = S at hg h3
-  have ht0 : (0 : Int) < (t : Int) := by omega
-  -- 3 * (4t * g) = (4t - 1) * (3 S) = (4t - 1) * (4t * (16 t^2 - 1))
-  have e1 : 4 * (t : Int) * (3 * g) = 4 * (t : Int) * ((4 * (t : Int) - 1) * (4 * (t : Int) * (4 * (t : Int)) - 1)) := by
-    grind
-  have e2 : 3 * g = (4 * (t : Int) - 1) * (4 * (t : Int) * (4 * (t : Int)) - 1) :=
-    Int.eq_of_mul_eq_mul_left (by omega) e1
-  have e3 : 3 * g = 64 * ((t : Int) * t * t) - 16 * ((t : Int) * t) - 4 * (t : Int) + 1 := by
-    rw [e2]; grind
-  generalize (t : Int) * t * t = w at e3
-  generalize (t : Int) * t = u at e3
-  omega
 
 theorem lsum_eq_single {α : Type} (f : α → Int) (r : α) :
     ∀ (l : List α), (∀ s ∈ l, 0 ≤ f s) → r ∈ l → lsum (l.map f) = f r → ∀ s ∈ l, s ≠ r → f s = 0

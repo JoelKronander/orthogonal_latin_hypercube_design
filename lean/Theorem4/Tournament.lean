@@ -11,7 +11,7 @@ import Theorem4.Lift
 a matrix `C` with `3 m` rows and `k` orthogonal columns, whose blocks of three rows are signed
 permutations of `(2, 1, 0)` (`IsH4Coeff m k C`), give an orthogonal Latin hypercube with `4 m`
 runs and `k` columns.  This file builds such a matrix with `m = v²` and `k = v` from a doubly
-regular tournament of order `v ≥ 10` (`psi_sq`).
+regular tournament of order `v ≥ 2` (`psi_sq`).
 
 * `IsDRT v S`: `S` is the matrix of a doubly regular tournament on `0, …, v - 1`, with
   `S x j = 1` for an arc from `x` to `j`, `-1` for an arc from `j` to `x`, and `0` on the
@@ -21,10 +21,10 @@ regular tournament of order `v ≥ 10` (`psi_sq`).
   diagonal, `a` on an arc from `x` to `j`, `b` otherwise.
 * `layer_dot`: two different columns of the `3v × v` matrix of these blocks have inner product
   `(v P·P + 2 P·R - Q·Q)/4`, where `P = a + b`, `Q = a - b`, `R = 2d - a - b`.
-* The stack (`stackC`): 5 layers with `a = (2,1,0)`, `b = (-2,0,1)`, `d = (1,2,0)`, 5 layers
-  with the same `a`, `b` and `d = (2,-1,0)`, and `v - 10` layers with `a = d = (2,1,0)`,
-  `b = -a`.  The inner products per layer are `(2v - 14)/4`, `(2v - 26)/4` and `-5`, and
-  `5 (2v - 14) + 5 (2v - 26) - 20 (v - 10) = 0`.
+* The stack (`stackC`): one layer with `a = (2,1,0)`, `b = (-1,0,2)`, `d = (1,0,2)`, one layer
+  with `a = (2,1,0)`, `b = (1,0,2)`, `d = (0,2,-1)`, and `v - 2` layers with `a = d = (2,1,0)`,
+  `b = -a`.  The inner products per layer are `(6v - 6)/4`, `(14v - 34)/4` and `-5`, and
+  `(6v - 6) + (14v - 34) - 20 (v - 2) = 0`.
 -/
 
 namespace OLHTour
@@ -142,15 +142,15 @@ theorem layer_dot {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) {i j : ℕ
 /-! ## The stack of `v` layers -/
 
 def vA : ℕ → ℤ := vec 2 1 0
-def vB : ℕ → ℤ := vec (-2) 0 1
+def vB : ℕ → ℤ := vec (-1) 0 2
+def vD : ℕ → ℤ := vec 1 0 2
+def vE : ℕ → ℤ := vec 0 2 (-1)
 def vNA : ℕ → ℤ := vec (-2) (-1) 0
-def dP : ℕ → ℤ := vec 1 2 0
-def dM : ℕ → ℤ := vec 2 (-1) 0
 
 /-- The block in block row `i = c v + x` (layer `c`, row `x`) and column `j`. -/
 def stackEntry (v : ℕ) (S : ℕ → ℕ → ℤ) (i j : ℕ) : ℕ → ℤ :=
-  if i / v < 5 then blk S vA vB dP (i % v) j
-  else if i / v < 10 then blk S vA vB dM (i % v) j
+  if i / v < 1 then blk S vA vB vD (i % v) j
+  else if i / v < 2 then blk S vA vD vE (i % v) j
   else blk S vA vNA vA (i % v) j
 
 /-- The matrix with `3 v²` rows and `v` columns. -/
@@ -172,42 +172,42 @@ theorem stack_isSP (v : ℕ) (S : ℕ → ℕ → ℤ) (i j : ℕ) :
 
 theorem stack_layer {v : ℕ} (S : ℕ → ℕ → ℤ) {c x : ℕ} (hx : x < v) (j : ℕ) :
     stackEntry v S (c * v + x) j =
-      if c < 5 then blk S vA vB dP x j
-      else if c < 10 then blk S vA vB dM x j
+      if c < 1 then blk S vA vB vD x j
+      else if c < 2 then blk S vA vD vE x j
       else blk S vA vNA vA x j := by
   unfold stackEntry
   rw [digit_div hx, digit_mod hx]
 
-theorem stack_orth {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) (hv : 10 ≤ v) {j₁ j₂ : ℕ}
+theorem stack_orth {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) (hv : 2 ≤ v) {j₁ j₂ : ℕ}
     (h₁ : j₁ < v) (h₂ : j₂ < v) (hne : j₁ ≠ j₂) :
     sumTo (v * v) (fun i => dot3 (stackEntry v S i j₁) (stackEntry v S i j₂)) = 0 := by
   rw [sumTo_mul]
   simp only [sumTo_eq]
   have hc : ∀ c ∈ range v,
       4 * ∑ x ∈ range v, dot3 (stackEntry v S (c * v + x) j₁) (stackEntry v S (c * v + x) j₂) =
-        if c < 5 then 2 * (v : ℤ) - 14 else if c < 10 then 2 * (v : ℤ) - 26 else -20 := by
+        if c < 1 then 6 * (v : ℤ) - 6 else if c < 2 then 14 * (v : ℤ) - 34 else -20 := by
     intro c _
-    by_cases c5 : c < 5
+    by_cases c5 : c < 1
     · have e : ∑ x ∈ range v,
           dot3 (stackEntry v S (c * v + x) j₁) (stackEntry v S (c * v + x) j₂) =
-          ∑ x ∈ range v, dot3 (blk S vA vB dP x j₁) (blk S vA vB dP x j₂) :=
+          ∑ x ∈ range v, dot3 (blk S vA vB vD x j₁) (blk S vA vB vD x j₂) :=
         Finset.sum_congr rfl (fun x hx => by
           rw [stack_layer S (mem_range.mp hx), stack_layer S (mem_range.mp hx)]
           simp only [c5, ↓reduceIte])
       rw [e, layer_dot h h₁ h₂ hne]
       simp only [c5, ↓reduceIte]
-      simp [vA, vB, dP, vec]
+      simp [vA, vB, vD, vec]
       ring
-    · by_cases c10 : c < 10
+    · by_cases c10 : c < 2
       · have e : ∑ x ∈ range v,
             dot3 (stackEntry v S (c * v + x) j₁) (stackEntry v S (c * v + x) j₂) =
-            ∑ x ∈ range v, dot3 (blk S vA vB dM x j₁) (blk S vA vB dM x j₂) :=
+            ∑ x ∈ range v, dot3 (blk S vA vD vE x j₁) (blk S vA vD vE x j₂) :=
           Finset.sum_congr rfl (fun x hx => by
             rw [stack_layer S (mem_range.mp hx), stack_layer S (mem_range.mp hx)]
             simp only [c5, c10, ↓reduceIte])
         rw [e, layer_dot h h₁ h₂ hne]
         simp only [c5, c10, ↓reduceIte]
-        simp [vA, vB, dM, vec]
+        simp [vA, vD, vE, vec]
         ring
       · have e : ∑ x ∈ range v,
             dot3 (stackEntry v S (c * v + x) j₁) (stackEntry v S (c * v + x) j₂) =
@@ -219,12 +219,12 @@ theorem stack_orth {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) (hv : 10 
         simp only [c5, c10, ↓reduceIte]
         simp [vA, vNA, vec]
   have htot : ∑ c ∈ range v,
-      (if c < 5 then 2 * (v : ℤ) - 14 else if c < 10 then 2 * (v : ℤ) - 26 else -20) = 0 := by
-    obtain ⟨w, rfl⟩ : ∃ w, v = 10 + w := ⟨v - 10, by omega⟩
+      (if c < 1 then 6 * (v : ℤ) - 6 else if c < 2 then 14 * (v : ℤ) - 34 else -20) = 0 := by
+    obtain ⟨w, rfl⟩ : ∃ w, v = 2 + w := ⟨v - 2, by omega⟩
     rw [Finset.sum_range_add]
     have e2 : ∀ c ∈ range w,
-        (if 10 + c < 5 then 2 * ((10 + w : ℕ) : ℤ) - 14
-          else if 10 + c < 10 then 2 * ((10 + w : ℕ) : ℤ) - 26 else -20) = -20 := by
+        (if 2 + c < 1 then 6 * ((2 + w : ℕ) : ℤ) - 6
+          else if 2 + c < 2 then 14 * ((2 + w : ℕ) : ℤ) - 34 else -20) = -20 := by
       intro c _
       split_ifs <;> omega
     rw [Finset.sum_congr rfl e2]
@@ -235,9 +235,9 @@ theorem stack_orth {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) (hv : 10 
     rw [Finset.mul_sum, Finset.sum_congr rfl hc, htot]
   omega
 
-/-- **ψ(v²) ≥ v.**  A doubly regular tournament of order `v ≥ 10` gives a matrix with `3 v²`
+/-- **ψ(v²) ≥ v.**  A doubly regular tournament of order `v ≥ 2` gives a matrix with `3 v²`
 rows and `v` orthogonal columns whose blocks are signed permutations of `(2, 1, 0)`. -/
-theorem psi_sq {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) (hv : 10 ≤ v) :
+theorem psi_sq {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) (hv : 2 ≤ v) :
     IsH4Coeff (v * v) v (stackC v S) := by
   refine ⟨?_, ?_⟩
   · intro i hi j hj
@@ -253,9 +253,9 @@ theorem psi_sq {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) (hv : 10 ≤ 
       cEntry_stack S hi h₂ (by omega), cEntry_stack S hi h₂ (by omega)]
     rfl
 
-/-- With the lift: a doubly regular tournament of order `v ≥ 10` and an orthogonal Latin
+/-- With the lift: a doubly regular tournament of order `v ≥ 2` and an orthogonal Latin
 hypercube with `v²` runs and `v` columns give one with `4 v²` runs and `v` columns. -/
-theorem exists_olh_four_sq {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) (hv : 10 ≤ v)
+theorem exists_olh_four_sq {v : ℕ} {S : ℕ → ℕ → ℤ} (h : IsDRT v S) (hv : 2 ≤ v)
     (hL : ∃ L : List (List ℤ), IsOLH (v * v) v L) :
     ∃ D : List (List ℤ), IsOLH (4 * (v * v)) v D :=
   exists_h4lift hL ⟨_, psi_sq h hv⟩

@@ -318,7 +318,7 @@ theorem rule_two_distances (k : ℕ) (hk : 2 ≤ k) (D : PrimData k) :
     conv_lhs => rw [← hd]
     exact pow_succ 2 _
   have hpos := Nat.two_pow_pos (2 ^ k - 1)
-  have hlen : (ruleSpecs D.v (2 ^ (k - 1)) D.kappa (2 ^ (2 ^ k - 1) - 1)
+  have hlen : (ruleSpecs D.v (2 ^ (k - 1)) (2 ^ (k - 1) - 1) (2 ^ (2 ^ k - 1) - 1)
       (weights (k - 1)).1 (weights (k - 1)).2).length = 2 ^ (2 ^ k) - 2 := by
     simp [ruleSpecs]
     omega
@@ -326,7 +326,7 @@ theorem rule_two_distances (k : ℕ) (hk : 2 ≤ k) (D : PrimData k) :
     rw [hd]
     omega
   have key := design_two_distances (2 ^ k - 1) (2 ^ (2 ^ k) - 2)
-    (ruleSpecs D.v (2 ^ (k - 1)) D.kappa (2 ^ (2 ^ k - 1) - 1)
+    (ruleSpecs D.v (2 ^ (k - 1)) (2 ^ (k - 1) - 1) (2 ^ (2 ^ k - 1) - 1)
       (weights (k - 1)).1 (weights (k - 1)).2) hlen hK2 (by rw [hd]; exact holh)
     (fun s hs a ha => by
       obtain ⟨ε, j', e⟩ := mem_ruleSpecs _ _ _ _ _ _ s hs a ha
