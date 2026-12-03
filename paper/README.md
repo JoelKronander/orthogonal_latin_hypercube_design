@@ -22,6 +22,6 @@ that draw them, `../programs/permutohedron`, `../programs/simplex`, `../programs
 | `references.tex` | The reference list; `\cy{key}{text}` in the text links to its entries |
 | `checkmode.tex` | Sets the figures and the table in the text at the place where they are mentioned; also a switch for a build without hyphenation, for comparing the text of the PDF with another copy |
 
-The text is that of the working document of the paper at its revision 2502. When the source was written,
+The text is that of the working document of the paper at its revision 2503. When the source was written,
 the words, the numbers and the mathematical symbols of the LaTeX files were compared with that text, in
 order, by a script; they agree.
