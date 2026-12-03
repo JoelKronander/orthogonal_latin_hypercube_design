@@ -41,6 +41,13 @@
 \DeclareRobustCommand{\file}[1]{\texttt{\detokenize{#1}}}
 \allowdisplaybreaks[1]
 
+% ---- a figure in place with its caption beside it: \sidefigure[width]{file}{caption}{label} ----
+\newcommand{\sidefigure}[4][0.45]{%
+\begin{figure}[H]
+\begin{minipage}[c]{#1\textwidth}\centering\includegraphics[width=\linewidth]{#2}\end{minipage}\hfill
+\begin{minipage}[c]{\dimexpr\textwidth-#1\textwidth-1.5em\relax}\raggedright\caption{#3}\label{#4}\end{minipage}
+\end{figure}}
+
 % ---- Lean code: the symbols that the listings use ----
 \newcommand{\uc}[1]{\makebox[\fontcharwd\font`0][c]{\ensuremath{#1}}}
 \DeclareUnicodeCharacter{2227}{\uc{\wedge}}      % and

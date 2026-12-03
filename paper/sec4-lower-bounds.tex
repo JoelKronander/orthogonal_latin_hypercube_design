@@ -55,10 +55,7 @@ Let $y_1,\dots,y_m$ be linearly independent vectors of $V$, and let $w_1,\dots,w
 The map that sends $x$ to $(\langle x,y_1\rangle,\dots,\langle x,y_m\rangle)$ is a bijection of $V$, and the sums $\pm 1\pm 2\pm 4\pm\dots\pm 2^{m-1}$ are the odd numbers from $-(n-1)$ to $n-1$, each once. The second statement holds because the contrasts are orthogonal and have squared length $n$.
 \end{proof}
 
-\begin{fig}
-\includegraphics[width=0.5\textwidth]{figure_cube}
-\caption{Proposition~\ref{prop:2} for $m=3$. The 8 runs of the two-level factorial design with 3 factors are the corners of a cube, labelled by the signs of three linearly independent contrasts. Along the direction $(1,2,4)$ the corner with the signs $(s_1,s_2,s_3)$ is at the height $s_1+2s_2+4s_3$, and these heights are the 8 levels $-7,-5,\dots,7$, each once: the direction counts in binary. Every column of the rule of this section is such a direction, for its own choice of the $m$ contrasts.}\label{fig:3}
-\end{fig}
+\sidefigure[0.4]{figure_cube}{Proposition~\ref{prop:2} for $m=3$. The 8 runs of the two-level factorial design with 3 factors are the corners of a cube, labelled by the signs of three linearly independent contrasts. Along the direction $(1,2,4)$ the corner with the signs $(s_1,s_2,s_3)$ is at the height $s_1+2s_2+4s_3$, and these heights are the 8 levels $-7,-5,\dots,7$, each once: the direction counts in binary. Every column of the rule of this section is such a direction, for its own choice of the $m$ contrasts.}{fig:3}
 
 So columns of this kind form an orthogonal Latin hypercube as soon as their coefficient vectors are mutually orthogonal. Steinberg and Lin split the contrasts into disjoint groups of $m$ and put $m$ orthogonal coefficient vectors on each group. In the rule below the groups overlap.
 
@@ -76,7 +73,7 @@ v(g)=\sum_e\bigl[\,q_e\,\chi(0,g\tau^{-e})+p_e\,\chi(1,g\tau^{e})\,\bigr].
 \head{The rule as a picture.} By Proposition~\ref{prop:2} a column is a table of weights: it puts the $m$ numbers $\pm 1,\pm 2,\dots,\pm 2^{m-1}$ on $m$ of the $n-1$ contrasts, and two columns are orthogonal when their tables are. Leave out the contrast $\chi(1,0)$. The others are $\chi(0,y)$ and $\chi(1,y)$ with $y\ne 0$ in $K$. The non-zero elements of $K$ form a cyclic group, so these contrasts are the slots of two wheels with $n/2-1$ slots each, and multiplication by an element of $K$ turns both wheels. The column $u(1)$ is a stencil: it puts the coefficients of $p$ on $m/2$ slots of the first wheel and those of $-q$ on $m/2$ slots of the second. The column $u(g)$ is the same stencil after the wheels are turned by $g$, and $v(g)$ is a second stencil on the same slots, with $q$ on the first wheel and $p$ on the second. So the table of all weights is an array of two circulant blocks as in Proposition~\ref{prop:1}, with powers of two in place of the levels and without a border, and the equation $p(z)\,p(1/z)+q(z)\,q(1/z)=(4^m-1)/3$ is condition (ii) of that proposition. Figure~\ref{fig:4} shows 16 runs, where a stencil and a turned copy share at most one slot on each wheel.
 
 \begin{fig}
-\includegraphics[width=0.85\textwidth]{figure_wheels}
+\includegraphics[width=0.8\textwidth]{figure_wheels}
 \caption{The rule for 16 runs. The slot $i$ of the first wheel is the contrast $\chi(0,\tau^i)$ and the slot $i$ of the second is $\chi(1,\tau^i)$. The column $u(1)$ has the weights 1 and 8 on the first wheel and $-4$ and 2 on the second (outside the wheels); $u(\tau)$ has the same weights one slot further on (inside). The two columns share one slot on each wheel, and the products of their weights there are 8 and $-8$, so the columns are orthogonal. This is the cancellation $1\cdot 8=2\cdot 4$ of the example.}\label{fig:4}
 \end{fig}
 
