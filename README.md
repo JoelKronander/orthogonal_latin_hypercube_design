@@ -12,13 +12,14 @@ which one exists.
 | Folder | Contents |
 |---|---|
 | [`lean/`](lean/) | The Lean 4 proofs of the theorems, propositions, lemmas and corollary of the paper. Lean has no designs: they are checked by programs. [`lean/README.md`](lean/README.md) has the table from the statements of the paper to the Lean theorems. |
-| [`designs/`](designs/) | The designs of the paper as text and JSON files, and `check_designs.py`, which checks all of them against the definition with exact integers. |
+| [`designs/`](designs/) | The designs of the paper as text and JSON files; `check_designs.py`, which checks all of them against the definition with exact integers; and [`METRICS.md`](designs/METRICS.md), written by `metrics.py`, with space-filling measures of every design (distances, MaxPro, second-order correlations, two-column projections). |
 | [`programs/`](programs/) | The programs that found the designs, that check what the paper says about single designs, and that draw the figures. `programs/README.md` has one line for each. |
 
 ## How to check
 
 ```sh
 python3 designs/check_designs.py      # every design file against the definition, exact integers, a few seconds
+python3 designs/metrics.py --check    # the measures of designs/METRICS.md, computed again (numpy, one minute)
 python3 programs/rule/check_pow2_n4.py   # designs with n − 4 columns for 2^m runs, a remark of Section 4.2 (numpy, 5 s)
 cd lean && ./build.sh                 # all Lean proofs: downloads Mathlib (about 6 GB), then a few minutes
 ```
@@ -47,7 +48,7 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 | Theorem 5: the distances between runs; Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1` | `lean/Theorem5.lean` |
 | Theorem 6: designs with n − 2 columns have two classes when (n² − 1)/3 is squarefree | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `lean/Theorem6.lean` |
 | The general remarks of the paper that are checked, among them the statements behind the grid designs | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance` and others | `lean/Remarks.lean` |
-| Statements that the paper does not use: four circulant blocks, the upper bounds of the table of `designs/README.md`, remarks of earlier versions of the paper | `four_blocks`, `four_blocks_distance`, `table_upper_bounds` and three more | `lean/Further.lean` |
+| Statements that the paper does not use: four circulant blocks, the upper bounds of the table of `designs/README.md`, remarks of earlier versions of the paper | `four_blocks`, `four_blocks_distance`, `table_upper_bounds` and five more | `lean/Further.lean` |
 
 Not in Lean, and checked by programs with exact integer arithmetic: the designs
 (`designs/check_designs.py`), the grid designs

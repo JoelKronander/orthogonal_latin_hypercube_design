@@ -46,6 +46,24 @@ What the paper says about single designs beyond the definition is checked by pro
 (`distances/distances.py`), the second-order correlations (`second_order/second_order.py`) and the
 projections of the design with 256 runs (`rule/sanity256.py`).
 
+## Measures of the designs
+
+[`METRICS.md`](METRICS.md) has, for every design of this folder, how well its runs fill the space: the
+smallest distance between two runs against the bound of Theorem 5 of the paper, the smallest L1 distance,
+the MaxPro criterion of Joseph, Gul and Ba (2015) and its ratio to random Latin hypercubes, the largest
+correlation between a column and a second-order term, and how two columns fill a grid. `metrics.py` writes
+the file:
+
+```sh
+python3 metrics.py            # computes the measures and writes METRICS.md (numpy, about one minute)
+python3 metrics.py --check    # computes them again and compares with METRICS.md
+python3 metrics.py olh28_26   # the measures of the designs whose name contains olh28_26
+```
+
+Orthogonality alone does not make a design fill the space: the designs with n − 2 columns attain the
+distance bound and are better than random Latin hypercubes on MaxPro, and several designs with fewer
+columns are much worse than random ones. `METRICS.md` names the designs that do well on both.
+
 ## Our designs and the published ones
 
 The paper prints the five designs of Theorem 2 and compares them, and the designs of Section 4.2, with
