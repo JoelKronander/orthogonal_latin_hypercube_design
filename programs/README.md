@@ -47,6 +47,12 @@ in Lean.
 | `fc.c`, `mitm.c`, `small.py` | Searches for the four sequences once the border is fixed (`mitm.c`: meet in the middle; `small.py`: block order at most 5). |
 | `fc2.py`, `fc_build.py`, `run7.py`, `run11.py` | Drivers: border → sequences → design → check. `run7.py` and `run11.py` expect `mitm` compiled next to them (`cc -O3 -o mitm mitm.c`). The search for the sequences is randomised: whether a run finds a design depends on the seeds and on the parameters L, m1 and trials. `python3 enum7.py 27; python3 run7.py 27` finds a design with 27 runs and 20 columns at once. |
 
+## `compare/` (not in the paper: our designs against other Latin hypercubes)
+
+| Program | What it does |
+|---|---|
+| `compare.py` | Writes `../designs/COMPARISON.md`: the measures of `../designs/metrics.py`, and the largest correlation between two columns, for our designs with 16, 28, 40 and 52 runs and for Latin hypercubes of the same size optimised for the MaxPro criterion of Joseph, Gul and Ba (2015), for the criterion φ_p of Morris and Mitchell (1995), and by `scipy.stats.qmc.LatinHypercube` (`optimization='random-cd'`); and for the designs of the rule and the orthogonal Latin hypercube of Sun, Liu and Lin (2009) with 16 to 512 runs. The two optimisations are our own simulated annealing (3 million moves a run), not the R packages of those papers; `--make` runs them again (ten minutes, needs scipy) and rewrites the files `maxpro_*.txt`, `maximin_*.txt`, `scipy_*.txt` of the folder; `--check` computes the tables again from these files. Needs numpy. |
+
 ## `complement/` (not in the paper: the runs of a circulant block; a figure that the paper no longer has)
 
 | File | What it does |

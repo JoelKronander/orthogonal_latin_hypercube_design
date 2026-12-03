@@ -64,6 +64,13 @@ Orthogonality alone does not make a design fill the space: the designs with n âˆ
 distance bound and are better than random Latin hypercubes on MaxPro, and several designs with fewer
 columns are much worse than random ones. `METRICS.md` names the designs that do well on both.
 
+[`COMPARISON.md`](COMPARISON.md) puts the designs with n âˆ’ 2 columns for 16, 28, 40 and 52 runs next to
+Latin hypercubes of the same size that are optimised for the MaxPro criterion, for the smallest distance
+(maximin) and for the centred discrepancy (scipy), and the designs of the rule next to the orthogonal
+Latin hypercube of Sun, Liu and Lin (2009) with the same number of runs.
+`../programs/compare/compare.py` writes it. The optimised designs come from our own simulated annealing,
+not from the R packages of the cited papers.
+
 ## Our designs and the published ones
 
 The paper prints the five designs of Theorem 2 and compares them, and the designs of Section 4.2, with
