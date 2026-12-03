@@ -42,7 +42,7 @@ theorem prime_divisor_bound {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 1) (hn5 : 5 �
     have := Int.natCast_dvd_natCast.mpr hqn
     push_cast at this
     exact this
-  exact OLHCancel.no_rep_prime hq hq4 hqn' hT e W.natAbs X1 X2 Y W rfl hW hrep
+  exact OLHCancel.no_rep_prime hq hq4 hqn' hT e X1 X2 Y W hW hrep
 
 /-- For example `k*(125) ≤ 121`, with `q = 3`: `S = 651000 = 3 · 217000`.  Theorem 1 (b) gives 122. -/
 theorem prime_divisor_125 : ColsLe 125 121 := by

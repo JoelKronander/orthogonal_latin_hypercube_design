@@ -1,14 +1,15 @@
 import Theorem4.OrthogonalArray
 
 /-!
-# Lemma 3: cubes of primes
+# Lemma 3: cubes
 
 * `oa3_isOLH`: an orthogonal array of strength three with `s^3` rows, `k` columns and `s` symbols gives an
   orthogonal Latin hypercube with `s^3` runs and `k / 3` columns (three columns of the array, read as the
   three digits of a number in base `s`, give one column of the design).
-* `vdm_oa3`: for a prime `q`, the rows `(x₀ + t x₁ + t² x₂ mod q)`, `t = 0, …, q - 1`, form such an array
-  with `q` columns.
-* `exists_cube`: hence a design with `q^3` runs and `q / 3` columns for every prime `q`.
+* `vdm_oa3`: if the numbers `1, …, m - 1` are prime to `q` (`SmallCoprime q m`), the rows
+  `(x₀ + t x₁ + t² x₂ mod q)`, `t = 0, …, m - 1`, form such an array with `m` columns: the differences
+  of the points `t` are units modulo `q`.
+* `exists_cube`: hence a design with `q^3` runs and `m / 3` columns.  For a prime `q` take `m = q`.
 
 Core Lean only.
 -/
@@ -212,30 +213,23 @@ theorem oa3_isOLH {s k : Nat} {B : Nat → Nat → Nat} (h : IsOA3 s k B) :
       oa3_cross h hk (x := 3 * m₁ + 2) (y := 3 * m₂ + 2) (by omega) (by omega) (by omega)]
     simp
 
-/-! ## Primes -/
+/-! ## Moduli to which the small numbers are prime -/
 
-/-- `q` is a prime number. -/
-def IsPrime (q : Nat) : Prop := 2 ≤ q ∧ ∀ d : Nat, d ∣ q → d = 1 ∨ d = q
+/-- The numbers `1, …, m - 1` are prime to `q`.  For a prime `q` this holds with `m = q`. -/
+def SmallCoprime (q m : Nat) : Prop := ∀ d : Nat, 1 ≤ d → d < m → Nat.gcd q d = 1
 
-theorem prime_dvd_mul {q : Nat} (hq : IsPrime q) {a b : Int} (h : (q : Int) ∣ a * b)
-    (ha : ¬ (q : Int) ∣ a) : (q : Int) ∣ b := by
-  rw [Int.ofNat_dvd_left] at h ha ⊢
+theorem coprime_dvd_mul {q : Nat} {a b : Int} (hg : Nat.gcd q a.natAbs = 1)
+    (h : (q : Int) ∣ a * b) : (q : Int) ∣ b := by
+  rw [Int.ofNat_dvd_left] at h ⊢
   rw [Int.natAbs_mul] at h
-  have hg : Nat.gcd q a.natAbs = 1 := by
-    rcases hq.2 _ (Nat.gcd_dvd_left q a.natAbs) with h1 | h1
-    · exact h1
-    · have h2 := Nat.gcd_dvd_right q a.natAbs
-      rw [h1] at h2
-      exact absurd h2 ha
   exact Nat.Coprime.dvd_of_dvd_mul_left hg h
 
-theorem not_dvd_of_small {q : Nat} {d : Int} (h0 : d ≠ 0) (hlt : d.natAbs < q) : ¬ (q : Int) ∣ d :=
-  fun h => h0 (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs h (by simpa using hlt))
-
-/-- A polynomial of degree at most two with small coefficients and three roots modulo a prime is zero. -/
-theorem quad_three_roots {q : Nat} (hq : IsPrime q) {A B C t₀ t₁ t₂ : Int}
+/-- A polynomial of degree at most two with small coefficients that vanishes modulo `q` at three points
+whose differences are prime to `q` is zero. -/
+theorem quad_three_roots {q : Nat} {A B C t₀ t₁ t₂ : Int}
     (hA : A.natAbs < q) (hB : B.natAbs < q) (hC : C.natAbs < q)
-    (h10 : ¬ (q : Int) ∣ t₁ - t₀) (h20 : ¬ (q : Int) ∣ t₂ - t₀) (h21 : ¬ (q : Int) ∣ t₂ - t₁)
+    (g10 : Nat.gcd q (t₁ - t₀).natAbs = 1) (g20 : Nat.gcd q (t₂ - t₀).natAbs = 1)
+    (g21 : Nat.gcd q (t₂ - t₁).natAbs = 1)
     (r₀ : (q : Int) ∣ A + t₀ * B + t₀ * t₀ * C) (r₁ : (q : Int) ∣ A + t₁ * B + t₁ * t₁ * C)
     (r₂ : (q : Int) ∣ A + t₂ * B + t₂ * t₂ * C) : A = 0 ∧ B = 0 ∧ C = 0 := by
   have e1 : (q : Int) ∣ (t₁ - t₀) * (B + (t₁ + t₀) * C) := by
@@ -248,13 +242,13 @@ theorem quad_three_roots {q : Nat} (hq : IsPrime q) {A B C t₀ t₁ t₂ : Int}
     have e : (A + t₂ * B + t₂ * t₂ * C) - (A + t₀ * B + t₀ * t₀ * C) = (t₂ - t₀) * (B + (t₂ + t₀) * C) := by
       grind
     rwa [e] at h
-  have f1 := prime_dvd_mul hq e1 h10
-  have f2 := prime_dvd_mul hq e2 h20
+  have f1 := coprime_dvd_mul g10 e1
+  have f2 := coprime_dvd_mul g20 e2
   have e3 : (q : Int) ∣ (t₂ - t₁) * C := by
     have h := Int.dvd_sub f2 f1
     have e : (B + (t₂ + t₀) * C) - (B + (t₁ + t₀) * C) = (t₂ - t₁) * C := by grind
     rwa [e] at h
-  have hC0 : C = 0 := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs (prime_dvd_mul hq e3 h21) (by simpa using hC)
+  have hC0 : C = 0 := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs (coprime_dvd_mul g21 e3) (by simpa using hC)
   subst hC0
   have hB0 : B = 0 := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs (by simpa using f1) (by simpa using hB)
   subst hB0
@@ -266,9 +260,9 @@ theorem dvd_sub_of_mod_eq {q u v : Nat} (h : u % q = v % q) : (q : Int) ∣ (u :
     rw [← Int.natCast_emod, ← Int.natCast_emod, h]
   exact Int.dvd_of_emod_eq_zero (Int.emod_eq_emod_iff_emod_sub_eq_zero.mp h')
 
-/-- Three values of `a + t b + t² c` modulo a prime determine the digits `a`, `b`, `c`. -/
-theorem digits_of_values {q : Nat} (hq : IsPrime q) {t₀ t₁ t₂ a b c a' b' c' : Nat}
-    (h₀ : t₀ < q) (h₁ : t₁ < q) (h₂ : t₂ < q) (h01 : t₀ ≠ t₁) (h02 : t₀ ≠ t₂) (h12 : t₁ ≠ t₂)
+/-- Three values of `a + t b + t² c` modulo `q`, at points below `m`, determine the digits `a`, `b`, `c`. -/
+theorem digits_of_values {q m : Nat} (hq : SmallCoprime q m) {t₀ t₁ t₂ a b c a' b' c' : Nat}
+    (h₀ : t₀ < m) (h₁ : t₁ < m) (h₂ : t₂ < m) (h01 : t₀ ≠ t₁) (h02 : t₀ ≠ t₂) (h12 : t₁ ≠ t₂)
     (ha : a < q) (hb : b < q) (hc : c < q) (ha' : a' < q) (hb' : b' < q) (hc' : c' < q)
     (e₀ : (a + t₀ * b + t₀ * t₀ * c) % q = (a' + t₀ * b' + t₀ * t₀ * c') % q)
     (e₁ : (a + t₁ * b + t₁ * t₁ * c) % q = (a' + t₁ * b' + t₁ * t₁ * c') % q)
@@ -285,14 +279,14 @@ theorem digits_of_values {q : Nat} (hq : IsPrime q) {t₀ t₁ t₂ a b c a' b' 
       push_cast
       grind
     rwa [e'] at h
-  have key := quad_three_roots hq (A := (a : Int) - (a' : Int)) (B := (b : Int) - (b' : Int))
+  have key := quad_three_roots (q := q) (A := (a : Int) - (a' : Int)) (B := (b : Int) - (b' : Int))
     (C := (c : Int) - (c' : Int)) (t₀ := (t₀ : Int)) (t₁ := (t₁ : Int)) (t₂ := (t₂ : Int))
     (by omega) (by omega) (by omega)
-    (not_dvd_of_small (by omega) (by omega)) (not_dvd_of_small (by omega) (by omega))
-    (not_dvd_of_small (by omega) (by omega)) (r t₀ e₀) (r t₁ e₁) (r t₂ e₂)
+    (hq _ (by omega) (by omega)) (hq _ (by omega) (by omega)) (hq _ (by omega) (by omega))
+    (r t₀ e₀) (r t₁ e₁) (r t₂ e₂)
   omega
 
-/-! ## The array over a prime field -/
+/-! ## The array of the values of the polynomials -/
 
 /-- The value at `t` of the polynomial whose coefficients are the three digits of `x` in base `q`. -/
 def vdm (q x t : Nat) : Nat := (x / q / q + t * (x / q % q) + t * t * (x % q)) % q
@@ -308,8 +302,7 @@ theorem digit_lt {m s u c : Nat} (hu : u < m) (hc : c < s) : u * s + c < m * s :
     _ = (u + 1) * s := by rw [Nat.succ_mul]
     _ ≤ m * s := Nat.mul_le_mul_right s hu
 
-theorem vdm_oa3 {q : Nat} (hq : IsPrime q) : IsOA3 q q (vdm q) := by
-  have hq0 : 0 < q := by have := hq.1; omega
+theorem vdm_oa3 {q m : Nat} (hq0 : 0 < q) (hq : SmallCoprime q m) : IsOA3 q m (vdm q) := by
   refine ⟨fun i _ j _ => Nat.mod_lt _ hq0, ?_⟩
   intro t₀ h₀ t₁ h₁ t₂ h₂ h01 h02 h12
   apply perm_range_of_inj
@@ -344,8 +337,9 @@ theorem vdm_oa3 {q : Nat} (hq : IsPrime q) : IsOA3 q q (vdm q) := by
     rw [ea, eb, ec] at d1
     exact d1.symm.trans d2
 
-/-- **A design with `q^3` runs and `q / 3` columns for every prime `q`.** -/
-theorem exists_cube {q : Nat} (hq : IsPrime q) : ∃ D : List (List Int), IsOLH (q * q * q) (q / 3) D :=
-  ⟨_, oa3_isOLH (vdm_oa3 hq)⟩
+/-- **A design with `q^3` runs and `m / 3` columns when `1, …, m - 1` are prime to `q`.** -/
+theorem exists_cube {q m : Nat} (hq0 : 0 < q) (hq : SmallCoprime q m) :
+    ∃ D : List (List Int), IsOLH (q * q * q) (m / 3) D :=
+  ⟨_, oa3_isOLH (vdm_oa3 hq0 hq)⟩
 
 end OLH

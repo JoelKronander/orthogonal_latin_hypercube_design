@@ -181,56 +181,68 @@ theorem NQ_gram :
     simp [e, e']
 
 include horth hsum hw0 hwx in
-/-- **The resolution of the identity, on the diagonal.**  For every row `i`,
-`|x_i|²/S + 1/n + w_i²/|w|² = 1`; here without denominators. -/
-theorem row_identity (hS : S ≠ 0) (hW : wN k w ≠ 0) (i : ℕ) (hi : i < k + 2) :
-    wN k w * ((k : ℤ) + 2) * (∑ l ∈ range k, x i l * x i l) + S * wN k w
-      + S * ((k : ℤ) + 2) * (w i * w i) = S * ((k : ℤ) + 2) * wN k w := by
+/-- **The resolution of the identity.**  For the rows `i` and `j`,
+`x_i · x_j / S + 1/n + w_i w_j / |w|² = δ_ij`; here without denominators. -/
+theorem gram_identity (hS : S ≠ 0) (hW : wN k w ≠ 0) (i j : ℕ) (hi : i < k + 2) (hj : j < k + 2) :
+    wN k w * ((k : ℤ) + 2) * (∑ l ∈ range k, x i l * x j l) + S * wN k w
+      + S * ((k : ℤ) + 2) * (w i * w j) = if i = j then S * ((k : ℤ) + 2) * wN k w else 0 := by
   classical
   have hk2 : ((k : ℤ) + 2) ≠ 0 := by positivity
-  have hdd : ∀ j : Fin (k + 2), ((dd k S w j : ℤ) : ℚ) ≠ 0 := by
-    intro j
-    have : dd k S w j ≠ 0 := by
+  have hdd : ∀ c : Fin (k + 2), ((dd k S w c : ℤ) : ℚ) ≠ 0 := by
+    intro c
+    have : dd k S w c ≠ 0 := by
       unfold dd; split_ifs
       · exact hS
       · exact hk2
       · exact hW
     exact_mod_cast this
-  have h2 : (Matrix.diagonal (fun j : Fin (k + 2) => ((dd k S w j : ℤ) : ℚ)⁻¹)
+  have h2 : (Matrix.diagonal (fun c : Fin (k + 2) => ((dd k S w c : ℤ) : ℚ)⁻¹)
       * (NQ k x w).transpose) * NQ k x w = 1 := by
     rw [Matrix.mul_assoc, NQ_gram k x S w horth hsum hw0 hwx, Matrix.diagonal_mul_diagonal,
       ← Matrix.diagonal_one]
     congr 1
-    funext j
-    exact inv_mul_cancel₀ (hdd j)
+    funext c
+    exact inv_mul_cancel₀ (hdd c)
   have h3 := mul_eq_one_comm.mp h2
-  have h4 := congrFun (congrFun h3 ⟨i, hi⟩) ⟨i, hi⟩
-  rw [Matrix.mul_apply, Matrix.one_apply_eq] at h4
-  simp only [Matrix.diagonal_mul, Matrix.transpose_apply, NQ, Matrix.of_apply] at h4
+  have h4 := congrFun (congrFun h3 ⟨i, hi⟩) ⟨j, hj⟩
+  rw [Matrix.mul_apply, Matrix.one_apply] at h4
+  simp only [Matrix.diagonal_mul, Matrix.transpose_apply, NQ, Matrix.of_apply, Fin.mk.injEq] at h4
   rw [Fin.sum_univ_eq_sum_range (fun c => ((cf k x w i c : ℤ) : ℚ)
-      * ((((dd k S w c : ℤ) : ℚ))⁻¹ * ((cf k x w i c : ℤ) : ℚ))) (k + 2),
+      * ((((dd k S w c : ℤ) : ℚ))⁻¹ * ((cf k x w j c : ℤ) : ℚ))) (k + 2),
     Finset.sum_range_succ, Finset.sum_range_succ,
     Finset.sum_congr rfl (fun c hc => by
-      rw [cf_lt k x w i (mem_range.mp hc)]; simp [dd, mem_range.mp hc]; ring :
+      rw [cf_lt k x w i (mem_range.mp hc), cf_lt k x w j (mem_range.mp hc)]
+      simp [dd, mem_range.mp hc]; ring :
       ∀ c ∈ range k, ((cf k x w i c : ℤ) : ℚ) * ((((dd k S w c : ℤ) : ℚ))⁻¹
-        * ((cf k x w i c : ℤ) : ℚ)) = (S : ℚ)⁻¹ * ((x i c : ℚ) * (x i c : ℚ))),
-    ← Finset.mul_sum, cf_k, cf_last] at h4
+        * ((cf k x w j c : ℤ) : ℚ)) = (S : ℚ)⁻¹ * ((x i c : ℚ) * (x j c : ℚ))),
+    ← Finset.mul_sum, cf_k k x w i, cf_k k x w j, cf_last k x w i, cf_last k x w j] at h4
   have hd1 : dd k S w k = (k : ℤ) + 2 := by simp [dd]
   have hd2 : dd k S w (k + 1) = wN k w := by simp [dd]
   rw [hd1, hd2] at h4
   have hSq : (S : ℚ) ≠ 0 := by exact_mod_cast hS
   have hWq : ((wN k w : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hW
   have hkq : (((k : ℤ) + 2 : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hk2
-  have key : ((wN k w : ℤ) : ℚ) * (((k : ℤ) + 2 : ℤ) : ℚ) * (∑ l ∈ range k, (x i l : ℚ) * (x i l : ℚ))
-      + (S : ℚ) * ((wN k w : ℤ) : ℚ) + (S : ℚ) * (((k : ℤ) + 2 : ℤ) : ℚ) * ((w i : ℚ) * (w i : ℚ))
-      = (S : ℚ) * (((k : ℤ) + 2 : ℤ) : ℚ) * ((wN k w : ℤ) : ℚ) := by
-    have e : (∑ l ∈ range k, (x i l : ℚ) * (x i l : ℚ)) = ∑ l ∈ range k, (x i l : ℚ) ^ 2 :=
-      Finset.sum_congr rfl fun l _ => by ring
-    rw [e]
+  have key : ((wN k w : ℤ) : ℚ) * (((k : ℤ) + 2 : ℤ) : ℚ) * (∑ l ∈ range k, (x i l : ℚ) * (x j l : ℚ))
+      + (S : ℚ) * ((wN k w : ℤ) : ℚ) + (S : ℚ) * (((k : ℤ) + 2 : ℤ) : ℚ) * ((w i : ℚ) * (w j : ℚ))
+      = (S : ℚ) * (((k : ℤ) + 2 : ℤ) : ℚ) * ((wN k w : ℤ) : ℚ) * (if i = j then 1 else 0) := by
+    generalize (if i = j then (1 : ℚ) else 0) = δ at h4 ⊢
+    generalize (∑ l ∈ range k, (x i l : ℚ) * (x j l : ℚ)) = P at h4 ⊢
     field_simp at h4
     push_cast at h4 ⊢
     linarith
-  exact_mod_cast key
+  by_cases hij : i = j
+  · simp only [hij, ↓reduceIte, mul_one] at key ⊢
+    exact_mod_cast key
+  · simp only [hij, ↓reduceIte, mul_zero] at key ⊢
+    exact_mod_cast key
+
+include horth hsum hw0 hwx in
+/-- The diagonal of the resolution of the identity: `|x_i|²/S + 1/n + w_i²/|w|² = 1`. -/
+theorem row_identity (hS : S ≠ 0) (hW : wN k w ≠ 0) (i : ℕ) (hi : i < k + 2) :
+    wN k w * ((k : ℤ) + 2) * (∑ l ∈ range k, x i l * x i l) + S * wN k w
+      + S * ((k : ℤ) + 2) * (w i * w i) = S * ((k : ℤ) + 2) * wN k w := by
+  have h := gram_identity k x S w horth hsum hw0 hwx hS hW i i hi hi
+  rwa [ite_eq_left rfl] at h
 
 end square
 

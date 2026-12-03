@@ -1,8 +1,9 @@
 import Theorem6.TwoClasses
+import Theorem6.General
 import Remarks.UpTo400
 
 /-!
-# Theorem 6 (designs with `n − 2` columns)
+# Theorem 6 (designs with `n − 2` columns) and Proposition 4
 
 **Theorem 6.** Let `n ≥ 4` be even, and let `(n² − 1)/3` be a squarefree integer.  Then every
 OLH(n, n − 2) attains the bound of Theorem 5: its runs split into two classes of `n/2` runs on which
@@ -13,6 +14,12 @@ Here `S = n(n² − 1)/3` is the squared length of a column, so `S/n = (n² − 
 written without fractions: `3 d = 2n(n² − 1)` is `d = 2S`, and `3 d = 2(n − 2)(n² − 1)` is
 `d = 2S(n − 2)/n`.  The two classes are given by signs `e i = ±1`.  The proof is the one of Appendix B
 of the paper; it is in `Theorem6/TwoClasses.lean`.
+
+**Proposition 4.** Let `n ≥ 4` be even and `(n² − 1)/3 = d h²` with `d` squarefree.  For every
+OLH(n, n − 2) there are odd integers `z_i` with `Σ z_i = 0` and `Σ z_i² = n h²`, orthogonal to the
+columns, such that two different runs `i` and `j` are at squared distance `2S − d (z_i − z_j)²`.  So the
+design either attains the bound of Theorem 5 or has two runs at squared distance at most
+`2S − d (2h + 2)²`.  For `h = 1` this is Theorem 6.  The proof is in `Theorem6/General.lean`.
 -/
 
 namespace OLH
@@ -134,5 +141,38 @@ theorem theorem6_52 {rows : List (List ℤ)} (h : IsOLH 52 50 rows) :
     norm_num at this
     omega
   · exact ((hd i j hi hj hij).2 hl).2
+
+/-- **Proposition 4, the distances.**  Let `n ≥ 4` be even and `n² − 1 = 3 d h²` with `d` squarefree.
+For every orthogonal Latin hypercube with `n` runs and `n − 2` columns there are odd integers `z_i`
+with `Σ z_i = 0` and `Σ z_i² = n h²`, orthogonal to the columns, such that two different runs `i` and
+`j` are at squared distance `2S − d (z_i − z_j)²`. -/
+theorem proposition4 {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : n % 2 = 0)
+    (d h : ℕ) (hd : Squarefree d) (hA : n * n - 1 = 3 * (d * h ^ 2)) (hOLH : IsOLH n (n - 2) rows) :
+    ∃ z : ℕ → ℤ, (∀ i, i < n → z i % 2 = 1) ∧ ∑ i ∈ range n, z i = 0 ∧
+      ∑ i ∈ range n, z i * z i = (n : ℤ) * (h : ℤ) ^ 2 ∧
+      (∀ l, l < n - 2 → ∑ i ∈ range n, z i * ent rows i l = 0) ∧
+      ∀ i j, i < n → j < n → i ≠ j →
+        3 * sqdist (rows.getD i []) (rows.getD j [])
+          = 2 * n * ((n : ℤ) ^ 2 - 1) - 3 * d * (z i - z j) ^ 2 :=
+  general_structure_olh hn h2 d h hd hA hOLH
+
+/-- **Proposition 4, the two cases.**  Under the same hypotheses, either no two runs are closer than
+the bound of Theorem 5, or two runs are at squared distance at most `2S − d (2h + 2)²`. -/
+theorem proposition4_two_cases {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : n % 2 = 0)
+    (d h : ℕ) (hd : Squarefree d) (hA : n * n - 1 = 3 * (d * h ^ 2)) (hOLH : IsOLH n (n - 2) rows) :
+    (∀ i j, i < n → j < n → i ≠ j →
+      2 * ((n - 2 : ℕ) : ℤ) * ((n : ℤ) ^ 2 - 1) ≤ 3 * sqdist (rows.getD i []) (rows.getD j [])) ∨
+    ∃ i j, i < n ∧ j < n ∧ i ≠ j ∧
+      3 * sqdist (rows.getD i []) (rows.getD j [])
+        ≤ 2 * n * ((n : ℤ) ^ 2 - 1) - 3 * d * (2 * (h : ℤ) + 2) ^ 2 :=
+  gap_olh hn h2 d h hd hA hOLH
+
+/-- **Proposition 4, 28 runs.**  Here `(n² − 1)/3 = 261 = 29 · 3²`.  Every orthogonal Latin hypercube
+with 28 runs and 26 columns either attains the bound of Theorem 5, which is 13572, or has two runs at
+squared distance at most 12760. -/
+theorem proposition4_28 {rows : List (List ℤ)} (hOLH : IsOLH 28 26 rows) :
+    (∀ i j, i < 28 → j < 28 → i ≠ j → 13572 ≤ sqdist (rows.getD i []) (rows.getD j [])) ∨
+    ∃ i j, i < 28 ∧ j < 28 ∧ i ≠ j ∧ sqdist (rows.getD i []) (rows.getD j []) ≤ 12760 :=
+  gap_28 hOLH
 
 end OLH
