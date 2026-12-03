@@ -33,7 +33,7 @@ the upper bounds, and the designs are checked by `designs/check_designs.py`.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 51 printed statements and their axioms. The compiled proofs were also
+`lean/check_output.txt` has the 58 printed statements and their axioms. The compiled proofs were also
 replayed through the Lean kernel and checked by two independent checkers, and `lean/Examples.lean`
 applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
@@ -45,8 +45,8 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 | Theorem 2, the upper bounds: k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(40) ≤ 38, k\*(52) ≤ 50; Proposition 1 | `theorem2_upper`, `proposition1` | `lean/Theorem2.lean` |
 | Theorem 3: the powers of two; Proposition 2 | `theorem3_a`, `theorem3_b`, `proposition2_levels`, `proposition2_inner_product` | `lean/Theorem3.lean` |
 | Theorem 4: growth; Lemmas 1 to 4 | `theorem4_a`, `theorem4_b`, `theorem4_c`, `lemma1` to `lemma4` | `lean/Theorem4.lean` |
-| Theorem 5: the distances between runs; Corollary 1 | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1` | `lean/Theorem5.lean` |
-| Theorem 6: designs with n − 2 columns have two classes when (n² − 1)/3 is squarefree | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `lean/Theorem6.lean` |
+| Theorem 5: the distances between runs; Corollary 1; Proposition 3: the second-order effects | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1`, `proposition3_cubes`, `proposition3_bound`, `proposition3_equality` | `lean/Theorem5.lean` |
+| Theorem 6: designs with n − 2 columns have two classes when (n² − 1)/3 is squarefree; Proposition 4: what holds without that condition | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52`, `proposition4`, `proposition4_two_cases`, `proposition4_28` | `lean/Theorem6.lean` |
 | The general remarks of the paper that are checked, among them the statements behind the grid designs and the upper bounds of the table of `designs/README.md` | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance`, `table_upper_bounds` and others | `lean/Remarks.lean` |
 
 Not in Lean, and checked by programs with exact integer arithmetic: the designs
@@ -66,4 +66,5 @@ when the paper dropped them, and they are in the history of this repository: wha
 circulant blocks, the coupling for squares and the runs modulo a prime in Lean, the programs of the
 doubling step, the designs as one JSON file) is in commit `b7cc41b`, the Lean proofs of the doubling step
 are in `bb6919f`, and the older material is in `cbf37e8`, where `programs/removed_from_paper.md` describes
-it.
+it. The proof of Theorem 4 (a) that used Dirichlet's theorem on primes in arithmetic progressions, and the
+descent for the classes 13, 17 and 21 modulo 24 of Theorem 1 (b), are in `d861213`.

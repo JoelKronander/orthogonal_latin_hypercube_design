@@ -53,6 +53,8 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #print axioms OLH.lemma2
 #check @OLH.lemma3
 #print axioms OLH.lemma3
+#check @OLH.lemma3_prime
+#print axioms OLH.lemma3_prime
 #check @OLH.lemma4
 #print axioms OLH.lemma4
 #check @OLH.theorem4_a
@@ -73,6 +75,12 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #print axioms OLH.corollary1
 #check @OLH.corollary1_sub_four
 #print axioms OLH.corollary1_sub_four
+#check @OLH.proposition3_cubes
+#print axioms OLH.proposition3_cubes
+#check @OLH.proposition3_bound
+#print axioms OLH.proposition3_bound
+#check @OLH.proposition3_equality
+#print axioms OLH.proposition3_equality
 
 -- Theorem6.lean
 #check @OLH.theorem6
@@ -85,6 +93,12 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #print axioms OLH.theorem6_run_sizes
 #check @OLH.theorem6_52
 #print axioms OLH.theorem6_52
+#check @OLH.proposition4
+#print axioms OLH.proposition4
+#check @OLH.proposition4_two_cases
+#print axioms OLH.proposition4_two_cases
+#check @OLH.proposition4_28
+#print axioms OLH.proposition4_28
 
 -- Remarks.lean, with Theorem5/Shadow.lean and Remarks/UpTo400.lean
 #check @OLH.shadow_of_simplex

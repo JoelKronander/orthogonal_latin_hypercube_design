@@ -1,19 +1,21 @@
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Nat.Prime.Basic
 import Theorem4.Cube
 import Theorem4.Stack
 
 /-!
 # Theorem 4 (a) and (c): from one design to every residue class
 
-* `growth_odd`: if every odd residue class modulo a power of 2 contains arbitrarily large primes
-  (Dirichlet's theorem for these moduli, `DirichletTwoPowers`), then for every `K` all large odd `n`
-  have an orthogonal Latin hypercube with `n` runs and `K` columns.  The designs are those with `q³`
-  runs (`exists_cube`), stacked (`stack_pow_iter`); the arithmetic is cube roots of odd numbers modulo
-  powers of 2.
+* `growth_odd`: for every `K` all large odd `n` have an orthogonal Latin hypercube with `n` runs and `K`
+  columns.  Every odd residue class modulo a power of 2 contains a number `q` that is prime to
+  `1, …, 3K - 1` (`exists_smallCoprime`, by the Chinese remainder theorem), and an odd number is a cube
+  modulo a power of 2 (`cube_root_two_pow`).  The designs are those with `q³` runs (`exists_cube`),
+  stacked (`stack_pow_iter`).
 * `growth_four_base`: a design with `N ≡ 4 (mod 8)` runs and `K ≤ 2^c` columns, together with `K`
   orthogonal columns of signs of length `N`, gives designs with `K` columns for every multiple of 4
   from `N 2^(c-1)` on, by the product (`exists_prod`) and stacking.
 
-Core Lean only.
+The Chinese remainder theorem is taken from Mathlib.
 -/
 
 namespace OLH
@@ -79,20 +81,85 @@ theorem cube_root_two_pow (a : Nat) (ha : a % 2 = 1) :
 
 /-! ## Odd run sizes -/
 
-/-- Dirichlet's theorem for the moduli `2^k`, as a hypothesis: every odd residue class contains
-arbitrarily large primes. -/
-def DirichletTwoPowers : Prop :=
-  ∀ k a bound : Nat, a % 2 = 1 → ∃ q : Nat, IsPrime q ∧ bound ≤ q ∧ q % 2 ^ k = a % 2 ^ k
+/-- The product of the odd numbers below `m`. -/
+def oddProd : Nat → Nat
+  | 0 => 1
+  | m + 1 => if m % 2 = 1 then m * oddProd m else oddProd m
 
-theorem growth_odd_aux (hD : DirichletTwoPowers) (c K : Nat) (hc : 1 ≤ c) (hK : K ≤ 2 ^ c) :
+theorem oddProd_odd : ∀ m, oddProd m % 2 = 1
+  | 0 => rfl
+  | m + 1 => by
+      have ih := oddProd_odd m
+      simp only [oddProd]
+      split_ifs with h
+      · rw [Nat.mul_mod, h, ih]
+      · exact ih
+
+theorem dvd_oddProd : ∀ m d, d % 2 = 1 → d < m → d ∣ oddProd m
+  | 0, d, _, h => absurd h (Nat.not_lt_zero _)
+  | m + 1, d, hd, h => by
+      simp only [oddProd]
+      by_cases hdm : d = m
+      · subst hdm
+        simp only [hd, ↓reduceIte]
+        exact Nat.dvd_mul_right _ _
+      · have ih := dvd_oddProd m d hd (by omega)
+        split_ifs
+        · exact Dvd.dvd.mul_left ih m
+        · exact ih
+
+/-- An odd number that is congruent to 1 modulo the product of the odd numbers below `m` is prime to
+`1, …, m - 1`. -/
+theorem smallCoprime_of_mod {q m : Nat} (hodd : q % 2 = 1) (h1 : q % oddProd m = 1 % oddProd m) :
+    SmallCoprime q m := by
+  have hP : Nat.gcd q (oddProd m) = 1 := by
+    rw [Nat.gcd_comm, Nat.gcd_rec, h1, ← Nat.gcd_rec, Nat.gcd_one_right]
+  have h2 : Nat.gcd q 2 = 1 := by
+    rw [Nat.gcd_comm, Nat.gcd_rec, hodd]
+    exact Nat.gcd_one_left 2
+  intro d
+  induction d using Nat.strong_induction_on with
+  | _ d ih =>
+    intro hd1 hdm
+    rcases Nat.mod_two_eq_zero_or_one d with he | ho
+    · obtain ⟨e, rfl⟩ : ∃ e, d = 2 * e := ⟨d / 2, by omega⟩
+      exact Nat.Coprime.mul_right h2 (ih e (by omega) (by omega) (by omega))
+    · exact Nat.Coprime.coprime_dvd_right (dvd_oddProd m d ho hdm) hP
+
+/-- Every odd residue class modulo a power of 2 contains a number `q ≥ 2` that is prime to
+`1, …, m - 1`: by the Chinese remainder theorem, a number in the class that is congruent to 1 modulo
+the product of the odd numbers below `m`. -/
+theorem exists_smallCoprime (k a m : Nat) (ha : a % 2 = 1) :
+    ∃ q : Nat, 2 ≤ q ∧ SmallCoprime q m ∧ q % 2 ^ (k + 1) = a % 2 ^ (k + 1) := by
+  have hPodd := oddProd_odd m
+  have hco : Nat.Coprime (2 ^ (k + 1)) (oddProd m) :=
+    Nat.Coprime.pow_left (k + 1) ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (by omega))
+  obtain ⟨q₀, h01, h02⟩ := Nat.chineseRemainder hco a 1
+  have h01' : q₀ % 2 ^ (k + 1) = a % 2 ^ (k + 1) := h01
+  have h02' : q₀ % oddProd m = 1 % oddProd m := h02
+  have h2k : 2 ≤ 2 ^ (k + 1) := by
+    have := Nat.two_pow_pos k
+    rw [Nat.pow_succ]; omega
+  have h2le : 2 ≤ 2 ^ (k + 1) * oddProd m :=
+    Nat.le_trans h2k (Nat.le_mul_of_pos_right _ (by omega))
+  refine ⟨q₀ + 2 ^ (k + 1) * oddProd m, by omega, smallCoprime_of_mod ?_ ?_, ?_⟩
+  · have h2 : (q₀ + 2 ^ (k + 1) * oddProd m) % 2 ^ (k + 1) % 2 = (q₀ + 2 ^ (k + 1) * oddProd m) % 2 :=
+      Nat.mod_mod_of_dvd _ ⟨2 ^ k, by rw [Nat.pow_succ, Nat.mul_comm]⟩
+    have h3 : a % 2 ^ (k + 1) % 2 = a % 2 :=
+      Nat.mod_mod_of_dvd a ⟨2 ^ k, by rw [Nat.pow_succ, Nat.mul_comm]⟩
+    rw [← h2, Nat.add_mul_mod_self_left, h01', h3, ha]
+  · rw [Nat.add_mul_mod_self_right]; exact h02'
+  · rw [Nat.add_mul_mod_self_left]; exact h01'
+
+theorem growth_odd_aux (c K : Nat) (hc : 1 ≤ c) (hK : K ≤ 2 ^ c) :
     ∀ r : Nat, ∃ n₀ : Nat, ∀ n : Nat, n % 2 = 1 → n % 2 ^ (c + 1) < r → n₀ ≤ n →
       ∃ D : List (List Int), IsOLH n K D
   | 0 => ⟨0, fun n _ h _ => absurd h (Nat.not_lt_zero _)⟩
   | r + 1 => by
-      obtain ⟨n₀, ih⟩ := growth_odd_aux hD c K hc hK r
+      obtain ⟨n₀, ih⟩ := growth_odd_aux c K hc hK r
       by_cases hr : r % 2 = 1
       · obtain ⟨b, hb, hb3⟩ := cube_root_two_pow r hr (c + 1)
-        obtain ⟨q, hq, hqK, hqb⟩ := hD (c + 1) b (3 * K) hb
+        obtain ⟨q, hq2, hq, hqb⟩ := exists_smallCoprime c b (3 * K) hb
         have hq3 : (q * q * q) % 2 ^ (c + 1) = r % 2 ^ (c + 1) := (cube_mod hqb).trans hb3
         refine ⟨max n₀ (q * q * q), fun n hodd hlt hn => ?_⟩
         by_cases hnr : n % 2 ^ (c + 1) < r
@@ -101,19 +168,20 @@ theorem growth_odd_aux (hD : DirichletTwoPowers) (c K : Nat) (hc : 1 ≤ c) (hK 
           have hmod : n % 2 ^ (c + 1) = (q * q * q) % 2 ^ (c + 1) := by
             rw [hq3, ← hnr', Nat.mod_mod]
           obtain ⟨t, rfl⟩ := exists_add_mul_of_mod_eq hmod (Nat.le_trans (Nat.le_max_right _ _) hn)
-          exact stack_pow_iter c (q * q * q) K hc hK (exists_fewer (by omega) (exists_cube hq)) t
+          exact stack_pow_iter c (q * q * q) K hc hK (exists_fewer (by omega) (exists_cube (by omega) hq)) t
       · refine ⟨n₀, fun n hodd hlt hn => ?_⟩
         have hpar : n % 2 ^ (c + 1) % 2 = n % 2 :=
           Nat.mod_mod_of_dvd n ⟨2 ^ c, by rw [Nat.pow_succ, Nat.mul_comm]⟩
         exact ih n hodd (by omega) hn
 
-/-- **Growth for odd run sizes**, given Dirichlet's theorem for the moduli `2^k`. -/
-theorem growth_odd (hD : DirichletTwoPowers) (K : Nat) :
+/-- **Growth for odd run sizes**: for every `K`, every sufficiently large odd run size has an
+orthogonal Latin hypercube with `K` columns. -/
+theorem growth_odd (K : Nat) :
     ∃ n₀ : Nat, ∀ n : Nat, n % 2 = 1 → n₀ ≤ n → ∃ D : List (List Int), IsOLH n K D := by
   have hK : K ≤ 2 ^ (K + 1) := by
     have h1 : K + 1 < 2 ^ (K + 1) := Nat.lt_two_pow_self
     omega
-  obtain ⟨n₀, h⟩ := growth_odd_aux hD (K + 1) K (by omega) hK (2 ^ (K + 1 + 1))
+  obtain ⟨n₀, h⟩ := growth_odd_aux (K + 1) K (by omega) hK (2 ^ (K + 1 + 1))
   exact ⟨n₀, fun n hodd hn => h n hodd (Nat.mod_lt _ (Nat.two_pow_pos _)) hn⟩
 
 /-! ## Multiples of 4 -/

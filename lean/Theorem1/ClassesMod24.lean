@@ -8,7 +8,8 @@ import Theorem1.SumOfTwoSquares
 As for `n ≡ 5 (mod 8)`, with one column less: `rep_three_cols` gives integers with
 `Y² + S (X₁² + X₂²) = n W²`, `W ≠ 0`, for every `n ≡ 1 (mod 4)` with a design with `n − 3` columns.
 `no_rep_prime` excludes this equation when a prime `q ≡ 3 (mod 4)` divides `n + 1` and divides `S` to an
-odd power, by descent modulo `q`.  In the three classes such a prime exists.
+odd power: `q` divides `n W² − Y²` to an even power (`even_val`) and `S (X₁² + X₂²)` to an odd power.
+In the three classes such a prime exists.
 -/
 
 open Finset
@@ -39,57 +40,87 @@ theorem dvd_of_dvd_sq_add_sq {q : ℕ} (hq : q.Prime) (hq4 : q % 4 = 3) {a b : �
   have ha2 : (q : ℤ) ∣ a * a := (dvd_add_left (Dvd.dvd.mul_left hb b)).mp h
   exact ⟨(hprime.dvd_or_dvd ha2).elim id id, hb⟩
 
-/-- Let `q ≡ 3 (mod 4)` be a prime that divides `n + 1` and not `T`.  Then
-`Y² + q^(2e+1) T (X₁² + X₂²) = n W²` has no integer solution with `W ≠ 0`. -/
-theorem no_rep_prime {q : ℕ} (hq : q.Prime) (hq4 : q % 4 = 3) {n : ℤ} (hn : (q : ℤ) ∣ n + 1)
-    {T : ℤ} (hT : ¬ (q : ℤ) ∣ T) : ∀ (e m : ℕ) (X1 X2 Y W : ℤ), W.natAbs = m → W ≠ 0 →
-      Y * Y + (q : ℤ) ^ (2 * e + 1) * T * (X1 * X1 + X2 * X2) = n * (W * W) → False := by
+/-- **The power of `q` is even.**  Let `q ≡ 3 (mod 4)` be a prime that divides `c + 1`.  If `W` and `Y`
+are not both zero, there is an `m` with `q^(2m) ∣ c W² − Y²` and `q^(2m+1) ∤ c W² − Y²`; in particular
+`c W² − Y² ≠ 0`.  For if `q` divides `c W² − Y²`, it divides `W² + Y²`, so it divides `W` and `Y`, because
+`−1` is not a square modulo `q`, and `q²` can be taken out. -/
+theorem even_val {q : ℕ} (hq : q.Prime) (hq4 : q % 4 = 3) {c : ℤ} (hc : (q : ℤ) ∣ c + 1) :
+    ∀ (s : ℕ) (W Y : ℤ), W.natAbs + Y.natAbs = s → (W ≠ 0 ∨ Y ≠ 0) →
+      ∃ m : ℕ, (q : ℤ) ^ (2 * m) ∣ c * (W * W) - Y * Y ∧
+        ¬ (q : ℤ) ^ (2 * m + 1) ∣ c * (W * W) - Y * Y := by
   have hprime : Prime (q : ℤ) := Nat.prime_iff_prime_int.mp hq
   have hq0 : (q : ℤ) ≠ 0 := hprime.ne_zero
-  have key : ∀ (c X1 X2 Y W : ℤ), Y * Y + (q : ℤ) * c * (X1 * X1 + X2 * X2) = n * (W * W) →
-      (q : ℤ) ∣ Y ∧ (q : ℤ) ∣ W := by
-    intro c X1 X2 Y W h
-    obtain ⟨t, ht⟩ := hn
-    apply dvd_of_dvd_sq_add_sq hq hq4
-    refine ⟨t * (W * W) - c * (X1 * X1 + X2 * X2), ?_⟩
-    linear_combination h + (W * W) * ht
-  intro e
-  induction e with
-  | zero =>
-    intro m
-    induction m using Nat.strong_induction_on with
-    | _ m ih =>
-      intro X1 X2 Y W hm hW h
-      rw [show 2 * 0 + 1 = 1 from rfl, pow_one] at h
-      obtain ⟨⟨Y', rfl⟩, ⟨W', rfl⟩⟩ := key T X1 X2 Y W h
-      have hW' : W' ≠ 0 := by rintro rfl; exact hW (by simp)
-      have h1 : T * (X1 * X1 + X2 * X2) = (q : ℤ) * (n * (W' * W') - Y' * Y') := by
-        apply mul_left_cancel₀ hq0
-        linear_combination h
-      have h2 : (q : ℤ) ∣ X1 * X1 + X2 * X2 :=
-        (hprime.dvd_or_dvd (⟨_, h1⟩ : (q : ℤ) ∣ T * (X1 * X1 + X2 * X2))).resolve_left hT
-      obtain ⟨⟨X1', rfl⟩, ⟨X2', rfl⟩⟩ := dvd_of_dvd_sq_add_sq hq hq4 h2
-      have h3 : Y' * Y' + (q : ℤ) ^ (2 * 0 + 1) * T * (X1' * X1' + X2' * X2') = n * (W' * W') := by
-        rw [show 2 * 0 + 1 = 1 from rfl, pow_one]
-        apply mul_left_cancel₀ hq0
-        linear_combination h1
-      have hlt : W'.natAbs < m := by
-        rw [← hm, Int.natAbs_mul, Int.natAbs_natCast]
+  intro s
+  induction s using Nat.strong_induction_on with
+  | _ s ih =>
+    intro W Y hs hne
+    by_cases hd : (q : ℤ) ∣ c * (W * W) - Y * Y
+    · obtain ⟨t, ht⟩ := hc
+      have h2 : (q : ℤ) ∣ W * W + Y * Y := by
+        obtain ⟨u, hu⟩ := hd
+        exact ⟨t * (W * W) - u, by linear_combination (W * W) * ht - hu⟩
+      obtain ⟨⟨W', rfl⟩, ⟨Y', rfl⟩⟩ := dvd_of_dvd_sq_add_sq hq hq4 h2
+      have hne' : W' ≠ 0 ∨ Y' ≠ 0 := by
+        rcases hne with h | h
+        · left; rintro rfl; exact h (by simp)
+        · right; rintro rfl; exact h (by simp)
+      have hlt : W'.natAbs + Y'.natAbs < s := by
+        rw [← hs, Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_natCast]
         have h2' := hq.two_le
-        have hpos := Int.natAbs_pos.mpr hW'
-        nlinarith
-      exact ih _ hlt X1' X2' Y' W' rfl hW' h3
-  | succ e ihe =>
-    intro m X1 X2 Y W _ hW h
-    have e1 : (q : ℤ) ^ (2 * (e + 1) + 1) = (q : ℤ) * ((q : ℤ) * (q : ℤ) ^ (2 * e + 1)) := by ring
-    rw [e1] at h
-    obtain ⟨⟨Y', rfl⟩, ⟨W', rfl⟩⟩ :=
-      key ((q : ℤ) * (q : ℤ) ^ (2 * e + 1) * T) X1 X2 Y W (by linear_combination h)
-    have hW' : W' ≠ 0 := by rintro rfl; exact hW (by simp)
-    have h3 : Y' * Y' + (q : ℤ) ^ (2 * e + 1) * T * (X1 * X1 + X2 * X2) = n * (W' * W') := by
-      apply mul_left_cancel₀ (mul_ne_zero hq0 hq0)
-      linear_combination h
-    exact ihe _ X1 X2 Y' W' rfl hW' h3
+        have hW := Nat.mul_le_mul_right W'.natAbs h2'
+        have hY := Nat.mul_le_mul_right Y'.natAbs h2'
+        rcases hne' with h | h
+        · have := Int.natAbs_pos.mpr h
+          omega
+        · have := Int.natAbs_pos.mpr h
+          omega
+      obtain ⟨m, hm1, hm2⟩ := ih _ hlt W' Y' rfl hne'
+      have e : c * ((q : ℤ) * W' * ((q : ℤ) * W')) - (q : ℤ) * Y' * ((q : ℤ) * Y')
+          = (q : ℤ) ^ 2 * (c * (W' * W') - Y' * Y') := by ring
+      refine ⟨m + 1, ?_, ?_⟩
+      · rw [e, show 2 * (m + 1) = 2 + 2 * m by ring, pow_add]
+        exact mul_dvd_mul_left _ hm1
+      · intro hdiv
+        rw [e, show 2 * (m + 1) + 1 = 2 + (2 * m + 1) by ring, pow_add] at hdiv
+        exact hm2 ((mul_dvd_mul_iff_left (pow_ne_zero 2 hq0)).mp hdiv)
+    · exact ⟨0, by simp, by simpa using hd⟩
+
+/-- Let `q ≡ 3 (mod 4)` be a prime that divides `n + 1` and not `T`.  Then
+`Y² + q^(2e+1) T (X₁² + X₂²) = n W²` has no integer solution with `W ≠ 0`: the prime `q` divides
+`n W² − Y²` to an even power (`even_val`), and it divides `q^(2e+1) T (X₁² + X₂²)` to an odd power,
+because it divides `X₁² + X₂²` to an even power. -/
+theorem no_rep_prime {q : ℕ} (hq : q.Prime) (hq4 : q % 4 = 3) {n : ℤ} (hn : (q : ℤ) ∣ n + 1)
+    {T : ℤ} (hT : ¬ (q : ℤ) ∣ T) (e : ℕ) (X1 X2 Y W : ℤ) (hW : W ≠ 0)
+    (h : Y * Y + (q : ℤ) ^ (2 * e + 1) * T * (X1 * X1 + X2 * X2) = n * (W * W)) : False := by
+  have hprime : Prime (q : ℤ) := Nat.prime_iff_prime_int.mp hq
+  have hq0 : (q : ℤ) ≠ 0 := hprime.ne_zero
+  obtain ⟨m, hm1, hm2⟩ := even_val hq hq4 hn _ W Y rfl (Or.inl hW)
+  have hL : n * (W * W) - Y * Y = (q : ℤ) ^ (2 * e + 1) * T * (X1 * X1 + X2 * X2) := by
+    linear_combination -h
+  rw [hL] at hm1 hm2
+  by_cases hX : X1 = 0 ∧ X2 = 0
+  · obtain ⟨rfl, rfl⟩ := hX
+    exact hm2 (by simp)
+  · have hne : X1 ≠ 0 ∨ X2 ≠ 0 := by
+      by_cases h1 : X1 = 0
+      · exact Or.inr fun h2 => hX ⟨h1, h2⟩
+      · exact Or.inl h1
+    obtain ⟨m', hm1', hm2'⟩ := even_val hq hq4 (c := -1) (by simp) _ X1 X2 rfl hne
+    have e1 : (-1 : ℤ) * (X1 * X1) - X2 * X2 = -(X1 * X1 + X2 * X2) := by ring
+    rw [e1, dvd_neg] at hm1' hm2'
+    have hR1 : (q : ℤ) ^ (2 * e + 1 + 2 * m') ∣
+        (q : ℤ) ^ (2 * e + 1) * T * (X1 * X1 + X2 * X2) := by
+      rw [pow_add, mul_assoc]
+      exact mul_dvd_mul_left _ (Dvd.dvd.mul_left hm1' T)
+    have hR2 : ¬ (q : ℤ) ^ (2 * e + 1 + (2 * m' + 1)) ∣
+        (q : ℤ) ^ (2 * e + 1) * T * (X1 * X1 + X2 * X2) := by
+      intro hd
+      rw [pow_add, mul_assoc] at hd
+      have hd' := (mul_dvd_mul_iff_left (pow_ne_zero _ hq0)).mp hd
+      exact hm2' (hprime.pow_dvd_of_dvd_mul_left _ hT hd')
+    rcases Nat.lt_or_ge (2 * m) (2 * e + 1 + 2 * m') with hlt | hge
+    · exact hm2 (dvd_trans (pow_dvd_pow _ (by omega)) hR1)
+    · exact hR2 (dvd_trans (pow_dvd_pow _ (by omega)) hm1)
 
 /-- For `n ≡ 1 (mod 4)`: a design with `n − 3` columns gives integers with
 `Y² + S (X₁² + X₂²) = n W²` and `W ≠ 0`. -/
@@ -251,7 +282,7 @@ theorem no_olh_three_of_factor {n : ℕ} (h4 : n % 4 = 1) (hn5 : 5 ≤ n) {Q : �
   intro h
   obtain ⟨X1, X2, Y, W, hW, hrep⟩ := rep_three_cols h4 hn5 rows h
   rw [hSq] at hrep
-  exact no_rep_prime hq hq4 hqn hT e _ X1 X2 Y W rfl hW hrep
+  exact no_rep_prime hq hq4 hqn hT e X1 X2 Y W hW hrep
 
 /-- A prime `q ≡ 3 (mod 4)` that divides `n + 1` divides neither 2, nor a divisor of `n`, nor a divisor
 of `n − 1`. -/
