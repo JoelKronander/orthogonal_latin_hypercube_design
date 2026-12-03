@@ -13,7 +13,7 @@ in Lean.
 
 | File | What it checks |
 |---|---|
-| `distances/distances.py` | Section 5: the smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; the designs that attain it, with their classes of runs. At the end: in each of nine designs that attain the bound, among them those that Section 5 names, every two runs are at squared distance 2kS/n or 2S, and both occur. |
+| `distances/distances.py` | Section 5: the smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; the designs that attain it, with their classes of runs. At the end: in each of eight designs that attain the bound, among them those that Section 5 names, every two runs are at squared distance 2kS/n or 2S, and both occur. |
 | `second_order/second_order.py` | Section 4.1: the largest correlation between a column and a square or a product of two columns is between 0.555 and 0.556 for the design with 16 runs, between 0.475 and 0.476 for 28 runs, between 0.492 and 0.493 for 40 runs and between 0.436 and 0.437 for 52 runs. |
 | `two_classes/check_designs.py` | Section 5: the conclusion of Theorem 6 on the twelve designs with n runs and n − 2 columns in `../designs`: equal run lengths, two halves on which every column sums to zero, the inner products. The two designs with 28 runs, which the theorem does not cover, have the same structure. |
 | `rule/sanity256.py` | Section 4.2, for the design with 256 runs (`../designs/olh256_254_rule.txt`): of the 32131 pairs of columns, 16256 have one run in every cell of a 16 × 16 grid and 127 put all runs in 16 cells; the largest correlation between a column and a square or a product of two columns is between 0.7405 and 0.7415. |
