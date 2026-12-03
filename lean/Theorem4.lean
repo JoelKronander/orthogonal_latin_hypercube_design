@@ -7,7 +7,7 @@ import Theorem4.All
 `n ≢ 2 (mod 4)`.  (b) Let `q ≡ 3 (mod 4)` be a prime power with `q ≥ 11`.  Then `k*(4q²) ≥ q`.
 (c) Let `k ≥ 2`.  Then `k*(n) ≥ k` for every multiple `n` of 4 with `n ≥ 1296k³`.
 
-The proof is the one of Appendix B.2: stacking (Lemma 1), the product (Lemma 2), the cubes of primes
+The proof is the one of Appendix B.3: stacking (Lemma 1), the product (Lemma 2), the cubes of primes
 (Lemma 3), orthogonal arrays (Lemma 4), the lift from `m` to `4m` runs with the Paley tournament, and
 Dirichlet's theorem from Mathlib.  The files are in `Theorem4/`.
 -/

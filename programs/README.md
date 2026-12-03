@@ -15,9 +15,9 @@ in Lean.
 |---|---|
 | `distances/distances.py` | Section 5: the smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; the designs that attain it, with their classes of runs. At the end: in each of nine designs that attain the bound, among them those that Section 5 names, every two runs are at squared distance 2kS/n or 2S, and both occur. |
 | `second_order/second_order.py` | Section 4.1: the largest correlation between a column and a square or a product of two columns is between 0.555 and 0.556 for the design with 16 runs, between 0.475 and 0.476 for 28 runs, between 0.492 and 0.493 for 40 runs and between 0.436 and 0.437 for 52 runs. |
-| `growth/couple.py` | Not in the paper (`squares` in `lean/Further.lean`): the coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base. Builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them against the definition. `python3 couple.py 11 out.txt` writes one of them. The coupling itself is proved in Lean (`squares` in `lean/Remarks.lean`). |
-| `two_classes/check_designs.py` | Section 5: the conclusion of Theorem 6 on the nine designs with n runs and n − 2 columns in `../designs`: equal run lengths, two halves on which every column sums to zero, the inner products. The design with 28 runs, which the theorem does not cover, has the same structure. |
-| `rule/sanity256.py` | Section 4.2: the projections and the second-order correlations of the design with 256 runs (run `rule.py 8` first; floating point for the correlations). |
+| `growth/couple.py` | Not in the paper (`squares` in `lean/Further.lean`): the coupling of Lin, Mukerjee and Tang (2009) with the designs of the repository as base. Builds the designs with 121, 256, 289, 361, 529, 625, 729 and 841 runs and 96, 224, 216, 280, 432, 468, 616 and 780 columns and checks them against the definition. `python3 couple.py 11 out.txt` writes one of them. The coupling itself is proved in Lean. |
+| `two_classes/check_designs.py` | Section 5: the conclusion of Theorem 6 on the twelve designs with n runs and n − 2 columns in `../designs`: equal run lengths, two halves on which every column sums to zero, the inner products. The two designs with 28 runs, which the theorem does not cover, have the same structure. |
+| `rule/sanity256.py` | Section 4.2, for the design with 256 runs (`../designs/olh256_254_rule.txt`): of the 32131 pairs of columns, 16256 have one run in every cell of a 16 × 16 grid and 127 put all runs in 16 cells; the largest correlation between a column and a square or a product of two columns is between 0.7405 and 0.7415. |
 
 ## `two_circulant/` (Section 4.1)
 
@@ -47,7 +47,13 @@ in Lean.
 | `fc.c`, `mitm.c`, `small.py` | Searches for the four sequences once the border is fixed (`mitm.c`: meet in the middle; `small.py`: block order at most 5). |
 | `fc2.py`, `fc_build.py`, `run7.py`, `run11.py` | Drivers: border → sequences → design → check. `run7.py` and `run11.py` expect `mitm` compiled next to them (`cc -O3 -o mitm mitm.c`). The search for the sequences is randomised: whether a run finds a design depends on the seeds and on the parameters L, m1 and trials. `python3 enum7.py 27; python3 run7.py 27` finds a design with 27 runs and 20 columns at once. |
 
-## `complement/` (Section 5: the remark on circulant blocks; a figure that the paper no longer has)
+## `compare/` (not in the paper: our designs against other Latin hypercubes)
+
+| Program | What it does |
+|---|---|
+| `compare.py` | Writes `../designs/COMPARISON.md`: the measures of `../designs/metrics.py`, and the largest correlation between two columns, for our designs with 16, 28, 40 and 52 runs and for Latin hypercubes of the same size optimised for the MaxPro criterion of Joseph, Gul and Ba (2015), for the criterion φ_p of Morris and Mitchell (1995), and by `scipy.stats.qmc.LatinHypercube` (`optimization='random-cd'`); and for the designs of the rule and the orthogonal Latin hypercube of Sun, Liu and Lin (2009) with 16 to 512 runs. The two optimisations are our own simulated annealing (3 million moves a run), not the R packages of those papers; `--make` runs them again (ten minutes, needs scipy) and rewrites the files `maxpro_*.txt`, `maximin_*.txt`, `scipy_*.txt` of the folder; `--check` computes the tables again from these files. Needs numpy. |
+
+## `complement/` (not in the paper: the runs of a circulant block; a figure that the paper no longer has)
 
 | File | What it does |
 |---|---|
@@ -60,13 +66,13 @@ in Lean.
 |---|---|
 | `rule.py` | The rule of Theorem 3 (a). `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
 | `cyc.py` | The same rule in the cyclic form of the proof in Appendix B and in Lean. `python3 cyc.py 2` and `python3 cyc.py 3` build and check the designs with 16 and 256 runs. |
-| `rule_plus.py` | Theorem 3 (b), with the doubling step in the form of contrasts (one more factor at each step): n = 2^(2^k + t) runs and n − 2^(t+1) columns, built definition by definition as in `lean/Theorem3/Plus.lean`. `python3 rule_plus.py 2 1` builds and checks 32 runs and 28 columns, `2 3` 128 and 112, `3 1` 512 and 508, `3 2` 1024 and 1016; a third argument names a file for the design. |
+| `rule_plus.py` | Not in the paper: the rule with a doubling step in the form of contrasts (one more factor at each step), n = 2^(2^k + t) runs and n − 2^(t+1) columns. A Lean proof was in `lean/Theorem3/Plus.lean` until commit `bb6919f`, and the program follows it definition by definition. `python3 rule_plus.py 2 1` builds and checks 32 runs and 28 columns, `2 3` 128 and 112, `3 1` 512 and 508, `3 2` 1024 and 1016; a third argument names a file for the design. |
 | `cito.py` | The complex variant for other powers of two. `python3 cito.py 6 3000` finds the design with 64 runs and 60 columns. |
-| `doubling_rule.py` | The start of the doubling step in the notation of Section 4.2: builds X, Y, S and T as in the proof of Theorem 3 (b) for 16 and 256 runs, applies the steps (to 128 and to 512 runs) and checks the hypotheses of Proposition 4 at every step, and also the classes of runs and the two distances of Section 5. |
-| `doubling.py` | The doubling step in matrix form (not in the paper; `doubling_matrix` in `lean/Further.lean`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs. |
-| `check_pow2_n4.py` | Theorem 3 (d) and Table 2 of the paper: builds the designs with n − 4 columns for 32, 64, 128, 512, 1024, 2048 and 4096 runs from their sequences and shifts as full matrices and checks each against the definition, with the two distances of Section 5. This is the check of the five designs of Theorem 3 (d); they are not in Lean. Needs numpy; about 5 s. |
+| `doubling_rule.py` | Not in the paper: the start of the doubling step in the notation of Section 4.2. Builds X, Y, S and T for 16 and 256 runs, applies the steps (to 128 and to 512 runs) and checks the hypotheses of the doubling step at every step, and also the classes of runs and the two distances of Section 5. |
+| `doubling.py` | The doubling step in matrix form (not in the paper; a Lean proof was in `lean/Theorem3/Doubling.lean` until commit `bb6919f`): checks the hypotheses and the new design at every step, starting from two runs (up to 64 runs and 32 columns) and from the rule with 16 and 256 runs. |
+| `check_pow2_n4.py` | Section 4.2, the remark on the other powers of two (the paper names these designs and does not use them): builds the designs with n − 4 columns for 32, 64, 128, 512, 1024, 2048 and 4096 runs from their sequences and shifts as full matrices and checks each against the definition, with the two distances of Section 5. They are not in Lean. Needs numpy; about 5 s. |
 | `pow2_variants.py` | Computations only, no proof and not in Lean: weighted complementary sequences in 4 × 4 and 8 × 8 arrangements, with shifts found at random. They give 60 columns for 64 runs and 120 for 128 runs, where the rule with more factors (`rule_plus.py`) gives 56 and 112; with the argument `big` also 4092 columns for 4096 runs, and the two conditions (no design is built) for 2^17 and 2^24 runs with n − 4 columns. |
-| `pow2_records.py` | Zero-dependency Python 3 verifier for the three n − 4 power-of-two designs of Theorem 3 (d) (128, 1024 and 2048 runs) in the 4 × 4 pure-circulant array `three(x1, x2, x3)`, using deterministic full-rank shifts; `--export-128` writes `designs/olh128_124_rule.txt`. |
+| `pow2_records.py` | Zero-dependency Python 3 verifier for the three n − 4 power-of-two designs with 128, 1024 and 2048 runs (Section 4.2, the remark on the other powers of two; Theorem 3 (d) of the paper until 1 December 2026) in the 4 × 4 pure-circulant array `three(x1, x2, x3)`, using deterministic full-rank shifts; `--export-128` writes `designs/olh128_124_rule.txt`. |
 | `verify_pow2_exact.c` | Multi-threaded exact 64-bit integer verifier for the full matrices of `OLH(128, 124)`, `OLH(1024, 1020)` and `OLH(2048, 2044)`: checks every column permutation, every column inner product (XᵀX = S·I), and all n(n−1)/2 pairwise squared row distances against the exact Theorem 5 maximin bound {2kS/n, 2S}. |
 | `solve_exact_triples.c` | Exact 2-signing `(x(1), x(-1))` partition + meet-in-the-middle solver for aperiodic and cyclic-mod-d weighted complementary triples: proves non-existence of aperiodic triples at m = 6 and m = 10, finds the cyclic mod-5 triples T_5(10) for OLH(1024, 1020), and finds aperiodic triples T(7), T(11). |
 
@@ -103,7 +109,7 @@ squared edges are 40.
 ## `cube/`
 
 `figure_cube.py` draws Figure 3 of the paper (`figure_cube.png`): the 8 corners of a cube seen along the
-direction (1, 2, 4), at the heights −7, −5, …, 7 (Proposition 3 for m = 3). The script checks the eight heights.
+direction (1, 2, 4), at the heights −7, −5, …, 7 (Proposition 2 for m = 3). The script checks the eight heights.
 
 ## `wheels/`
 

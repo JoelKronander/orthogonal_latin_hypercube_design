@@ -1,11 +1,11 @@
 import Remarks.Border
 import Theorem1
+import Theorem3
 import Remarks.UpTo400
 import Theorem1.Criterion
-import Theorem2.Blocks
 import Theorem2.Grid
-import Theorem3.Doubling
-import Theorem5.PowersOfTwo
+import Theorem5.Rule
+import Theorem5.Border
 
 /-!
 # The other statements of the paper that are checked
@@ -24,6 +24,59 @@ namespace OLH
 open OLHForms OLHDist OLHCirc
 
 /-! ## Section 3: remarks on Theorem 1 -/
+
+/-- **The general form behind the classes modulo 24 of Theorem 1 (b).**  Let `n ≡ 1 (mod 4)` and
+`n ≥ 5`.  If a prime `q ≡ 3 (mod 4)` divides `n + 1` and divides the squared length `S` of a column to
+an odd power, then `k*(n) ≤ n − 4`.  In the classes `n ≡ 13, 17, 21 (mod 24)` of Theorem 1 (b) such a
+prime exists for every `n`. -/
+theorem prime_divisor_bound {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 1) (hn5 : 5 ≤ n) (hq : q.Prime)
+    (hq4 : q % 4 = 3) (hqn : q ∣ n + 1) (hS : colN n = (q : ℤ) ^ (2 * e + 1) * T)
+    (hT : ¬ (q : ℤ) ∣ T) : ColsLe n (n - 4) := by
+  apply colsLe_of_not_has
+  rintro ⟨D, hD⟩
+  have e1 : n - 4 + 1 = n - 3 := by omega
+  rw [e1] at hD
+  obtain ⟨X1, X2, Y, W, hW, hrep⟩ := OLHCancel.rep_three_cols h4 hn5 D hD
+  rw [hS] at hrep
+  have hqn' : (q : ℤ) ∣ (n : ℤ) + 1 := by
+    have := Int.natCast_dvd_natCast.mpr hqn
+    push_cast at this
+    exact this
+  exact OLHCancel.no_rep_prime hq hq4 hqn' hT e W.natAbs X1 X2 Y W rfl hW hrep
+
+/-- For example `k*(125) ≤ 121`, with `q = 3`: `S = 651000 = 3 · 217000`.  Theorem 1 (b) gives 122. -/
+theorem prime_divisor_125 : ColsLe 125 121 := by
+  have h3 := three_colN 125
+  have hS : colN 125 = (3 : ℤ) ^ (2 * 0 + 1) * 217000 := by
+    norm_num at h3 ⊢
+    omega
+  exact prime_divisor_bound (n := 125) (q := 3) (e := 0) (T := 217000) (by norm_num) (by norm_num)
+    Nat.prime_three (by norm_num) (by norm_num) (by exact_mod_cast hS) (by norm_num)
+
+/-- **Rational matrices, the reduction lemma.**  The reduction lemma holds for every family of `k` vectors
+with `n` rational coordinates that are mutually orthogonal, have squared length `S` (`colN n`) and whose
+coordinates sum to zero.  Nothing else is used of a design. -/
+theorem rational_reduction_lemma {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k ≤ n)
+    (x : ℕ → ℕ → ℚ)
+    (hxx : ∀ l, l < k → ∀ l', l' < k →
+      OLHCancel.dot n (x l) (x l') = if l = l' then ((colN n : ℤ) : ℚ) else 0)
+    (hx1 : ∀ l, l < k → ∑ i ∈ Finset.range n, x l i = 0) :
+    ∃ a : ℕ → ℕ → ℚ, ∀ j, j < r + 1 → ∀ j', j' < r + 1 →
+      OLHCancel.dot (n + r - k) (a j) (a j')
+        = if j = j' then (if j = 0 then ((colN n : ℤ) : ℚ) * n else ((colN n : ℤ) : ℚ)) else 0 :=
+  OLHCancel.reduction_rat hn hM hk x hxx hx1
+
+/-- **Rational matrices, Theorem 1 (a).**  Let 4 divide `n`.  There are `n − 2` vectors with `n` rational
+coordinates that are mutually orthogonal, have squared length `S` and sum to zero, that is, an
+`n × (n − 2)` rational matrix with these three properties of a design, if and only if `3(n² − 1)` is a sum
+of two squares. -/
+theorem rational_matrices_iff {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) :
+    (∃ x : ℕ → ℕ → ℚ,
+      (∀ l, l < n - 2 → ∀ l', l' < n - 2 →
+        OLHCancel.dot n (x l) (x l') = if l = l' then ((colN n : ℤ) : ℚ) else 0) ∧
+      (∀ l, l < n - 2 → ∑ i ∈ Finset.range n, x l i = 0)) ↔
+    ∃ a b : ℕ, 3 * (n * n - 1) = a ^ 2 + b ^ 2 :=
+  rat_vectors_iff hn h4
 
 /-- For `n = 12m + 4`, the condition of Theorem 1 (a) holds exactly when `4m + 1` and `12m + 5` are both
 sums of two squares. -/
@@ -49,6 +102,41 @@ theorem border_levels (n u r : Nat) (h4 : n % 4 = 0)
     u % 2 = 1 ∧ r % 2 = 1 ∧ u ≠ r ∧ u < n ∧ r < n :=
   border_shape n u r h4 h
 
+/-! ## Section 4.1: grid designs
+
+The designs with 16, 28 and 40 runs of Theorem 2 have `a_t + i b_t = (e + g i)(x_t + i y_t)`; that they do
+is checked by the program `programs/two_circulant/grid_family.py`.  These are the general statements
+behind the remark of Section 4.1. -/
+
+/-- **Grid designs, the equations.**  If `a_t + i b_t = (e + g i)(x_t + i y_t)` for every `t`, the sum of the
+autocorrelations of `a` and `b` is `e² + g²` times that of `x` and `y`. -/
+theorem grid_designs_equations (q : ℕ) (e g : ℤ) (x y a b : ℕ → ℤ)
+    (ha : ∀ t, a t = e * x t - g * y t) (hb : ∀ t, b t = g * x t + e * y t) (s : ℕ) :
+    pcc q a a s + pcc q b b s = (e * e + g * g) * (pcc q x x s + pcc q y y s) :=
+  grid_paf q e g x y a b ha hb s
+
+/-- **Grid designs, the sequences.**  If `I² ≡ -1` and `g ≡ I e` modulo `p`, then `b_t ≡ I a_t` modulo `p`. -/
+theorem grid_designs_congruence {p I e g : ℤ} (hI : p ∣ I * I + 1) (hg : p ∣ g - I * e) (x y : ℤ) :
+    p ∣ (g * x + e * y) - I * (e * x - g * y) :=
+  grid_congr hI hg x y
+
+/-- **Grid designs, the columns.**  If `b_t ≡ I a_t` for every `t` and the border has `W_r ≡ I V_r`, then in
+the design of Proposition 1 every entry of column `q + l` is congruent to `I` times the entry of
+column `l` in the same run. -/
+theorem grid_designs_columns (q f : ℕ) (a b V W : ℕ → ℤ) {p I : ℤ} (hI : p ∣ I * I + 1)
+    (hab : ∀ t, p ∣ b t - I * a t) (hVW : ∀ r, p ∣ W r - I * V r) {l : ℕ} (hl : l < q) :
+    ∀ z ∈ List.zip (col (tcb q f a b V W) l) (col (tcb q f a b V W) (q + l)),
+      p ∣ z.2 - I * z.1 :=
+  grid_columns q f a b V W hI hab hVW hl
+
+/-- **Grid designs, the distance.**  Two runs with the entries `(x, y)` and `(x', y')` in the columns `l` and
+`q + l` are at squared distance at least `4 p` in these two columns. -/
+theorem grid_designs_distance {p I x x' y y' : ℤ} (hp : 0 < p) (hodd : p % 2 = 1)
+    (hI : p ∣ I * I + 1) (hy : p ∣ y - I * x) (hy' : p ∣ y' - I * x') (hx2 : 2 ∣ x - x')
+    (hy2 : 2 ∣ y - y') (hne : x ≠ x') :
+    4 * p ≤ (x - x') * (x - x') + (y - y') * (y - y') :=
+  grid_distance hp hodd hI hy hy' hx2 hy2 hne
+
 /-! ## Section 4.1: the levels modulo `n + 1` -/
 
 /-- Two levels of a design with an even number `n` of runs that are congruent modulo `n + 1` are equal. -/
@@ -57,30 +145,41 @@ theorem levels_modulo {n : ℕ} {x y : ℤ} (hn : n % 2 = 0) (hx : x % 2 = 1) (h
     (h : ((n : ℤ) + 1) ∣ x - y) : x = y :=
   levels_mod_inj hn hx hy hxl hxu hyl hyu h
 
+/-! ## Section 4.2: the other powers of two -/
+
+/-- If `m ≥ 2` is not a power of 2, then `k*(2^m) ≤ 2^m − 3`. -/
+theorem powers_of_two_upper (m : ℕ) (hm : 2 ≤ m) (h : ¬ ∃ k : ℕ, m = 2 ^ k) :
+    ColsLe (2 ^ m) (2 ^ m - 3) := by
+  apply colsLe_of_not_has
+  have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
+  have e : 2 ^ m - 3 + 1 = 2 ^ m - 2 := by omega
+  rw [e]
+  exact fun hD => h ((theorem3_b m hm).mp hD)
+
 /-! ## Section 5: the designs that attain the distance bound -/
 
-/-- **Circulant blocks, Proposition 1.**  Under conditions (i) and (ii) of Proposition 1, two different
-runs of the block `(A, B)` are at squared distance `2S`, and so are two different runs of the block
-`(−Bᵀ, Aᵀ)`.  (`3 d = 2n(n² − 1)` is `d = 2S`; the runs of the design are these rows by
-`circulant_blocks_1_rows`.) -/
-theorem circulant_blocks_1 (q f : ℕ) (a b V : ℕ → ℤ)
+/-- **Circulant blocks with the border of two rows.**  A design of Proposition 1 whose border rows are
+`(u, r)` and `(r, −u)`, that is, `V = (u, r)` and `W = (r, −u)`, attains the bound of Theorem 5.  Its runs
+form two classes, the first `q` runs with the second border run and the next `q` runs with the first
+border run (`borderClass q` is the class of a run).  Two runs of the same class are at squared distance
+`2S`, and two runs of different classes at `2(n − 2)S/n`.  The hypotheses are conditions (i) and (ii) of
+Proposition 1; condition (iii) holds for this border. -/
+theorem circulant_blocks_border (q : ℕ) (a b V W : ℕ → ℤ)
     (h1 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
-      (List.range f).map V).Perm (levels (q + q + f)))
+      (List.range 2).map V).Perm (levels (q + q + 2)))
+    (h1' : ((List.range q).map a ++ (List.range q).map b ++
+      (List.range 2).map W).Perm (levels (q + q + 2)))
     (h2 : ∀ s, 1 ≤ s → s ≤ q / 2 →
-      pcc q a a s + pcc q b b s = -((List.range f).map (fun r => V r * V r)).sum)
-    {i i' : ℕ} (hi : i < q) (hi' : i' < q) (hne : i ≠ i') :
-    3 * sqdist (rowTop q a b i) (rowTop q a b i') =
-        2 * ((q + q + f : ℕ) : ℤ) * (((q + q + f : ℕ) : ℤ) ^ 2 - 1) ∧
-      3 * sqdist (rowMid q a b i) (rowMid q a b i') =
-        2 * ((q + q + f : ℕ) : ℤ) * (((q + q + f : ℕ) : ℤ) ^ 2 - 1) :=
-  block_distance q f a b V h1 h2 hi hi' hne
-
-/-- The first `q` runs of the design of Proposition 1 are the rows of `(A, B)`, the next `q` runs the
-rows of `(−Bᵀ, Aᵀ)`. -/
-theorem circulant_blocks_1_rows (q f : ℕ) (a b V W : ℕ → ℤ) {i : ℕ} (hi : i < q) :
-    (tcb q f a b V W).getD i [] = rowTop q a b i ∧
-      (tcb q f a b V W).getD (q + i) [] = rowMid q a b i :=
-  tcb_rows q f a b V W hi
+      pcc q a a s + pcc q b b s = -((List.range 2).map (fun r => V r * V r)).sum)
+    (hW0 : W 0 = V 1) (hW1 : W 1 = -V 0) :
+    ∀ i j, i < q + q + 2 → j < q + q + 2 → i ≠ j →
+      (borderClass q i = borderClass q j →
+        3 * sqdist ((tcb q 2 a b V W).getD i []) ((tcb q 2 a b V W).getD j []) =
+          2 * ((q + q + 2 : ℕ) : ℤ) * (((q + q + 2 : ℕ) : ℤ) ^ 2 - 1)) ∧
+      (borderClass q i ≠ borderClass q j →
+        3 * sqdist ((tcb q 2 a b V W).getD i []) ((tcb q 2 a b V W).getD j []) =
+          2 * ((q + q : ℕ) : ℤ) * (((q + q + 2 : ℕ) : ℤ) ^ 2 - 1)) :=
+  border_two_distances q a b V W h1 h1' h2 hW0 hW1
 
 /-- The designs of Theorem 3 (a), among them the design with 256 runs: there is a design with `n = 2^(2^k)`
 runs and `n − 2` columns in which every two runs are at squared distance `2S` or `2S(n − 2)/n`, no two
@@ -102,34 +201,5 @@ theorem distances_theorem3_a (k : ℕ) (hk : 2 ≤ k) :
         3 * sqdist (rows.getD i []) (rows.getD j []) =
           2 * ((2 ^ (2 ^ k) : ℕ) : ℤ) * ((((2 ^ (2 ^ k) : ℕ) : ℤ)) ^ 2 - 1)) :=
   rule_attains_all k hk
-
-/-- The designs of Theorem 3 (b): with `n = 2^(2^k + t)` runs and `K = n − 2^(t+1)` columns, every two runs are
-at squared distance `2S` or `2KS/n`, no two runs are closer than the bound of Theorem 5, and two runs are at
-that distance. -/
-theorem distances_theorem3_b (k t : ℕ) (hk : 2 ≤ k) :
-    ∃ rows : List (List ℤ), IsOLH (2 ^ (2 ^ k + t)) (2 ^ (2 ^ k + t) - 2 ^ (t + 1)) rows ∧
-      (∀ i j, i < 2 ^ (2 ^ k + t) → j < 2 ^ (2 ^ k + t) → i ≠ j →
-        3 * sqdist (rows.getD i []) (rows.getD j []) =
-            2 * ((2 ^ (2 ^ k + t) : ℕ) : ℤ) * ((((2 ^ (2 ^ k + t) : ℕ) : ℤ)) ^ 2 - 1) ∨
-          3 * sqdist (rows.getD i []) (rows.getD j []) =
-            2 * ((2 ^ (2 ^ k + t) - 2 ^ (t + 1) : ℕ) : ℤ)
-              * ((((2 ^ (2 ^ k + t) : ℕ) : ℤ)) ^ 2 - 1)) ∧
-      (∀ i j, i < 2 ^ (2 ^ k + t) → j < 2 ^ (2 ^ k + t) → i ≠ j →
-        2 * ((2 ^ (2 ^ k + t) - 2 ^ (t + 1) : ℕ) : ℤ) * ((((2 ^ (2 ^ k + t) : ℕ) : ℤ)) ^ 2 - 1) ≤
-          3 * sqdist (rows.getD i []) (rows.getD j [])) ∧
-      (∃ i j, i < 2 ^ (2 ^ k + t) ∧ j < 2 ^ (2 ^ k + t) ∧ i ≠ j ∧
-        3 * sqdist (rows.getD i []) (rows.getD j []) =
-          2 * ((2 ^ (2 ^ k + t) - 2 ^ (t + 1) : ℕ) : ℤ)
-            * ((((2 ^ (2 ^ k + t) : ℕ) : ℤ)) ^ 2 - 1)) :=
-  pow_two_attains_all k t hk
-
-/-! ## Section 6: small run sizes -/
-
-/-- **Section 6, small run sizes, the upper bounds.**  `k*(11)`, `k*(12)` and `k*(13)` are at most 9.
-(Designs with 8 columns: `olh11_8.txt`, `olh12_8.txt` and `olh13_8.txt` in `../designs`.) -/
-theorem small_run_sizes_upper : ColsLe 11 9 ∧ ColsLe 12 9 ∧ ColsLe 13 9 :=
-  ⟨fun _ _ h => odd_bound_upto_61 (i := 3) (by norm_num) h,
-   theorem1_a_mod_twelve (n := 12) (by norm_num) (Or.inl (by norm_num)),
-   fun _ _ h => odd_bound_upto_61 (i := 4) (by norm_num) h⟩
 
 end OLH

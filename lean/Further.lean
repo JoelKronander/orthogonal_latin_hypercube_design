@@ -5,7 +5,6 @@ import Theorem6
 import Theorem6.ModP
 import Remarks
 import Further.Couple
-import Theorem3.Doubling
 
 /-!
 # Further statements, which the paper does not use
@@ -20,8 +19,7 @@ repository are checked by `../designs/check_designs.py`.
 * The upper bounds of the table of `../designs/README.md` (`table_upper_bounds`).
 * Corollary 1 for 52 runs and 48 columns (`corollary1_52_48`), and the runs of a design of Theorem 6
   modulo a prime (`runs_modulo_p`).
-* The doubling step from two runs and in matrix form (`doubling_from_two_runs`, `doubling_matrix_step`,
-  `doubling_matrix`), and the coupling for squares of prime powers (`squares`).
+* The coupling for squares of prime powers (`squares`).
 -/
 
 namespace OLH
@@ -98,6 +96,14 @@ def tableBounds : List (ℕ × ℕ) :=
    (55, 51), (56, 53), (57, 55), (59, 57), (60, 57), (61, 57), (64, 61), (128, 125), (256, 254),
    (512, 509)]
 
+/-- A number below `2^b` that is none of `2^0, …, 2^(b−1)` is not a power of 2. -/
+theorem not_pow_two (m b : ℕ) (hb : m < 2 ^ b) (h : ∀ k < b, m ≠ 2 ^ k) : ¬ ∃ k : ℕ, m = 2 ^ k := by
+  rintro ⟨k, rfl⟩
+  by_cases hk : k < b
+  · exact h k hk rfl
+  · have := Nat.pow_le_pow_right (by norm_num : 0 < 2) (Nat.le_of_not_lt hk)
+    omega
+
 /-- **The table, "Upper bound".**  No design with `n` runs has more columns than the bound. -/
 theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
   simp only [tableBounds, List.forall_mem_cons]
@@ -170,30 +176,6 @@ theorem runs_modulo_p {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : n 
     (∀ i, i < n → (p : ℤ) ∣ ∑ l ∈ range (n - 2), ent rows i l * z l) ↔
       ∃ y : ℕ → ℤ, ∀ l, l < n - 2 → (p : ℤ) ∣ z l - ∑ i ∈ range n, y i * ent rows i l :=
   self_dual_mod_p hn h2 h3 hsf h hp hpA z
-
-/-! ## The doubling step: the smallest start -/
-
-/-- From the design with two runs and one column, `t` doubling steps give `2^(t+1)` runs and `2^t` columns. -/
-theorem doubling_from_two_runs (t : Nat) :
-    ∃ rows : List (List Int), IsOLH (2 ^ t * 2) (2 ^ t) rows :=
-  half_columns_doubling t
-
-/-! ## The doubling step in matrix form, for arbitrary designs -/
-
-/-- **The doubling step in matrix form, one step.**  `AdjF n P D` says that `P` and `D` are lists of
-columns `(x, s)` with `n` runs: the columns `x` form two orthogonal Latin hypercubes `X` and `Y`, the
-sign columns `s` of each list are mutually orthogonal, no two runs with the same sign in `s` have
-opposite entries in `x`, and `XᵀT = SᵀY`.  The step gives the same for `2n` runs, with the columns
-`(X + nS, Y − nT; X − nS, −Y − nT)` and `(Y − nT, X + nS; Y + nT, −X + nS)`. -/
-theorem doubling_matrix_step (n : Nat) (P D : List SCol) (h : AdjF n P D) :
-    AdjF (n + n) (dstep n n P D) (dstep (-(n : Int)) n D P) :=
-  adjF_step n P D h
-
-/-- **The doubling step in matrix form.**  After `t` steps: an orthogonal Latin hypercube with `2^t n`
-runs and `2^t K` columns. -/
-theorem doubling_matrix (n K t : Nat) (P D : List SCol) (h : AdjF n P D) (hP : P.length = K)
-    (hD : D.length = K) : HasOLH (2 ^ t * n) (2 ^ t * K) :=
-  doubling n K t P D h hP hD
 
 /-! ## Squares -/
 

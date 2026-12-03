@@ -11,8 +11,8 @@ import Further
 Prints the statement of every theorem of the top-level files (and of `Theorem5/Shadow.lean` and
 `Remarks/UpTo400.lean`) and the axioms it depends on:  `lake env lean Check.lean > check_output.txt`.
 The statements of the paper come first, in the order of the paper; the statements of `Further.lean`,
-which the paper does not use, come last.  The files have no designs: for Theorem 2 and Theorem 3 (d) Lean
-has the upper bounds, and the designs are checked by programs.  The only axioms that may appear are the three standard ones
+which the paper does not use, come last.  The files have no designs: for Theorem 2 Lean has the upper
+bounds, and the designs are checked by a program.  The only axioms that may appear are the three standard ones
 of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 -/
 
@@ -35,38 +35,18 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 -- Theorem2.lean
 #check @OLH.proposition1
 #print axioms OLH.proposition1
-#check @OLH.proposition2_equations
-#print axioms OLH.proposition2_equations
-#check @OLH.proposition2_congruence
-#print axioms OLH.proposition2_congruence
-#check @OLH.proposition2_columns
-#print axioms OLH.proposition2_columns
-#check @OLH.proposition2_distance
-#print axioms OLH.proposition2_distance
 #check @OLH.theorem2_upper
 #print axioms OLH.theorem2_upper
 
 -- Theorem3.lean
-#check @OLH.proposition3_levels
-#print axioms OLH.proposition3_levels
-#check @OLH.proposition3_inner_product
-#print axioms OLH.proposition3_inner_product
-#check @OLH.proposition4_step
-#print axioms OLH.proposition4_step
-#check @OLH.proposition4
-#print axioms OLH.proposition4
+#check @OLH.proposition2_levels
+#print axioms OLH.proposition2_levels
+#check @OLH.proposition2_inner_product
+#print axioms OLH.proposition2_inner_product
 #check @OLH.theorem3_a
 #print axioms OLH.theorem3_a
 #check @OLH.theorem3_b
 #print axioms OLH.theorem3_b
-#check @OLH.theorem3_b_sqrt
-#print axioms OLH.theorem3_b_sqrt
-#check @OLH.theorem3_c
-#print axioms OLH.theorem3_c
-#check @OLH.theorem3_c_plus_one
-#print axioms OLH.theorem3_c_plus_one
-#check @OLH.theorem3_d_upper
-#print axioms OLH.theorem3_d_upper
 
 -- Theorem4.lean
 #check @OLH.lemma1
@@ -111,6 +91,14 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 -- Remarks.lean, with Theorem5/Shadow.lean and Remarks/UpTo400.lean
 #check @OLH.shadow_of_simplex
 #print axioms OLH.shadow_of_simplex
+#check @OLH.prime_divisor_bound
+#print axioms OLH.prime_divisor_bound
+#check @OLH.prime_divisor_125
+#print axioms OLH.prime_divisor_125
+#check @OLH.rational_reduction_lemma
+#print axioms OLH.rational_reduction_lemma
+#check @OLH.rational_matrices_iff
+#print axioms OLH.rational_matrices_iff
 #check @OLH.remark_twelve_m_plus_four
 #print axioms OLH.remark_twelve_m_plus_four
 #check @OLH.allowed400_eq
@@ -125,18 +113,22 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.border_iff
 #check @OLH.border_levels
 #print axioms OLH.border_levels
+#check @OLH.grid_designs_equations
+#print axioms OLH.grid_designs_equations
+#check @OLH.grid_designs_congruence
+#print axioms OLH.grid_designs_congruence
+#check @OLH.grid_designs_columns
+#print axioms OLH.grid_designs_columns
+#check @OLH.grid_designs_distance
+#print axioms OLH.grid_designs_distance
 #check @OLH.levels_modulo
 #print axioms OLH.levels_modulo
-#check @OLH.circulant_blocks_1
-#print axioms OLH.circulant_blocks_1
-#check @OLH.circulant_blocks_1_rows
-#print axioms OLH.circulant_blocks_1_rows
+#check @OLH.powers_of_two_upper
+#print axioms OLH.powers_of_two_upper
+#check @OLH.circulant_blocks_border
+#print axioms OLH.circulant_blocks_border
 #check @OLH.distances_theorem3_a
 #print axioms OLH.distances_theorem3_a
-#check @OLH.distances_theorem3_b
-#print axioms OLH.distances_theorem3_b
-#check @OLH.small_run_sizes_upper
-#print axioms OLH.small_run_sizes_upper
 
 -- Further.lean: statements that the paper does not use
 #check @OLH.four_blocks
@@ -149,11 +141,5 @@ of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms OLH.corollary1_52_48
 #check @OLH.runs_modulo_p
 #print axioms OLH.runs_modulo_p
-#check @OLH.doubling_from_two_runs
-#print axioms OLH.doubling_from_two_runs
-#check @OLH.doubling_matrix_step
-#print axioms OLH.doubling_matrix_step
-#check @OLH.doubling_matrix
-#print axioms OLH.doubling_matrix
 #check @OLH.squares
 #print axioms OLH.squares

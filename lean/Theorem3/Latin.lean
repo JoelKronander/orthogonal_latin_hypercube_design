@@ -1,7 +1,7 @@
 import Theorem3.Weights
 
 /-!
-# Proposition 3, first statement: a weighted sum of `m` independent contrasts has the levels
+# Proposition 2, first statement: a weighted sum of `m` independent contrasts has the levels
 
 * `vals W`: the `2^m` values `Σ_i ± W_i`.  It is invariant (up to `List.Perm`) under permuting
   `W` and under changing signs, and `vals [1, 2, ..., 2^(m-1)]` is a rearrangement of `levels (2^m)`.
