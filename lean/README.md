@@ -13,7 +13,7 @@ the paper:
 | `Theorem3.lean` | Theorem 3 (powers of two) and Proposition 2 |
 | `Theorem4.lean` | Theorem 4 (growth) and Lemmas 1 to 4 |
 | `Theorem5.lean` | Theorem 5 (distances between runs), Corollary 1 and Proposition 3 (second-order effects) |
-| `Theorem6.lean` | Theorem 6 (designs with n − 2 columns have two parts) and Proposition 4 (the same without the squarefree condition) |
+| `Theorem6.lean` | Proposition 4 (designs with n − 2 columns) and Theorem 6 (they have two parts when (n² − 1)/3 is squarefree) |
 | `Remarks.lean` | The other general statements of the paper that are checked: the remarks after the theorems |
 
 `Examples.lean` applies the theorems at concrete run sizes, for example k\*(4) = 2, k\*(16) = 14 and
@@ -96,8 +96,8 @@ The paper calls the sets of runs of Theorems 5 and 6 *parts*. The comments in th
 | **Theorem 5**: the bound, the distances of a design whose runs split into parts, and the case of equality | `theorem5_bound`, `theorem5_classes`, `theorem5_equality` | `Theorem5/Bound.lean`, `Theorem5/Converse.lean` |
 | **Corollary 1** | `corollary1`, `corollary1_sub_four` | `Theorem5/Converse.lean` |
 | **Proposition 3**: the sum of the squares of μ_abc = Σ_i x_ia x_ib x_ic over all ordered triples of columns is the sum of the cubes of the inner products of the runs; it is at least k(2k − n)S³/n; equality exactly when no two runs are closer than 2kS/n. Written without fractions: 27 Σ μ_abc² ≥ k(2k − n) n²(n² − 1)³ | `proposition3_cubes`, `proposition3_bound`, `proposition3_equality` | `Theorem5/SecondOrder.lean` |
-| **Theorem 6**: every design with n − 2 columns has two parts when (n² − 1)/3 is squarefree; the bound of Theorem 5 is attained; the statement for integer arrays; the run sizes up to 400; 52 runs | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `Theorem6/TwoClasses.lean` |
-| **Proposition 4**: for (n² − 1)/3 = d h² with d squarefree, the squared distances 2S − d(z_i − z_j)² of a design with n − 2 columns; the two cases; 28 runs | `proposition4`, `proposition4_two_cases`, `proposition4_28` | `Theorem6/General.lean`, which continues `Theorem6/TwoClasses.lean` |
+| **Proposition 4**: for (n² − 1)/3 = d h² with d squarefree, the squared distances 2S − d(z_i − z_j)² of a design with n − 2 columns; the two cases; 28 runs | `proposition4`, `proposition4_two_cases`, `proposition4_28` | `Theorem6/General.lean` |
+| **Theorem 6**: every design with n − 2 columns has two parts when (n² − 1)/3 is squarefree; the bound of Theorem 5 is attained; the statement for integer arrays; the run sizes up to 400; 52 runs | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52` | `Theorem6/TwoClasses.lean`: the case h = 1 of Proposition 4, where the z_i are ±1 |
 | The runs as a shadow (Section 2): X Xᵀ · X Xᵀ = S · X Xᵀ and every row of X Xᵀ sums to zero, so the runs are the orthogonal projection of a regular simplex | `shadow_of_simplex` | `Theorem5/Shadow.lean` |
 | The general form behind the classes modulo 24 of Theorem 1 (b) (Section 3, the idea of the proof of (b)): if n ≡ 1 (mod 4) and a prime q ≡ 3 (mod 4) divides n + 1 and divides S to an odd power, then k\*(n) ≤ n − 4; for example k\*(125) ≤ 121 | `prime_divisor_bound`, `prime_divisor_125` | `Theorem1/ClassesMod24.lean` |
 | The upper bounds of the table of `../designs/README.md`, with which Section 3 compares the best designs for 4 to 61 runs | `table_upper_bounds` | `Remarks.lean`: instances of Theorem 1 and, for 64 runs, of Theorem 3 (b) |
@@ -172,7 +172,7 @@ are taken from the literature; Conjecture 1.
 | `Theorem3/` | `Sum.lean`, `Latin.lean` (Proposition 2), `Weights.lean`, `Rule.lean`, `FieldModel.lean`, `Field.lean` (Theorem 3 (a)), `PowersOfTwo.lean` (Theorem 3 (b)) |
 | `Theorem4/` | `Stack.lean`, `Product.lean`, `Cube.lean`, `OrthogonalArray.lean` (Lemmas 1 to 4), `ResidueClasses.lean`, `All.lean` (Theorem 4 (a)), `Lift.lean`, `Tournament.lean`, `Paley.lean`, `Signs.lean`, `Rate.lean` (Theorem 4 (b) and (c)) |
 | `Theorem5/` | `Groups.lean`, `Bound.lean`, `Converse.lean` (Theorem 5 and Corollary 1), `SecondOrder.lean` (Proposition 3), `Rule.lean` (the designs of Theorem 3 attain the bound), `Border.lean` (the designs of Proposition 1 with the border of two rows attain the bound), `Shadow.lean` (the runs as a shadow) |
-| `Theorem6/` | `TwoClasses.lean` (Theorem 6), `General.lean` (Proposition 4) |
+| `Theorem6/` | `General.lean` (Proposition 4), `TwoClasses.lean` (Theorem 6, from Proposition 4) |
 | `Remarks/` | `UpTo400.lean`, `Border.lean` |
 
 Earlier versions of this folder had more: second proofs, statements that the paper no longer has and the

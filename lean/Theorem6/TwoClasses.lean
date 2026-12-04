@@ -1,12 +1,4 @@
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Algebra.Squarefree.Basic
-import Mathlib.Data.Nat.Squarefree
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.FieldSimp
-import Theorem5.Converse
+import Theorem6.General
 
 /-!
 # Theorem 6: designs with `n − 2` columns have two parts
@@ -16,361 +8,15 @@ orthogonal Latin hypercube with `n` runs and `n − 2` columns split into two ha
 column sums to zero (`two_classes_olh`), so the design attains the bound of Theorem 5
 (`two_classes_far`).
 
-The proof uses only that the entries are odd, that the columns are mutually orthogonal with squared
-length `n A` and sum zero, that the number `k = n − 2` of columns is even, and that `A` is odd and
-squarefree (`signs_of_squarefree`).
-
-1. There is a non-zero integer vector `w` orthogonal to the columns and to the all-ones vector
-   (`exists_kernel`).  Put `W = Σ w_i²`.
-2. The square array `N` with the columns of the design, the all-ones column and `w` has `Nᵀ N`
-   diagonal (`NN_gram`), so `N (Nᵀ N)⁻¹ Nᵀ = 1`.  Its diagonal says `W t_i = n A w_i²`, where
-   `t_i = (n − 1) A − |x_i|²` and `x_i` is the run `i` (`wN_mul_tt`).
-3. `(det N)² = (n A)^k n W` (`NN_det_sq`).  As `k` is even, `n W` is a rational square, and so is
-   `A t_i`; it is an integer, so it is a perfect square (`isSquare_A_tt`).
-4. `A` is squarefree, so `A` divides `t_i`.  The entries are odd, `k` is even and `A` is odd, so `t_i`
-   is odd (`tt_odd`); it is not negative by step 2, so `t_i ≥ A`.
-5. The `t_i` sum to `n A` (`sum_tt`).  Hence `t_i = A` for every run (`tt_eq`), all `w_i²` are equal
-   (`wN_eq`), and the signs of the `w_i` give the two halves.
+This is the case `h = 1` of Proposition 4 (`Theorem6/General.lean`).  The odd integers `z_i` of that
+proposition have `Σ z_i² = n`, so every `z_i` is `1` or `−1`; and `Σ z_i = 0`, so half of them are `1`
+(`signs_of_squarefree`).  The vector `z` is orthogonal to the columns, so every column sums to zero on
+the runs of either sign, and Theorem 5 gives the distances and the inner products.
 -/
 
 open Finset
 
 namespace OLHDist
-
-section square
-
-variable (k : ℕ) (x : ℕ → ℕ → ℤ)
-
-/-- Column `c` of the square array: the `k` columns of `x`, then the all-ones column, then `w`. -/
-def cf (w : ℕ → ℤ) (i c : ℕ) : ℤ := if c < k then x i c else if c = k then 1 else w i
-
-theorem cf_lt (w : ℕ → ℤ) (i : ℕ) {c : ℕ} (h : c < k) : cf k x w i c = x i c := by
-  simp [cf, h]
-
-theorem cf_k (w : ℕ → ℤ) (i : ℕ) : cf k x w i k = 1 := by
-  simp [cf]
-
-theorem cf_last (w : ℕ → ℤ) (i : ℕ) : cf k x w i (k + 1) = w i := by
-  simp [cf]
-
-/-- A non-zero integer vector that is orthogonal to the `k` columns and to the all-ones vector. -/
-theorem exists_kernel :
-    ∃ w : ℕ → ℤ, (∃ i ∈ range (k + 2), w i ≠ 0) ∧ ∑ i ∈ range (k + 2), w i = 0 ∧
-      ∀ l ∈ range k, ∑ i ∈ range (k + 2), w i * x i l = 0 := by
-  classical
-  let P : Matrix (Fin (k + 2)) (Fin (k + 2)) ℤ :=
-    Matrix.of fun j i => cf k x (fun _ => 0) i j
-  have hdet : P.det = 0 := by
-    apply Matrix.det_eq_zero_of_row_eq_zero (Fin.last (k + 1))
-    intro i
-    simp [P, cf]
-  obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
-  let w : ℕ → ℤ := fun i => if h : i < k + 2 then v ⟨i, h⟩ else 0
-  have hw : ∀ i : Fin (k + 2), w i = v i := fun i => by simp [w]
-  have hrow : ∀ c, c < k + 2 → ∑ i ∈ range (k + 2), cf k x (fun _ => 0) i c * w i = 0 := by
-    intro c hc
-    have h := congrFun hv ⟨c, hc⟩
-    simp only [Matrix.mulVec, dotProduct, P, Matrix.of_apply, Pi.zero_apply] at h
-    rw [← Fin.sum_univ_eq_sum_range (fun i => cf k x (fun _ => 0) i c * w i) (k + 2)]
-    simpa [hw] using h
-  refine ⟨w, ?_, ?_, ?_⟩
-  · by_contra hcon
-    apply hv0
-    funext i
-    by_contra hi
-    exact hcon ⟨i, mem_range.mpr i.isLt, by rw [hw]; exact hi⟩
-  · have h := hrow k (by omega)
-    simpa [cf_k] using h
-  · intro l hl
-    have h := hrow l (by have := mem_range.mp hl; omega)
-    rw [← h]
-    exact Finset.sum_congr rfl fun i _ => by rw [cf_lt k x _ i (mem_range.mp hl)]; ring
-
-variable (S : ℤ) (w : ℕ → ℤ)
-variable (horth : ∀ l ∈ range k, ∀ l' ∈ range k,
-    ∑ i ∈ range (k + 2), x i l * x i l' = if l = l' then S else 0)
-variable (hsum : ∀ l ∈ range k, ∑ i ∈ range (k + 2), x i l = 0)
-variable (hw0 : ∑ i ∈ range (k + 2), w i = 0)
-variable (hwx : ∀ l ∈ range k, ∑ i ∈ range (k + 2), w i * x i l = 0)
-
-/-- The squared length of `w`. -/
-def wN : ℤ := ∑ i ∈ range (k + 2), w i * w i
-
-/-- The squared lengths of the columns of the square array. -/
-def dd (c : ℕ) : ℤ := if c < k then S else if c = k then (k : ℤ) + 2 else wN k w
-
-include horth hsum hw0 hwx in
-/-- The columns of the square array are mutually orthogonal. -/
-theorem cf_gram (c c' : ℕ) (hc : c < k + 2) (hc' : c' < k + 2) :
-    ∑ i ∈ range (k + 2), cf k x w i c * cf k x w i c' = if c = c' then dd k S w c else 0 := by
-  have h3 : ∀ c, c < k + 2 → c < k ∨ c = k ∨ c = k + 1 := fun c h => by omega
-  rcases h3 c hc with h | h | h <;> rcases h3 c' hc' with h' | h' | h'
-  · rw [Finset.sum_congr rfl fun i _ => by rw [cf_lt k x w i h, cf_lt k x w i h'],
-      horth c (mem_range.mpr h) c' (mem_range.mpr h')]
-    simp [dd, h]
-  · subst c'
-    rw [Finset.sum_congr rfl fun i _ => by rw [cf_lt k x w i h, cf_k, mul_one],
-      hsum c (mem_range.mpr h), ite_eq_right (by omega)]
-  · subst c'
-    rw [Finset.sum_congr rfl fun i _ => by rw [cf_lt k x w i h, cf_last, mul_comm],
-      hwx c (mem_range.mpr h), ite_eq_right (by omega)]
-  · subst c
-    rw [Finset.sum_congr rfl fun i _ => by rw [cf_lt k x w i h', cf_k, one_mul],
-      hsum c' (mem_range.mpr h'), ite_eq_right (by omega)]
-  · subst c; subst c'
-    rw [Finset.sum_congr rfl fun i _ => by rw [cf_k, mul_one], ite_eq_left rfl]
-    simp [dd]
-  · subst c; subst c'
-    rw [Finset.sum_congr rfl fun i _ => by rw [cf_k, cf_last, one_mul], hw0,
-      ite_eq_right (by omega)]
-  · subst c
-    rw [Finset.sum_congr rfl fun i _ => by rw [cf_lt k x w i h', cf_last],
-      hwx c' (mem_range.mpr h'), ite_eq_right (by omega)]
-  · subst c; subst c'
-    rw [Finset.sum_congr rfl fun i _ => by rw [cf_k, cf_last, mul_one], hw0,
-      ite_eq_right (by omega)]
-  · subst c; subst c'
-    rw [Finset.sum_congr rfl fun i _ => by rw [cf_last], ite_eq_left rfl]
-    simp [dd, wN]
-
-/-- The square array as a matrix. -/
-def NN : Matrix (Fin (k + 2)) (Fin (k + 2)) ℤ := Matrix.of fun i j => cf k x w i j
-
-include horth hsum hw0 hwx in
-theorem NN_gram :
-    (NN k x w).transpose * NN k x w = Matrix.diagonal (fun j : Fin (k + 2) => dd k S w j) := by
-  ext j j'
-  rw [Matrix.mul_apply, Matrix.diagonal_apply]
-  simp only [Matrix.transpose_apply, NN, Matrix.of_apply]
-  rw [Fin.sum_univ_eq_sum_range (fun i => cf k x w i j * cf k x w i j') (k + 2),
-    cf_gram k x S w horth hsum hw0 hwx j j' j.isLt j'.isLt]
-  simp only [Fin.ext_iff]
-
-theorem prod_dd : ∏ c ∈ range (k + 2), dd k S w c = S ^ k * ((k : ℤ) + 2) * wN k w := by
-  rw [Finset.prod_range_succ, Finset.prod_range_succ,
-    Finset.prod_congr rfl (fun c hc => by simp [dd, mem_range.mp hc] : ∀ c ∈ range k, dd k S w c = S)]
-  simp [dd]
-
-include horth hsum hw0 hwx in
-/-- The determinant of the square array: its square is the product of the squared lengths. -/
-theorem NN_det_sq : (NN k x w).det ^ 2 = S ^ k * ((k : ℤ) + 2) * wN k w := by
-  have h := congrArg Matrix.det (NN_gram k x S w horth hsum hw0 hwx)
-  rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_diagonal,
-    Fin.prod_univ_eq_prod_range (fun c => dd k S w c) (k + 2), prod_dd] at h
-  rw [← h]; ring
-
-/-- The square array over the rational numbers. -/
-def NQ : Matrix (Fin (k + 2)) (Fin (k + 2)) ℚ := Matrix.of fun i j => ((cf k x w i j : ℤ) : ℚ)
-
-include horth hsum hw0 hwx in
-theorem NQ_gram :
-    (NQ k x w).transpose * NQ k x w
-      = Matrix.diagonal (fun j : Fin (k + 2) => ((dd k S w j : ℤ) : ℚ)) := by
-  ext j j'
-  rw [Matrix.mul_apply, Matrix.diagonal_apply]
-  simp only [Matrix.transpose_apply, NQ, Matrix.of_apply]
-  have h := cf_gram k x S w horth hsum hw0 hwx j j' j.isLt j'.isLt
-  rw [← Fin.sum_univ_eq_sum_range (fun i => cf k x w i j * cf k x w i j') (k + 2)] at h
-  have h' : (∑ i : Fin (k + 2), ((cf k x w i j : ℤ) : ℚ) * ((cf k x w i j' : ℤ) : ℚ))
-      = (((if (j : ℕ) = j' then dd k S w j else 0 : ℤ)) : ℚ) := by
-    rw [← h]; push_cast; rfl
-  rw [h']
-  by_cases e : j = j'
-  · subst e; simp
-  · have e' : (j : ℕ) ≠ j' := fun h => e (Fin.ext h)
-    simp [e, e']
-
-include horth hsum hw0 hwx in
-/-- **The resolution of the identity.**  For the rows `i` and `j`,
-`x_i · x_j / S + 1/n + w_i w_j / |w|² = δ_ij`; here without denominators. -/
-theorem gram_identity (hS : S ≠ 0) (hW : wN k w ≠ 0) (i j : ℕ) (hi : i < k + 2) (hj : j < k + 2) :
-    wN k w * ((k : ℤ) + 2) * (∑ l ∈ range k, x i l * x j l) + S * wN k w
-      + S * ((k : ℤ) + 2) * (w i * w j) = if i = j then S * ((k : ℤ) + 2) * wN k w else 0 := by
-  classical
-  have hk2 : ((k : ℤ) + 2) ≠ 0 := by positivity
-  have hdd : ∀ c : Fin (k + 2), ((dd k S w c : ℤ) : ℚ) ≠ 0 := by
-    intro c
-    have : dd k S w c ≠ 0 := by
-      unfold dd; split_ifs
-      · exact hS
-      · exact hk2
-      · exact hW
-    exact_mod_cast this
-  have h2 : (Matrix.diagonal (fun c : Fin (k + 2) => ((dd k S w c : ℤ) : ℚ)⁻¹)
-      * (NQ k x w).transpose) * NQ k x w = 1 := by
-    rw [Matrix.mul_assoc, NQ_gram k x S w horth hsum hw0 hwx, Matrix.diagonal_mul_diagonal,
-      ← Matrix.diagonal_one]
-    congr 1
-    funext c
-    exact inv_mul_cancel₀ (hdd c)
-  have h3 := mul_eq_one_comm.mp h2
-  have h4 := congrFun (congrFun h3 ⟨i, hi⟩) ⟨j, hj⟩
-  rw [Matrix.mul_apply, Matrix.one_apply] at h4
-  simp only [Matrix.diagonal_mul, Matrix.transpose_apply, NQ, Matrix.of_apply, Fin.mk.injEq] at h4
-  rw [Fin.sum_univ_eq_sum_range (fun c => ((cf k x w i c : ℤ) : ℚ)
-      * ((((dd k S w c : ℤ) : ℚ))⁻¹ * ((cf k x w j c : ℤ) : ℚ))) (k + 2),
-    Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_congr rfl (fun c hc => by
-      rw [cf_lt k x w i (mem_range.mp hc), cf_lt k x w j (mem_range.mp hc)]
-      simp [dd, mem_range.mp hc]; ring :
-      ∀ c ∈ range k, ((cf k x w i c : ℤ) : ℚ) * ((((dd k S w c : ℤ) : ℚ))⁻¹
-        * ((cf k x w j c : ℤ) : ℚ)) = (S : ℚ)⁻¹ * ((x i c : ℚ) * (x j c : ℚ))),
-    ← Finset.mul_sum, cf_k k x w i, cf_k k x w j, cf_last k x w i, cf_last k x w j] at h4
-  have hd1 : dd k S w k = (k : ℤ) + 2 := by simp [dd]
-  have hd2 : dd k S w (k + 1) = wN k w := by simp [dd]
-  rw [hd1, hd2] at h4
-  have hSq : (S : ℚ) ≠ 0 := by exact_mod_cast hS
-  have hWq : ((wN k w : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hW
-  have hkq : (((k : ℤ) + 2 : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hk2
-  have key : ((wN k w : ℤ) : ℚ) * (((k : ℤ) + 2 : ℤ) : ℚ) * (∑ l ∈ range k, (x i l : ℚ) * (x j l : ℚ))
-      + (S : ℚ) * ((wN k w : ℤ) : ℚ) + (S : ℚ) * (((k : ℤ) + 2 : ℤ) : ℚ) * ((w i : ℚ) * (w j : ℚ))
-      = (S : ℚ) * (((k : ℤ) + 2 : ℤ) : ℚ) * ((wN k w : ℤ) : ℚ) * (if i = j then 1 else 0) := by
-    generalize (if i = j then (1 : ℚ) else 0) = δ at h4 ⊢
-    generalize (∑ l ∈ range k, (x i l : ℚ) * (x j l : ℚ)) = P at h4 ⊢
-    field_simp at h4
-    push_cast at h4 ⊢
-    linarith
-  by_cases hij : i = j
-  · simp only [hij, ↓reduceIte, mul_one] at key ⊢
-    exact_mod_cast key
-  · simp only [hij, ↓reduceIte, mul_zero] at key ⊢
-    exact_mod_cast key
-
-include horth hsum hw0 hwx in
-/-- The diagonal of the resolution of the identity: `|x_i|²/S + 1/n + w_i²/|w|² = 1`. -/
-theorem row_identity (hS : S ≠ 0) (hW : wN k w ≠ 0) (i : ℕ) (hi : i < k + 2) :
-    wN k w * ((k : ℤ) + 2) * (∑ l ∈ range k, x i l * x i l) + S * wN k w
-      + S * ((k : ℤ) + 2) * (w i * w i) = S * ((k : ℤ) + 2) * wN k w := by
-  have h := gram_identity k x S w horth hsum hw0 hwx hS hW i i hi hi
-  rwa [ite_eq_left rfl] at h
-
-end square
-
-/-! ## The arithmetic -/
-
-theorem isSquare_of_sq_mul {d y c : ℤ} (hd : d ≠ 0) (h : d ^ 2 * y = c ^ 2) : IsSquare y := by
-  have hdvd : d ^ 2 ∣ c ^ 2 := ⟨y, h.symm⟩
-  obtain ⟨e, rfl⟩ := (Int.pow_dvd_pow_iff two_ne_zero).mp hdvd
-  refine ⟨e, ?_⟩
-  have h2 : d ^ 2 * y = d ^ 2 * (e * e) := by rw [h]; ring
-  exact mul_left_cancel₀ (pow_ne_zero 2 hd) h2
-
-section core
-
-variable (k : ℕ) (x : ℕ → ℕ → ℤ) (A : ℤ) (w : ℕ → ℤ)
-variable (horth : ∀ l ∈ range k, ∀ l' ∈ range k,
-    ∑ i ∈ range (k + 2), x i l * x i l' = if l = l' then ((k : ℤ) + 2) * A else 0)
-variable (hsum : ∀ l ∈ range k, ∑ i ∈ range (k + 2), x i l = 0)
-variable (hw0 : ∑ i ∈ range (k + 2), w i = 0)
-variable (hwx : ∀ l ∈ range k, ∑ i ∈ range (k + 2), w i * x i l = 0)
-
-/-- `S - S/n` minus the squared length of row `i`, where `S = n A` and `n = k + 2`. -/
-def tt (i : ℕ) : ℤ := ((k : ℤ) + 1) * A - ∑ l ∈ range k, x i l * x i l
-
-include horth hsum hw0 hwx in
-theorem wN_mul_tt (hA : A ≠ 0) (hW : wN k w ≠ 0) (i : ℕ) (hi : i < k + 2) :
-    wN k w * tt k x A i = ((k : ℤ) + 2) * A * (w i * w i) := by
-  have hk2 : ((k : ℤ) + 2) ≠ 0 := by positivity
-  have h := row_identity k x (((k : ℤ) + 2) * A) w horth hsum hw0 hwx (mul_ne_zero hk2 hA) hW i hi
-  apply mul_left_cancel₀ hk2
-  unfold tt
-  linear_combination (-1 : ℤ) * h
-
-include horth in
-theorem sum_tt : ∑ i ∈ range (k + 2), tt k x A i = ((k : ℤ) + 2) * A := by
-  have h := B_trace (k + 2) k x (((k : ℤ) + 2) * A) horth
-  unfold B at h
-  unfold tt
-  rw [Finset.sum_sub_distrib, h, Finset.sum_const, card_range]
-  simp only [nsmul_eq_mul]
-  push_cast
-  ring
-
-theorem tt_odd (hk : k % 2 = 0) (hA : A % 2 = 1) (i : ℕ)
-    (hodd : ∀ l ∈ range k, x i l % 2 = 1) : tt k x A i % 2 = 1 := by
-  have h1 : (2 : ℤ) ∣ ∑ l ∈ range k, (x i l * x i l - 1) := by
-    apply Finset.dvd_sum
-    intro l hl
-    have h := hodd l hl
-    obtain ⟨m, hm⟩ : ∃ m : ℤ, x i l = 2 * m + 1 := ⟨x i l / 2, by omega⟩
-    exact ⟨2 * m * m + 2 * m, by rw [hm]; ring⟩
-  obtain ⟨c, hc⟩ := h1
-  rw [Finset.sum_sub_distrib, Finset.sum_const, card_range] at hc
-  simp only [nsmul_eq_mul, mul_one] at hc
-  obtain ⟨a, ha⟩ : ∃ a : ℤ, A = 2 * a + 1 := ⟨A / 2, by omega⟩
-  obtain ⟨h, hh⟩ : ∃ h : ℤ, (k : ℤ) = 2 * h := ⟨(k : ℤ) / 2, by omega⟩
-  unfold tt
-  have e : ((k : ℤ) + 1) * A - ∑ l ∈ range k, x i l * x i l
-      = 2 * (2 * h * a + h + a - c - h) + 1 := by
-    have : ∑ l ∈ range k, x i l * x i l = 2 * c + (k : ℤ) := by linarith
-    rw [this, ha, hh]; ring
-  rw [e]; omega
-
-include horth hsum hw0 hwx in
-/-- `A t_i` is a perfect square: the determinant of the square array is an integer. -/
-theorem isSquare_A_tt (hk : k % 2 = 0) (hA : A ≠ 0) (hW : wN k w ≠ 0) (i : ℕ) (hi : i < k + 2) :
-    IsSquare (A * tt k x A i) := by
-  obtain ⟨h, hh⟩ : ∃ h, k = 2 * h := ⟨k / 2, by omega⟩
-  have hD := NN_det_sq k x (((k : ℤ) + 2) * A) w horth hsum hw0 hwx
-  have hWt := wN_mul_tt k x A w horth hsum hw0 hwx hA hW i hi
-  have hk2 : ((k : ℤ) + 2) ≠ 0 := by positivity
-  have hp' : ∀ T : ℤ, T ^ k = (T ^ h) ^ 2 := fun T => by rw [hh, pow_mul']
-  have hp := hp' (((k : ℤ) + 2) * A)
-  have hD0 : (NN k x w).det ≠ 0 := by
-    intro h0
-    rw [h0] at hD
-    have hne : (((k : ℤ) + 2) * A) ^ k * ((k : ℤ) + 2) * wN k w ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (pow_ne_zero _ (mul_ne_zero hk2 hA)) hk2) hW
-    exact hne (by rw [← hD]; ring)
-  apply isSquare_of_sq_mul hD0 (c := (((k : ℤ) + 2) * A) ^ h * (((k : ℤ) + 2) * A) * w i)
-  rw [hD, hp]
-  linear_combination ((((k : ℤ) + 2) * A) ^ h) ^ 2 * (((k : ℤ) + 2) * A) * hWt
-
-include horth hsum hw0 hwx in
-/-- Every `t_i` equals `A`. -/
-theorem tt_eq (hk : k % 2 = 0) (hApos : 0 < A) (hAodd : A % 2 = 1) (hsf : Squarefree A)
-    (hodd : ∀ i ∈ range (k + 2), ∀ l ∈ range k, x i l % 2 = 1) (hW : wN k w ≠ 0) :
-    ∀ i ∈ range (k + 2), tt k x A i = A := by
-  have hA : A ≠ 0 := ne_of_gt hApos
-  have hge : ∀ i ∈ range (k + 2), 0 ≤ tt k x A i - A := by
-    intro i hi
-    have hsq := isSquare_A_tt k x A w horth hsum hw0 hwx hk hA hW i (mem_range.mp hi)
-    have hdvd : A ∣ tt k x A i := hsf.dvd_of_isSquare_mul hsq
-    have hne : tt k x A i ≠ 0 := by
-      have h1 := tt_odd k x A hk hAodd i (hodd i hi)
-      intro h0
-      rw [h0] at h1
-      omega
-    have hnn : 0 ≤ A * tt k x A i := hsq.nonneg
-    have hpos : 0 < tt k x A i := by
-      rcases lt_trichotomy (tt k x A i) 0 with h | h | h
-      · nlinarith
-      · exact absurd h hne
-      · exact h
-    have := Int.le_of_dvd hpos hdvd
-    linarith
-  have hsum0 : ∑ i ∈ range (k + 2), (tt k x A i - A) = 0 := by
-    rw [Finset.sum_sub_distrib, sum_tt k x A horth, Finset.sum_const, card_range]
-    simp only [nsmul_eq_mul]
-    push_cast
-    ring
-  intro i hi
-  have := (Finset.sum_eq_zero_iff_of_nonneg hge).mp hsum0 i hi
-  linarith
-
-include horth hsum hw0 hwx in
-/-- All entries of `w` have the same square. -/
-theorem wN_eq (hk : k % 2 = 0) (hApos : 0 < A) (hAodd : A % 2 = 1) (hsf : Squarefree A)
-    (hodd : ∀ i ∈ range (k + 2), ∀ l ∈ range k, x i l % 2 = 1) (hW : wN k w ≠ 0) :
-    ∀ i ∈ range (k + 2), wN k w = ((k : ℤ) + 2) * (w i * w i) := by
-  intro i hi
-  have hA : A ≠ 0 := ne_of_gt hApos
-  have h := wN_mul_tt k x A w horth hsum hw0 hwx hA hW i (mem_range.mp hi)
-  rw [tt_eq k x A w horth hsum hw0 hwx hk hApos hAodd hsf hodd hW i hi] at h
-  apply mul_right_cancel₀ hA
-  linarith
-
-end core
 
 section main
 
@@ -383,49 +29,43 @@ include horth hsum in
 /-- **Two parts, for an integer array.**  Let `x` have `n = k + 2` rows and `k` columns, with `k`
 even, all entries odd, the columns mutually orthogonal with squared length `n A` and sum zero, and let
 `A` be odd and squarefree.  Then there are signs `e i = ±1`, half of each, such that every column
-sums to zero against `e`, and every row has squared length `k A`. -/
+sums to zero against `e`, and every row has squared length `k A`.  This is `structure_of_array` with
+`d = A` and `h = 1`: the odd integers `z i` have squares that sum to `n`, so each square is 1. -/
 theorem signs_of_squarefree (hk : k % 2 = 0) (hApos : 0 < A) (hAodd : A % 2 = 1)
     (hsf : Squarefree A) (hodd : ∀ i ∈ range (k + 2), ∀ l ∈ range k, x i l % 2 = 1) :
     ∃ e : ℕ → ℤ, (∀ i ∈ range (k + 2), e i = 1 ∨ e i = -1) ∧ ∑ i ∈ range (k + 2), e i = 0 ∧
       (∀ l ∈ range k, ∑ i ∈ range (k + 2), e i * x i l = 0) ∧
       ∀ i ∈ range (k + 2), ∑ l ∈ range k, x i l * x i l = (k : ℤ) * A := by
-  obtain ⟨w, ⟨j, hj, hwj⟩, hw0, hwx⟩ := exists_kernel k x
-  have hWpos : 0 < wN k w := by
-    unfold wN
-    exact Finset.sum_pos' (fun i _ => mul_self_nonneg (w i)) ⟨j, hj, mul_self_pos.mpr hwj⟩
-  have hW : wN k w ≠ 0 := ne_of_gt hWpos
-  have hWeq := wN_eq k x A w horth hsum hw0 hwx hk hApos hAodd hsf hodd hW
-  have h0 : (0 : ℕ) ∈ range (k + 2) := mem_range.mpr (by omega)
-  have hk2 : ((k : ℤ) + 2) ≠ 0 := by positivity
-  have hc0 : w 0 ≠ 0 := by
-    intro h
-    have := hWeq 0 h0
-    rw [h] at this
-    simp at this
-    exact hW this
-  have hsq : ∀ i ∈ range (k + 2), w i * w i = w 0 * w 0 := by
+  obtain ⟨z, hzodd, hz0, hzz, hzx, hB⟩ :=
+    structure_of_array k x A horth hsum hk hApos hAodd A 1 hsf hApos (by norm_num) (by ring) hodd
+  -- the square of an odd integer is at least 1
+  have hge : ∀ i ∈ range (k + 2), 0 ≤ z i * z i - 1 := by
     intro i hi
-    apply mul_left_cancel₀ hk2
-    rw [← hWeq i hi, ← hWeq 0 h0]
-  have hwe : ∀ i ∈ range (k + 2), w i = w 0 * (if w i = w 0 then 1 else -1) := by
+    have h := hzodd i hi
+    have hne : z i ≠ 0 := by
+      intro h0
+      rw [h0] at h
+      omega
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · nlinarith [mul_self_nonneg (z i + 1)]
+    · nlinarith [mul_self_nonneg (z i - 1)]
+  -- the squares sum to `n`, so each of them is 1
+  have hs : ∑ i ∈ range (k + 2), (z i * z i - 1) = 0 := by
+    rw [Finset.sum_sub_distrib, hzz, Finset.sum_const, card_range]
+    simp only [nsmul_eq_mul]
+    push_cast
+    ring
+  have hone : ∀ i ∈ range (k + 2), z i * z i = 1 := by
     intro i hi
-    rcases mul_self_eq_mul_self_iff.mp (hsq i hi) with h | h
-    · simp [h]
-    · simp [h]
-  refine ⟨fun i => if w i = w 0 then 1 else -1, ?_, ?_, ?_, ?_⟩
-  · intro i _
-    by_cases h : w i = w 0 <;> simp [h]
-  · apply mul_left_cancel₀ hc0
-    rw [Finset.mul_sum, mul_zero, ← hw0]
-    exact Finset.sum_congr rfl fun i hi => (hwe i hi).symm
-  · intro l hl
-    apply mul_left_cancel₀ hc0
-    rw [Finset.mul_sum, mul_zero, ← hwx l hl]
-    exact Finset.sum_congr rfl fun i hi => by rw [← mul_assoc, ← hwe i hi]
-  · intro i hi
-    have ht := tt_eq k x A w horth hsum hw0 hwx hk hApos hAodd hsf hodd hW i hi
-    unfold tt at ht
+    have := (Finset.sum_eq_zero_iff_of_nonneg hge).mp hs i hi
     linarith
+  refine ⟨z, fun i hi => mul_self_eq_one_iff.mp (hone i hi), hz0, hzx, ?_⟩
+  intro i hi
+  have h := hB i hi i hi
+  unfold B at h
+  rw [hone i hi] at h
+  simp only [↓reduceIte] at h
+  linarith
 
 end main
 
@@ -609,23 +249,5 @@ theorem two_classes_far {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : 
   · rw [((hd i j hi hj hij).1 hl).1]
     nlinarith
   · rw [((hd i j hi hj hij).2 hl).1]
-
-/-- A positive number is squarefree when no `x * x` with `2 ≤ x < b` divides it and `n < b * b`. -/
-theorem squarefree_of_forall_lt (n b : ℕ) (hn : 0 < n) (hb : n < b * b)
-    (h : ∀ x < b, 2 ≤ x → ¬ x * x ∣ n) : Squarefree n := by
-  rw [Nat.squarefree_iff_prime_squarefree]
-  intro p hp hd
-  have hle : p * p ≤ n := Nat.le_of_dvd hn hd
-  have hpb : p < b := by
-    by_contra hc
-    have := Nat.mul_le_mul (Nat.le_of_not_lt hc) (Nat.le_of_not_lt hc)
-    omega
-  exact h p hpb hp.two_le hd
-
-/-- A number divisible by `p * p` with `p ≥ 2` is not squarefree. -/
-theorem not_squarefree_of_sq_dvd (n p : ℕ) (hp : 2 ≤ p) (h : p * p ∣ n) : ¬ Squarefree n := by
-  intro hs
-  have h1 := Nat.isUnit_iff.mp (hs p h)
-  omega
 
 end OLHDist
