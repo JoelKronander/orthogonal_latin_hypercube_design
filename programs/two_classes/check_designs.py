@@ -3,7 +3,7 @@ columns in ../../designs: every run has squared length (n - 2) A with A = (n^2 -
 into two halves on which every column sums to zero; two runs of the same half have inner product -2A
 and two runs of different halves are orthogonal.  The theorem assumes that A is squarefree; the design
 with 28 runs (A = 261 = 9 * 29) is outside it and is checked all the same.
-At the end the program checks the array with four rows and two columns of the remark "What the proof uses"
+At the end the program checks the array with four rows and two columns of the remark "What the proofs use"
 (Appendix B.5 of the paper): without the squarefree condition the conclusion can fail.
 
     python3 check_designs.py
@@ -41,8 +41,9 @@ def check(name, X):
 for name, X in all_designs():
     check(name, X)
 
-# The remark "What the proof uses" (Appendix B.5): the proof of Theorem 6 uses four properties, and the
-# fourth, that S/n is squarefree, cannot be dropped.  This array has the other three and unequal rows.
+# The remark "What the proofs use" (Appendix B.5): the proof of Proposition 4 uses four properties, and
+# Theorem 6 needs in addition that S/n is squarefree.  This array has the four properties, S/n = 9 is not
+# squarefree, and its rows have unequal lengths.
 X = [[5, 1], [-3, 3], [-1, -5], [-1, 1]]
 n, k = len(X), len(X[0])
 cols = list(zip(*X))
