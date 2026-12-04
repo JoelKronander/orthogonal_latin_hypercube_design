@@ -1,7 +1,7 @@
 \subsection{Theorem 5}\label{app:B.4}
 
 \begin{proof}[Proof of Theorem~\ref{thm:5}]
-Let $x_1,\dots,x_n$ be the runs, put $s=n/(n-k)$, and let $B$ be the matrix with the entries $b_{ij}=x_i\cdot x_j$. By Section~\ref{sec:2}, $B^2=SB$ and every row of $B$ sums to zero. The sum of the $b_{ii}$ is $kS$, the sum of the squared lengths of the $k$ columns. Write $t_{ij}=|x_i-x_j|^2=b_{ii}+b_{jj}-2b_{ij}$. Then, with sums over all $i$ and $j$,
+Let $x_1,\dots,x_n$ be the runs, put $s=n/(n-k)$, and let $B$ be the matrix with the entries $b_{ij}=x_i\cdot x_j$. By Section~\ref{sec:5}, $B^2=SB$ and every row of $B$ sums to zero. The sum of the $b_{ii}$ is $kS$, the sum of the squared lengths of the $k$ columns. Write $t_{ij}=|x_i-x_j|^2=b_{ii}+b_{jj}-2b_{ij}$. Then, with sums over all $i$ and $j$,
 \begin{align}
 \sum t_{ij} &= 2n\sum_i b_{ii}-2\sum b_{ij} = 2nkS, \label{eq:1}\\
 \sum t_{ij}^2 &= 2n\sum_i b_{ii}^2+2\Bigl(\sum_i b_{ii}\Bigr)^{2}+4\sum b_{ij}^2 \ \ge\ 4k(k+1)S^2. \label{eq:2}
@@ -10,7 +10,7 @@ In \eqref{eq:2} the other products vanish because the rows of $B$ sum to zero; $
 \begin{equation}
 t_{ij}\le 2S. \label{eq:3}
 \end{equation}
-This holds because the difference of the rows $i$ and $j$ of $B$ has squared length $S\,t_{ij}$, by $B^2=SB$, and two of its entries, $b_{ii}-b_{ij}$ and $b_{ij}-b_{jj}$, differ by $t_{ij}$; so $S\,t_{ij}\ge t_{ij}^2/2$. In the picture of Section~\ref{sec:2}, this says that the shadow of an edge of the simplex is not longer than the edge.
+This holds because the difference of the rows $i$ and $j$ of $B$ has squared length $S\,t_{ij}$, by $B^2=SB$, and two of its entries, $b_{ii}-b_{ij}$ and $b_{ij}-b_{jj}$, differ by $t_{ij}$; so $S\,t_{ij}\ge t_{ij}^2/2$. In the picture of Section~\ref{sec:5}, this says that the shadow of an edge of the simplex is not longer than the edge.
 
 \head{The bound.} Let $m$ be the smallest squared distance between two runs. For $i\ne j$, $m\le t_{ij}\le 2S$, so $(t_{ij}-m)(2S-t_{ij})\ge 0$. By \eqref{eq:1} and \eqref{eq:2}, the sum of these products over all $i\ne j$ is at most
 \[

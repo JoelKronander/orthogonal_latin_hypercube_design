@@ -26,7 +26,7 @@ example (n k k' : ℕ) (h : KStar n k) (h' : KStar n k') : k = k' := by
   obtain ⟨⟨D', hD'⟩, c'⟩ := h'
   exact Nat.le_antisymm (c' k D hD) (c k' D' hD')
 
-/-- The definition accepts the design with 4 runs and 2 columns of Figure 2, -/
+/-- The definition accepts the design with 4 runs and 2 columns of Figure 3, -/
 example : IsOLH 4 2 [[-3, -1], [-1, 3], [1, -3], [3, 1]] := by unfold IsOLH; decide +kernel
 
 /-- rejects a table whose two columns are not orthogonal, -/

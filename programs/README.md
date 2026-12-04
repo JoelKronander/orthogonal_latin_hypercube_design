@@ -68,16 +68,9 @@ in Lean.
 |---|---|
 | `butler_check.py` | The Latin hypercubes of Butler (2001) for prime n, in the form given by Wang, Xiao and Mandal (arXiv:2010.09154): for every prime from 7 to 61 their columns are correlated, with correlations up to 0.11. They are orthogonal for a trigonometric model, not in the sense of the paper, so the table of `../designs/README.md` does not count them. |
 
-## `permutohedron/`
-
-`figure_permutohedron.py` draws Figure 1 of the paper (`figure_permutohedron.png`): the 24 vectors with the
-entries −3, −1, 1, 3 in some order, as the vertices of a truncated octahedron in the space of vectors that sum
-to zero, with the two orthogonal columns (−3, −1, 1, 3) and (−1, 3, −3, 1) marked. The script checks that there
-are 24 vertices and 36 edges and that the two marked vectors are orthogonal. Needs numpy and matplotlib.
-
 ## `simplex/`
 
-`figure_simplex.py` draws Figure 2 of the paper, the design with 4 runs and 2 columns as the shadow of a regular
+`figure_simplex.py` draws Figure 3 of the paper, the design with 4 runs and 2 columns as the shadow of a regular
 tetrahedron (`figure_simplex.png`). The runs of any design with orthogonal zero-sum columns are the orthogonal projection of
 a regular simplex with n vertices and squared edge 2S; here the third coordinate is √5·e_i with e = (1, −1, −1, 1),
 the two classes of Theorem 6, and the two opposite edges of the tetrahedron that join runs of the same class
@@ -86,11 +79,11 @@ squared edges are 40.
 
 ## `cube/`
 
-`figure_cube.py` draws Figure 3 of the paper (`figure_cube.png`): the 8 corners of a cube seen along the
+`figure_cube.py` draws Figure 1 of the paper (`figure_cube.png`): the 8 corners of a cube seen along the
 direction (1, 2, 4), at the heights −7, −5, …, 7 (Proposition 2 for m = 3). The script checks the eight heights.
 
 ## `wheels/`
 
-`figure_wheels.py` draws Figure 4 of the paper (`figure_wheels.png`): the rule of Theorem 3 for 16 runs as weights
+`figure_wheels.py` draws Figure 2 of the paper (`figure_wheels.png`): the rule of Theorem 3 for 16 runs as weights
 on two wheels of seven contrasts each, with the columns u(1) and u(τ); v(g) uses the same slots as u(g). The script checks that the 14 weight
 vectors u(g), v(g) are mutually orthogonal and that each uses the weights 1, 2, 4, 8 up to sign.
