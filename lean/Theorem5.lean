@@ -7,9 +7,9 @@ import Theorem5.SecondOrder
 
 **Theorem 5.** Let `D` be an OLH(n, k) with `k ≤ n − 2`.  The smallest squared distance between two
 runs of `D` is at most `2kS/n`, where `S = n(n² − 1)/3` is the squared length of a column.  Equality
-holds exactly when the runs split into `n − k` classes of `n/(n − k)` runs each on which every column
-sums to zero.  In that case two runs of the same class are at squared distance `2S`, and two runs of
-different classes are at squared distance `2kS/n`.
+holds exactly when the runs split into `n − k` parts of `n/(n − k)` runs each on which every column
+sums to zero.  In that case two runs of the same part are at squared distance `2S`, and two runs of
+different parts are at squared distance `2kS/n`.
 
 **Corollary 1.** Let `n` be even and `1 ≤ k ≤ n − 2`.  If `2(n − k)` does not divide `n`, then every
 OLH(n, k) has two runs at squared distance less than `2kS/n`.
@@ -36,10 +36,10 @@ theorem theorem5_bound (n k : ℕ) (rows : List (List ℤ)) (h : IsOLH n k rows)
       3 * sqdist (rows.getD i []) (rows.getD j []) ≤ 2 * k * ((n : ℤ) ^ 2 - 1) :=
   maximin_bound n k rows h hk
 
-/-- **Theorem 5, the classes give the distances.**  `GroupsOK rows lab n k g s` says that the labels
-`lab` split the runs into `g` classes of `s` runs on which every column sums to zero.  With
-`g = n − k` classes, two runs of the same class are at squared distance `2S` and two runs of different
-classes at `2kS/n`. -/
+/-- **Theorem 5, the parts give the distances.**  `GroupsOK rows lab n k g s` says that the labels
+`lab` split the runs into `g` parts of `s` runs on which every column sums to zero.  With
+`g = n − k` parts, two runs of the same part are at squared distance `2S` and two runs of different
+parts at `2kS/n`. -/
 theorem theorem5_classes (n k g s : ℕ) (rows : List (List ℤ)) (lab : List ℕ)
     (h : IsOLH n k rows) (hsg : s * g = n) (hkg : k + g = n) (hc : GroupsOK rows lab n k g s) :
     ∀ i j, i < n → j < n → i ≠ j →
@@ -51,9 +51,9 @@ theorem theorem5_classes (n k g s : ℕ) (rows : List (List ℤ)) (lab : List �
 
 open Classical in
 /-- **Theorem 5, equality.**  Suppose that no two runs are at squared distance less than `2kS/n`.
-Call two runs of the same class when they are equal or at squared distance `2S` (`SameClass`).  Then
-two runs of different classes are at squared distance `2kS/n`, being of the same class is transitive,
-every class has `n/(n − k)` runs, and every column sums to zero on every class. -/
+Call two runs of the same part when they are equal or at squared distance `2S` (`SameClass`).  Then
+two runs of different parts are at squared distance `2kS/n`, being of the same part is transitive,
+every part has `n/(n − k)` runs, and every column sums to zero on every part. -/
 theorem theorem5_equality {n k : ℕ} {rows : List (List ℤ)} (h : IsOLH n k rows)
     (hn2 : 2 ≤ n) (hk : k < n)
     (hfar : ∀ i j, i < n → j < n → i ≠ j →

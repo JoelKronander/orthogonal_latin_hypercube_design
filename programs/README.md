@@ -13,7 +13,7 @@ in Lean.
 
 | File | What it checks |
 |---|---|
-| `distances/distances.py` | Section 5: the smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; the designs that attain it, with their classes of runs. At the end: in each of eight designs that attain the bound, among them those that Section 5 names, every two runs are at squared distance 2kS/n or 2S, and both occur. |
+| `distances/distances.py` | Section 5: the smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; the designs that attain it, with the parts into which their runs split. At the end: in each of eight designs that attain the bound, among them those that Section 5 names, every two runs are at squared distance 2kS/n or 2S, and both occur. |
 | `second_order/second_order.py` | Section 4.1: the largest correlation between a column and a square or a product of two columns is between 0.555 and 0.556 for the design with 16 runs, between 0.475 and 0.476 for 28 runs, between 0.492 and 0.493 for 40 runs and between 0.436 and 0.437 for 52 runs. Section 5: for these four designs the sum of the squared inner products of a column with a product of two columns, over all ordered triples of columns, is (n − 2)(n − 4)S³/n, the bound of Proposition 3. |
 | `two_classes/check_designs.py` | Section 5: the conclusion of Theorem 6 on the twelve designs with n runs and n − 2 columns in `../designs`: equal run lengths, two halves on which every column sums to zero, the inner products. The two designs with 28 runs, which the theorem does not cover, have the same structure. At the end: the array with four rows of the remark "What the proof uses" in Appendix B.5, which shows that the squarefree condition cannot be dropped. |
 | `rule/sanity256.py` | Section 4.2, for the design with 256 runs (`../designs/olh256_254_rule.txt`): of the 32131 pairs of columns, 16256 have one run in every cell of a 16 × 16 grid and 127 put all runs in 16 cells; these 127 pairs are the columns u(g) and v(g τ^(−2)) of the rule, with 16 runs in each cell; the largest correlation between a column and a square or a product of two columns is between 0.7385 and 0.7395; the sum of the cubes of the inner products of the runs is the bound of Proposition 3. |
@@ -73,7 +73,7 @@ in Lean.
 `figure_simplex.py` draws Figure 3 of the paper, the design with 4 runs and 2 columns as the shadow of a regular
 tetrahedron (`figure_simplex.png`). The runs of any design with orthogonal zero-sum columns are the orthogonal projection of
 a regular simplex with n vertices and squared edge 2S; here the third coordinate is √5·e_i with e = (1, −1, −1, 1),
-the two classes of Theorem 6, and the two opposite edges of the tetrahedron that join runs of the same class
+the two parts of Theorem 6, and the two opposite edges of the tetrahedron that join runs of the same part
 become the diagonals of the square. The script checks the orthogonality, the zero sums and that the six
 squared edges are 40.
 

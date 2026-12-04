@@ -9,7 +9,7 @@ import Mathlib.Tactic.FieldSimp
 import Theorem5.Converse
 
 /-!
-# Theorem 6: designs with `n − 2` columns have two classes
+# Theorem 6: designs with `n − 2` columns have two parts
 
 Let `n` be even and not divisible by 3, and let `A = (n² − 1)/3` be squarefree.  Then the runs of every
 orthogonal Latin hypercube with `n` runs and `n − 2` columns split into two halves on which every
@@ -380,7 +380,7 @@ variable (horth : ∀ l ∈ range k, ∀ l' ∈ range k,
 variable (hsum : ∀ l ∈ range k, ∑ i ∈ range (k + 2), x i l = 0)
 
 include horth hsum in
-/-- **Two classes, for an integer array.**  Let `x` have `n = k + 2` rows and `k` columns, with `k`
+/-- **Two parts, for an integer array.**  Let `x` have `n = k + 2` rows and `k` columns, with `k`
 even, all entries odd, the columns mutually orthogonal with squared length `n A` and sum zero, and let
 `A` be odd and squarefree.  Then there are signs `e i = ±1`, half of each, such that every column
 sums to zero against `e`, and every row has squared length `k A`. -/
@@ -429,13 +429,13 @@ theorem signs_of_squarefree (hk : k % 2 = 0) (hApos : 0 < A) (hAodd : A % 2 = 1)
 
 end main
 
-/-! ## From the signs to the two classes -/
+/-! ## From the signs to the two parts -/
 
 section classes
 
 variable (n : ℕ) (e : ℕ → ℤ)
 
-/-- The class of a row: 0 for the sign `+1` and 1 for the sign `-1`. -/
+/-- The part of a row: 0 for the sign `+1` and 1 for the sign `-1`. -/
 def grpOf (i : ℕ) : ℕ := if e i = 1 then 0 else 1
 
 theorem two_mul_ite (he : ∀ i ∈ range n, e i = 1 ∨ e i = -1) (i j : ℕ) (hi : i ∈ range n)
@@ -470,7 +470,7 @@ end classes
 
 /-! ## Orthogonal Latin hypercubes with `n - 2` columns -/
 
-/-- **Two classes.**  Let `n ≥ 4` be even and not divisible by 3, and let `(n² − 1)/3` be squarefree.
+/-- **Two parts.**  Let `n ≥ 4` be even and not divisible by 3, and let `(n² − 1)/3` be squarefree.
 Then the runs of every orthogonal Latin hypercube with `n` runs and `n − 2` columns carry signs
 `e i = ±1`, half of each, such that
 

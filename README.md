@@ -48,7 +48,7 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 | Theorem 3: the powers of two; Proposition 2 | `theorem3_a`, `theorem3_b`, `proposition2_levels`, `proposition2_inner_product` | `lean/Theorem3.lean` |
 | Theorem 4: growth; Lemmas 1 to 4 | `theorem4_a`, `theorem4_b`, `theorem4_c`, `lemma1` to `lemma4` | `lean/Theorem4.lean` |
 | Theorem 5: the distances between runs; Corollary 1; Proposition 3: the second-order effects | `theorem5_bound`, `theorem5_classes`, `theorem5_equality`, `corollary1`, `proposition3_cubes`, `proposition3_bound`, `proposition3_equality` | `lean/Theorem5.lean` |
-| Theorem 6: designs with n − 2 columns have two classes when (n² − 1)/3 is squarefree; Proposition 4: what holds without that condition | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52`, `proposition4`, `proposition4_two_cases`, `proposition4_28` | `lean/Theorem6.lean` |
+| Theorem 6: designs with n − 2 columns have two parts when (n² − 1)/3 is squarefree; Proposition 4: what holds without that condition | `theorem6`, `theorem6_attains`, `theorem6_columns`, `theorem6_run_sizes`, `theorem6_52`, `proposition4`, `proposition4_two_cases`, `proposition4_28` | `lean/Theorem6.lean` |
 | The general remarks of the paper that are checked, among them the statements behind the grid designs and the upper bounds of the table of `designs/README.md` | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance`, `table_upper_bounds` and others | `lean/Remarks.lean` |
 
 Not in Lean, and checked by programs with exact integer arithmetic: the designs

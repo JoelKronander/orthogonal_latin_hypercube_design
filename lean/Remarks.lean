@@ -237,9 +237,9 @@ theorem powers_of_two_upper (m : ℕ) (hm : 2 ≤ m) (h : ¬ ∃ k : ℕ, m = 2 
 
 /-- **Circulant blocks with the border of two rows.**  A design of Proposition 1 whose border rows are
 `(u, r)` and `(r, −u)`, that is, `V = (u, r)` and `W = (r, −u)`, attains the bound of Theorem 5.  Its runs
-form two classes, the first `q` runs with the second border run and the next `q` runs with the first
-border run (`borderClass q` is the class of a run).  Two runs of the same class are at squared distance
-`2S`, and two runs of different classes at `2(n − 2)S/n`.  The hypotheses are conditions (i) and (ii) of
+form two parts, the first `q` runs with the second border run and the next `q` runs with the first
+border run (`borderClass q` is the part of a run).  Two runs of the same part are at squared distance
+`2S`, and two runs of different parts at `2(n − 2)S/n`.  The hypotheses are conditions (i) and (ii) of
 Proposition 1; condition (iii) holds for this border. -/
 theorem circulant_blocks_border (q : ℕ) (a b V W : ℕ → ℤ)
     (h1 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++

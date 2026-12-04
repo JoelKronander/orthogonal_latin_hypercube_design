@@ -6,13 +6,13 @@ import Remarks.UpTo400
 # Theorem 6 (designs with `n − 2` columns) and Proposition 4
 
 **Theorem 6.** Let `n ≥ 4` be even, and let `(n² − 1)/3` be a squarefree integer.  Then every
-OLH(n, n − 2) attains the bound of Theorem 5: its runs split into two classes of `n/2` runs on which
-every column sums to zero.  Every run has squared length `(n − 2)S/n`, two runs of the same class have
-inner product `−2S/n`, and two runs of different classes are orthogonal.
+OLH(n, n − 2) attains the bound of Theorem 5: its runs split into two parts of `n/2` runs on which
+every column sums to zero.  Every run has squared length `(n − 2)S/n`, two runs of the same part have
+inner product `−2S/n`, and two runs of different parts are orthogonal.
 
 Here `S = n(n² − 1)/3` is the squared length of a column, so `S/n = (n² − 1)/3`.  The statements are
 written without fractions: `3 d = 2n(n² − 1)` is `d = 2S`, and `3 d = 2(n − 2)(n² − 1)` is
-`d = 2S(n − 2)/n`.  The two classes are given by signs `e i = ±1`.  The proof is the one of Appendix B
+`d = 2S(n − 2)/n`.  The two parts are given by signs `e i = ±1`.  The proof is the one of Appendix B
 of the paper; it is in `Theorem6/TwoClasses.lean`.
 
 **Proposition 4.** Let `n ≥ 4` be even and `(n² − 1)/3 = d h²` with `d` squarefree.  For every
@@ -119,8 +119,8 @@ theorem theorem6_run_sizes :
       fun hm => absurd hm (by decide)⟩
 
 /-- **Theorem 6, 52 runs.**  In every orthogonal Latin hypercube with 52 runs and 50 columns the
-runs split into two classes of 26 on which every column sums to zero; every run has squared length
-45050; two runs of the same class have inner product −1802, and two runs of different classes are
+runs split into two parts of 26 on which every column sums to zero; every run has squared length
+45050; two runs of the same part have inner product −1802, and two runs of different parts are
 orthogonal.  (Theorem 2 (a) has such a design.) -/
 theorem theorem6_52 {rows : List (List ℤ)} (h : IsOLH 52 50 rows) :
     ∃ e : ℕ → ℤ, (∀ i, i < 52 → e i = 1 ∨ e i = -1) ∧ ∑ i ∈ range 52, e i = 0 ∧

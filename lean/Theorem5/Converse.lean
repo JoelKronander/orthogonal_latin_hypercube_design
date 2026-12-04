@@ -9,24 +9,24 @@ import Theorem5.Bound
 
 `Theorem5/Bound.lean` proves that two runs of an orthogonal Latin hypercube with `n` runs and
 `k ≤ n - 2` columns are at squared distance at most `2kS/n` (`maximin_bound`), and that the
-bound is attained when the runs split into `n - k` classes of equal size on which every column
+bound is attained when the runs split into `n - k` parts of equal size on which every column
 sums to zero (`two_distances_olh`).  This file proves the converse.
 
 `attains_converse`: if every two runs are at squared distance at least `2kS/n`, then
 
 * two runs are at squared distance `2S` or `2kS/n`;
 * "equal, or at squared distance `2S`" (`SameClass`) is an equivalence relation on the runs;
-* every class has `n / (n - k)` runs, so there are `n - k` classes;
-* every column sums to zero on every class.
+* every part has `n / (n - k)` runs, so there are `n - k` parts;
+* every column sums to zero on every part.
 
-`below_bound_of_parity`: for an even number of runs the entries are odd, so a class on which a
+`below_bound_of_parity`: for an even number of runs the entries are odd, so a part on which a
 column sums to zero has an even number of runs.  Hence a design with `n` even, `1 ≤ k < n`
 and `2 (n - k) ∤ n` has two runs at squared distance less than `2kS/n`.
 
 The proof keeps the equalities in the proof of the bound.  With `B` the matrix of inner
 products of the runs and `J` the 0/1 matrix of `SameClass`, they give
-`n B = n S I - (n - k) S J` (`B_J`); `B 1 = 0` then gives the size of a class, `B X = S X`
-the sums over a class, and `B² = S B` gives `(n - k) J² = n J`, which makes the relation
+`n B = n S I - (n - k) S J` (`B_J`); `B 1 = 0` then gives the size of a part, `B X = S X`
+the sums over a part, and `B² = S B` gives `(n - k) J² = n J`, which makes the relation
 transitive.
 -/
 
@@ -218,7 +218,7 @@ theorem B_J (hN : 0 < N) (hk : k < n)
       linarith
 
 include horth hsum in
-/-- Every class has `n / (n - k)` runs. -/
+/-- Every part has `n / (n - k)` runs. -/
 theorem class_size (hN : 0 < N) (hk : k < n)
     (hfar : ∀ i ∈ range n, ∀ j ∈ range n, i ≠ j → 2 * k * N ≤ n * E k x i j) :
     ∀ i ∈ range n, ((n : ℤ) - k) * ∑ j ∈ range n, J k x N i j = n := by
@@ -258,7 +258,7 @@ theorem B_x (i l : ℕ) (hl : l ∈ range k) :
     _ = N * x i l := sum_delta_left k l hl (fun l' => N * x i l')
 
 include horth hsum in
-/-- Every column sums to zero on every class. -/
+/-- Every column sums to zero on every part. -/
 theorem class_sum (hN : 0 < N) (hk : k < n)
     (hfar : ∀ i ∈ range n, ∀ j ∈ range n, i ≠ j → 2 * k * N ≤ n * E k x i j) :
     ∀ i ∈ range n, ∀ l ∈ range k, ∑ j ∈ range n, J k x N i j * x j l = 0 := by
@@ -410,7 +410,7 @@ theorem far_of_design (hn : 0 < n)
   linarith
 
 include h in
-/-- The converse, with the classes given by the 0/1 matrix `J`. -/
+/-- The converse, with the parts given by the 0/1 matrix `J`. -/
 theorem attains_J (hn2 : 2 ≤ n) (hk : k < n)
     (hfar : ∀ i j, i < n → j < n → i ≠ j →
       2 * k * ((n : ℤ) ^ 2 - 1) ≤ 3 * OLH.sqdist (rows.getD i []) (rows.getD j [])) :
@@ -460,10 +460,10 @@ theorem attains_J (hn2 : 2 ≤ n) (hk : k < n)
 open Classical in
 include h in
 /-- **Theorem 5, equality.**  If no two runs are closer than the bound `2kS/n`,
-then two runs that are not in the same class are at squared distance `2kS/n` (and two
-different runs of the same class at squared distance `2S`, by the definition of `SameClass`),
-the relation `SameClass` is transitive, every class has `n / (n - k)` runs, and every column
-sums to zero on every class. -/
+then two runs that are not in the same part are at squared distance `2kS/n` (and two
+different runs of the same part at squared distance `2S`, by the definition of `SameClass`),
+the relation `SameClass` is transitive, every part has `n / (n - k)` runs, and every column
+sums to zero on every part. -/
 theorem attains_converse (hn2 : 2 ≤ n) (hk : k < n)
     (hfar : ∀ i j, i < n → j < n → i ≠ j →
       2 * k * ((n : ℤ) ^ 2 - 1) ≤ 3 * OLH.sqdist (rows.getD i []) (rows.getD j [])) :
@@ -503,7 +503,7 @@ theorem attains_converse (hn2 : 2 ≤ n) (hk : k < n)
     split_ifs <;> simp
 
 include h in
-/-- **Parity.**  For an even number of runs every entry is odd, so a class on which a column
+/-- **Parity.**  For an even number of runs every entry is odd, so a part on which a column
 sums to zero has an even number of runs.  If `2 (n - k)` does not divide `n`, two runs are
 closer than the bound. -/
 theorem below_bound_of_parity (hn2 : n % 2 = 0) (hk1 : 1 ≤ k) (hk : k < n)

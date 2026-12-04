@@ -111,7 +111,7 @@ example : ∃ i j, i < 4 ∧ j < 4 ∧ i ≠ j ∧
       ([[-3, -1], [-1, 3], [1, -3], [3, 1]].getD j []) ≤ 2 * ((2 : ℕ) : ℤ) * (((4 : ℕ) : ℤ) ^ 2 - 1) :=
   theorem5_bound 4 2 _ olh_4_2 (by norm_num)
 
-/-- Theorem 6: `(4² − 1)/3 = 5` is squarefree, so its runs split into two classes of two. -/
+/-- Theorem 6: `(4² − 1)/3 = 5` is squarefree, so its runs split into two parts of two. -/
 example : ∃ e : ℕ → ℤ, (∀ i < 4, e i = 1 ∨ e i = -1) ∧ ∑ i ∈ range 4, e i = 0 := by
   obtain ⟨e, h1, h2, -⟩ := theorem6 (n := 4) (rows := [[-3, -1], [-1, 3], [1, -3], [3, 1]])
     le_rfl (by norm_num) (by norm_num)
