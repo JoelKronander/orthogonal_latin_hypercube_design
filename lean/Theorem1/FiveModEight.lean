@@ -2,9 +2,11 @@ import Mathlib.Tactic.IntervalCases
 import Theorem1.ThreeSquares
 
 /-!
-# Theorem 1 (b) for `n ≡ 5 (mod 8)`
+# Theorem 1 (b) for `n ≡ 5 (mod 8)`, and the equation for every `n ≡ 1 (mod 4)`
 
-See `no_olh_five_mod_eight_two` at the end of the file.
+`rep_two_cols`: a design with `n ≡ 1 (mod 4)` runs and `n − 2` columns gives integers with
+`Y² + S X² = n W²` and `W ≠ 0`.  `no_olh_five_mod_eight_two`: for `n ≡ 5 (mod 8)` the equation has no
+solution.
 -/
 
 open Finset
@@ -106,11 +108,13 @@ theorem no_rep_five {n S : ℤ} (hn : n % 8 = 5) (hS : S % 16 = 8) :
         have h'' : Y' * Y' + (16 * σ + 8) * (X' * X') = n * (W' * W') := by linear_combination h'
         exact ih _ hlt X' Y' W' rfl hW' h''
 
-/-- **Theorem 1 (b), the class `n ≡ 5 (mod 8)`.**  No orthogonal Latin hypercube has `n` runs and `n − 2`
-columns. -/
-theorem no_olh_five_mod_eight_two {n : ℕ} (h8 : n % 8 = 5) (rows : List (List ℤ)) :
-    ¬ OLH.IsOLH n (n - 2) rows := by
-  intro h
+/-- **The equation for `n ≡ 1 (mod 4)` and `n − 2` columns.**  A design with `n ≡ 1 (mod 4)` runs and `n − 2`
+columns gives integers `X`, `Y` and `W ≠ 0` with `Y² + S X² = n W²`.  Theorem 1 (b) reads this equation
+modulo 8 (`no_olh_five_mod_eight_two` below) and modulo a prime that divides `n`
+(`Theorem1/PrimeDividesN.lean`). -/
+theorem rep_two_cols {n : ℕ} (h4 : n % 4 = 1) (hn5 : 5 ≤ n) (rows : List (List ℤ))
+    (h : OLH.IsOLH n (n - 2) rows) :
+    ∃ X Y W : ℤ, W ≠ 0 ∧ Y * Y + colN n * (X * X) = (n : ℤ) * (W * W) := by
   obtain ⟨M, hM⟩ : ∃ M, n + 3 = 4 * M := ⟨(n + 3) / 4, by omega⟩
   have hSpos : (0 : ℤ) < colN n := colN_pos n (by omega)
   obtain ⟨S, hS⟩ : ∃ S : ℚ, S = ((colN n : ℤ) : ℚ) := ⟨_, rfl⟩
@@ -120,31 +124,19 @@ theorem no_olh_five_mod_eight_two {n : ℕ} (h8 : n % 8 = 5) (rows : List (List 
     have e1 : (((colN n).toNat : ℤ)) = colN n := Int.toNat_of_nonneg hSpos.le
     have e2 : ((α ^ 2 + β ^ 2 + γ ^ 2 + δ ^ 2 : ℕ) : ℤ) = colN n := by rw [hL, e1]
     rw [hS, ← e2]; push_cast; ring
-  -- the reduction: four mutually orthogonal vectors with squared lengths S n, S, S, S
   obtain ⟨a', hA⟩ := reduction (k := n - 2) (by omega) hM (by omega) h
   have e2 : n + 3 - (n - 2) = 5 := by omega
   rw [← hS, e2] at hA
-  have g00 : dot 5 (a' 0) (a' 0) = S * n := by
-    rw [hA 0 (by norm_num) 0 (by norm_num)]; simp
-  have g01 : dot 5 (a' 0) (a' 1) = 0 := by
-    rw [hA 0 (by norm_num) 1 (by norm_num)]; simp
-  have g02 : dot 5 (a' 0) (a' 2) = 0 := by
-    rw [hA 0 (by norm_num) 2 (by norm_num)]; simp
-  have g03 : dot 5 (a' 0) (a' 3) = 0 := by
-    rw [hA 0 (by norm_num) 3 (by norm_num)]; simp
-  have g11 : dot 5 (a' 1) (a' 1) = S := by
-    rw [hA 1 (by norm_num) 1 (by norm_num)]; simp
-  have g22 : dot 5 (a' 2) (a' 2) = S := by
-    rw [hA 2 (by norm_num) 2 (by norm_num)]; simp
-  have g33 : dot 5 (a' 3) (a' 3) = S := by
-    rw [hA 3 (by norm_num) 3 (by norm_num)]; simp
-  have g12 : dot 5 (a' 1) (a' 2) = 0 := by
-    rw [hA 1 (by norm_num) 2 (by norm_num)]; simp
-  have g13 : dot 5 (a' 1) (a' 3) = 0 := by
-    rw [hA 1 (by norm_num) 3 (by norm_num)]; simp
-  have g23 : dot 5 (a' 2) (a' 3) = 0 := by
-    rw [hA 2 (by norm_num) 3 (by norm_num)]; simp
-  -- three fixed orthogonal vectors of squared length S in ℚ⁵
+  have g00 : OLHCancel.dot 5 (a' 0) (a' 0) = S * n := by rw [hA 0 (by norm_num) 0 (by norm_num)]; simp
+  have g01 : OLHCancel.dot 5 (a' 0) (a' 1) = 0 := by rw [hA 0 (by norm_num) 1 (by norm_num)]; simp
+  have g02 : OLHCancel.dot 5 (a' 0) (a' 2) = 0 := by rw [hA 0 (by norm_num) 2 (by norm_num)]; simp
+  have g03 : OLHCancel.dot 5 (a' 0) (a' 3) = 0 := by rw [hA 0 (by norm_num) 3 (by norm_num)]; simp
+  have g11 : OLHCancel.dot 5 (a' 1) (a' 1) = S := by rw [hA 1 (by norm_num) 1 (by norm_num)]; simp
+  have g22 : OLHCancel.dot 5 (a' 2) (a' 2) = S := by rw [hA 2 (by norm_num) 2 (by norm_num)]; simp
+  have g33 : OLHCancel.dot 5 (a' 3) (a' 3) = S := by rw [hA 3 (by norm_num) 3 (by norm_num)]; simp
+  have g12 : OLHCancel.dot 5 (a' 1) (a' 2) = 0 := by rw [hA 1 (by norm_num) 2 (by norm_num)]; simp
+  have g13 : OLHCancel.dot 5 (a' 1) (a' 3) = 0 := by rw [hA 1 (by norm_num) 3 (by norm_num)]; simp
+  have g23 : OLHCancel.dot 5 (a' 2) (a' 3) = 0 := by rw [hA 2 (by norm_num) 3 (by norm_num)]; simp
   obtain ⟨C1, c10, c11, c12, c13, c14⟩ : ∃ C : ℕ → ℚ,
       C 0 = 0 ∧ C 1 = -(β : ℚ) ∧ C 2 = (α : ℚ) ∧ C 3 = (δ : ℚ) ∧ C 4 = -(γ : ℚ) :=
     ⟨fun t => if t = 0 then 0 else if t = 1 then -(β : ℚ) else if t = 2 then (α : ℚ)
@@ -157,67 +149,45 @@ theorem no_olh_five_mod_eight_two {n : ℕ} (h8 : n % 8 = 5) (rows : List (List 
       C 0 = 0 ∧ C 1 = -(δ : ℚ) ∧ C 2 = (γ : ℚ) ∧ C 3 = -(β : ℚ) ∧ C 4 = (α : ℚ) :=
     ⟨fun t => if t = 0 then 0 else if t = 1 then -(δ : ℚ) else if t = 2 then (γ : ℚ)
       else if t = 3 then -(β : ℚ) else (α : ℚ), rfl, rfl, rfl, rfl, rfl⟩
-  have hC11 : dot 5 C1 C1 = S := by rw [dot_five, c10, c11, c12, c13, c14]; linear_combination hLq
-  have hC22 : dot 5 C2 C2 = S := by rw [dot_five, c20, c21, c22, c23, c24]; linear_combination hLq
-  have hC33 : dot 5 C3 C3 = S := by rw [dot_five, c30, c31, c32, c33, c34]; linear_combination hLq
-  have hC12 : dot 5 C1 C2 = 0 := by
-    rw [dot_five, c10, c11, c12, c13, c14, c20, c21, c22, c23, c24]; ring
-  have hC13 : dot 5 C1 C3 = 0 := by
-    rw [dot_five, c10, c11, c12, c13, c14, c30, c31, c32, c33, c34]; ring
-  have hC23 : dot 5 C2 C3 = 0 := by
-    rw [dot_five, c20, c21, c22, c23, c24, c30, c31, c32, c33, c34]; ring
-  -- three reflections take a' 1, a' 2, a' 3 to ± C1, ± C2, ± C3
+  have hC11 : OLHCancel.dot 5 C1 C1 = S := by rw [dot_five, c10, c11, c12, c13, c14]; linear_combination hLq
+  have hC22 : OLHCancel.dot 5 C2 C2 = S := by rw [dot_five, c20, c21, c22, c23, c24]; linear_combination hLq
+  have hC33 : OLHCancel.dot 5 C3 C3 = S := by rw [dot_five, c30, c31, c32, c33, c34]; linear_combination hLq
+  have hC12 : OLHCancel.dot 5 C1 C2 = 0 := by rw [dot_five, c10, c11, c12, c13, c14, c20, c21, c22, c23, c24]; ring
+  have hC13 : OLHCancel.dot 5 C1 C3 = 0 := by rw [dot_five, c10, c11, c12, c13, c14, c30, c31, c32, c33, c34]; ring
+  have hC23 : OLHCancel.dot 5 C2 C3 = 0 := by rw [dot_five, c20, c21, c22, c23, c24, c30, c31, c32, c33, c34]; ring
   obtain ⟨τ1, ε1, hε1, iso1, hτ1, _⟩ := align 5 (a' 1) C1 S hS0 g11 hC11
-  have k1 : ∀ x, dot 5 x (a' 1) = 0 → dot 5 (τ1 x) C1 = 0 := by
-    intro x hx
-    have e := iso1 x (a' 1)
-    rw [hτ1, dot_smul_right, hx] at e
-    rcases mul_eq_zero.mp e with e' | e'
-    · exact absurd e' hε1
-    · exact e'
-  have p2 : dot 5 (τ1 (a' 2)) C1 = 0 := k1 _ (by rw [dot_comm]; exact g12)
-  have p3 : dot 5 (τ1 (a' 3)) C1 = 0 := k1 _ (by rw [dot_comm]; exact g13)
-  have p0 : dot 5 (τ1 (a' 0)) C1 = 0 := k1 _ g01
-  have n2 : dot 5 (τ1 (a' 2)) (τ1 (a' 2)) = S := by rw [iso1]; exact g22
+  have k1 : ∀ x, OLHCancel.dot 5 x (a' 1) = 0 → OLHCancel.dot 5 (τ1 x) C1 = 0 := by
+    intro x hx; have e := iso1 x (a' 1); rw [hτ1, dot_smul_right, hx] at e
+    exact (mul_eq_zero.mp e).elim (fun h0 => absurd h0 hε1) id
+  have p2 : OLHCancel.dot 5 (τ1 (a' 2)) C1 = 0 := k1 _ (by rw [dot_comm]; exact g12)
+  have p3 : OLHCancel.dot 5 (τ1 (a' 3)) C1 = 0 := k1 _ (by rw [dot_comm]; exact g13)
+  have p0 : OLHCancel.dot 5 (τ1 (a' 0)) C1 = 0 := k1 _ g01
+  have n2 : OLHCancel.dot 5 (τ1 (a' 2)) (τ1 (a' 2)) = S := by rw [iso1]; exact g22
   obtain ⟨τ2, ε2, hε2, iso2, hτ2, fix2⟩ := align 5 (τ1 (a' 2)) C2 S hS0 n2 hC22
   have f21 : τ2 C1 = C1 := fix2 C1 (by rw [dot_comm]; exact p2) hC12
-  have k2 : ∀ x, dot 5 x (τ1 (a' 2)) = 0 → dot 5 (τ2 x) C2 = 0 := by
-    intro x hx
-    have e := iso2 x (τ1 (a' 2))
-    rw [hτ2, dot_smul_right, hx] at e
-    rcases mul_eq_zero.mp e with e' | e'
-    · exact absurd e' hε2
-    · exact e'
-  have k2' : ∀ x, dot 5 x C1 = 0 → dot 5 (τ2 x) C1 = 0 := by
-    intro x hx
-    have e := iso2 x C1
-    rw [f21, hx] at e
-    exact e
-  have q3a : dot 5 (τ2 (τ1 (a' 3))) C1 = 0 := k2' _ p3
-  have q3b : dot 5 (τ2 (τ1 (a' 3))) C2 = 0 := k2 _ (by rw [iso1, dot_comm]; exact g23)
-  have q0a : dot 5 (τ2 (τ1 (a' 0))) C1 = 0 := k2' _ p0
-  have q0b : dot 5 (τ2 (τ1 (a' 0))) C2 = 0 := k2 _ (by rw [iso1]; exact g02)
-  have n3 : dot 5 (τ2 (τ1 (a' 3))) (τ2 (τ1 (a' 3))) = S := by rw [iso2, iso1]; exact g33
+  have k2 : ∀ x, OLHCancel.dot 5 x (τ1 (a' 2)) = 0 → OLHCancel.dot 5 (τ2 x) C2 = 0 := by
+    intro x hx; have e := iso2 x (τ1 (a' 2)); rw [hτ2, dot_smul_right, hx] at e
+    exact (mul_eq_zero.mp e).elim (fun h0 => absurd h0 hε2) id
+  have k2' : ∀ x, OLHCancel.dot 5 x C1 = 0 → OLHCancel.dot 5 (τ2 x) C1 = 0 := by
+    intro x hx; have e := iso2 x C1; rw [f21, hx] at e; exact e
+  have q3a : OLHCancel.dot 5 (τ2 (τ1 (a' 3))) C1 = 0 := k2' _ p3
+  have q3b : OLHCancel.dot 5 (τ2 (τ1 (a' 3))) C2 = 0 := k2 _ (by rw [iso1, dot_comm]; exact g23)
+  have q0a : OLHCancel.dot 5 (τ2 (τ1 (a' 0))) C1 = 0 := k2' _ p0
+  have q0b : OLHCancel.dot 5 (τ2 (τ1 (a' 0))) C2 = 0 := k2 _ (by rw [iso1]; exact g02)
+  have n3 : OLHCancel.dot 5 (τ2 (τ1 (a' 3))) (τ2 (τ1 (a' 3))) = S := by rw [iso2, iso1]; exact g33
   obtain ⟨τ3, ε3, hε3, iso3, hτ3, fix3⟩ := align 5 (τ2 (τ1 (a' 3))) C3 S hS0 n3 hC33
   have f31 : τ3 C1 = C1 := fix3 C1 (by rw [dot_comm]; exact q3a) hC13
   have f32 : τ3 C2 = C2 := fix3 C2 (by rw [dot_comm]; exact q3b) hC23
   obtain ⟨z, hz⟩ : ∃ z : ℕ → ℚ, z = τ3 (τ2 (τ1 (a' 0))) := ⟨_, rfl⟩
-  have z1 : dot 5 z C1 = 0 := by
-    have e := iso3 (τ2 (τ1 (a' 0))) C1
-    rw [f31, q0a] at e
-    rw [hz]; exact e
-  have z2 : dot 5 z C2 = 0 := by
-    have e := iso3 (τ2 (τ1 (a' 0))) C2
-    rw [f32, q0b] at e
-    rw [hz]; exact e
-  have z3 : dot 5 z C3 = 0 := by
+  have z1 : OLHCancel.dot 5 z C1 = 0 := by
+    have e := iso3 (τ2 (τ1 (a' 0))) C1; rw [f31, q0a] at e; rw [hz]; exact e
+  have z2 : OLHCancel.dot 5 z C2 = 0 := by
+    have e := iso3 (τ2 (τ1 (a' 0))) C2; rw [f32, q0b] at e; rw [hz]; exact e
+  have z3 : OLHCancel.dot 5 z C3 = 0 := by
     have e := iso3 (τ2 (τ1 (a' 0))) (τ2 (τ1 (a' 3)))
-    rw [hτ3, dot_smul_right, iso2, iso1, g03] at e
-    rw [hz]
-    rcases mul_eq_zero.mp e with e' | e'
-    · exact absurd e' hε3
-    · exact e'
-  have zz : dot 5 z z = S * n := by rw [hz, iso3, iso2, iso1]; exact g00
+    rw [hτ3, dot_smul_right, iso2, iso1, g03] at e; rw [hz]
+    exact (mul_eq_zero.mp e).elim (fun h0 => absurd h0 hε3) id
+  have zz : OLHCancel.dot 5 z z = S * n := by rw [hz, iso3, iso2, iso1]; exact g00
   rw [dot_five, c10, c11, c12, c13, c14] at z1
   rw [dot_five, c20, c21, c22, c23, c24] at z2
   rw [dot_five, c30, c31, c32, c33, c34] at z3
@@ -236,18 +206,24 @@ theorem no_olh_five_mod_eight_two {n : ℕ} (h8 : n % 8 = 5) (rows : List (List 
   have hQ : ((y.num * (x.den : ℤ) * (y.num * (x.den : ℤ))
         + colN n * (x.num * (y.den : ℤ) * (x.num * (y.den : ℤ))) : ℤ) : ℚ)
       = (((n : ℤ) * (colN n * (y.den : ℤ) * (x.den : ℤ) * (colN n * (y.den : ℤ) * (x.den : ℤ))) : ℤ) : ℚ) := by
-    push_cast
-    rw [← d1, ← d2]
+    push_cast; rw [← d1, ← d2]
     linear_combination ((y.den : ℚ) * (x.den : ℚ)) ^ 2 * hkey
-  have hZ := (Int.cast_inj (α := ℚ)).mp hQ
-  have hW0 : colN n * (y.den : ℤ) * (x.den : ℤ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero hSpos.ne' (by exact_mod_cast y.den_ne_zero)) (by exact_mod_cast x.den_ne_zero)
+  refine ⟨x.num * (y.den : ℤ), y.num * (x.den : ℤ), colN n * (y.den : ℤ) * (x.den : ℤ), ?_, ?_⟩
+  · exact mul_ne_zero (mul_ne_zero hSpos.ne' (by exact_mod_cast y.den_ne_zero)) (by exact_mod_cast x.den_ne_zero)
+  · exact (Int.cast_inj (α := ℚ)).mp hQ
+
+/-- **Theorem 1 (b), the class `n ≡ 5 (mod 8)`.**  No orthogonal Latin hypercube has `n` runs and `n − 2`
+columns. -/
+theorem no_olh_five_mod_eight_two {n : ℕ} (h8 : n % 8 = 5) (rows : List (List ℤ)) :
+    ¬ OLH.IsOLH n (n - 2) rows := by
+  intro h
+  obtain ⟨X, Y, W, hW, hZ⟩ := rep_two_cols (by omega) (by omega) rows h
   have hS16 : colN n % 16 = 8 := by
     obtain ⟨t, ht⟩ : ∃ t : ℤ, (n : ℤ) = 8 * t + 5 := ⟨(n : ℤ) / 8, by omega⟩
     have h3 := three_colN n
     rw [ht] at h3
     have e : 3 * colN n = 512 * (t * (t * t)) + 960 * (t * t) + 592 * t + 120 := by rw [h3]; ring
     omega
-  exact no_rep_five (n := (n : ℤ)) (S := colN n) (by omega) hS16 _ _ _ _ rfl hW0 hZ
+  exact no_rep_five (n := (n : ℤ)) (S := colN n) (by omega) hS16 _ X Y W rfl hW hZ
 
 end OLHCancel

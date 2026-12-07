@@ -90,14 +90,15 @@ theorem remark_twelve_m_plus_four (m : ℕ) :
 
 The paper compares the best design known for every admissible run size from 4 to 61 with the upper
 bound of Theorem 1, and `designs/README.md` has the table, also for 64, 128, 256 and 512 runs.  The
-bounds of that table are instances of Theorem 1 and, for 64 runs, of Theorem 3 (b). -/
+bounds below are instances of Theorem 1 and, for 64 runs, of Theorem 3 (b).  The table of
+`designs/README.md` has smaller bounds at 9, 11 and 12 runs, which are not in the paper. -/
 
-/-- The table of `designs/README.md`, the column "Upper bound": runs and bound. -/
+/-- The upper bounds of Theorem 1 for the run sizes of the table of `designs/README.md`: runs and bound. -/
 def tableBounds : List (ℕ × ℕ) :=
   [(4, 2), (5, 2), (7, 3), (8, 5), (9, 7), (11, 9), (12, 9), (13, 9), (15, 11), (16, 14), (17, 13),
    (19, 16), (20, 17), (21, 17), (23, 19), (24, 21), (25, 24), (27, 25), (28, 26), (29, 26),
-   (31, 27), (32, 29), (33, 31), (35, 33), (36, 33), (37, 33), (39, 35), (40, 38), (41, 37),
-   (43, 40), (44, 41), (45, 41), (47, 43), (48, 45), (49, 48), (51, 49), (52, 50), (53, 50),
+   (31, 27), (32, 29), (33, 30), (35, 32), (36, 33), (37, 33), (39, 35), (40, 38), (41, 37),
+   (43, 40), (44, 41), (45, 41), (47, 43), (48, 45), (49, 48), (51, 48), (52, 50), (53, 50),
    (55, 51), (56, 53), (57, 55), (59, 57), (60, 57), (61, 57), (64, 61), (128, 125), (256, 254),
    (512, 509)]
 
@@ -135,8 +136,10 @@ theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
      fun _ _ h => odd_bound_upto_61 (i := 12) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 13) (by norm_num) h,
      theorem1_a_mod_twelve (n := 32) (by norm_num) (Or.inr (by norm_num)),
-     fun _ _ h => odd_bound_upto_61 (i := 14) (by norm_num) h,
-     fun _ _ h => odd_bound_upto_61 (i := 15) (by norm_num) h,
+     (theorem1_b (n := 33) (by norm_num)).2.1 (Or.inr (Or.inr ⟨11, 0, 3, by decide, by norm_num,
+       by norm_num, Or.inl ⟨by norm_num, by norm_num⟩⟩)),
+     (theorem1_b (n := 35) (by norm_num)).2.1 (Or.inr (Or.inr ⟨5, 0, 7, by decide, by norm_num,
+       by norm_num, Or.inr ⟨by norm_num, Or.inl (by norm_num)⟩⟩)),
      theorem1_a_mod_twelve (n := 36) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 16) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 17) (by norm_num) h,
@@ -148,7 +151,8 @@ theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
      fun _ _ h => odd_bound_upto_61 (i := 21) (by norm_num) h,
      theorem1_a_mod_twelve (n := 48) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 22) (by norm_num) h,
-     fun _ _ h => odd_bound_upto_61 (i := 23) (by norm_num) h,
+     (theorem1_b (n := 51) (by norm_num)).2.1 (Or.inr (Or.inr ⟨17, 0, 3, by decide, by norm_num,
+       by norm_num, Or.inr ⟨by norm_num, Or.inl (by norm_num)⟩⟩)),
      theorem1_a (n := 52) (by norm_num) (by norm_num),
      fun _ _ h => odd_bound_upto_61 (i := 24) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 25) (by norm_num) h,

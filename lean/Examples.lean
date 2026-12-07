@@ -66,7 +66,7 @@ example : ColsLe 9 7 := (theorem1_b (n := 9) (by norm_num)).1 (by norm_num)
 /-! ## Theorem 2 -/
 
 /-- The upper bound for 52 runs. -/
-example : ColsLe 52 50 := theorem2_upper.2.2.2.2
+example : ColsLe 52 50 := theorem2_upper.2.2.2.2.2.1
 
 /-! ## Theorem 3 -/
 

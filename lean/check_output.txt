@@ -27,7 +27,13 @@ OLH.theorem1_a_equivalent : ∀ (N : ℕ),
 @OLH.theorem1_b : ∀ {n : ℕ},
   3 ≤ n →
     (¬(n % 3 ≠ 0 ∧ ∃ m, n = m * m) → OLH.ColsLe n (n - 2)) ∧
-      (n % 8 = 5 ∨ n % 24 = 19 → OLH.ColsLe n (n - 3)) ∧
+      ((n % 8 = 5 ∨
+            n % 24 = 19 ∨
+              ∃ p t n₀,
+                Nat.Prime p ∧
+                  n = p ^ (2 * t + 1) * n₀ ∧
+                    ¬p ∣ n₀ ∧ (n % 4 = 1 ∧ p % 3 = 2 ∨ n % 4 = 3 ∧ (p % 12 = 5 ∨ p % 12 = 7))) →
+          OLH.ColsLe n (n - 3)) ∧
         (n % 8 = 7 ∨ n % 24 = 13 ∨ n % 24 = 17 ∨ n % 24 = 21 → OLH.ColsLe n (n - 4))
 'OLH.theorem1_b' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.proposition1 : ∀ (q f : ℕ) (a b V W : ℕ → ℤ),
@@ -41,7 +47,8 @@ OLH.proposition1 : ∀ (q f : ℕ) (a b V W : ℕ → ℤ),
               OLHCirc.pcc q a a s + OLHCirc.pcc q b b s = -(List.map (fun r => V r * V r) (List.range f)).sum) →
         (List.map (fun r => V r * W r) (List.range f)).sum = 0 → OLH.IsOLH (q + q + f) (q + q) (OLHCirc.tcb q f a b V W)
 'OLH.proposition1' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.theorem2_upper : OLH.ColsLe 16 14 ∧ OLH.ColsLe 28 26 ∧ OLH.ColsLe 29 26 ∧ OLH.ColsLe 40 38 ∧ OLH.ColsLe 52 50
+OLH.theorem2_upper : OLH.ColsLe 16 14 ∧
+  OLH.ColsLe 28 26 ∧ OLH.ColsLe 29 26 ∧ OLH.ColsLe 33 30 ∧ OLH.ColsLe 40 38 ∧ OLH.ColsLe 52 50 ∧ OLH.ColsLe 53 50
 'OLH.theorem2_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.proposition2_levels : ∀ (m : ℕ) (s : List (ℤ × List Bool)),
   s.length = m →

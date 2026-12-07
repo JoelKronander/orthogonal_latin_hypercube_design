@@ -1,6 +1,6 @@
 \section{Lower bounds}\label{sec:4}
 
-A lower bound for $\ks(n)$ is a design. Section~\ref{sec:4.1} gives designs built from circulant blocks with a border, which were found by computer searches, and with them five exact values of $\ks(n)$. Section~\ref{sec:4.2} gives a rule for the run sizes $2^m$. Section~\ref{sec:4.3} shows that $\ks(n)$ tends to infinity along the run sizes $n\not\equiv 2 \pmod 4$.
+A lower bound for $\ks(n)$ is a design. Section~\ref{sec:4.1} gives designs built from circulant blocks with a border, which were found by computer searches, and with them seven exact values of $\ks(n)$. Section~\ref{sec:4.2} gives a rule for the run sizes $2^m$. Section~\ref{sec:4.3} shows that $\ks(n)$ tends to infinity along the run sizes $n\not\equiv 2 \pmod 4$.
 
 \subsection{Designs from circulant blocks with a border}\label{sec:4.1}
 
@@ -23,11 +23,11 @@ By (i) every column is a rearrangement of the levels, so all columns have the sa
 \head{What the conditions say.} Within each half of the columns, the next column is the previous one with the entries of each block rotated by one place and the border unchanged. So the inner product of two such columns depends only on how many places $s$ they are apart: it is $P_a(s)+P_b(s)+V\cdot V$, where $P_a(s)$ measures how much $a$ resembles itself rotated by $s$ places. Condition (ii) says that the two sequences compensate each other at every shift, up to the constant that the border adds; neither has to be orthogonal to its own rotations. Columns from different halves are orthogonal as soon as (iii) holds. So the $q(2q-1)$ orthogonality conditions on $2q$ columns become $\lfloor q/2\rfloor$ equations, 12 in place of 1225 for 52 runs, and the designs below were found by computer searches for $a$ and $b$; the programs are in the folder \file{programs/two_circulant} of the repository. The border is what allows run sizes of any form.
 
 \begin{theorem}\label{thm:2}
-$\ks(16)=14$, $\ks(28)=26$, $\ks(29)=26$, $\ks(40)=38$ and $\ks(52)=50$.
+$\ks(16)=14$, $\ks(28)=26$, $\ks(29)=26$, $\ks(33)=30$, $\ks(40)=38$, $\ks(52)=50$ and $\ks(53)=50$.
 \end{theorem}
 
 \begin{proof}
-The five designs have the form of Proposition~\ref{prop:1} and are listed in Appendix~\ref{app:A}; a program checks each of them against the definition (Appendix~\ref{app:C}). By Theorem~\ref{thm:1} no design has more columns: $n-1$ columns are impossible for 16, 28, 40 and 52 runs because 4 divides $n$, and 27 columns are impossible for 29 runs because $29\equiv 5 \pmod 8$.
+The seven designs have the form of Proposition~\ref{prop:1} and are listed in Appendix~\ref{app:A}; a program checks each of them against the definition (Appendix~\ref{app:C}). By Theorem~\ref{thm:1} no design has more columns: $n-1$ columns are impossible for 16, 28, 40 and 52 runs because 4 divides $n$; 27 columns for 29 runs and 51 columns for 53 runs because 29 and 53 are 5 modulo 8; and 31 columns for 33 runs because $33\equiv 1 \pmod 4$ and the prime $11\equiv 2 \pmod 3$ divides 33 once.
 \end{proof}
 
 The repository has designs with more columns than the published ones for 32 further run sizes from 11 to 61 (file \file{designs/README.md}). They are not used in this paper.
