@@ -61,11 +61,13 @@ in Lean.
 | `pow2_variants.py` | Computations only, no proof and not in Lean: weighted complementary sequences in 4 × 4 and 8 × 8 arrangements, with shifts found at random. They give 60 columns for 64 runs and 120 for 128 runs, where the rule with more factors (`rule_plus.py`) gives 56 and 112; with the argument `big` also 4092 columns for 4096 runs, and the two conditions (no design is built) for 2^17 and 2^24 runs with n − 4 columns. |
 | `solve_exact_triples.c` | Exact 2-signing `(x(1), x(-1))` partition + meet-in-the-middle solver for aperiodic and cyclic-mod-d weighted complementary triples: proves non-existence of aperiodic triples at m = 6 and m = 10, finds the cyclic mod-5 triples T_5(10) for OLH(1024, 1020), and finds aperiodic triples T(7), T(11). |
 
-## `upper_bounds/` (not in the paper: the published designs in the table of `designs/README.md`)
+## `upper_bounds/` (not in the paper: published designs and exact upper-bound verifications)
 
 | File | What it does |
 |---|---|
 | `butler_check.py` | The Latin hypercubes of Butler (2001) for prime n, in the form given by Wang, Xiao and Mandal (arXiv:2010.09154): for every prime from 7 to 61 their columns are correlated, with correlations up to 0.11. They are orthogonal for a trigonometric model, not in the sense of the paper, so the table of `../designs/README.md` does not count them. |
+| `olh11_9_check.cpp` | Exhaustive exact proof that no OLH(11, 9) exists, settling k\*(11) = 8 together with `../designs/olh11_8.txt` (~0.5 s on 12 cores). Verifies all three norm-10 complement cases, the length-9 doubly-even binary code lemma (max support 8), the 7 canonical Case C columns, and exact clique counts across all 7 graphs (finding 25 verified OLH(11, 8) designs and 0 OLH(11, 9)). `--audit` also verifies the enumeration against a brute-force 11! scan. |
+| `olh12_9_check.cpp` | Exhaustive exact proof that no OLH(12, 9) exists, settling k\*(12) = 8 together with `../designs/olh12_8.txt` (~2.5 min on 12 ARMv8.2+ cores, with portable scalar fallback). Classifies the rank-2 integral complement lattice H = Cᵀ G C (2 reduced primitive forms of det 429 up to GL₂(ℤ), 112 complement matrices C), then runs exact 6+6 meet-in-the-middle, lossless Aut(C) × {±1} orbit reduction with row-norm pruning, and exact bitset 8-clique search across all 112 cases (0 solutions). `--audit` verifies zero-MITM brute DFS and positive-witness recovery of `../designs/olh12_8.txt`. |
 
 ## `permutohedron/`
 
