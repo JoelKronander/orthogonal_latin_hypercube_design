@@ -15,6 +15,7 @@ the paper:
 | `Theorem5.lean` | Theorem 5 (distances between runs), Corollary 1 and Proposition 3 (second-order effects) |
 | `Theorem6.lean` | Theorem 6 (designs with n − 2 columns have two classes) and Proposition 4 (the same without the squarefree condition) |
 | `Remarks.lean` | The other general statements of the paper that are checked: the remarks after the theorems |
+| `TighterBounds.lean` | Further upper bounds beyond Theorem 1 (b) (not in the paper): odd-run rational descents and the 3-adic integral complement obstruction, including `bound_33` (`k*(33) ≤ 30`, settling `k*(33) = 30`), `bound_35` (`k*(35) ≤ 32`), `bound_51` (`k*(51) ≤ 48`), `bound_9` (`k*(9) ≤ 6`), and `bound_153` (`k*(153) ≤ 149`). Checked with `lake env lean CheckTighter.lean`. |
 
 `Examples.lean` applies the theorems at concrete run sizes, for example k\*(4) = 2, k\*(16) = 14 and
 k\*(256) = 254, no design with 8 runs and 6 columns, none with 64 runs and 62 columns, and a design with
