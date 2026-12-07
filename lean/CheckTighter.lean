@@ -16,6 +16,8 @@ Prints the statement and axioms of every general theorem and concrete upper boun
 #print axioms OLH.colsLe_three_mod_four_three
 #check @OLH.colsLe_three_mod_four_prime
 #print axioms OLH.colsLe_three_mod_four_prime
+#check @OLH.colsLe_three_mod_four_sub_prime
+#print axioms OLH.colsLe_three_mod_four_sub_prime
 #check @OLH.colsLe_one_mod_four_three_even
 #print axioms OLH.colsLe_one_mod_four_three_even
 #check @OLH.colsLe_three_adic_integral
@@ -49,3 +51,11 @@ Prints the statement and axioms of every general theorem and concrete upper boun
 #print axioms OLH.bound_177
 #check @OLH.bound_195
 #print axioms OLH.bound_195
+#check @OLH.bound_369
+#print axioms OLH.bound_369
+#check @OLH.bound_419
+#print axioms OLH.bound_419
+#check @OLH.bound_507
+#print axioms OLH.bound_507
+#check @OLH.bound_659
+#print axioms OLH.bound_659
