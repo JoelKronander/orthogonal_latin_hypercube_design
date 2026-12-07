@@ -24,7 +24,8 @@ from check_designs import two_circulant
 
 def P(x, s): q = len(x); return sum(x[t] * x[(t + s) % q] for t in range(q))
 def lev(x, p): x %= p; return x if x % 2 else x - p
-GRID = {(16, 14): (3, 5, 13), (28, 26): (3, 7, 12), (40, 38): (1, 9, 9)}
+GRID = {(16, 14, ''): (3, 5, 13), (28, 26, ''): (3, 7, 12), (40, 38, ''): (1, 9, 9), (52, 50, '_grid'): (5, 9, 23)}
+ODD_GRID = {(53, 50, ''): (2, -7, 23)}
 ok = True
 def report(good, text):
     global ok; ok = ok and good; print(('ok   ' if good else 'FAIL ') + text)
@@ -58,8 +59,8 @@ if len(sys.argv) > 2 and sys.argv[1] == 'select':
     for c, a, b in sorted(rows): print('%.4f  a = %s  b = %s' % (c, a, b))
     sys.exit(0)
 
-for (n, k), (e, g, I) in GRID.items():
-    X = design(n, k); q = k // 2; p = n + 1; a, b = X[0][:q], X[0][q:]; N = e * e + g * g
+for (n, k, tag), (e, g, I) in GRID.items():
+    X = design(n, k, tag); q = k // 2; p = n + 1; a, b = X[0][:q], X[0][q:]; N = e * e + g * g
     u = [(x * e + y * g) // N for x, y in zip(a, b)]; v = [(y * e - x * g) // N for x, y in zip(a, b)]
     report(all(x == e * s - g * w and y == g * s + e * w for x, y, s, w in zip(a, b, u, v)) and N == 2 * p
            and all(P(u, s) + P(v, s) == -(n - 1) // 3 and P(a, s) + P(b, s) == N * (P(u, s) + P(v, s)) for s in range(1, q)),
@@ -71,6 +72,25 @@ for (n, k), (e, g, I) in GRID.items():
     pts = {(row[0], row[q]) for row in X}
     d2 = min((x - z) ** 2 + (y - w) ** 2 for (x, y), (z, w) in itertools.combinations(sorted(pts), 2))
     report(all({(row[j], row[q + j]) for row in X} == pts for j in range(q)) and pts == {(x, lev(I * x, p)) for x in levels}
+           and {(-y, x) for x, y in pts} == pts and d2 == 4 * p,
+           f'{n} runs: the points of the columns j and q + j are the same grid for every j; smallest squared distance {d2} = 4 * {p}')
+
+for (n, k, tag), (e, g, I) in ODD_GRID.items():
+    X = design(n, k, tag); q = k // 2; p = n; N = e * e + g * g
+    a = [v // 2 for v in X[0][:q]]; b = [v // 2 for v in X[0][q:]]
+    u = [(x * e + y * g) // N for x, y in zip(a, b)]; v = [(y * e - x * g) // N for x, y in zip(a, b)]
+    report(all(x == e * s - g * w and y == g * s + e * w for x, y, s, w in zip(a, b, u, v)) and N == p
+           and all(P(u, s) + P(v, s) == -(n + 1) // 6 and P(a, s) + P(b, s) == N * (P(u, s) + P(v, s)) for s in range(1, q)),
+           f'{n} runs: centred a + i b = ({e} {"-" if g < 0 else "+"} {abs(g)} i)(x + i y), P_x + P_y = {-(n + 1) // 6} at every lag; x = {u}, y = {v}')
+    levels = list(range(-(n - 1), n, 2))
+    clev = lambda x, pp: ((x % pp) - pp) if (x % pp) > pp // 2 else (x % pp)
+    report((I * I + 1) % p == 0 and (g - I * e) % p == 0 and len({x % p for x in levels}) == n
+           and all((row[q + j] - I * row[j]) % p == 0 for row in X for j in range(q)),
+           f'{n} runs: I = {I}, column q + j is I times column j modulo {p} in every run')
+    pts = {(row[0], row[q]) for row in X}
+    d2 = min((x - z) ** 2 + (y - w) ** 2 for (x, y), (z, w) in itertools.combinations(sorted(pts), 2))
+    report(all({(row[j], row[q + j]) for row in X} == pts for j in range(q))
+           and pts == {(2 * x, 2 * clev(I * x, p)) for x in range(-(n - 1) // 2, (n - 1) // 2 + 1)}
            and {(-y, x) for x, y in pts} == pts and d2 == 4 * p,
            f'{n} runs: the points of the columns j and q + j are the same grid for every j; smallest squared distance {d2} = 4 * {p}')
 
@@ -89,6 +109,6 @@ for u0, r0 in [(1, 13), (13, 1), (7, 11), (11, 7)]:
 report(counts == [18, 18, 18, 18], f'16 runs: grid designs for the borders (1, 13), (13, 1), (7, 11), (11, 7), places up to the multipliers: {counts}')
 others = [(16, 14, '_2'), (28, 26, '_2'), (40, 38, '_2'), (40, 38, '_3'), (40, 38, '_4'), (40, 38, '_5'), (52, 50, '')]
 flags = [is_grid(n, design(n, k, t)[0][:k // 2], design(n, k, t)[0][k // 2:]) for n, k, t in others]
-report(not any(flags) and all(is_grid(n, design(n, k)[0][:k // 2], design(n, k)[0][k // 2:]) for n, k in GRID),
-       'the designs with 16, 28 and 40 runs of Theorem 2 are grid designs; the other seven designs with n - 2 columns from Proposition 1 are not')
+report(not any(flags) and all(is_grid(n, design(n, k, tag)[0][:k // 2], design(n, k, tag)[0][k // 2:]) for n, k, tag in GRID),
+       'the designs with 16, 28, 40 runs (Theorem 2) and olh52_50_grid.txt are grid designs; the other seven designs with n - 2 columns from Proposition 1 are not')
 print('ALL CHECKS PASS' if ok else 'SOME CHECK FAILED'); sys.exit(0 if ok else 1)

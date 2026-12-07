@@ -7,9 +7,11 @@ are the integers −(n−1), −(n−3), …, n−1 (twice the centred levels).
 | File | Contents | Paper |
 |---|---|---|
 | `olh16_14.txt`, `olh28_26.txt`, `olh29_26.txt`, `olh40_38.txt`, `olh52_50.txt` | The five designs of Theorem 2, from two circulant blocks with a border; those with 16, 28 and 40 runs are grid designs (Section 4.1), found by `programs/two_circulant/grid_family.c` | Theorem 2, Appendix A |
-| `olh15_10.txt`, `olh19_14.txt`, `olh23_18.txt`, `olh24_18.txt`, `olh25_18.txt`, `olh27_22.txt` | The six further designs from two circulant blocks | Not in the paper; the table below |
+| `olh15_10.txt`, `olh19_14.txt`, `olh23_18.txt`, `olh24_18.txt`, `olh25_20.txt`, `olh27_22.txt`, `olh31_26.txt`, `olh33_30.txt`, `olh35_30.txt`, `olh36_30.txt`, `olh37_30.txt` | The eleven further designs from two circulant blocks with a border; `olh33_30.txt` attains $k^*(33) = 30$ (matching the tighter Lean-proved bound `bound_33`), `olh31_26.txt` reaches one column short of Theorem 1, and `olh35_30.txt` (mod 5), `olh36_30.txt` (mod 10) and `olh37_30.txt` (mod 37) come from generalized Gaussian-integer grids $a_t - i b_t = (u + i v)(x_t + i y_t)$ | Not in the paper; the table below |
 | `olh16_14_2.txt`, `olh28_26_2.txt`, `olh40_38_2.txt` to `olh40_38_5.txt` | One more design with 16 runs, one more with 28 runs and four more with 40 runs, found earlier by search over all designs of Proposition 1; they are not grid designs | Appendix A |
-| `olh17_12.txt`, `olh20_12.txt`, `olh21_12.txt`, `olh31_24.txt`, `olh32_28.txt`, `olh33_28.txt`, `olh35_28.txt`, `olh36_28.txt`, `olh37_28.txt`, `olh39_32.txt`, `olh41_36.txt`, `olh43_36.txt`, `olh44_36.txt`, `olh45_36.txt`, `olh47_40.txt`, `olh48_40.txt`, `olh49_40.txt`, `olh51_44.txt`, `olh53_44.txt`, `olh55_48.txt`, `olh56_52.txt`, `olh57_52.txt`, `olh59_48.txt`, `olh60_52.txt`, `olh61_52.txt` | The 25 designs from four circulant blocks in the Goethals–Seidel array with a border, 17 to 61 runs; among them the design with 56 runs and 52 columns, which is one column below the upper bound | Not in the paper; the table below |
+| `olh52_50_grid.txt` | Grid design (Section 4.1) with 52 runs and 50 columns, border `(11, 41)`, $e + g i = 5 + 9 i$, $I = 23 \pmod{53}$ (largest second-order correlation `0.5368`, pure quadratic `0.3178`) | Not in the paper |
+| `olh53_50.txt` | Odd grid design with 53 runs and 50 columns (attaining $k^*(53) = 50$), two circulant blocks with centred border `(6, -21), (-21, -6), (0, 0)`, $a_t + i b_t = (2 - 7 i)(x_t + i y_t)$ in centred levels, $I = 23 \pmod{53}$ (largest second-order correlation `0.4250`, pure quadratic `0.3364`) | Not in the paper; the table below |
+| `olh17_12.txt`, `olh20_12.txt`, `olh21_12.txt`, `olh32_28.txt`, `olh39_32.txt`, `olh41_36.txt`, `olh43_36.txt`, `olh44_36.txt`, `olh45_36.txt`, `olh47_40.txt`, `olh48_40.txt`, `olh49_40.txt`, `olh51_44.txt`, `olh55_48.txt`, `olh56_52.txt`, `olh57_52.txt`, `olh59_48.txt`, `olh60_52.txt`, `olh61_52.txt` | The 19 designs from four circulant blocks in the Goethals–Seidel array with a border, 17 to 61 runs; among them the design with 56 runs and 52 columns, which is one column below the upper bound | Not in the paper; the table below |
 | `sequences.txt` | The sequences and the borders of the designs from circulant blocks, in the notation of Proposition 1 of the paper; the file describes the array of four blocks. The paper prints those of Theorem 2 | Section 4.1, Appendix A |
 | `olh16_14_rule.txt`, `olh256_254_rule.txt` | The designs of Theorem 3 (a) for 16 and 256 runs (output of `programs/rule/rule.py 4 FILE` and `8 FILE`; for 256 runs τ⁷ = τ⁶ + τ³ + τ + 1) | Section 4.2 |
 | `olh32_28_rule.txt`, `olh512_508_rule.txt` | The rule with one more factor, for 32 and 512 runs and n − 4 columns (output of `programs/rule/rule_plus.py 2 1` and `3 1`) | Not in the paper |
@@ -87,9 +89,9 @@ more columns than the published one.
 | 5 | 2 | – | 2 | 2 |
 | 7 | 3 | – | 3 | 3 |
 | 8 | 4 | – | 5 | 4 |
-| 9 | 5 | – | 7 | 5 |
-| 11 | 7 | 8 | 9 |  |
-| 12 | 8 | – | 9 |  |
+| 9 | 5 | – | 6 | 5 |
+| 11 | 7 | 8 | 8 | 8 |
+| 12 | 8 | – | 8 | 8 |
 | 13 | 8 | – | 9 |  |
 | 15 | 8 | 10 | 11 |  |
 | 16 | 12 | 14 | 14 | 14 |
@@ -99,16 +101,16 @@ more columns than the published one.
 | 21 | 6 | 12 | 17 |  |
 | 23 | 6 | 18 | 19 |  |
 | 24 | 12 | 18 | 21 |  |
-| 25 | 12 | 18 | 24 |  |
+| 25 | 12 | 20 | 24 |  |
 | 27 | 12 | 22 | 25 |  |
 | 28 | 8 | 26 | 26 | 26 |
 | 29 | 8 | 26 | 26 | 26 |
-| 31 | 8 | 24 | 27 |  |
+| 31 | 8 | 26 | 27 |  |
 | 32 | 24 | 28 | 29 |  |
-| 33 | 16 | 28 | 31 |  |
-| 35 | 6 | 28 | 33 |  |
-| 36 | 6 | 28 | 33 |  |
-| 37 | 6 | 28 | 33 |  |
+| 33 | 16 | 30 | 30 | 30 |
+| 35 | 6 | 30 | 32 |  |
+| 36 | 6 | 30 | 33 |  |
+| 37 | 6 | 30 | 33 |  |
 | 39 | 6 | 32 | 35 |  |
 | 40 | 20 | 38 | 38 | 38 |
 | 41 | 20 | 36 | 37 |  |
@@ -118,9 +120,9 @@ more columns than the published one.
 | 47 | 8 | 40 | 43 |  |
 | 48 | 24 | 40 | 45 |  |
 | 49 | 24 | 40 | 48 |  |
-| 51 | 6 | 44 | 49 |  |
+| 51 | 6 | 44 | 48 |  |
 | 52 | 6 | 50 | 50 | 50 |
-| 53 | 6 | 44 | 50 |  |
+| 53 | 6 | 50 | 50 | 50 |
 | 55 | 6 | 48 | 51 |  |
 | 56 | 8 | 52 | 53 |  |
 | 57 | 8 | 52 | 55 |  |
@@ -156,17 +158,21 @@ University; Wang, H., Xiao, Q. and Mandal, A. (2020), Musings on constructions o
 designs with flexible sizes, arXiv:2010.09154.
 
 **Our designs.** The design with 11 runs (`olh11_8.txt`); the designs from two circulant blocks for 15,
-16, 19, 23, 24, 25, 27, 28, 29, 40 and 52 runs; the designs from four circulant blocks for 17, 20, 21, 31,
-33, 35, 36, 37, 39, 41, 43, 44, 45, 47, 48, 49, 51, 53, 55, 56, 57, 59, 60 and 61 runs; the design of
+16, 19, 23, 24, 25, 27, 28, 29, 31, 33, 35, 36, 37, 40, 52 and 53 runs; the designs from four circulant blocks for 17, 20, 21,
+39, 41, 43, 44, 45, 47, 48, 49, 51, 55, 56, 57, 59, 60 and 61 runs; the design of
 Theorem 3 for 256 runs; the designs from the doubling step for 32 and 512 runs; the designs with n − 4 columns for 64 and 128 runs
 (`olh64_60_rule.txt`, `olh128_124_rule.txt`). `check_designs.py` checks that each entry has its design.
 
-**Upper bounds and known values.** The upper bound is that of Theorem 1. The best design meets it at 4,
-5, 7, 16, 28, 29, 40, 52 and 256 runs and is one column short at 8, 11, 12, 13, 15, 17, 23, 32, 41, 56,
-64, 128 and 512 runs. The value of k\*(n) is known at 4, 5 and 7 runs, where the published design meets
-the upper bound; at 8 and 9 runs (Prescott 2009; Evangelaras 2016); at 16, 28, 29, 40 and 52 runs
-(Theorem 2); and at 256 runs (Theorem 3). In Lean: the upper bounds, `table_upper_bounds` in
-`lean/Remarks.lean`.
+**Upper bounds and known values.** The upper bound is that of Theorem 1, tightened at 9, 33, 35 and 51 runs
+by the odd-run rational descent and 3-adic integral complement theorems formalized in `lean/TighterBounds.lean`
+(which also tighten 81, 99, 105, 123, 145, 153 [by two columns], 155, 171, 177 and 195 runs), and at 11 and 12
+runs by exact complement-lattice exhaustion (`../programs/upper_bounds/olh11_9_check.cpp` and `olh12_9_check.cpp`).
+The best design meets the upper bound at 4, 5, 7, 11, 12, 16, 28, 29, 33, 40, 52, 53 and 256 runs, and is one
+column short at 8, 9, 13, 15, 17, 23, 31, 32, 41, 56, 64, 128 and 512 runs. The value of k\*(n) is known at 4, 5 and
+7 runs, where the published design meets the upper bound; at 8 and 9 runs (Prescott 2009; Evangelaras 2016); at 11 and 12 runs (`olh11_8.txt`,
+`olh12_8.txt` and the exact non-existence checks); at 16, 28, 29, 40 and 52 runs (Theorem 2); at 33 runs
+(`olh33_30.txt` and `bound_33`); at 53 runs (`olh53_50.txt`); and at 256 runs (Theorem 3). In Lean: the Theorem 1
+table bounds are `table_upper_bounds` in `lean/Remarks.lean`, and the tighter bounds are in `lean/TighterBounds.lean`.
 
 **The borders of the designs from four circulant blocks** have four, seven, eight or eleven rows; they
 are listed with the sequences in `sequences.txt`. A border of seven or of eleven rows goes with 0 in the
