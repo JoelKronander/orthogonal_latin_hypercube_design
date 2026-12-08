@@ -20,6 +20,8 @@ Only the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 #print axioms OLH.kstar_5
 #check @OLH.kstar_7
 #print axioms OLH.kstar_7
+#check @OLH.kstar_13
+#print axioms OLH.kstar_13
 #check @OLH.kstar_16
 #print axioms OLH.kstar_16
 #check @OLH.kstar_28

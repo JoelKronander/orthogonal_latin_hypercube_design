@@ -17,6 +17,7 @@ are the integers −(n−1), −(n−3), …, n−1 (twice the centred levels).
 | `olh128_124_rule.txt` | 128 runs, 124 columns, from three sequences in an array of four blocks (output of `programs/rule/check_pow2_n4.py --export 7`; the program checks that the file is this design). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 4 | Not in the paper |
 | `olh64_60_rule.txt` | 64 runs, 60 columns, from a pair of sequences with Gaussian-integer weights (output of `programs/rule/cito.py 6 3000`). `programs/rule/check_pow2_n4.py` builds a design with the same sequences and other shifts | Not in the paper |
 | `olh11_8.txt` | 11 runs, 8 columns. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Not in the paper |
+| `olh13_9.txt` | 13 runs, 9 columns, attaining the Theorem 1(b) upper bound and settling k\*(13) = 9 (the smallest open value in the literature; previous maximum was 8 columns by Evangelaras 2016). Found in the high-Latin-line tail of the mass-certified Orthogonal Grassmannian OG(5, 11, 𝔽₁₃) search (`../programs/upper_bounds/olh13_9_check.cpp`) and machine-checked in Lean 4 (`kstar_13` in `../lean/ExactKStar.lean`) | Not in the paper |
 | `olh12_8.txt`, `olh13_8.txt` | 12 runs and 13 runs, 8 columns. Designs with these numbers are published (Georgiou 2009; Evangelaras 2016) | Not in the paper |
 | `olh4_2.txt`, `olh5_2.txt`, `olh7_3.txt`, `olh8_4.txt`, `olh9_5.txt` | Exact k\*(n)-attaining designs for 4, 5, 7, 8 and 9 runs (2, 2, 3, 4 and 5 columns); `olh4_2.txt` is Figure 3, `olh5_2.txt` and `olh7_3.txt` match Theorem 1 (Prescott 2009), and `olh8_4.txt`, `olh9_5.txt` match `../programs/upper_bounds/olh8_5_check.cpp` and `olh9_6_check.cpp` | Section 3, Figure 3 |
 
@@ -91,7 +92,7 @@ more columns than the published one.
 | 9 | 5 | – | 5 | 5 |
 | 11 | 7 | 8 | 8 | 8 |
 | 12 | 8 | – | 8 | 8 |
-| 13 | 8 | – | 9 |  |
+| 13 | 8 | 9 | 9 | 9 |
 | 15 | 8 | 10 | 11 |  |
 | 16 | 12 | 14 | 14 | 14 |
 | 17 | 8 | 12 | 13 |  |
@@ -156,7 +157,7 @@ New developments in designs for computer experiments and physical experiments, P
 University; Wang, H., Xiao, Q. and Mandal, A. (2020), Musings on constructions of optimal Latin hypercube
 designs with flexible sizes, arXiv:2010.09154.
 
-**Our designs.** The design with 11 runs (`olh11_8.txt`); the designs from two circulant blocks for 15,
+**Our designs.** The designs with 11 runs (`olh11_8.txt`) and 13 runs (`olh13_9.txt`); the designs from two circulant blocks for 15,
 16, 19, 23, 24, 25, 27, 28, 29, 31, 33, 35, 36, 37, 40, 52 and 53 runs; the designs from four circulant blocks for 17, 20, 21,
 39, 41, 43, 44, 45, 47, 48, 49, 51, 55, 56, 57, 59, 60 and 61 runs; the design of
 Theorem 3 for 256 runs; the designs from the doubling step for 32 and 512 runs; the designs with n − 4 columns for 64 and 128 runs
@@ -170,10 +171,10 @@ where it comes from the exhaustive C++17 verifiers `../programs/upper_bounds/olh
 run — and 0 OLH(11, 9)), and `olh12_9_check.cpp` (~2.5 min). `lean/TighterBounds.lean` proves further
 upper bounds beyond Theorem 1 up to 200 plus 369, 419, 507 and 659 (completing 100% of rational
 Hasse–Minkowski obstructions). Every finite known k\*(n) has a concrete attaining design here (`4, 5, 7, 8,
-9, 11, 12, 16, 28, 29, 33, 40, 52, 53, 256`), and `../programs/upper_bounds/verify_kstar.py` verifies all
-15 designs and the fast C++ upper-bound proofs in one command (`--full` adds `--audit` and `olh12_9_check.cpp`).
+9, 11, 12, 13, 16, 28, 29, 33, 40, 52, 53, 256`), and `../programs/upper_bounds/verify_kstar.py` verifies
+all 16 designs and the fast C++ upper-bound proofs in one command (`--full` adds `--audit` and `olh12_9_check.cpp`).
 In Lean: `lean/ExactKStar.lean` formally proves `KStar` (`HasOLH ∧ ColsLe`, zero `sorry`, zero `native_decide`)
-for both infinite families (`k*(4m + 2) = 1`, `k*(2^(2^m)) = 2^(2^m) − 2`), for `n = 2, 3, 4, 5, 7`, for all
+for both infinite families (`k*(4m + 2) = 1`, `k*(2^(2^m)) = 2^(2^m) − 2`), for `n = 2, 3, 4, 5, 7, 13`, for all
 seven values of Theorem 2 (`theorem2_complete`: `16, 28, 29, 33, 40, 52, 53` via `proposition1`), and for
 `256`, plus the four `HasOLH` witnesses for `8, 9, 11, 12`.
 

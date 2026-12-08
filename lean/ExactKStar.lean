@@ -12,11 +12,12 @@ the three standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 * **Infinite family 1 (`kstar_two_mod_four`):** `k*(4m + 2) = 1` for every `m ≥ 0` (`n = 2, 6, 10, …`).
 * **Infinite family 2 (`kstar_pow_two_pow_two`):** `k*(2^(2^m)) = 2^(2^m) − 2` for every `m ≥ 1`
   (`n = 4, 16, 256, 65536, …`).
-* **All ten further exact finite values proved via Lean upper bounds:**
-  `k*(3) = 1`, `k*(4) = 2`, `k*(5) = 2`, `k*(7) = 3`, `k*(16) = 14`, `k*(28) = 26`, `k*(29) = 26`,
-  `k*(33) = 30`, `k*(40) = 38`, `k*(52) = 50`, `k*(53) = 50`, `k*(256) = 254` (in particular
-  `theorem2_complete`, upgrading `Theorem2` from upper bounds alone to full `KStar` statements in Lean
-  via `proposition1`).
+* **All thirteen further exact finite values proved via Lean upper bounds:**
+  `k*(3) = 1`, `k*(4) = 2`, `k*(5) = 2`, `k*(7) = 3`, `k*(13) = 9`, `k*(16) = 14`, `k*(28) = 26`,
+  `k*(29) = 26`, `k*(33) = 30`, `k*(40) = 38`, `k*(52) = 50`, `k*(53) = 50`, `k*(256) = 254`
+  (in particular `kstar_13`, settling the smallest open run size in the literature via an explicit
+  kernel-checked `OLH(13, 9)` matching Theorem 1(b), and `theorem2_complete`, upgrading `Theorem2`
+  from upper bounds alone to full `KStar` statements in Lean via `proposition1`).
 * **Exact lower-bound witnesses for the four C++-verified values:**
   `HasOLH 8 4`, `HasOLH 9 5`, `HasOLH 11 8`, `HasOLH 12 8` (matching `designs/olh8_4.txt`,
   `olh9_5.txt`, `olh11_8.txt`, `olh12_8.txt`; the matching upper bounds `ColsLe 8 4`, `ColsLe 9 5`,
@@ -151,6 +152,25 @@ theorem kstar_7 : KStar 7 3 := by
   refine ⟨⟨[[-6, -6, -4], [-4, 0, 6], [-2, 4, 2], [0, 6, -2], [2, 2, -6], [4, -2, 4], [6, -4, 0]],
            isOLH_of_check (by decide +kernel)⟩, ?_⟩
   exact (theorem1_b (n := 7) (by norm_num)).2.2 (Or.inl (by norm_num))
+
+/-- **`k*(13) = 9`:** explicit kernel-checked `OLH(13, 9)` (matching `designs/olh13_9.txt`)
+combined with the `n ≡ 13 (mod 24)` upper bound `k*(13) ≤ 9` of Theorem 1(b). -/
+theorem kstar_13 : KStar 13 9 := by
+  refine ⟨⟨[[-12, 8, -4, -4, -2, -4, -8, -8, -8],
+            [-10, -2, 2, -10, -12, 10, 2, 10, 6],
+            [-8, -6, 0, -6, 12, -12, 4, 0, 10],
+            [-6, -8, 4, 2, 8, 6, 10, -4, -2],
+            [-4, 2, -2, 12, -8, -8, 12, 6, -12],
+            [-2, 10, 10, 8, 6, 12, -6, 4, 2],
+            [0, -12, -10, 6, 4, 8, -10, -6, -6],
+            [2, 12, 6, 0, 0, -6, -2, -10, 4],
+            [4, 0, -12, -2, -10, -2, -4, -2, 8],
+            [6, -10, 12, 4, -4, -10, -12, 8, 0],
+            [8, 4, -8, 10, 2, 2, 6, 2, 12],
+            [10, 6, -6, -12, 10, 0, 0, 12, -10],
+            [12, -4, 8, -8, -6, 4, 8, -12, -4]],
+           isOLH_of_check (by decide +kernel)⟩, ?_⟩
+  exact (theorem1_b (n := 13) (by norm_num)).2.2 (Or.inr (Or.inl (by norm_num)))
 
 /-! ## Complete formalization of Theorem 2: `k*(16), k*(28), k*(29), k*(33), k*(40), k*(52), k*(53)` -/
 
