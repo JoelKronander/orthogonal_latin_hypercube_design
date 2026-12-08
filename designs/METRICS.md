@@ -6,7 +6,7 @@ space. The name of a design is its file without `.txt`.
 
 | Column | Meaning | Good values |
 |---|---|---|
-| distance | smallest squared Euclidean distance between two runs, divided by the bound 2kS/n of Theorem 5 of the paper | 1 is the most an orthogonal Latin hypercube can have |
+| distance | smallest squared Euclidean distance between two runs, divided by the bound 2kS/n of Theorem 4 of the paper | 1 is the most an orthogonal Latin hypercube can have |
 | L1 | smallest L1 distance between two runs, divided by the average L1 distance k(n + 1)/3 of a Latin hypercube | at most 1; larger is better |
 | MaxPro | maximum projection criterion of Joseph, Gul and Ba (2015), design scaled to the unit cube | smaller is better |
 | ratio | MaxPro divided by its median for random Latin hypercubes of the same size (1000 of them up to 64 runs, fewer above); it moves by about 1% with other draws | below 1 is better than random |
@@ -72,4 +72,4 @@ The distance and L1 columns are exact. The others are computed in floating point
 | olh256_254_rule | 256 | 254 | 1.0000 | 0.971 | 22.61 | 0.70 | 0.739 | 0.72 | 0.06 |
 | olh512_508_rule | 512 | 508 | 1.0000 | 0.868 | 29.37 | 1.00 | 0.834 | 0.65 | 0.21 |
 
-The 18 designs that attain the bound of Theorem 5 (distance 1) and are better than random Latin hypercubes on MaxPro (ratio below 1): `olh16_14`, `olh16_14_2`, `olh16_14_rule`, `olh28_26`, `olh28_26_2`, `olh32_28`, `olh32_28_rule`, `olh40_38`, `olh40_38_2`, `olh40_38_3`, `olh40_38_4`, `olh40_38_5`, `olh52_50`, `olh52_50_grid`, `olh56_52`, `olh64_60_rule`, `olh128_124_rule`, `olh256_254_rule`.
+The 18 designs that attain the bound of Theorem 4 (distance 1) and are better than random Latin hypercubes on MaxPro (ratio below 1): `olh16_14`, `olh16_14_2`, `olh16_14_rule`, `olh28_26`, `olh28_26_2`, `olh32_28`, `olh32_28_rule`, `olh40_38`, `olh40_38_2`, `olh40_38_3`, `olh40_38_4`, `olh40_38_5`, `olh52_50`, `olh52_50_grid`, `olh56_52`, `olh64_60_rule`, `olh128_124_rule`, `olh256_254_rule`.

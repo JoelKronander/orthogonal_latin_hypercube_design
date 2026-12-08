@@ -6,7 +6,7 @@ Each design comes from three integer sequences x1, x2, x3 (or from a pair of Gau
     sum over blocks b and terms v z^e of M[c][b]  of  v * chi(b, tau^(e + kappa_b + t)),
 where chi(b, y) is the two-level contrast of the vector (b, y) of F_2^2 x GF(2^(m-2)) and tau generates GF(2^(m-2))*.
 The program builds the full n x (n - 4) matrix and tests it directly: every column is a permutation of the levels,
-X^T X = S I, and every two runs are at squared distance 2kS/n or 2S (the bound of Theorem 5 is attained).
+X^T X = S I, and every two runs are at squared distance 2kS/n or 2S (the bound of Theorem 4 is attained).
 It does not use Proposition 2 of the paper; the three conditions on M are printed for information only.
 The paper names these designs in a remark of Section 4.2 and does not use them.
 

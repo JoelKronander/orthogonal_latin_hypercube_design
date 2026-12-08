@@ -1,6 +1,6 @@
 \section{Lower bounds}\label{sec:4}
 
-A lower bound for $\ks(n)$ is a design. Section~\ref{sec:4.1} gives designs built from circulant blocks with a border, which were found by computer searches, and with them seven exact values of $\ks(n)$. Section~\ref{sec:4.2} gives a rule for the run sizes $2^m$. Section~\ref{sec:4.3} shows that $\ks(n)$ tends to infinity along the run sizes $n\not\equiv 2 \pmod 4$.
+A lower bound for $\ks(n)$ is a design. Section~\ref{sec:4.1} gives designs built from circulant blocks with a border, which were found by computer searches, and with them seven exact values of $\ks(n)$. Section~\ref{sec:4.2} gives a rule for the run sizes $2^m$.
 
 \subsection{Designs from circulant blocks with a border}\label{sec:4.1}
 
@@ -84,13 +84,3 @@ Let $n=2^m$. \textup{(a)} If $m\ge 4$ is a power of 2, the $2(2^{m-1}-1)=n-2$ co
 \head{Idea of the proof.} (a) By Proposition~\ref{prop:2} the columns have to pass two tests. Their coefficient vectors must be mutually orthogonal, which is the picture above: the identity $p(z)\,p(1/z)+q(z)\,q(1/z)=(4^m-1)/3$ is condition (ii) of Proposition~\ref{prop:1} for the two blocks of weights. And the vectors $y$ of the $m$ contrasts of each column must be linearly independent over $\F_2$, which the choice of $\tau$ ensures. (b) By Theorem~\ref{thm:1} (a), $n-2$ columns need $3(4^m-1)$ to be a sum of two squares, and the factors of $4^m-1$ show that this happens exactly when $m$ is a power of 2. The proofs are in Appendix~\ref{app:B}.
 
 \head{Projections and second-order effects.} The designs of Theorem~\ref{thm:3} (a) are orthogonal but not evenly space-filling in two dimensions. For 256 runs there are 18 choices of $\tau$ up to the automorphisms of $K$, one for each irreducible polynomial of degree 7 over $\F_2$. In each of the 18 designs, the 127 pairs of columns $u(g)$, $v(g\tau^{-2})$ put all runs in 16 of the 256 cells of a $16\times 16$ grid, 16 runs in each, because the two columns of such a pair have their four largest weights on the same four contrasts; between 31\% and 51\% of the pairs of columns, depending on $\tau$, have exactly one run in every cell. The largest correlation of a column with a square or a product of two columns is 0.739 to 0.755, depending on $\tau$, against 0.44 to 0.56 for the designs of Section~\ref{sec:4.1}; the sum of Proposition~\ref{prop:3} (Section~\ref{sec:5}) is nevertheless the smallest possible for a design with 256 runs and 254 columns.
-
-\subsection{Growth}\label{sec:4.3}
-
-This section shows that $\ks(n)$ tends to infinity along the admissible run sizes, with a rate for the multiples of 4: $\ks(n)\ge\lfloor(n/1296)^{1/3}\rfloor$.
-
-\begin{theorem}[growth]\label{thm:4}
-\textup{(a)} For every $k$ there is an $N$ such that $\ks(n)\ge k$ for all $n\ge N$ with $n\not\equiv 2 \pmod 4$. \textup{(b)} Let $q\equiv 3 \pmod 4$ be a prime power. Then $\ks(4q^2)\ge q$. \textup{(c)} Let $k\ge 2$. Then $\ks(n)\ge k$ for every multiple $n$ of 4 with $n\ge 1296k^3$.
-\end{theorem}
-
-\head{Idea of the proof.} Two operations keep the number of columns: Lemma~\ref{lem:1} adds $2^{c+1}$ runs to a design with at most $2^c$ columns, and Lemma~\ref{lem:2} multiplies the run size. The designs to start from come from two classical sources. For odd $n$, an integer $q$ that is prime to $1,2,\dots,3k-1$ gives $k$ columns for $q^3$ runs (Lemma~\ref{lem:3}), and by the Chinese remainder theorem the cubes of such numbers reach every odd residue class modulo $2^{c+1}$. For multiples of 4, mutually orthogonal Latin squares of order $q$ give $q+1$ columns for $q^2$ runs (Lemma~\ref{lem:4}), and a lift built from the Paley tournament carries $q$ of them to $4q^2$ runs, which is (b). Lemmas~\ref{lem:2} and \ref{lem:1} then reach every multiple of 4 from $1296k^3$ on. The lemmas and the proof are in Appendix~\ref{app:B}.

@@ -2,12 +2,12 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
-import Theorem5.Bound
+import Theorem4.Bound
 
 /-!
-# Theorem 5, equality, and Corollary 1
+# Theorem 4, equality, and Corollary 1
 
-`Theorem5/Bound.lean` proves that two runs of an orthogonal Latin hypercube with `n` runs and
+`Theorem4/Bound.lean` proves that two runs of an orthogonal Latin hypercube with `n` runs and
 `k ≤ n - 2` columns are at squared distance at most `2kS/n` (`maximin_bound`), and that the
 bound is attained when the runs split into `n - k` parts of equal size on which every column
 sums to zero (`two_distances_olh`).  This file proves the converse.
@@ -459,7 +459,7 @@ theorem attains_J (hn2 : 2 ≤ n) (hk : k < n)
 
 open Classical in
 include h in
-/-- **Theorem 5, equality.**  If no two runs are closer than the bound `2kS/n`,
+/-- **Theorem 4, equality.**  If no two runs are closer than the bound `2kS/n`,
 then two runs that are not in the same part are at squared distance `2kS/n` (and two
 different runs of the same part at squared distance `2S`, by the definition of `SameClass`),
 the relation `SameClass` is transitive, every part has `n / (n - k)` runs, and every column

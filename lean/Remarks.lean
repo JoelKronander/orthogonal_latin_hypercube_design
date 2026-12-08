@@ -4,8 +4,8 @@ import Theorem3
 import Remarks.UpTo400
 import Theorem1.Criterion
 import Theorem2.Grid
-import Theorem5.Rule
-import Theorem5.Border
+import Theorem4.Rule
+import Theorem4.Border
 
 /-!
 # The other statements of the paper that are checked
@@ -240,7 +240,7 @@ theorem powers_of_two_upper (m : ℕ) (hm : 2 ≤ m) (h : ¬ ∃ k : ℕ, m = 2 
 /-! ## Section 5: the designs that attain the distance bound -/
 
 /-- **Circulant blocks with the border of two rows.**  A design of Proposition 1 whose border rows are
-`(u, r)` and `(r, −u)`, that is, `V = (u, r)` and `W = (r, −u)`, attains the bound of Theorem 5.  Its runs
+`(u, r)` and `(r, −u)`, that is, `V = (u, r)` and `W = (r, −u)`, attains the bound of Theorem 4.  Its runs
 form two parts, the first `q` runs with the second border run and the next `q` runs with the first
 border run (`borderClass q` is the part of a run).  Two runs of the same part are at squared distance
 `2S`, and two runs of different parts at `2(n − 2)S/n`.  The hypotheses are conditions (i) and (ii) of
@@ -264,7 +264,7 @@ theorem circulant_blocks_border (q : ℕ) (a b V W : ℕ → ℤ)
 
 /-- The designs of Theorem 3 (a), among them the design with 256 runs: there is a design with `n = 2^(2^k)`
 runs and `n − 2` columns in which every two runs are at squared distance `2S` or `2S(n − 2)/n`, no two
-runs are closer than the bound of Theorem 5, and both distances occur. -/
+runs are closer than the bound of Theorem 4, and both distances occur. -/
 theorem distances_theorem3_a (k : ℕ) (hk : 2 ≤ k) :
     ∃ rows : List (List ℤ), IsOLH (2 ^ (2 ^ k)) (2 ^ (2 ^ k) - 2) rows ∧
       (∀ i j, i < 2 ^ (2 ^ k) → j < 2 ^ (2 ^ k) → i ≠ j →

@@ -9,7 +9,7 @@ import OLH
 `ent rows i l` is the entry in row `i` and column `l`, and `colN n` is the squared length
 `S = n(n² − 1)/3` of a column (`three_colN`).  For an orthogonal Latin hypercube, `olh_orth` and
 `olh_sum` say that the columns are orthogonal with squared length `S` and sum to zero, as statements
-about finite sums.  Used for Theorem 1 and for Theorem 5.
+about finite sums.  Used for Theorem 1 and for Theorem 4.
 -/
 
 open Finset

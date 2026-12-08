@@ -1,14 +1,14 @@
 import Theorem2.Proposition1
-import Theorem5.Bound
+import Theorem4.Bound
 
 /-!
-# Designs of Proposition 1 with the border of two rows attain the bound of Theorem 5
+# Designs of Proposition 1 with the border of two rows attain the bound of Theorem 4
 
 Let `X` be a design of Proposition 1 with `n = 2q + 2` runs whose border rows are `(u, r)` and `(r, −u)`.
 Every column of `X` sums to zero, and a column of a circulant block contains every entry of its first
 row once, so `Σ a − Σ b + u + r = 0` and `Σ a + Σ b + r − u = 0`.  Hence `Σ a = −r` and `Σ b = u`
 (`border_sums`).  So every column sums to zero on the first `q` runs together with the second border run,
-and on the next `q` runs together with the first border run.  By Theorem 5 two runs of the same part
+and on the next `q` runs together with the first border run.  By Theorem 4 two runs of the same part
 are at squared distance `2S`, and two runs of different parts at `2(n − 2)S/n`
 (`border_two_distances`): the design attains the bound.
 -/
@@ -142,7 +142,7 @@ theorem border_sums (q : ℕ) (a b V W : ℕ → ℤ)
 /-! ## The two distances -/
 
 /-- **A design of Proposition 1 with the border rows `(u, r)` and `(r, −u)` attains the bound of
-Theorem 5.**  Under conditions (i) and (ii) of Proposition 1 with `V = (u, r)` and `W = (r, −u)`, two
+Theorem 4.**  Under conditions (i) and (ii) of Proposition 1 with `V = (u, r)` and `W = (r, −u)`, two
 runs of the same part are at squared distance `2S`, and two runs of different parts at
 `2(n − 2)S/n`.  (`3 d = 2n(n² − 1)` is `d = 2S`, and `3 d = 2(n − 2)(n² − 1)` is `d = 2(n − 2)S/n`.) -/
 theorem border_two_distances (q : ℕ) (a b V W : ℕ → ℤ)

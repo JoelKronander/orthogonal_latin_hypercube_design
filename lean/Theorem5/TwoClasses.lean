@@ -1,17 +1,17 @@
-import Theorem6.General
+import Theorem5.General
 
 /-!
-# Theorem 6: designs with `n − 2` columns have two parts
+# Theorem 5: designs with `n − 2` columns have two parts
 
 Let `n` be even and not divisible by 3, and let `A = (n² − 1)/3` be squarefree.  Then the runs of every
 orthogonal Latin hypercube with `n` runs and `n − 2` columns split into two halves on which every
-column sums to zero (`two_classes_olh`), so the design attains the bound of Theorem 5
+column sums to zero (`two_classes_olh`), so the design attains the bound of Theorem 4
 (`two_classes_far`).
 
-This is the case `h = 1` of Proposition 4 (`Theorem6/General.lean`).  The odd integers `z_i` of that
+This is the case `h = 1` of Proposition 4 (`Theorem5/General.lean`).  The odd integers `z_i` of that
 proposition have `Σ z_i² = n`, so every `z_i` is `1` or `−1`; and `Σ z_i = 0`, so half of them are `1`
 (`signs_of_squarefree`).  The vector `z` is orthogonal to the columns, so every column sums to zero on
-the runs of either sign, and Theorem 5 gives the distances and the inner products.
+the runs of either sign, and Theorem 4 gives the distances and the inner products.
 -/
 
 open Finset
@@ -231,7 +231,7 @@ theorem two_classes_olh {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : 
       linear_combination (2 * (k : ℤ)) * haZ
     · linarith
 
-/-- Under the hypotheses of `two_classes_olh` no two runs are closer than the bound of Theorem 5, so
+/-- Under the hypotheses of `two_classes_olh` no two runs are closer than the bound of Theorem 4, so
 the design attains the bound. -/
 theorem two_classes_far {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : n % 2 = 0)
     (h3 : n % 3 ≠ 0) (hsf : Squarefree ((n * n - 1) / 3)) (h : OLH.IsOLH n (n - 2) rows) :

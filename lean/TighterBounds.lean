@@ -1,5 +1,5 @@
 import Theorem1
-import Theorem6.TwoClasses
+import Theorem5.TwoClasses
 
 /-!
 # Upper bounds for odd run sizes beyond Theorem 1 (b)

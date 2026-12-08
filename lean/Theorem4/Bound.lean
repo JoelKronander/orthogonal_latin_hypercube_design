@@ -2,10 +2,10 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import OLH.Entries
-import Theorem5.Groups
+import Theorem4.Groups
 
 /-!
-# Theorem 5: the bound on the smallest distance between two runs
+# Theorem 4: the bound on the smallest distance between two runs
 
 Integer scaling; `S = n(n² - 1)/3` is the squared length of a column.
 

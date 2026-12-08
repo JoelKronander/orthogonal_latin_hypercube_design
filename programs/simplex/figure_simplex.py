@@ -1,6 +1,6 @@
 """Figure of Section 5 of the paper: the design with 4 runs and 2 columns as the shadow of a regular
 tetrahedron.  The runs are (-3,-1), (-1,3), (1,-3), (3,1); the third coordinate is sqrt(5) e_i with
-e = (1,-1,-1,1), the two parts of Theorem 6.  usage: python3 figure_simplex.py out.png"""
+e = (1,-1,-1,1), the two parts of Theorem 5.  usage: python3 figure_simplex.py out.png"""
 import sys, itertools
 import os
 import numpy as np

@@ -45,8 +45,8 @@ optimum. `scipy` is the Latin hypercube of
 ## Against the orthogonal Latin hypercube of Sun, Liu and Lin (2009), same runs
 
 Their design has 2^(c+1) runs and 2^c columns and contains the negative of each of its runs, so no column
-is correlated with a second-order term. It is built here by the recursion in the proof of Lemma 1 of the
-paper. Ours have n − 2 or n − 4 columns.
+is correlated with a second-order term. It is built here by their recursion (`sun_liu_lin` in
+`programs/compare/compare.py`). Ours have n − 2 or n − 4 columns.
 
 | design | runs | columns | distance | L1 | MaxPro | ratio | correlation | second order | two columns, mean | two columns, minimum |
 |---|---|---|---|---|---|---|---|---|---|---|

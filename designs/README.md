@@ -14,7 +14,7 @@ are the integers −(n−1), −(n−3), …, n−1 (twice the centred levels).
 | `sequences.txt` | The sequences and the borders of the designs from circulant blocks, in the notation of Proposition 1 of the paper; the file describes the array of four blocks. The paper prints those of Theorem 2 | Section 4.1, Appendix A |
 | `olh16_14_rule.txt`, `olh256_254_rule.txt` | The designs of Theorem 3 (a) for 16 and 256 runs (output of `programs/rule/rule.py 4 FILE` and `8 FILE`; for 256 runs τ⁷ = τ⁶ + τ³ + τ + 1) | Section 4.2 |
 | `olh32_28_rule.txt`, `olh512_508_rule.txt` | The rule with one more factor, for 32 and 512 runs and n − 4 columns (output of `programs/rule/rule_plus.py 2 1` and `3 1`) | Not in the paper |
-| `olh128_124_rule.txt` | 128 runs, 124 columns, from three sequences in an array of four blocks (output of `programs/rule/check_pow2_n4.py --export 7`; the program checks that the file is this design). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 5 | Not in the paper |
+| `olh128_124_rule.txt` | 128 runs, 124 columns, from three sequences in an array of four blocks (output of `programs/rule/check_pow2_n4.py --export 7`; the program checks that the file is this design). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 4 | Not in the paper |
 | `olh64_60_rule.txt` | 64 runs, 60 columns, from a pair of sequences with Gaussian-integer weights (output of `programs/rule/cito.py 6 3000`). `programs/rule/check_pow2_n4.py` builds a design with the same sequences and other shifts | Not in the paper |
 | `olh11_8.txt` | 11 runs, 8 columns. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Not in the paper |
 | `olh12_8.txt`, `olh13_8.txt` | 12 runs and 13 runs, 8 columns. Designs with these numbers are published (Georgiou 2009; Evangelaras 2016) | Not in the paper |
@@ -53,7 +53,7 @@ projections of the design with 256 runs (`rule/sanity256.py`).
 ## Measures of the designs
 
 [`METRICS.md`](METRICS.md) has, for every design of this folder, how well its runs fill the space: the
-smallest distance between two runs against the bound of Theorem 5 of the paper, the smallest L1 distance,
+smallest distance between two runs against the bound of Theorem 4 of the paper, the smallest L1 distance,
 the MaxPro criterion of Joseph, Gul and Ba (2015) and its ratio to random Latin hypercubes, the largest
 correlation between a column and a second-order term, and how two columns fill a grid. `metrics.py` writes
 the file:

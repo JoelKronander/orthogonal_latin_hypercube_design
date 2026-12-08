@@ -6,7 +6,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
-import Theorem5.Converse
+import Theorem4.Converse
 
 /-!
 # Proposition 4: designs with `n − 2` columns
@@ -30,8 +30,8 @@ number `k = n − 2` of columns is even, and that `A` is odd (`structure_of_arra
    `x_i · x_j = S δ_ij − A − d z_i z_j`,   with `z_i` odd, `Σ z_i = 0`, `Σ z_i² = n h²`.
 
 Hence two runs are at squared distance `2S − d (z_i − z_j)²` (`general_structure_olh`), and the design
-either attains the bound of Theorem 5 or has two runs at squared distance at most `2S − d (2h + 2)²`
-(`gap_olh`).  For `h = 1` only the first case is left; this is Theorem 6 (`Theorem6/TwoClasses.lean`).
+either attains the bound of Theorem 4 or has two runs at squared distance at most `2S − d (2h + 2)²`
+(`gap_olh`).  For `h = 1` only the first case is left; this is Theorem 5 (`Theorem5/TwoClasses.lean`).
 -/
 
 open Finset
@@ -600,7 +600,7 @@ theorem general_structure_olh {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) 
     linear_combination (2 * ((k : ℤ) + 2) - 0) * haZ
 
 /-- **Proposition 4, the two cases.**  Under the hypotheses of `general_structure_olh`, either no two
-runs are closer than the bound of Theorem 5, or two runs are at squared distance at most
+runs are closer than the bound of Theorem 4, or two runs are at squared distance at most
 `2S − d (2h + 2)²`. -/
 theorem gap_olh {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : n % 2 = 0)
     (d h : ℕ) (hd : Squarefree d) (hA : n * n - 1 = 3 * (d * h ^ 2))
@@ -657,7 +657,7 @@ theorem gap_olh {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : n % 2 = 
     nlinarith
 
 /-- **28 runs.**  Here `(n² − 1)/3 = 261 = 29 · 3²`.  Every orthogonal Latin hypercube with 28 runs and
-26 columns either attains the bound of Theorem 5, which is `13572`, or has two runs at squared
+26 columns either attains the bound of Theorem 4, which is `13572`, or has two runs at squared
 distance at most `12760`. -/
 theorem gap_28 {rows : List (List ℤ)} (hOLH : OLH.IsOLH 28 26 rows) :
     (∀ i j, i < 28 → j < 28 → i ≠ j →
