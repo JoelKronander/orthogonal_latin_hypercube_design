@@ -3,11 +3,10 @@ import Theorem2
 import Theorem3
 import Theorem4
 import Theorem5
-import Theorem6
 import Remarks
 
 /-!
-Prints the statement of every theorem of the top-level files (and of `Theorem5/Shadow.lean` and
+Prints the statement of every theorem of the top-level files (and of `Theorem4/Shadow.lean` and
 `Remarks/UpTo400.lean`) and the axioms it depends on:  `lake env lean Check.lean > check_output.txt`.
 The statements are those of the paper, in the order of the paper.  The files have no designs: for
 Theorem 2 Lean has the upper bounds, and the designs are checked by a program.  The only axioms that may
@@ -47,30 +46,12 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #print axioms OLH.theorem3_b
 
 -- Theorem4.lean
-#check @OLH.lemma1
-#print axioms OLH.lemma1
-#check @OLH.lemma2
-#print axioms OLH.lemma2
-#check @OLH.lemma3
-#print axioms OLH.lemma3
-#check @OLH.lemma3_prime
-#print axioms OLH.lemma3_prime
-#check @OLH.lemma4
-#print axioms OLH.lemma4
-#check @OLH.theorem4_a
-#print axioms OLH.theorem4_a
-#check @OLH.theorem4_b
-#print axioms OLH.theorem4_b
-#check @OLH.theorem4_c
-#print axioms OLH.theorem4_c
-
--- Theorem5.lean
-#check @OLH.theorem5_bound
-#print axioms OLH.theorem5_bound
-#check @OLH.theorem5_classes
-#print axioms OLH.theorem5_classes
-#check @OLH.theorem5_equality
-#print axioms OLH.theorem5_equality
+#check @OLH.theorem4_bound
+#print axioms OLH.theorem4_bound
+#check @OLH.theorem4_classes
+#print axioms OLH.theorem4_classes
+#check @OLH.theorem4_equality
+#print axioms OLH.theorem4_equality
 #check @OLH.corollary1
 #print axioms OLH.corollary1
 #check @OLH.corollary1_sub_four
@@ -82,17 +63,17 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #check @OLH.proposition3_equality
 #print axioms OLH.proposition3_equality
 
--- Theorem6.lean
-#check @OLH.theorem6
-#print axioms OLH.theorem6
-#check @OLH.theorem6_attains
-#print axioms OLH.theorem6_attains
-#check @OLH.theorem6_columns
-#print axioms OLH.theorem6_columns
-#check @OLH.theorem6_run_sizes
-#print axioms OLH.theorem6_run_sizes
-#check @OLH.theorem6_52
-#print axioms OLH.theorem6_52
+-- Theorem5.lean
+#check @OLH.theorem5
+#print axioms OLH.theorem5
+#check @OLH.theorem5_attains
+#print axioms OLH.theorem5_attains
+#check @OLH.theorem5_columns
+#print axioms OLH.theorem5_columns
+#check @OLH.theorem5_run_sizes
+#print axioms OLH.theorem5_run_sizes
+#check @OLH.theorem5_52
+#print axioms OLH.theorem5_52
 #check @OLH.proposition4
 #print axioms OLH.proposition4
 #check @OLH.proposition4_two_cases
@@ -100,7 +81,7 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #check @OLH.proposition4_28
 #print axioms OLH.proposition4_28
 
--- Remarks.lean, with Theorem5/Shadow.lean and Remarks/UpTo400.lean
+-- Remarks.lean, with Theorem4/Shadow.lean and Remarks/UpTo400.lean
 #check @OLH.shadow_of_simplex
 #print axioms OLH.shadow_of_simplex
 #check @OLH.prime_divisor_bound

@@ -1,0 +1,94 @@
+% On the maximum number of columns of an orthogonal Latin hypercube
+% LaTeX source.  Text: the working document of the paper, revision 2827 (accepted text).
+% Build:  latexmk -pdf olh.tex     (figures are read from ../programs/*/)
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyvrb}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={On the maximum number of columns of an orthogonal Latin hypercube: upper bounds and designs that attain them},
+  pdfauthor={Joel Kronander}}
+\input{checkmode}
+
+\graphicspath{{../programs/simplex/}{../programs/cube/}{../programs/wheels/}}
+
+% ---- theorem-like environments; every kind has its own counter, as in the text ----
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem*{reductionlemma}{Reduction lemma}
+
+% ---- notation ----
+\newcommand{\ks}{k^{*}}                         % k*(n)
+\newcommand{\OLH}{\mathrm{OLH}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\T}{^{\mathsf{T}}}                  % transpose
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\head}[1]{\medskip\noindent\textbf{#1}\ }      % run-in heading
+\DeclareRobustCommand{\cy}[2]{\hyperlink{cite.#1}{#2}}              % citation text linked to the reference list
+\DeclareRobustCommand{\file}[1]{\texttt{\detokenize{#1}}}
+\allowdisplaybreaks[1]
+
+% ---- a figure in place with its caption beside it: \sidefigure[width]{file}{caption}{label} ----
+\newcommand{\sidefigure}[4][0.45]{%
+\begin{figure}[H]
+\begin{minipage}[c]{#1\textwidth}\centering\includegraphics[width=\linewidth]{#2}\end{minipage}\hfill
+\begin{minipage}[c]{\dimexpr\textwidth-#1\textwidth-1.5em\relax}\raggedright\caption{#3}\label{#4}\end{minipage}
+\end{figure}}
+
+% ---- Lean code: the symbols that the listings use ----
+\newcommand{\uc}[1]{\makebox[\fontcharwd\font`0][c]{\ensuremath{#1}}}
+\DeclareUnicodeCharacter{2227}{\uc{\wedge}}      % and
+\DeclareUnicodeCharacter{2200}{\uc{\forall}}
+\DeclareUnicodeCharacter{2203}{\uc{\exists}}
+\DeclareUnicodeCharacter{2208}{\uc{\in}}
+\DeclareUnicodeCharacter{2192}{\uc{\to}}
+\DeclareUnicodeCharacter{2260}{\uc{\ne}}
+\DeclareUnicodeCharacter{2264}{\uc{\le}}
+\DeclareUnicodeCharacter{2115}{\uc{\mathbb{N}}}
+\DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\small,xleftmargin=1em}
+
+% ---- reference list: author and year, no labels; \cy links to the entries ----
+\newenvironment{reflist}{\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}%
+  \setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\small}}{\end{list}}
+\newcommand{\refitem}[1]{\item\hypertarget{cite.#1}{}}
+
+\title{On the maximum number of columns of an\\ orthogonal Latin hypercube:\\ upper bounds and designs that attain them}
+\author{Joel Kronander}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\input{sec0-abstract}
+\input{sec1-introduction}
+\input{sec2-definitions}
+\input{sec3-upper-bounds}
+\input{sec4-lower-bounds}
+\input{sec5-distances}
+\input{sec6-conjecture}
+
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}
+\makeatletter   % headings "Appendix A  The designs"; subsections stay "B.1  Theorem 1 (b)"
+\renewcommand{\@seccntformat}[1]{\ifcsname apx@#1\endcsname\csname apx@#1\endcsname\fi\csname the#1\endcsname\quad}
+\newcommand{\apx@section}{Appendix~}
+\makeatother
+\input{appA-designs}
+\input{appB-proofs}
+\input{appC-verification}
+
+\input{references}
+\end{document}

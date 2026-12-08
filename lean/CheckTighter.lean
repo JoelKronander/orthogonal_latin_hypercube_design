@@ -6,8 +6,8 @@ Prints the statement and axioms of every general theorem and concrete upper boun
 `Quot.sound`) may appear.
 -/
 
-#check @OLH.rep_two_cols
-#print axioms OLH.rep_two_cols
+#check @OLHCancel.rep_two_cols
+#print axioms OLHCancel.rep_two_cols
 #check @OLH.colsLe_one_mod_four_three
 #print axioms OLH.colsLe_one_mod_four_three
 #check @OLH.colsLe_one_mod_four_prime

@@ -1,10 +1,10 @@
 import OLH
 
 /-!
-# Classes of runs on which every column sums to zero
+# Parts of runs on which every column sums to zero
 
-`GroupsOK rows lab n k g s`: the labels `lab` split the `n` rows of a design into `g` classes of `s`
-rows, and every one of the `k` columns sums to zero on every class.  Core Lean only.
+`GroupsOK rows lab n k g s`: the labels `lab` split the `n` rows of a design into `g` parts of `s`
+rows, and every one of the `k` columns sums to zero on every part.  Core Lean only.
 -/
 
 namespace OLH
@@ -14,16 +14,16 @@ def addVec : List Int → List Int → List Int
   | a :: as, b :: bs => (a + b) :: addVec as bs
   | _, _ => []
 
-/-- The sum of the rows of class `c`, as a row. -/
+/-- The sum of the rows of part `c`, as a row. -/
 def classVec (rows : List (List Int)) (lab : List Nat) (n k c : Nat) : List Int :=
   (List.range n).foldl (fun acc j => if lab.getD j 0 = c then addVec acc (rows.getD j []) else acc)
     (List.replicate k 0)
 
-/-- The number of rows of class `c`. -/
+/-- The number of rows of part `c`. -/
 def classSize (lab : List Nat) (n c : Nat) : Int :=
   ((List.range n).map (fun j => if lab.getD j 0 = c then (1 : Int) else 0)).sum
 
-/-- `g` classes of `s` rows each, and every column sums to zero on every class. -/
+/-- `g` parts of `s` rows each, and every column sums to zero on every part. -/
 def GroupsOK (rows : List (List Int)) (lab : List Nat) (n k g s : Nat) : Prop :=
   (∀ i, i < n → lab.getD i 0 < g) ∧ (∀ c, c < g → classSize lab n c = s) ∧
   (∀ c, c < g → classVec rows lab n k c = List.replicate k 0)

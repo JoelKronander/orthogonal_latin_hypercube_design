@@ -1,0 +1,9 @@
+\section{Definitions and notation}\label{sec:2}
+
+A Latin hypercube with $n\ge 2$ runs and $k$ factors is an $n\times k$ matrix in which every column is a permutation of the $n$ equally spaced, centred levels $-(n-1)/2$, $-(n-3)/2$, \dots, $(n-1)/2$. It is orthogonal when every two different columns have inner product 0; each column sums to zero, so this is the same as saying that every two columns are uncorrelated.
+
+The sum of a column is its inner product with the all-ones vector $(1,1,\dots,1)$, the column of the constant term of a regression model; so every column of a design is orthogonal to the all-ones vector. We write $\OLH(n,k)$ for such a design and $\ks(n)$ for the largest $k$ for which an $\OLH(n,k)$ exists. A run size $n$ is called admissible if $n\not\equiv 2 \pmod 4$; for every other run size $\ks(n)=1$ (\cy{lin2010}{Lin, Bingham, Sitter and Tang 2010}).
+
+\head{Integer scaling.} Throughout, every entry is multiplied by 2, so that all entries are integers for both odd and even $n$. A column is then a permutation of $-(n-1)$, $-(n-3)$, \dots, $n-3$, $n-1$. The choice does not matter for the results: moving or stretching the levels of a factor changes no correlation, so the columns of a design are uncorrelated in every scaling or in none, for example with the levels in $[0,1]$, and $\ks(n)$ does not depend on the scaling. The distances of Section~\ref{sec:5} are multiplied by the stretch, when it is the same for every factor.
+
+In this scaling every column has squared length $S=n(n^2-1)/3$. Where centred levels are used instead, we say so.

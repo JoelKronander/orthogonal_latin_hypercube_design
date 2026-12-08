@@ -1,0 +1,12 @@
+% Figures and the table stand in the text at the place where they are mentioned (placement H of the
+% float package), not at the top of a page.
+% A build with \def\checkmode{1} on the command line,
+%   pdflatex -jobname=olh-check '\def\checkmode{1}\input{olh}'
+% has no hyphenation and ragged right lines, so that the text of the PDF can be compared word by word
+% with another copy of the text.
+\ifdefined\checkmode
+  \usepackage[none]{hyphenat}
+  \raggedright
+\fi
+\newenvironment{fig}{\begin{figure}[H]\centering}{\end{figure}}
+\newenvironment{tab}{\begin{table}[H]\centering}{\end{table}}

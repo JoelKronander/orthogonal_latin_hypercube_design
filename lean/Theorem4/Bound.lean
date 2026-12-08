@@ -2,18 +2,18 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import OLH.Entries
-import Theorem5.Groups
+import Theorem4.Groups
 
 /-!
-# Theorem 5: the bound on the smallest distance between two runs
+# Theorem 4: the bound on the smallest distance between two runs
 
 Integer scaling; `S = n(n² - 1)/3` is the squared length of a column.
 
 * `maximin_bound`: in an orthogonal Latin hypercube with `n` runs and `k ≤ n - 2` columns, two runs are
   at squared distance at most `2kS/n`.  The statement is `3 * sqdist ≤ 2 * k * (n² - 1)`.
-* `two_distances_olh`: if the runs split into `n - k` classes of equal size and every column sums to
-  zero on every class (`OLH.GroupsOK`), then two runs of the same class are at squared distance `2S`
-  and two runs of different classes at squared distance `2kS/n`.  So the bound is attained.
+* `two_distances_olh`: if the runs split into `n - k` parts of equal size and every column sums to
+  zero on every part (`OLH.GroupsOK`), then two runs of the same part are at squared distance `2S`
+  and two runs of different parts at squared distance `2kS/n`.  So the bound is attained.
 
 The first two sections are about an integer array `x i l` (`i < n`, `l < k`) whose columns are mutually
 orthogonal, have the same squared length `N` and sum to zero; the last sections pass from the list
@@ -347,9 +347,9 @@ theorem Rm_row (i : ℕ) (hi : i ∈ range n) :
         unfold Rm; simp; ring
 
 include horth hs hg in
-/-- If the rows split into classes of `s` rows, with `s (n - k) = n`, and every column sums to zero on
-every class, then two rows of the same class are at squared distance `2N` and two rows of different
-classes at squared distance `2kN/n`. -/
+/-- If the rows split into parts of `s` rows, with `s (n - k) = n`, and every column sums to zero on
+every part, then two rows of the same part are at squared distance `2N` and two rows of different
+parts at squared distance `2kN/n`. -/
 theorem two_distances (hN : 0 < N) (hs0 : 0 < s) (hns : (s : ℤ) * ((n : ℤ) - k) = n) :
     ∀ i ∈ range n, ∀ j ∈ range n, i ≠ j →
       (grp i = grp j → E k x i j = 2 * N) ∧ (grp i ≠ grp j → (n : ℤ) * E k x i j = 2 * k * N) := by
@@ -562,10 +562,10 @@ theorem groups_sound (rows : List (List Int)) (lab : List ℕ) (n k g s : ℕ)
     rw [hv, list_sum_range, getD_replicate_zero', zero_add] at this
     exact this.symm
 
-/-- **Two distances, for classes given by a function.**  Let `grp` split the runs of an orthogonal Latin
-hypercube with `n` runs and `k` columns into classes of `s` runs, with `s (n - k) = n`, so that every
-column sums to zero on every class.  Then two runs of the same class are at squared distance `2S` and
-two runs of different classes at squared distance `2kS/n`, with `S = n(n² - 1)/3`. -/
+/-- **Two distances, for parts given by a function.**  Let `grp` split the runs of an orthogonal Latin
+hypercube with `n` runs and `k` columns into parts of `s` runs, with `s (n - k) = n`, so that every
+column sums to zero on every part.  Then two runs of the same part are at squared distance `2S` and
+two runs of different parts at squared distance `2kS/n`, with `S = n(n² - 1)/3`. -/
 theorem two_distances_fun (n k s : ℕ) (rows : List (List Int)) (grp : ℕ → ℕ)
     (h : OLH.IsOLH n k rows) (hn2 : 2 ≤ n) (hs0 : 0 < s) (hns : (s : ℤ) * ((n : ℤ) - k) = n)
     (hs : ∀ i ∈ range n, ∑ j ∈ range n, (if grp j = grp i then (1 : ℤ) else 0) = s)
@@ -598,8 +598,8 @@ theorem two_distances_fun (n k s : ℕ) (rows : List (List Int)) (grp : ℕ → 
     exact mul_left_cancel₀ hn0 this
 
 /-- **Two distances.**  Let the runs of an orthogonal Latin hypercube with `n` runs and `k` columns split
-into `g = n - k` classes of `s` runs so that every column sums to zero on every class (`GroupsOK`).
-Then two runs of the same class are at squared distance `2S` and two runs of different classes at
+into `g = n - k` parts of `s` runs so that every column sums to zero on every part (`GroupsOK`).
+Then two runs of the same part are at squared distance `2S` and two runs of different parts at
 squared distance `2kS/n`, with `S = n(n² - 1)/3`.  So the bound of `maximin_bound` is attained. -/
 theorem two_distances_olh (n k g s : ℕ) (rows : List (List Int)) (lab : List ℕ)
     (h : OLH.IsOLH n k rows) (hsg : s * g = n) (hkg : k + g = n)

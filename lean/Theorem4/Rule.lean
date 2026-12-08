@@ -2,21 +2,21 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Theorem3.Field
-import Theorem5.Bound
+import Theorem4.Bound
 
 /-!
-# The designs of Theorem 3 (a) attain the distance bound of Theorem 5
+# The designs of Theorem 3 (a) attain the distance bound of Theorem 4
 
 The design of the rule (`OLH.ruleDesign k D`, Theorem 3 (a)) has `n = 2^(2^k)` runs, the bit
 vectors `δ :: ξ`, and `n - 2` columns.  Every column is a weighted sum of contrasts
 `χ(ε :: w)` with `w ≠ 0`: the contrast of the functional `(1, 0)` is the only non-trivial one
 that the rule does not use.  A contrast `χ(ε :: w)` with `w ≠ 0` sums to zero over the runs with
 `δ = 0` and over the runs with `δ = 1` (`half_sum`), so every column sums to zero on each of
-these two classes, and Theorem 5 (`OLHDist.two_distances`) applies:
+these two parts, and Theorem 4 (`OLHDist.two_distances`) applies:
 
 * `rule_two_distances`: for `k ≥ 2` and all field data `D`, two runs with the same first bit
   are at squared distance `2S`, and two runs with different first bits at squared distance
-  `2S(n - 2)/n`, the bound of Theorem 5.
+  `2S(n - 2)/n`, the bound of Theorem 4.
 * `rule_attains_all`: for every `k ≥ 2` there is an orthogonal Latin hypercube with
   `2^(2^k)` runs and `2^(2^k) - 2` columns in which no two runs are closer than the bound, and
   both distances occur.
@@ -133,12 +133,12 @@ theorem v_ne_zero (k : ℕ) (hk : 2 ≤ k) (D : PrimData k) (a : ℕ) :
   have := Nat.le_of_dvd (by norm_num) hdvd
   omega
 
-/-! ## Runs and classes -/
+/-! ## Runs and parts -/
 
 /-- The run with the number `i`. -/
 def run (m i : ℕ) : List Bool := (allBits m).getD i []
 
-/-- The class of the run `i`: its first bit. -/
+/-- The part of the run `i`: its first bit. -/
 def halfOf (m i : ℕ) : ℕ := if (run m i).headD false then 1 else 0
 
 theorem sum_runs (m : ℕ) (Φ : List Bool → ℤ) :
@@ -229,7 +229,7 @@ theorem design_two_distances (d K : ℕ) (specs : List (List (ℤ × List Bool))
     split_ifs
     · exact Or.inr rfl
     · exact Or.inl rfl
-  -- the size of a class
+  -- the size of a part
   have hs : ∀ i ∈ range (2 ^ (d + 1)), ∑ j ∈ range (2 ^ (d + 1)),
       (if halfOf (d + 1) j = halfOf (d + 1) i then (1 : ℤ) else 0) = (2 ^ d : ℕ) := by
     intro i _
@@ -242,7 +242,7 @@ theorem design_two_distances (d K : ℕ) (specs : List (List (ℤ × List Bool))
           (run (d + 1) j) := rfl
     rw [e', e, sum_allBits_succ]
     rcases hc01 i with c | c <;> rw [c] <;> simp [length_allBits]
-  -- every column sums to zero on every class
+  -- every column sums to zero on every part
   have hg : ∀ l ∈ range K, ∀ i ∈ range (2 ^ (d + 1)), ∑ j ∈ range (2 ^ (d + 1)),
       (if halfOf (d + 1) j = halfOf (d + 1) i then ent (design (d + 1) specs) j l else 0) = 0 := by
     intro l hl i _
@@ -334,7 +334,7 @@ theorem rule_two_distances (k : ℕ) (hk : 2 ≤ k) (D : PrimData k) :
   rw [hd] at key
   exact key
 
-/-- No two runs of a design of the rule are closer than the bound of Theorem 5. -/
+/-- No two runs of a design of the rule are closer than the bound of Theorem 4. -/
 theorem rule_attains (k : ℕ) (hk : 2 ≤ k) (D : PrimData k) :
     ∀ i j, i < 2 ^ (2 ^ k) → j < 2 ^ (2 ^ k) → i ≠ j →
       2 * ((2 ^ (2 ^ k) - 2 : ℕ) : ℤ) * ((((2 ^ (2 ^ k) : ℕ) : ℤ)) ^ 2 - 1) ≤
@@ -390,7 +390,7 @@ theorem rule_same_class (k : ℕ) (hk : 2 ≤ k) (D : PrimData k) :
 /-- **Theorem 3 (a) and the distance bound.**  For every `k ≥ 2` there is an orthogonal Latin
 hypercube with `n = 2^(2^k)` runs and `n - 2` columns in which every two runs are at squared
 distance `2S` or `2S(n - 2)/n`, no two runs are closer than `2S(n - 2)/n`, the bound of
-Theorem 5, two runs are at exactly this distance, and two runs are at squared distance `2S`. -/
+Theorem 4, two runs are at exactly this distance, and two runs are at squared distance `2S`. -/
 theorem rule_attains_all (k : ℕ) (hk : 2 ≤ k) :
     ∃ rows : List (List ℤ), IsOLH (2 ^ (2 ^ k)) (2 ^ (2 ^ k) - 2) rows ∧
       (∀ i j, i < 2 ^ (2 ^ k) → j < 2 ^ (2 ^ k) → i ≠ j →

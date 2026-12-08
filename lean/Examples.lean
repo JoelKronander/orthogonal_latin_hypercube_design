@@ -3,7 +3,6 @@ import Theorem2
 import Theorem3
 import Theorem4
 import Theorem5
-import Theorem6
 import Remarks
 
 /-!
@@ -26,7 +25,7 @@ example (n k k' : ℕ) (h : KStar n k) (h' : KStar n k') : k = k' := by
   obtain ⟨⟨D', hD'⟩, c'⟩ := h'
   exact Nat.le_antisymm (c' k D hD) (c k' D' hD')
 
-/-- The definition accepts the design with 4 runs and 2 columns of Figure 2, -/
+/-- The definition accepts the design with 4 runs and 2 columns of Figure 3, -/
 example : IsOLH 4 2 [[-3, -1], [-1, 3], [1, -3], [3, 1]] := by unfold IsOLH; decide +kernel
 
 /-- rejects a table whose two columns are not orthogonal, -/
@@ -66,7 +65,7 @@ example : ColsLe 9 7 := (theorem1_b (n := 9) (by norm_num)).1 (by norm_num)
 /-! ## Theorem 2 -/
 
 /-- The upper bound for 52 runs. -/
-example : ColsLe 52 50 := theorem2_upper.2.2.2.2
+example : ColsLe 52 50 := theorem2_upper.2.2.2.2.2.1
 
 /-! ## Theorem 3 -/
 
@@ -85,35 +84,17 @@ example : ¬ HasOLH 64 62 := fun h => by
     omega
   interval_cases k <;> omega
 
-/-! ## Theorem 4 -/
+/-! ## Theorems 4 and 5, for the design with 4 runs and 2 columns -/
 
-/-- (b) for `q = 3`, `7` and `11`: 36 runs have 3 columns, 196 runs have 7 and 484 runs have 11. -/
-example : HasOLH 36 3 :=
-  theorem4_b (q := 3) (Nat.Prime.isPrimePow (by decide)) (by norm_num)
-
-example : HasOLH 196 7 :=
-  theorem4_b (q := 7) (Nat.Prime.isPrimePow (by decide)) (by norm_num)
-
-example : HasOLH 484 11 :=
-  theorem4_b (q := 11) (Nat.Prime.isPrimePow (by decide)) (by norm_num)
-
-/-- (c) for `k = 2`: 10368 runs have 2 columns. -/
-example : HasOLH 10368 2 := theorem4_c 2 le_rfl 10368 (by norm_num) (by norm_num)
-
-/-- (a) for `k = 100`. -/
-example : ∃ N, ∀ n, n % 4 ≠ 2 → N ≤ n → HasOLH n 100 := theorem4_a 100
-
-/-! ## Theorems 5 and 6, for the design with 4 runs and 2 columns -/
-
-/-- Theorem 5: two of its runs are at squared distance at most `2kS/n = 20`. -/
+/-- Theorem 4: two of its runs are at squared distance at most `2kS/n = 20`. -/
 example : ∃ i j, i < 4 ∧ j < 4 ∧ i ≠ j ∧
     3 * sqdist ([[-3, -1], [-1, 3], [1, -3], [3, 1]].getD i [])
       ([[-3, -1], [-1, 3], [1, -3], [3, 1]].getD j []) ≤ 2 * ((2 : ℕ) : ℤ) * (((4 : ℕ) : ℤ) ^ 2 - 1) :=
-  theorem5_bound 4 2 _ olh_4_2 (by norm_num)
+  theorem4_bound 4 2 _ olh_4_2 (by norm_num)
 
-/-- Theorem 6: `(4² − 1)/3 = 5` is squarefree, so its runs split into two classes of two. -/
+/-- Theorem 5: `(4² − 1)/3 = 5` is squarefree, so its runs split into two parts of two. -/
 example : ∃ e : ℕ → ℤ, (∀ i < 4, e i = 1 ∨ e i = -1) ∧ ∑ i ∈ range 4, e i = 0 := by
-  obtain ⟨e, h1, h2, -⟩ := theorem6 (n := 4) (rows := [[-3, -1], [-1, 3], [1, -3], [3, 1]])
+  obtain ⟨e, h1, h2, -⟩ := theorem5 (n := 4) (rows := [[-3, -1], [-1, 3], [1, -3], [3, 1]])
     le_rfl (by norm_num) (by norm_num)
     (by rw [show (4 * 4 - 1) / 3 = 5 from rfl]; exact Irreducible.squarefree Nat.prime_five) olh_4_2
   exact ⟨e, h1, h2⟩

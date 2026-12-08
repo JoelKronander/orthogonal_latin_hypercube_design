@@ -1,63 +1,144 @@
-import Theorem4.All
+import Theorem4.Shadow
+import Theorem4.Converse
+import Theorem4.SecondOrder
 
 /-!
-# Theorem 4 (growth) and Lemmas 1 to 4
+# Theorem 4 (distances between runs), Corollary 1 and Proposition 3
 
-**Theorem 4.** (a) For every `k` there is an `N` such that `k*(n) ≥ k` for all `n ≥ N` with
-`n ≢ 2 (mod 4)`.  (b) Let `q ≡ 3 (mod 4)` be a prime power.  Then `k*(4q²) ≥ q`.
-(c) Let `k ≥ 2`.  Then `k*(n) ≥ k` for every multiple `n` of 4 with `n ≥ 1296k³`.
+**Theorem 4.** Let `D` be an OLH(n, k) with `k ≤ n − 2`.  The smallest squared distance between two
+runs of `D` is at most `2kS/n`, where `S = n(n² − 1)/3` is the squared length of a column.  Equality
+holds exactly when the runs split into `n − k` parts of `n/(n − k)` runs each on which every column
+sums to zero.  In that case two runs of the same part are at squared distance `2S`, and two runs of
+different parts are at squared distance `2kS/n`.
 
-The proof is the one of Appendix B.3: stacking (Lemma 1), the product (Lemma 2), cubes (Lemma 3),
-orthogonal arrays (Lemma 4), the lift from `m` to `4m` runs with the Paley tournament, and the Chinese
-remainder theorem from Mathlib.  The files are in `Theorem4/`.
+**Corollary 1.** Let `n` be even and `1 ≤ k ≤ n − 2`.  If `2(n − k)` does not divide `n`, then every
+OLH(n, k) has two runs at squared distance less than `2kS/n`.
+
+**Proposition 3.** Let `D` be an OLH(n, k) with entries `x_il`, and for columns `a`, `b`, `c` let
+`t_abc = Σ_i x_ia x_ib x_ic`.  Then `Σ_{a,b,c} t_abc² ≥ k(2k − n)S³/n`, the sum being over all ordered
+triples of columns, and equality holds exactly when no two runs are at squared distance less than
+`2kS/n`.
+
+Distances are written without fractions: `3 d ≤ 2k(n² − 1)` is `d ≤ 2kS/n`, and `3 d = 2n(n² − 1)` is
+`d = 2S`; in Proposition 3, `27 T ≥ k(2k − n) n²(n² − 1)³` is `T ≥ k(2k − n)S³/n`.  The proof is that of
+the paper (Appendix B.3): a direct computation with the matrix of the inner products of the runs.  The
+files are in `Theorem4/`.
 -/
 
 namespace OLH
 
-open OLHTour
+open OLHDist Finset
 
-/-- **Lemma 1 (stacking).**  Let `c ≥ 1` and `k ≤ 2^c`.  An OLH(n, k) gives an OLH(n + 2^(c+1), k). -/
-theorem lemma1 (c n k : ℕ) (hc : 1 ≤ c) (hk : k ≤ 2 ^ c) (h : HasOLH n k) :
-    HasOLH (n + 2 ^ (c + 1)) k :=
-  stack_pow c n k hc hk h
+/-- **Theorem 4, the bound.**  In an OLH(n, k) with `k ≤ n − 2`, two runs are at squared distance at
+most `2kS/n`. -/
+theorem theorem4_bound (n k : ℕ) (rows : List (List ℤ)) (h : IsOLH n k rows) (hk : k + 2 ≤ n) :
+    ∃ i j, i < n ∧ j < n ∧ i ≠ j ∧
+      3 * sqdist (rows.getD i []) (rows.getD j []) ≤ 2 * k * ((n : ℤ) ^ 2 - 1) :=
+  maximin_bound n k rows h hk
 
-/-- **Lemma 2 (product).**  `IsOrthSigns n₁ k A` says that `A` is an `n₁ × k` matrix of signs with
-mutually orthogonal columns; `prodOLH n₁ m k L A` has the rows `(i, l)` and the entries
-`A(i, j) β_l + m L(i, j)`, with `β` the levels for `m` runs. -/
-theorem lemma2 {n₁ m k : ℕ} {L : List (List ℤ)} {A : ℕ → ℕ → ℤ}
-    (hL : IsOLH n₁ k L) (hA : IsOrthSigns n₁ k A) : IsOLH (n₁ * m) k (prodOLH n₁ m k L A) :=
-  prod_isOLH hL hA
+/-- **Theorem 4, the parts give the distances.**  `GroupsOK rows lab n k g s` says that the labels
+`lab` split the runs into `g` parts of `s` runs on which every column sums to zero.  With
+`g = n − k` parts, two runs of the same part are at squared distance `2S` and two runs of different
+parts at `2kS/n`. -/
+theorem theorem4_classes (n k g s : ℕ) (rows : List (List ℤ)) (lab : List ℕ)
+    (h : IsOLH n k rows) (hsg : s * g = n) (hkg : k + g = n) (hc : GroupsOK rows lab n k g s) :
+    ∀ i j, i < n → j < n → i ≠ j →
+      (lab.getD i 0 = lab.getD j 0 →
+        3 * sqdist (rows.getD i []) (rows.getD j []) = 2 * n * ((n : ℤ) ^ 2 - 1)) ∧
+      (lab.getD i 0 ≠ lab.getD j 0 →
+        3 * sqdist (rows.getD i []) (rows.getD j []) = 2 * k * ((n : ℤ) ^ 2 - 1)) :=
+  two_distances_olh n k g s rows lab h hsg hkg hc
 
-/-- **Lemma 3 (cubes).**  Let `q ≥ 1` and let each of `1, …, m − 1` be prime to `q`.  Then
-`k*(q³) ≥ ⌊m/3⌋`. -/
-theorem lemma3 {q m : ℕ} (hq : 0 < q) (h : ∀ d : ℕ, 1 ≤ d → d < m → Nat.Coprime q d) :
-    HasOLH (q * q * q) (m / 3) :=
-  exists_cube hq h
+open Classical in
+/-- **Theorem 4, equality.**  Suppose that no two runs are at squared distance less than `2kS/n`.
+Call two runs of the same part when they are equal or at squared distance `2S` (`SameClass`).  Then
+two runs of different parts are at squared distance `2kS/n`, being of the same part is transitive,
+every part has `n/(n − k)` runs, and every column sums to zero on every part. -/
+theorem theorem4_equality {n k : ℕ} {rows : List (List ℤ)} (h : IsOLH n k rows)
+    (hn2 : 2 ≤ n) (hk : k < n)
+    (hfar : ∀ i j, i < n → j < n → i ≠ j →
+      2 * k * ((n : ℤ) ^ 2 - 1) ≤ 3 * sqdist (rows.getD i []) (rows.getD j [])) :
+    (∀ i j, i < n → j < n → ¬ SameClass n rows i j →
+      3 * sqdist (rows.getD i []) (rows.getD j []) = 2 * k * ((n : ℤ) ^ 2 - 1)) ∧
+    (∀ i j l, i < n → j < n → l < n →
+      SameClass n rows i j → SameClass n rows j l → SameClass n rows i l) ∧
+    (∀ i, i < n → (n - k) * ((range n).filter (fun j => SameClass n rows i j)).card = n) ∧
+    (∀ i l, i < n → l < k →
+      ∑ j ∈ (range n).filter (fun j => SameClass n rows i j), ent rows j l = 0) :=
+  attains_converse h hn2 hk hfar
 
-/-- **Lemma 3 for a prime.**  For a prime `q`, `k*(q³) ≥ ⌊q/3⌋`. -/
-theorem lemma3_prime {q : ℕ} (hq : q.Prime) : HasOLH (q * q * q) (q / 3) :=
-  lemma3 hq.pos fun d hd1 hdq =>
-    (Nat.Prime.coprime_iff_not_dvd hq).mpr fun hdvd => absurd (Nat.le_of_dvd (by omega) hdvd) (by omega)
+/-- **Corollary 1.**  Let `n` be even and `1 ≤ k < n`.  If `2(n − k)` does not divide `n`, every
+OLH(n, k) has two runs at squared distance less than `2kS/n`. -/
+theorem corollary1 {n k : ℕ} {rows : List (List ℤ)} (h : IsOLH n k rows)
+    (hn2 : n % 2 = 0) (hk1 : 1 ≤ k) (hk : k < n) (hdiv : ¬ 2 * (n - k) ∣ n) :
+    ∃ i j, i < n ∧ j < n ∧ i ≠ j ∧
+      3 * sqdist (rows.getD i []) (rows.getD j []) < 2 * k * ((n : ℤ) ^ 2 - 1) :=
+  below_bound_of_parity h hn2 hk1 hk hdiv
 
-/-- **Lemma 4**, in the form used in its proof: an orthogonal array of strength two with `s²` rows,
-`k` columns and `s` symbols (`IsOA s k B`) gives an orthogonal Latin hypercube with `s²` runs and
-`2⌊k/2⌋` columns. -/
-theorem lemma4 {s k : ℕ} {B : ℕ → ℕ → ℕ} (h : IsOA s k B) : HasOLH (s * s) (2 * (k / 2)) :=
-  exists_of_oa ⟨B, h⟩
+/-- **Corollary 1, `n − 4` columns.**  A design with an even number `n` of runs and `n − 4` columns
+can attain the bound only if 8 divides `n`. -/
+theorem corollary1_sub_four {n k : ℕ} {rows : List (List ℤ)} (h : IsOLH n k rows)
+    (hk : k + 4 = n) (hn2 : n % 2 = 0) (h8 : n % 8 ≠ 0) (hn6 : 6 ≤ n) :
+    ∃ i j, i < n ∧ j < n ∧ i ≠ j ∧
+      3 * sqdist (rows.getD i []) (rows.getD j []) < 2 * k * ((n : ℤ) ^ 2 - 1) :=
+  below_bound_sub_four h hk hn2 h8 hn6
 
-/-- **Theorem 4 (a).**  For every `k`, every sufficiently large `n ≢ 2 (mod 4)` has an orthogonal
-Latin hypercube with `k` columns. -/
-theorem theorem4_a (k : ℕ) : ∃ N : ℕ, ∀ n : ℕ, n % 4 ≠ 2 → N ≤ n → HasOLH n k :=
-  growth_all k
+/-- **Proposition 3, the cubes.**  For any integer array `x` with `n` rows and `k` columns, the sum of
+the squares of `t_abc = Σ_i x_ia x_ib x_ic` over all ordered triples of columns is the sum of the cubes
+of the inner products of the rows. -/
+theorem proposition3_cubes (n k : ℕ) (x : ℕ → ℕ → ℤ) :
+    ∑ a ∈ range k, ∑ b ∈ range k, ∑ c ∈ range k, (∑ i ∈ range n, x i a * x i b * x i c) ^ 2
+      = ∑ i ∈ range n, ∑ j ∈ range n, (∑ l ∈ range k, x i l * x j l) ^ 3 :=
+  T3_sq_sum n k x
 
-/-- **Theorem 4 (b).**  For a prime power `q ≡ 3 (mod 4)`, `k*(4q²) ≥ q`. -/
-theorem theorem4_b {q : ℕ} (hq : IsPrimePow q) (h3 : q % 4 = 3) :
-    HasOLH (4 * (q * q)) q :=
-  exists_olh_four_primePow hq h3
+/-- **Proposition 3, the bound.**  In an OLH(n, k), `Σ_{a,b,c} t_abc² ≥ k(2k − n)S³/n`. -/
+theorem proposition3_bound {n k : ℕ} {rows : List (List ℤ)} (h : IsOLH n k rows) (hn2 : 2 ≤ n) :
+    (k : ℤ) * (2 * k - n) * ((n : ℤ) ^ 2 * ((n : ℤ) ^ 2 - 1) ^ 3)
+      ≤ 27 * ∑ a ∈ range k, ∑ b ∈ range k, ∑ c ∈ range k,
+          (∑ i ∈ range n, ent rows i a * ent rows i b * ent rows i c) ^ 2 := by
+  have h1 := three_columns_bound h hn2
+  have h3 := three_colN n
+  have hn0 : (0 : ℤ) < n := by exact_mod_cast (by omega : 0 < n)
+  unfold T3 at h1
+  refine le_of_mul_le_mul_left ?_ hn0
+  have e : (n : ℤ) * ((k : ℤ) * (2 * k - n) * ((n : ℤ) ^ 2 * ((n : ℤ) ^ 2 - 1) ^ 3))
+      = 27 * ((k : ℤ) * (2 * k - n) * (colN n) ^ 3) := by
+    rw [show (27 : ℤ) * ((k : ℤ) * (2 * k - n) * (colN n) ^ 3)
+      = (k : ℤ) * (2 * k - n) * (3 * colN n) ^ 3 by ring, h3]
+    ring
+  rw [e]
+  linarith
 
-/-- **Theorem 4 (c).**  For `k ≥ 2`, `k*(n) ≥ k` for every multiple `n` of 4 with `n ≥ 1296k³`. -/
-theorem theorem4_c (k : ℕ) (hk : 2 ≤ k) (n : ℕ) (h4 : n % 4 = 0) (hn : 1296 * k ^ 3 ≤ n) :
-    HasOLH n k :=
-  growth_four_rate k hk n h4 hn
+/-- **Proposition 3, equality.**  The bound is an equality exactly when no two runs are at squared
+distance less than `2kS/n`, the bound of Theorem 4. -/
+theorem proposition3_equality {n k : ℕ} {rows : List (List ℤ)} (h : IsOLH n k rows) (hn2 : 2 ≤ n)
+    (hk : k ≤ n) :
+    27 * ∑ a ∈ range k, ∑ b ∈ range k, ∑ c ∈ range k,
+        (∑ i ∈ range n, ent rows i a * ent rows i b * ent rows i c) ^ 2
+      = (k : ℤ) * (2 * k - n) * ((n : ℤ) ^ 2 * ((n : ℤ) ^ 2 - 1) ^ 3) ↔
+    ∀ i j, i < n → j < n → i ≠ j →
+      2 * k * ((n : ℤ) ^ 2 - 1) ≤ 3 * sqdist (rows.getD i []) (rows.getD j []) := by
+  rw [← three_columns_eq_iff h hn2 hk]
+  have h3 := three_colN n
+  have hn0 : (n : ℤ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
+  unfold T3
+  have e : (n : ℤ) * ((k : ℤ) * (2 * k - n) * ((n : ℤ) ^ 2 * ((n : ℤ) ^ 2 - 1) ^ 3))
+      = 27 * ((k : ℤ) * (2 * k - n) * (colN n) ^ 3) := by
+    rw [show (27 : ℤ) * ((k : ℤ) * (2 * k - n) * (colN n) ^ 3)
+      = (k : ℤ) * (2 * k - n) * (3 * colN n) ^ 3 by ring, h3]
+    ring
+  constructor
+  · intro h1
+    have h2 : (27 : ℤ) * (n * ∑ a ∈ range k, ∑ b ∈ range k, ∑ c ∈ range k,
+        (∑ i ∈ range n, ent rows i a * ent rows i b * ent rows i c) ^ 2)
+        = 27 * ((k : ℤ) * (2 * k - n) * (colN n) ^ 3) := by
+      rw [← e, ← h1]; ring
+    exact mul_left_cancel₀ (by norm_num) h2
+  · intro h1
+    have h2 : (n : ℤ) * (27 * ∑ a ∈ range k, ∑ b ∈ range k, ∑ c ∈ range k,
+        (∑ i ∈ range n, ent rows i a * ent rows i b * ent rows i c) ^ 2)
+        = n * ((k : ℤ) * (2 * k - n) * ((n : ℤ) ^ 2 * ((n : ℤ) ^ 2 - 1) ^ 3)) := by
+      rw [e, ← h1]; ring
+    exact mul_left_cancel₀ hn0 h2
 
 end OLH

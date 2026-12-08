@@ -1,4 +1,4 @@
-import Theorem5.Converse
+import Theorem4.Converse
 
 /-!
 # Proposition 3: the sums of the products of three columns
@@ -12,9 +12,9 @@ orthogonal to the second-order effect of `b` and `c`.
 * `cube_sum_sq`: an identity that writes `2 n² Σ_ij (x_i · x_j)³` as `2 n k (2k − n) N³` plus terms that
   are not negative.
 * `cube_bound`: so `k (2k − n) N³ ≤ n Σ_ij (x_i · x_j)³`.
-* `cube_eq_iff`: equality holds exactly when no two runs are closer than the bound of Theorem 5.
+* `cube_eq_iff`: equality holds exactly when no two runs are closer than the bound of Theorem 4.
 
-As in `Theorem5/Bound.lean`, the first sections are about an integer array `x i l` whose columns are
+As in `Theorem4/Bound.lean`, the first sections are about an integer array `x i l` whose columns are
 mutually orthogonal with squared length `N`; the last section is about a design.
 -/
 
@@ -310,7 +310,7 @@ theorem three_columns_bound (hn2 : 2 ≤ n) :
 
 include h in
 /-- **Proposition 3, equality.**  The bound is an equality exactly when no two runs are at squared
-distance less than `2kS/n`, the bound of Theorem 5. -/
+distance less than `2kS/n`, the bound of Theorem 4. -/
 theorem three_columns_eq_iff (hn2 : 2 ≤ n) (hk : k ≤ n) :
     n * ∑ a ∈ range k, ∑ b ∈ range k, ∑ c ∈ range k, (T3 n (ent rows) a b c) ^ 2
         = (k : ℤ) * (2 * k - n) * (colN n) ^ 3 ↔

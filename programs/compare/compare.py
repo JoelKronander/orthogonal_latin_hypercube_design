@@ -26,7 +26,7 @@ stored in this folder (maxpro_n_k.txt, maximin_n_k.txt, scipy_n_k.txt, integer s
 --make writes them again.
 
 The published orthogonal Latin hypercube is that of Sun, Liu and Lin (2009) with 2^(c+1) runs and 2^c
-columns, built by the recursion in the proof of Lemma 1 of the paper.  It contains the negative of each
+columns, built by their recursion (the function sun_liu_lin below).  It contains the negative of each
 of its runs.  It is compared with our designs with the same number of runs, which have more columns.
 
 Needs numpy; --make also needs scipy.  A few seconds; --make takes about ten minutes.
@@ -244,8 +244,8 @@ MID = """
 ## Against the orthogonal Latin hypercube of Sun, Liu and Lin (2009), same runs
 
 Their design has 2^(c+1) runs and 2^c columns and contains the negative of each of its runs, so no column
-is correlated with a second-order term. It is built here by the recursion in the proof of Lemma 1 of the
-paper. Ours have n − 2 or n − 4 columns.
+is correlated with a second-order term. It is built here by their recursion (`sun_liu_lin` in
+`programs/compare/compare.py`). Ours have n − 2 or n − 4 columns.
 
 """
 

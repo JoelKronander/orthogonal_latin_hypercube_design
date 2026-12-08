@@ -8,7 +8,7 @@ Every design of this folder is an orthogonal Latin hypercube (check_designs.py),
 uncorrelated.  This program says how well its runs fill the space.  For a design with n runs and k columns:
 
 distance    The smallest squared Euclidean distance between two runs, divided by the bound 2kS/n of
-            Theorem 5 of the paper, S = n(n^2 - 1)/3.  No orthogonal Latin hypercube with k <= n - 2 columns
+            Theorem 4 of the paper, S = n(n^2 - 1)/3.  No orthogonal Latin hypercube with k <= n - 2 columns
             exceeds 1, and 1 means that the bound is attained.  Exact integer arithmetic.
 L1          The smallest L1 distance between two runs, divided by the average L1 distance k(n + 1)/3 between
             two runs (levels 1, ..., n), which is the same for every Latin hypercube.  At most 1.
@@ -133,7 +133,7 @@ space. The name of a design is its file without `.txt`.
 
 | Column | Meaning | Good values |
 |---|---|---|
-| distance | smallest squared Euclidean distance between two runs, divided by the bound 2kS/n of Theorem 5 of the paper | 1 is the most an orthogonal Latin hypercube can have |
+| distance | smallest squared Euclidean distance between two runs, divided by the bound 2kS/n of Theorem 4 of the paper | 1 is the most an orthogonal Latin hypercube can have |
 | L1 | smallest L1 distance between two runs, divided by the average L1 distance k(n + 1)/3 of a Latin hypercube | at most 1; larger is better |
 | MaxPro | maximum projection criterion of Joseph, Gul and Ba (2015), design scaled to the unit cube | smaller is better |
 | ratio | MaxPro divided by its median for random Latin hypercubes of the same size (1000 of them up to 64 runs, fewer above); it moves by about 1% with other draws | below 1 is better than random |
@@ -159,7 +159,7 @@ def main():
     if pick:
         return
     best = [r[0] for r in rows if r[3] == '1.0000' and float(r[6]) < 1]
-    text = (HEAD + table(rows) + '\n\nThe %d designs that attain the bound of Theorem 5 (distance 1) and are better than random '
+    text = (HEAD + table(rows) + '\n\nThe %d designs that attain the bound of Theorem 4 (distance 1) and are better than random '
             'Latin hypercubes on MaxPro (ratio below 1): %s.\n' % (len(best), ', '.join('`%s`' % b for b in best)))
     if check:
         old = open(OUT).read()

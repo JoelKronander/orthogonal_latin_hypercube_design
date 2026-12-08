@@ -1,15 +1,15 @@
 import Theorem2.Proposition1
-import Theorem5.Bound
+import Theorem4.Bound
 
 /-!
-# Designs of Proposition 1 with the border of two rows attain the bound of Theorem 5
+# Designs of Proposition 1 with the border of two rows attain the bound of Theorem 4
 
 Let `X` be a design of Proposition 1 with `n = 2q + 2` runs whose border rows are `(u, r)` and `(r, −u)`.
 Every column of `X` sums to zero, and a column of a circulant block contains every entry of its first
 row once, so `Σ a − Σ b + u + r = 0` and `Σ a + Σ b + r − u = 0`.  Hence `Σ a = −r` and `Σ b = u`
 (`border_sums`).  So every column sums to zero on the first `q` runs together with the second border run,
-and on the next `q` runs together with the first border run.  By Theorem 5 two runs of the same class
-are at squared distance `2S`, and two runs of different classes at `2(n − 2)S/n`
+and on the next `q` runs together with the first border run.  By Theorem 4 two runs of the same part
+are at squared distance `2S`, and two runs of different parts at `2(n − 2)S/n`
 (`border_two_distances`): the design attains the bound.
 -/
 
@@ -19,8 +19,8 @@ namespace OLHCirc
 
 open OLH OLHDist
 
-/-- The class of run `i`: the first `q` runs and the second border run are class 0, the next `q` runs
-and the first border run are class 1. -/
+/-- The part of run `i`: the first `q` runs and the second border run are part 0, the next `q` runs
+and the first border run are part 1. -/
 def borderClass (q i : ℕ) : ℕ :=
   if i < q then 0 else if i < q + q then 1 else if i = q + q then 1 else 0
 
@@ -46,7 +46,7 @@ theorem sum_range_split (q : ℕ) (F : ℕ → ℤ) :
   rw [show q + q + 2 = q + q + 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_succ,
     Finset.sum_range_add]
 
-/-- A sum over the runs of the class `c`. -/
+/-- A sum over the runs of the part `c`. -/
 theorem class_sum (q c : ℕ) (F : ℕ → ℤ) :
     ∑ j ∈ range (q + q + 2), (if borderClass q j = c then F j else 0) =
       (if 0 = c then ∑ j ∈ range q, F j else 0) + (if 1 = c then ∑ j ∈ range q, F (q + j) else 0)
@@ -142,8 +142,8 @@ theorem border_sums (q : ℕ) (a b V W : ℕ → ℤ)
 /-! ## The two distances -/
 
 /-- **A design of Proposition 1 with the border rows `(u, r)` and `(r, −u)` attains the bound of
-Theorem 5.**  Under conditions (i) and (ii) of Proposition 1 with `V = (u, r)` and `W = (r, −u)`, two
-runs of the same class are at squared distance `2S`, and two runs of different classes at
+Theorem 4.**  Under conditions (i) and (ii) of Proposition 1 with `V = (u, r)` and `W = (r, −u)`, two
+runs of the same part are at squared distance `2S`, and two runs of different parts at
 `2(n − 2)S/n`.  (`3 d = 2n(n² − 1)` is `d = 2S`, and `3 d = 2(n − 2)(n² − 1)` is `d = 2(n − 2)S/n`.) -/
 theorem border_two_distances (q : ℕ) (a b V W : ℕ → ℤ)
     (h1 : ((List.range q).map a ++ (List.range q).map (fun t => -b t) ++
