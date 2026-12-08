@@ -169,8 +169,9 @@ where it comes from the exhaustive C++17 verifiers `../programs/upper_bounds/olh
 (~0.5 s) together with the independent mass-certified Orthogonal Grassmannian census `olh11_u11_census.cpp`
 (~8 s, classifying all 57 inequivalent OLH(11, 8) designs in the universe — none with an all-zero centre
 run — and 0 OLH(11, 9)), and `olh12_9_check.cpp` (~2.5 min). `lean/TighterBounds.lean` proves further
-upper bounds beyond Theorem 1 up to 200 plus 369, 419, 507 and 659 (completing 100% of rational
-Hasse–Minkowski obstructions). Every finite known k\*(n) has a concrete attaining design here (`4, 5, 7, 8,
+upper bounds beyond Theorem 1 up to 200 plus 369, 419, 507 and 659 (with its rules the bounds in Lean equal
+the bound of rational quadratic forms at every run size up to 5000, by the computation
+`../programs/upper_bounds/rational_bound.py`; this is not proved for all n). Every finite known k\*(n) has a concrete attaining design here (`4, 5, 7, 8,
 9, 11, 12, 13, 16, 28, 29, 33, 40, 52, 53, 256`), and `../programs/upper_bounds/verify_kstar.py` verifies
 all 16 designs and the fast C++ upper-bound proofs in one command (`--full` adds `--audit` and `olh12_9_check.cpp`).
 In Lean: `lean/ExactKStar.lean` formally proves `KStar` (`HasOLH ∧ ColsLe`, zero `sorry`, zero `native_decide`)
