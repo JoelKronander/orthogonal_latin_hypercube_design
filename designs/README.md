@@ -166,10 +166,11 @@ Theorem 3 for 256 runs; the designs from the doubling step for 32 and 512 runs; 
 runs it is `bound_9` of `lean/TighterBounds.lean`; at 11 and 12 runs it comes from the exhaustive searches
 `../programs/upper_bounds/olh11_9_check.cpp` and `olh12_9_check.cpp`. These three bounds are not in the paper,
 and the two searches are not in Lean. `lean/TighterBounds.lean` has further bounds beyond Theorem 1 for some
-run sizes above 61 (81, 99 and 153). The best design meets the upper bound at 4, 5, 7, 11, 12, 16, 28, 29,
+run sizes above 61 (81, 99, 153, 369, 419, 507 and 659). The best design meets the upper bound at 4, 5, 7, 11, 12, 16, 28, 29,
 33, 40, 52, 53 and 256 runs, and is one column short at 8, 9, 13, 15, 17, 23, 31, 32, 41, 56, 64, 128 and 512
 runs. The value of k\*(n) is known at 4, 5 and 7 runs, where the published design meets the upper bound; at 8
-and 9 runs (Prescott 2009; Evangelaras 2016); at 11 and 12 runs (`olh11_8.txt`, `olh12_8.txt` and the two
+and 9 runs (Prescott 2009; Evangelaras 2016; reproved by `../programs/upper_bounds/olh8_5_check.cpp` and
+`olh9_6_check.cpp`); at 11 and 12 runs (`olh11_8.txt`, `olh12_8.txt` and the two
 searches); at 16, 28, 29, 33, 40, 52 and 53 runs (Theorem 2); and at 256 runs (Theorem 3). In Lean: the bounds
 of Theorem 1 for every run size of the table, `table_upper_bounds` in `lean/Remarks.lean`, and `bound_9`.
 
