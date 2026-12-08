@@ -4,7 +4,7 @@ import Theorem4.All
 # Theorem 4 (growth) and Lemmas 1 to 4
 
 **Theorem 4.** (a) For every `k` there is an `N` such that `k*(n) ≥ k` for all `n ≥ N` with
-`n ≢ 2 (mod 4)`.  (b) Let `q ≡ 3 (mod 4)` be a prime power with `q ≥ 11`.  Then `k*(4q²) ≥ q`.
+`n ≢ 2 (mod 4)`.  (b) Let `q ≡ 3 (mod 4)` be a prime power.  Then `k*(4q²) ≥ q`.
 (c) Let `k ≥ 2`.  Then `k*(n) ≥ k` for every multiple `n` of 4 with `n ≥ 1296k³`.
 
 The proof is the one of Appendix B.3: stacking (Lemma 1), the product (Lemma 2), cubes (Lemma 3),
@@ -50,10 +50,10 @@ Latin hypercube with `k` columns. -/
 theorem theorem4_a (k : ℕ) : ∃ N : ℕ, ∀ n : ℕ, n % 4 ≠ 2 → N ≤ n → HasOLH n k :=
   growth_all k
 
-/-- **Theorem 4 (b).**  For a prime power `q ≡ 3 (mod 4)` with `q ≥ 11`, `k*(4q²) ≥ q`. -/
-theorem theorem4_b {q : ℕ} (hq : IsPrimePow q) (h3 : q % 4 = 3) (h11 : 11 ≤ q) :
+/-- **Theorem 4 (b).**  For a prime power `q ≡ 3 (mod 4)`, `k*(4q²) ≥ q`. -/
+theorem theorem4_b {q : ℕ} (hq : IsPrimePow q) (h3 : q % 4 = 3) :
     HasOLH (4 * (q * q)) q :=
-  exists_olh_four_primePow hq h3 (by omega)
+  exists_olh_four_primePow hq h3
 
 /-- **Theorem 4 (c).**  For `k ≥ 2`, `k*(n) ≥ k` for every multiple `n` of 4 with `n ≥ 1296k³`. -/
 theorem theorem4_c (k : ℕ) (hk : 2 ≤ k) (n : ℕ) (h4 : n % 4 = 0) (hn : 1296 * k ^ 3 ≤ n) :

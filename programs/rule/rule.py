@@ -1,12 +1,16 @@
-# The explicit rule.  n = 2^m, m = 2^k.  K = F_2[t]/(f), f irreducible of degree m-1, tau = t, c = tau/(tau+1).
+# The explicit rule of Theorem 3 (a).  n = 2^m, m = 2^k.  K = F_2[t]/(f), f irreducible of degree m-1, tau = t.
 #   p, q: polynomials of degree m/2 - 1 with coefficients +-2^i:  (p,q) = (1,2);  (p,q) <- (p + L z^h q, L p - z^h q),
 #         L = 2^(2h), h = 1, 2, 4, ..., m/4.
-#   For g in K*:  column (1,g) = sum_e [ p_e chi(0, g tau^-e) - q_e chi(1, g c tau^e) ]
-#                 column (2,g) = sum_e [ q_e chi(0, g tau^-e / c) + p_e chi(1, g tau^e) ]
+#   For g in K*:  u(g) = sum_e [ p_e chi(0, g tau^-e) - q_e chi(1, g tau^e) ]
+#                 v(g) = sum_e [ q_e chi(0, g tau^-e) + p_e chi(1, g tau^e) ]
 #   chi(eps, y)(delta, x) = (-1)^(eps*delta + <x,y>),  <,> the dot product of coordinate vectors.
+#   The fields: IRR[d] is f for degree d; for 256 runs tau^7 = tau^6 + tau^3 + tau + 1 (the choice of tau changes the
+#   design, not the theorem: see sanity256.py).
+#   python3 rule.py 4 [out.txt]   builds and checks the design with 16 runs (8: 256 runs) and, with a second
+#   argument, writes it as a text file of rows; python3 rule.py 16 checks 65536 runs in the sparse form.
 import sys
 import numpy as np
-IRR = {1: 0b11, 3: 0b1011, 7: 0b10000011, 15: (1 << 15) | 0b11, 31: (1 << 31) | 0b1001, 63: (1 << 63) | 0b11}
+IRR = {1: 0b11, 3: 0b1011, 7: 0b11001011, 15: (1 << 15) | 0b11, 31: (1 << 31) | 0b1001, 63: (1 << 63) | 0b11}
 def pq(m):
     p, q, h = [1], [2], 1
     while 2 * h < m:
@@ -38,10 +42,9 @@ def rank(vs):
     return len(basis)
 def types(m):
     """the two column types for g = 1: lists of (functional, weight), functional = eps << (m-1) | y"""
-    K = GF(m - 1); tau = 2; top = 1 << (m - 1); p, q = pq(m)
-    c = K.mul(tau, K.inv(tau ^ 1)); ci = K.inv(c); ti = K.inv(tau)
-    t1 = [(K.pow(ti, e), p[e]) for e in range(m // 2)] + [(top | K.mul(c, K.pow(tau, e)), -q[e]) for e in range(m // 2)]
-    t2 = [(K.mul(ci, K.pow(ti, e)), q[e]) for e in range(m // 2)] + [(top | K.pow(tau, e), p[e]) for e in range(m // 2)]
+    K = GF(m - 1); tau = 2; top = 1 << (m - 1); p, q = pq(m); ti = K.inv(tau)
+    t1 = [(K.pow(ti, e), p[e]) for e in range(m // 2)] + [(top | K.pow(tau, e), -q[e]) for e in range(m // 2)]
+    t2 = [(K.pow(ti, e), q[e]) for e in range(m // 2)] + [(top | K.pow(tau, e), p[e]) for e in range(m // 2)]
     return K, t1, t2
 if __name__ == "__main__":
     m = int(sys.argv[1]); n = 1 << m
@@ -62,6 +65,10 @@ if __name__ == "__main__":
         print("design", X.shape, " Latin:", all(sorted(X[:, j].tolist()) == lev for j in range(X.shape[1])),
               " orthogonal:", bool((G - np.diag(np.diag(G)) == 0).all()))
         np.save(f"rule{n}.npy", X)
+        if len(sys.argv) > 2:
+            with open(sys.argv[2], 'w') as out:
+                for row in X.tolist(): out.write(' '.join(str(v) for v in row) + '\n')
+            print("written", sys.argv[2])
     elif m == 16:
         # check R^T R = N I in the sparse domain: R has 16 non-zeros per column
         from collections import defaultdict

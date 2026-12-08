@@ -1,6 +1,7 @@
 """Figure of Section 4.2 of the paper: the rule of Theorem 3 for 16 runs as weights on two wheels.
 The contrasts chi(0, tau^i) and chi(1, tau^i), i = 0..6, are the slots of two wheels.  The column u(1) puts the
-weights 1, 8 on the first wheel and -4, 2 on the second; u(tau) is the same stencil turned by one slot.
+weights 1, 8 on the slots 0, 6 of the first wheel and -4, 2 on the slots 0, 1 of the second; u(tau) is the same
+stencil turned by one slot.  v(1) puts 4, -2 and 1, 8 on the same four slots.
 The script checks that the 14 weight vectors u(g), v(g) are mutually orthogonal.
 usage: python3 figure_wheels.py out.png"""
 import sys, math, itertools
@@ -12,9 +13,9 @@ import matplotlib.pyplot as plt
 
 Q = 7
 def u(i):   # weights of u(tau^i): {(wheel, slot): weight}
-    return {(0, i % Q): 1, (0, (i - 1) % Q): 8, (1, (i + 5) % Q): -4, (1, (i + 6) % Q): 2}
+    return {(0, i % Q): 1, (0, (i - 1) % Q): 8, (1, i % Q): -4, (1, (i + 1) % Q): 2}
 def v(i):
-    return {(0, (i + 2) % Q): 4, (0, (i + 1) % Q): -2, (1, i % Q): 1, (1, (i + 1) % Q): 8}
+    return {(0, i % Q): 4, (0, (i - 1) % Q): -2, (1, i % Q): 1, (1, (i + 1) % Q): 8}
 cols = [u(i) for i in range(Q)] + [v(i) for i in range(Q)]
 dot = lambda a, b: sum(w * b.get(k, 0) for k, w in a.items())
 assert all(dot(a, b) == 0 for a, b in itertools.combinations(cols, 2))

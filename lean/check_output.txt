@@ -73,7 +73,7 @@ OLH.lemma1 : ∀ (c n k : ℕ), 1 ≤ c → k ≤ 2 ^ c → OLH.HasOLH n k → O
 'OLH.lemma4' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.theorem4_a : ∀ (k : ℕ), ∃ N, ∀ (n : ℕ), n % 4 ≠ 2 → N ≤ n → OLH.HasOLH n k
 'OLH.theorem4_a' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.theorem4_b : ∀ {q : ℕ}, IsPrimePow q → q % 4 = 3 → 11 ≤ q → OLH.HasOLH (4 * (q * q)) q
+@OLH.theorem4_b : ∀ {q : ℕ}, IsPrimePow q → q % 4 = 3 → OLH.HasOLH (4 * (q * q)) q
 'OLH.theorem4_b' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.theorem4_c : ∀ (k : ℕ), 2 ≤ k → ∀ (n : ℕ), n % 4 = 0 → 1296 * k ^ 3 ≤ n → OLH.HasOLH n k
 'OLH.theorem4_c' depends on axioms: [propext, Classical.choice, Quot.sound]

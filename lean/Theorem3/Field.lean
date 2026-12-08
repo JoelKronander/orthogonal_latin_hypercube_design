@@ -15,9 +15,7 @@ elements, `d = 2^k - 1` (`OLH.primData_of_field`).  This file supplies the model
   element of `K` is a power of `g` (`OLHPrim.exists_gen`);
 * hence `g` generates `K` as an algebra over `ZMod 2` (`OLHPrim.adjoin_eq_top`), so
   `1, g, ..., g^(d-1)` is a basis (`PowerBasis.ofAdjoinEqTop`, `OLHPrim.exists_powerBasis`);
-* `co i y` = the `i`-th coordinate of `y` in this basis, as a Boolean (`OLHPrim.co`);
-* `g + 1 ≠ 0` (otherwise `g^2 = 1`, and the order of `g` would be at most 2), so `(g + 1)⁻¹` is a
-  power `g^m`, and `g^(m+1) + g^m = 1`.
+* `co i y` = the `i`-th coordinate of `y` in this basis, as a Boolean (`OLHPrim.co`).
 
 `OLH.rule_all`: the design for every `k ≥ 2`.  `OLH.kstar_rule_all`: `k*(2^(2^k)) = 2^(2^k) − 2`.
 
@@ -152,32 +150,16 @@ theorem exists_powerBasis {K : Type*} [Field K] [Algebra (ZMod 2) K] [Module.Fin
 /-! ## The field data -/
 
 /-- The model of `Theorem3/FieldModel.lean` from a power basis `1, g, ..., g^(d-1)` of a field over `ZMod 2`,
-where `g` has order `Q` and every non-zero element is a power of `g`. -/
+where `g` has order `Q`. -/
 theorem primData_of_powerBasis {K : Type*} [Field K] [Algebra (ZMod 2) K] (k d Q : ℕ)
     (hk : 2 ≤ k) (hd : d = 2 ^ k - 1) (hQ : Q = 2 ^ d - 1)
-    (pb : PowerBasis (ZMod 2) K) (hdim : pb.dim = d) (hord : orderOf pb.gen = Q)
-    (hgen : ∀ x : K, x ≠ 0 → ∃ n : ℕ, pb.gen ^ n = x) : Nonempty (OLH.PrimData k) := by
+    (pb : PowerBasis (ZMod 2) K) (hdim : pb.dim = d) (hord : orderOf pb.gen = Q) :
+    Nonempty (OLH.PrimData k) := by
   obtain ⟨hd3, hQ7⟩ := OLH.Prim.arith k hk d Q hd hQ
   have hk1 : 1 ≤ k := Nat.le_trans (by decide) hk
   have hQ0 : 0 < Q := Nat.lt_of_lt_of_le (by decide) hQ7
-  -- `g + 1 ≠ 0`: otherwise `g = -1`, `g ^ 2 = 1`, and the order of `g` is at most 2
-  have hg1 : pb.gen + 1 ≠ 0 := by
-    intro h0
-    have hm1 : pb.gen = -1 := eq_neg_of_add_eq_zero_left h0
-    have h2 : pb.gen ^ 2 = 1 := by rw [hm1, neg_one_sq]
-    have hle : orderOf pb.gen ≤ 2 :=
-      Nat.le_of_dvd (by decide) (orderOf_dvd_of_pow_eq_one h2)
-    rw [hord] at hle
-    exact absurd (Nat.le_trans hQ7 hle) (by decide)
-  -- `(g + 1)⁻¹ = g ^ m`
-  obtain ⟨m, hm⟩ := hgen (pb.gen + 1)⁻¹ (inv_ne_zero hg1)
-  have hrel : pb.gen ^ (m + 1) + pb.gen ^ m = pb.gen ^ 0 := by
-    have e1 : pb.gen ^ (m + 1) + pb.gen ^ m = pb.gen ^ m * (pb.gen + 1) := by
-      rw [pow_succ, mul_add, mul_one]
-    rw [e1, hm, pow_zero]
-    exact inv_mul_cancel₀ hg1
   refine OLH.primData_of_field k hk1 d Q hd hQ (0 : K) (fun x y => x + y)
-    (fun y => pb.gen * y) (fun j => pb.gen ^ j) (co pb) m ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    (fun y => pb.gen * y) (fun j => pb.gen ^ j) (co pb) ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · exact add_zero (0 : K)
   · intro x y
     exact mul_add pb.gen x y
@@ -191,7 +173,6 @@ theorem primData_of_powerBasis {K : Type*} [Field K] [Algebra (ZMod 2) K] (k d Q
     exact co_inj pb x y (fun i hi => h i (Nat.lt_of_lt_of_eq hi hdim))
   · intro a b
     exact pow_eq_iff pb.gen Q hQ0 hord a b
-  · exact hrel
 
 /-- Field data for every `k ≥ 2`, with `d` and `Q` as separate variables. -/
 theorem primData_aux (k : ℕ) (hk : 2 ≤ k) (d Q : ℕ) (hd : d = 2 ^ k - 1) (hQ : Q = 2 ^ d - 1) :
@@ -206,10 +187,7 @@ theorem primData_aux (k : ℕ) (hk : 2 ≤ k) (d Q : ℕ) (hd : d = 2 ^ k - 1) (
   have hord : orderOf pb.gen = Q := by
     rw [hpb, hg1, hcard]
     exact hQ.symm
-  have hgen : ∀ x : GaloisField 2 d, x ≠ 0 → ∃ n : ℕ, pb.gen ^ n = x := by
-    rw [hpb]
-    exact hg2
-  exact primData_of_powerBasis k d Q hk hd hQ pb hdim hord hgen
+  exact primData_of_powerBasis k d Q hk hd hQ pb hdim hord
 
 end OLHPrim
 

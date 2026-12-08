@@ -16,7 +16,8 @@ in Lean.
 | `distances/distances.py` | Section 5: the smallest squared distance between two runs of every design of `../designs`, against the bound 2kS/n of Theorem 5; the designs that attain it, with their classes of runs. At the end: in each of eight designs that attain the bound, among them those that Section 5 names, every two runs are at squared distance 2kS/n or 2S, and both occur. |
 | `second_order/second_order.py` | Section 4.1: the largest correlation between a column and a square or a product of two columns is between 0.555 and 0.556 for the design with 16 runs, between 0.475 and 0.476 for 28 runs, between 0.492 and 0.493 for 40 runs and between 0.436 and 0.437 for 52 runs. Section 5: for these four designs the sum of the squared inner products of a column with a product of two columns, over all ordered triples of columns, is (n − 2)(n − 4)S³/n, the bound of Proposition 3. |
 | `two_classes/check_designs.py` | Section 5: the conclusion of Theorem 6 on the twelve designs with n runs and n − 2 columns in `../designs`: equal run lengths, two halves on which every column sums to zero, the inner products. The two designs with 28 runs, which the theorem does not cover, have the same structure. |
-| `rule/sanity256.py` | Section 4.2, for the design with 256 runs (`../designs/olh256_254_rule.txt`): of the 32131 pairs of columns, 16256 have one run in every cell of a 16 × 16 grid and 127 put all runs in 16 cells; these 127 pairs are the columns u(g) and v(g γ τ^(−2)) of the rule, with 16 runs in each cell; the largest correlation between a column and a square or a product of two columns is between 0.7405 and 0.7415; the sum of the cubes of the inner products of the runs is the bound of Proposition 3. |
+| `rule/sanity256.py` | Section 4.2, for the design with 256 runs (`../designs/olh256_254_rule.txt`): of the 32131 pairs of columns, 16256 have one run in every cell of a 16 × 16 grid and 127 put all runs in 16 cells; these 127 pairs are the columns u(g) and v(g τ^(−2)) of the rule, with 16 runs in each cell; the largest correlation between a column and a square or a product of two columns is between 0.7385 and 0.7395; the sum of the cubes of the inner products of the runs is the bound of Proposition 3. |
+| `rule/fields256.py` | Section 4.2: the same for every choice of τ, that is, for each of the 18 irreducible polynomials of degree 7. Every design is an orthogonal Latin hypercube; each has 127 pairs of columns with all runs in 16 cells; the pairs with one run in every cell number 10160 to 16256, and the largest correlation is between 0.7385 and 0.7550; the τ of `rule.py`, τ⁷ = τ⁶ + τ³ + τ + 1, has 16256 pairs and the smallest correlation of the 18. |
 
 ## `two_circulant/` (Section 4.1)
 
@@ -53,7 +54,7 @@ in Lean.
 
 | File | What it does |
 |---|---|
-| `rule.py` | The rule of Theorem 3 (a). `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
+| `rule.py` | The rule of Theorem 3 (a): u(g) = Σ_e [p_e χ(0, g τ^(−e)) − q_e χ(1, g τ^e)] and v(g) = Σ_e [q_e χ(0, g τ^(−e)) + p_e χ(1, g τ^e)]. `python3 rule.py 4` and `python3 rule.py 8` build and check the designs with 16 and 256 runs (`rule16.npy`, `rule256.npy`), and with a file name as a second argument write them as text (`../designs/olh16_14_rule.txt`, `olh256_254_rule.txt`); `python3 rule.py 16` checks orthogonality for 65536 runs without building the design. |
 | `cyc.py` | The same rule in the cyclic form of the proof in Appendix B and in Lean. `python3 cyc.py 2` and `python3 cyc.py 3` build and check the designs with 16 and 256 runs. |
 | `rule_plus.py` | Not in the paper and not in Lean: the rule with one more factor at each step (a doubling step in the form of contrasts), n = 2^(2^k + t) runs and n − 2^(t+1) columns. `python3 rule_plus.py 2 1` builds and checks 32 runs and 28 columns (`designs/olh32_28_rule.txt`), `3 1` 512 and 508 (`designs/olh512_508_rule.txt`), `2 3` 128 and 112, `3 2` 1024 and 1016; a third argument names a file for the design. |
 | `cito.py` | The complex variant for other powers of two. `python3 cito.py 6 3000` finds the design with 64 runs and 60 columns. |
@@ -93,5 +94,5 @@ direction (1, 2, 4), at the heights −7, −5, …, 7 (Proposition 2 for m = 3)
 ## `wheels/`
 
 `figure_wheels.py` draws Figure 4 of the paper (`figure_wheels.png`): the rule of Theorem 3 for 16 runs as weights
-on two wheels of seven contrasts each, with the columns u(1) and u(τ). The script checks that the 14 weight
+on two wheels of seven contrasts each, with the columns u(1) and u(τ); v(g) uses the same slots as u(g). The script checks that the 14 weight
 vectors u(g), v(g) are mutually orthogonal and that each uses the weights 1, 2, 4, 8 up to sign.

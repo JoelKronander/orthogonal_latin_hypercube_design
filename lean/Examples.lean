@@ -87,9 +87,15 @@ example : ¬ HasOLH 64 62 := fun h => by
 
 /-! ## Theorem 4 -/
 
-/-- (b) for `q = 11`: 484 runs have 11 columns. -/
+/-- (b) for `q = 3`, `7` and `11`: 36 runs have 3 columns, 196 runs have 7 and 484 runs have 11. -/
+example : HasOLH 36 3 :=
+  theorem4_b (q := 3) (Nat.Prime.isPrimePow (by decide)) (by norm_num)
+
+example : HasOLH 196 7 :=
+  theorem4_b (q := 7) (Nat.Prime.isPrimePow (by decide)) (by norm_num)
+
 example : HasOLH 484 11 :=
-  theorem4_b (q := 11) (Nat.Prime.isPrimePow (by decide)) (by norm_num) le_rfl
+  theorem4_b (q := 11) (Nat.Prime.isPrimePow (by decide)) (by norm_num)
 
 /-- (c) for `k = 2`: 10368 runs have 2 columns. -/
 example : HasOLH 10368 2 := theorem4_c 2 le_rfl 10368 (by norm_num) (by norm_num)

@@ -1,3 +1,4 @@
+import Mathlib.Data.Rat.Lemmas
 import Theorem1.Cancellation
 
 /-!
@@ -16,9 +17,10 @@ orthonormal; the images of the all-ones vector and of the `r` new coordinate vec
 them; and `cancelF` removes the orthonormal vectors by reflections, keeping the inner products of the
 others.
 
-Every part of Theorem 1 except the statement on `n − 1` columns starts from this lemma:
-`law_of_four_dvd` below (`r = 0`), `Theorem1/ThreeSquares.lean` and `Theorem1/NineteenMod24.lean`
-(`r = 1`), `Theorem1/FiveModEight.lean` and `Theorem1/ClassesMod24.lean` (`r = 3`).
+Every part of Theorem 1 except the statement on `n − 1` columns for odd `n` starts from this lemma:
+`no_saturated_of_four_dvd` and `law_of_four_dvd` below (`r = 0`, with `n − 1` and with `n − 2` columns),
+`Theorem1/ThreeSquares.lean` and `Theorem1/NineteenMod24.lean` (`r = 1`), `Theorem1/FiveModEight.lean`
+and `Theorem1/ClassesMod24.lean` (`r = 3`).
 -/
 
 open Finset
@@ -322,6 +324,55 @@ theorem rat_sq_add_sq {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {rows : List (Li
     ∃ x y : ℚ, x * x + y * y = 3 * ((n : ℚ) * n - 1) := by
   obtain ⟨x, hxx, hx1⟩ := olh_vectors h
   exact rat_sq_add_sq_vec hn h4 x hxx hx1
+
+/-- When 4 divides `n`, the number `3(n² − 1)` is 5 modulo 8, so it is not the square of a rational
+number. -/
+theorem not_sq_three_mul {n : ℕ} (h4 : n % 4 = 0) (p : ℚ) : p * p ≠ 3 * ((n : ℚ) * n - 1) := by
+  intro hp
+  have hsq : IsSquare (((3 * ((n : ℤ) * n - 1) : ℤ)) : ℚ) := ⟨p, by push_cast; exact hp.symm⟩
+  obtain ⟨z, hz⟩ := Rat.isSquare_intCast_iff.mp hsq
+  obtain ⟨M, rfl⟩ : ∃ M, n = 4 * M := ⟨n / 4, by omega⟩
+  have h8 : (z * z) % 8 = 0 ∨ (z * z) % 8 = 1 ∨ (z * z) % 8 = 4 := by
+    rw [Int.mul_emod]
+    have h : z % 8 = 0 ∨ z % 8 = 1 ∨ z % 8 = 2 ∨ z % 8 = 3 ∨ z % 8 = 4 ∨ z % 8 = 5 ∨ z % 8 = 6
+        ∨ z % 8 = 7 := by omega
+    rcases h with h | h | h | h | h | h | h | h <;> rw [h] <;> norm_num
+  have e : (3 * (((4 * M : ℕ) : ℤ) * ((4 * M : ℕ) : ℤ) - 1)) % 8 = 5 := by
+    push_cast
+    have e1 : 3 * (4 * (M : ℤ) * (4 * (M : ℤ)) - 1) = 8 * (6 * ((M : ℤ) * M)) - 3 := by ring
+    rw [e1]
+    omega
+  rw [hz] at e
+  omega
+
+/-- **No `n − 1` columns when 4 divides `n`, for rational vectors.**  The reduction lemma with `r = 0`
+gives a rational number `a` with `a² = Sn`, so `3(n² − 1) = (3a/n)²` would be a square. -/
+theorem no_saturated_vec {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) (x : ℕ → ℕ → ℚ)
+    (hxx : ∀ l, l < n - 1 → ∀ l', l' < n - 1 →
+      dot n (x l) (x l') = if l = l' then ((colN n : ℤ) : ℚ) else 0)
+    (hx1 : ∀ l, l < n - 1 → ∑ i ∈ range n, x l i = 0) : False := by
+  obtain ⟨M, hM⟩ : ∃ M, n + 0 = 4 * M := ⟨n / 4, by omega⟩
+  obtain ⟨a', ha'⟩ := reduction_rat (k := n - 1) (by omega) hM (by omega) x hxx hx1
+  have h0 := ha' 0 (by norm_num) 0 (by norm_num)
+  have e : n + 0 - (n - 1) = 1 := by omega
+  rw [ite_eq_left rfl, ite_eq_left rfl, e] at h0
+  have h1 : dot 1 (a' 0) (a' 0) = a' 0 0 * a' 0 0 := by unfold dot; simp
+  rw [h1] at h0
+  have h3Sq : 3 * ((colN n : ℤ) : ℚ) = (n : ℚ) * ((n : ℚ) ^ 2 - 1) := by
+    exact_mod_cast three_colN n
+  have hn0 : (n : ℚ) ≠ 0 := by
+    have : (0 : ℚ) < (n : ℚ) := by exact_mod_cast (by omega : 0 < n)
+    exact this.ne'
+  refine not_sq_three_mul h4 (3 * a' 0 0 / n) ?_
+  rw [div_mul_div_comm, div_eq_iff (mul_ne_zero hn0 hn0)]
+  linear_combination 9 * h0 + (3 * (n : ℚ)) * h3Sq
+
+/-- **Theorem 1 (a), the bound.**  If 4 divides `n`, no orthogonal Latin hypercube with `n` runs has
+`n − 1` columns. -/
+theorem no_saturated_of_four_dvd {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {rows : List (List ℤ)}
+    (h : OLH.IsOLH n (n - 1) rows) : False := by
+  obtain ⟨x, hxx, hx1⟩ := olh_vectors h
+  exact no_saturated_vec hn h4 x hxx hx1
 
 /-- A rational solution of `p² + q² = 3(n² − 1)` gives an integer solution of
 `x² + y² = 3(n² − 1)z²` with `z ≠ 0`. -/
