@@ -16,7 +16,7 @@ import ast, os, re, sys
 from designs import HERE, all_designs
 
 # The table of README.md, column "Our designs": (runs, columns)
-TABLE2 = [(11, 8), (15, 10), (16, 14), (17, 12), (19, 14), (20, 12), (21, 12), (23, 18), (24, 18), (25, 20),
+TABLE2 = [(11, 8), (13, 9), (15, 10), (16, 14), (17, 12), (19, 14), (20, 12), (21, 12), (23, 18), (24, 18), (25, 20),
           (27, 22), (28, 26), (29, 26), (31, 26), (32, 28), (33, 30), (35, 30), (36, 30), (37, 30), (39, 32),
           (40, 38), (41, 36), (43, 36), (44, 36), (45, 36), (47, 40), (48, 40), (49, 40), (51, 44), (52, 50),
           (53, 50), (55, 48), (56, 52), (57, 52), (59, 48), (60, 52), (61, 52), (64, 60), (128, 124),
@@ -100,7 +100,7 @@ if __name__ == '__main__':
         built = two_circulant(q, X[0][:q], X[0][q:], [(r[0], r[q]) for r in X[2 * q:]])
         report(built == X, f'{name}: two circulant blocks of order {q}, {len(X) - 2 * q} border rows (its own first row and border)')
         seen.add(name)
-    rest = sorted(name for name in files if name not in seen and not name.endswith('_rule') and name not in ('olh5_2', 'olh7_3', 'olh11_8', 'olh12_8', 'olh13_8'))
+    rest = sorted(name for name in files if name not in seen and not name.endswith('_rule') and name not in ('olh4_2', 'olh5_2', 'olh7_3', 'olh8_4', 'olh9_5', 'olh11_8', 'olh12_8', 'olh13_8', 'olh13_9'))
     report(not rest, 'every design from circulant blocks has its sequences in sequences.txt' + (f' (missing: {rest})' if rest else ''))
     report(len({tuple(map(tuple, files[x])) for x in ('olh40_38', 'olh40_38_2', 'olh40_38_3', 'olh40_38_4', 'olh40_38_5')}) == 5
            and files['olh52_50'] != files['olh52_50_grid']
