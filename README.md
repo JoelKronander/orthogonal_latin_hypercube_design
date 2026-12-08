@@ -44,7 +44,7 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 | Result | Lean theorem | File |
 |---|---|---|
 | Theorem 1: the upper bounds; the reduction lemma | `reduction_lemma`, `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b` | `lean/Theorem1.lean` |
-| Theorem 2, the upper bounds: k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(33) ≤ 30, k\*(40) ≤ 38, k\*(52) ≤ 50, k\*(53) ≤ 50; Proposition 1 | `theorem2_upper`, `proposition1` | `lean/Theorem2.lean` |
+| Theorem 2, the upper bounds: k\*(13) ≤ 9, k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(33) ≤ 30, k\*(40) ≤ 38, k\*(52) ≤ 50, k\*(53) ≤ 50; Proposition 1 | `theorem2_upper`, `proposition1` | `lean/Theorem2.lean` |
 | Theorem 3: the powers of two; Proposition 2 | `theorem3_a`, `theorem3_b`, `proposition2_levels`, `proposition2_inner_product` | `lean/Theorem3.lean` |
 | Theorem 4: the distances between runs; Corollary 1; Proposition 3: the second-order effects | `theorem4_bound`, `theorem4_classes`, `theorem4_equality`, `corollary1`, `proposition3_cubes`, `proposition3_bound`, `proposition3_equality` | `lean/Theorem4.lean` |
 | Proposition 4: the distances in a design with n − 2 columns; Theorem 5: such a design has two parts when (n² − 1)/3 is squarefree | `proposition4`, `proposition4_two_cases`, `proposition4_28`, `theorem5`, `theorem5_attains`, `theorem5_columns`, `theorem5_run_sizes`, `theorem5_52` | `lean/Theorem5.lean` |

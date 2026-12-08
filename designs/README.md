@@ -6,7 +6,7 @@ are the integers −(n−1), −(n−3), …, n−1 (twice the centred levels).
 
 | File | Contents | Paper |
 |---|---|---|
-| `olh16_14.txt`, `olh28_26.txt`, `olh29_26.txt`, `olh33_30.txt`, `olh40_38.txt`, `olh52_50.txt`, `olh53_50.txt` | The seven designs of Theorem 2, from two circulant blocks with a border; those with 16, 28, 40 and 53 runs are grid designs (Appendix A). Those with 16, 28 and 40 runs were found by `programs/two_circulant/grid_family.c`. The design with 53 runs is a grid design modulo 53: centred border `(6, -21), (-21, -6), (0, 0)`, $a_t + i b_t = (2 - 7 i)(x_t + i y_t)$ in centred levels, $I = 23 \pmod{53}$ | Theorem 2, Appendix A |
+| `olh16_14.txt`, `olh28_26.txt`, `olh29_26.txt`, `olh33_30.txt`, `olh40_38.txt`, `olh52_50.txt`, `olh53_50.txt` | Seven of the eight designs of Theorem 2, those from two circulant blocks with a border; those with 16, 28, 40 and 53 runs are grid designs (Appendix A). Those with 16, 28 and 40 runs were found by `programs/two_circulant/grid_family.c`. The design with 53 runs is a grid design modulo 53: centred border `(6, -21), (-21, -6), (0, 0)`, $a_t + i b_t = (2 - 7 i)(x_t + i y_t)$ in centred levels, $I = 23 \pmod{53}$ | Theorem 2, Appendix A |
 | `olh15_10.txt`, `olh19_14.txt`, `olh23_18.txt`, `olh24_18.txt`, `olh25_20.txt`, `olh27_22.txt`, `olh31_26.txt`, `olh35_30.txt`, `olh36_30.txt`, `olh37_30.txt` | The ten further designs from two circulant blocks with a border; `olh31_26.txt` reaches one column short of Theorem 1, and `olh35_30.txt` (mod 5), `olh36_30.txt` (mod 10) and `olh37_30.txt` (mod 37) come from generalized Gaussian-integer grids $a_t - i b_t = (u + i v)(x_t + i y_t)$ | Not in the paper; the table below |
 | `olh16_14_2.txt`, `olh28_26_2.txt`, `olh40_38_2.txt` to `olh40_38_5.txt` | One more design with 16 runs, one more with 28 runs and four more with 40 runs, found earlier by search over all designs of Proposition 1; they are not grid designs | Appendix A |
 | `olh52_50_grid.txt` | Grid design (Section 4.1) with 52 runs and 50 columns, border `(11, 41)`, $e + g i = 5 + 9 i$, $I = 23 \pmod{53}$ (largest second-order correlation `0.5368`, pure quadratic `0.3178`) | Named in Appendix A |
@@ -17,7 +17,7 @@ are the integers −(n−1), −(n−3), …, n−1 (twice the centred levels).
 | `olh128_124_rule.txt` | 128 runs, 124 columns, from three sequences in an array of four blocks (output of `programs/rule/check_pow2_n4.py --export 7`; the program checks that the file is this design). Every two runs are at squared distance 1354328 or 1398016, so it attains the bound of Theorem 4 | Not in the paper |
 | `olh64_60_rule.txt` | 64 runs, 60 columns, from a pair of sequences with Gaussian-integer weights (output of `programs/rule/cito.py 6 3000`). `programs/rule/check_pow2_n4.py` builds a design with the same sequences and other shifts | Not in the paper |
 | `olh11_8.txt` | 11 runs, 8 columns. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Not in the paper |
-| `olh13_9.txt` | 13 runs, 9 columns, attaining the Theorem 1(b) upper bound and settling k\*(13) = 9 (the smallest open value in the literature; previous maximum was 8 columns by Evangelaras 2016). Found in the high-Latin-line tail of the mass-certified Orthogonal Grassmannian OG(5, 11, 𝔽₁₃) search (`../programs/upper_bounds/olh13_9_check.cpp`) and machine-checked in Lean 4 (`kstar_13` in `../lean/ExactKStar.lean`) | Not in the paper |
+| `olh13_9.txt` | 13 runs, 9 columns, attaining the Theorem 1(b) upper bound and settling k\*(13) = 9 (the smallest open value in the literature; previous maximum was 8 columns by Evangelaras 2016). Found in the high-Latin-line tail of the mass-certified Orthogonal Grassmannian OG(5, 11, 𝔽₁₃) search (`../programs/upper_bounds/olh13_9_check.cpp`) and machine-checked in Lean 4 (`kstar_13` in `../lean/ExactKStar.lean`) | Theorem 2, Appendix A |
 | `olh12_8.txt`, `olh13_8.txt` | 12 runs and 13 runs, 8 columns. Designs with these numbers are published (Georgiou 2009; Evangelaras 2016) | Not in the paper |
 | `olh4_2.txt`, `olh5_2.txt`, `olh7_3.txt`, `olh8_4.txt`, `olh9_5.txt` | Exact k\*(n)-attaining designs for 4, 5, 7, 8 and 9 runs (2, 2, 3, 4 and 5 columns); `olh4_2.txt` is Figure 3, `olh5_2.txt` and `olh7_3.txt` match Theorem 1 (Prescott 2009), and `olh8_4.txt`, `olh9_5.txt` match `../programs/upper_bounds/olh8_5_check.cpp` and `olh9_6_check.cpp` | Section 3, Figure 3 |
 
@@ -78,7 +78,7 @@ not from the R packages of the cited papers.
 
 ## Our designs and the published ones
 
-The paper prints the seven designs of Theorem 2 and compares them, and the designs of Section 4.2, with
+The paper prints the eight designs of Theorem 2 and compares them, and the designs of Section 4.2, with
 the published ones (its Table 1). This table is the full comparison, for every run size up to 61 that is
 not congruent to 2 modulo 4, and for 64, 128, 256 and 512 runs. A dash means that we have no design with
 more columns than the published one.
@@ -176,7 +176,7 @@ the bound of rational quadratic forms at every run size up to 5000, by the compu
 all 16 designs and the fast C++ upper-bound proofs in one command (`--full` adds `--audit` and `olh12_9_check.cpp`).
 In Lean: `lean/ExactKStar.lean` formally proves `KStar` (`HasOLH ∧ ColsLe`, zero `sorry`, zero `native_decide`)
 for both infinite families (`k*(4m + 2) = 1`, `k*(2^(2^m)) = 2^(2^m) − 2`), for `n = 2, 3, 4, 5, 7, 13`, for all
-seven values of Theorem 2 (`theorem2_complete`: `16, 28, 29, 33, 40, 52, 53` via `proposition1`), and for
+eight values of Theorem 2 (`theorem2_complete`: `13` from its table, `16, 28, 29, 33, 40, 52, 53` via `proposition1`), and for
 `256`, plus the four `HasOLH` witnesses for `8, 9, 11, 12`.
 
 **The borders of the designs from four circulant blocks** have four, seven, eight or eleven rows; they

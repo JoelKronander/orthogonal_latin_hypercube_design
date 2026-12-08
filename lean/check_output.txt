@@ -47,8 +47,9 @@ OLH.proposition1 : ∀ (q f : ℕ) (a b V W : ℕ → ℤ),
               OLHCirc.pcc q a a s + OLHCirc.pcc q b b s = -(List.map (fun r => V r * V r) (List.range f)).sum) →
         (List.map (fun r => V r * W r) (List.range f)).sum = 0 → OLH.IsOLH (q + q + f) (q + q) (OLHCirc.tcb q f a b V W)
 'OLH.proposition1' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.theorem2_upper : OLH.ColsLe 16 14 ∧
-  OLH.ColsLe 28 26 ∧ OLH.ColsLe 29 26 ∧ OLH.ColsLe 33 30 ∧ OLH.ColsLe 40 38 ∧ OLH.ColsLe 52 50 ∧ OLH.ColsLe 53 50
+OLH.theorem2_upper : OLH.ColsLe 13 9 ∧
+  OLH.ColsLe 16 14 ∧
+    OLH.ColsLe 28 26 ∧ OLH.ColsLe 29 26 ∧ OLH.ColsLe 33 30 ∧ OLH.ColsLe 40 38 ∧ OLH.ColsLe 52 50 ∧ OLH.ColsLe 53 50
 'OLH.theorem2_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.proposition2_levels : ∀ (m : ℕ) (s : List (ℤ × List Bool)),
   s.length = m →

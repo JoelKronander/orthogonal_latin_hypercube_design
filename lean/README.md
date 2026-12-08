@@ -9,13 +9,13 @@ the paper:
 |---|---|
 | `OLH.lean` | The definitions: `IsOLH n k D` (the list of rows `D` is an orthogonal Latin hypercube with n runs and k columns, in the integer scaling of Section 2), `HasOLH n k` (one exists), `ColsLe n k` (no design with n runs has more than k columns) and `KStar n k` (k\*(n) = k). |
 | `Theorem1.lean` | Theorem 1 (upper bounds) and the reduction lemma |
-| `Theorem2.lean` | Theorem 2 (exact values from circulant blocks) and Proposition 1 |
+| `Theorem2.lean` | Theorem 2 (exact values) and Proposition 1 |
 | `Theorem3.lean` | Theorem 3 (powers of two) and Proposition 2 |
 | `Theorem4.lean` | Theorem 4 (distances between runs), Corollary 1 and Proposition 3 (second-order effects) |
 | `Theorem5.lean` | Proposition 4 (designs with n − 2 columns) and Theorem 5 (they have two parts when (n² − 1)/3 is squarefree) |
 | `Remarks.lean` | The other general statements of the paper that are checked: the remarks after the theorems |
 | `TighterBounds.lean` | Upper bounds that are not in the paper: the prime 3 in the place of the prime p of the last case of Theorem 1 (b) (`colsLe_one_mod_four_three`, `colsLe_three_mod_four_three`); primes q ≡ 3 (mod 4) dividing n − 1 (`colsLe_three_mod_four_sub_prime`, e.g. `bound_419`, `bound_507`, `bound_659`; with it, `Theorem1.lean` and `Remarks.prime_divisor_bound`, the bounds in Lean equal the bound of rational quadratic forms at every run size up to 5000, which is a computation, `../programs/upper_bounds/rational_bound.py`, and not a theorem); k\*(n) ≤ n − 4 for n ≡ 1 (mod 4) with an even power of 3 (`colsLe_one_mod_four_three_even`, e.g. `bound_153`, `bound_369`); the 3-adic integral complement obstruction (`colsLe_three_adic_integral`, e.g. `bound_9`, `bound_81`, `bound_99`); and concrete bounds up to 200 plus 369, 419, 507 and 659. Checked with `lake env lean CheckTighter.lean`. |
-| `ExactKStar.lean` | Complete machine-checked `KStar n k` (`HasOLH n k ∧ ColsLe n k`) theorems (zero `sorry`, zero `native_decide`, standard 3 axioms only): both infinite families `kstar_two_mod_four` (`k*(4m+2) = 1`) and `kstar_pow_two_pow_two` (`k*(2^(2^m)) = 2^(2^m) − 2`), small values `kstar_2, kstar_3, kstar_4, kstar_5, kstar_7`, the newly settled `kstar_13` (`k*(13) = 9`), all seven values of Theorem 2 (`theorem2_complete`: `16, 28, 29, 33, 40, 52, 53` via `proposition1`), `kstar_256`, plus kernel-checked `HasOLH` lower-bound witnesses for the four C++-verified values `8, 9, 11, 12`. Checked with `lake env lean CheckKStar.lean`. |
+| `ExactKStar.lean` | Complete machine-checked `KStar n k` (`HasOLH n k ∧ ColsLe n k`) theorems (zero `sorry`, zero `native_decide`, standard 3 axioms only): both infinite families `kstar_two_mod_four` (`k*(4m+2) = 1`) and `kstar_pow_two_pow_two` (`k*(2^(2^m)) = 2^(2^m) − 2`), small values `kstar_2, kstar_3, kstar_4, kstar_5, kstar_7`, the newly settled `kstar_13` (`k*(13) = 9`), all eight values of Theorem 2 (`theorem2_complete`: `13` from its table, `16, 28, 29, 33, 40, 52, 53` via `proposition1`), `kstar_256`, plus kernel-checked `HasOLH` lower-bound witnesses for the four C++-verified values `8, 9, 11, 12`. Checked with `lake env lean CheckKStar.lean`. |
 
 `Examples.lean` applies the theorems at concrete run sizes, for example k\*(4) = 2, k\*(16) = 14 and
 k\*(256) = 254, no design with 8 runs and 6 columns and none with 64 runs and 62 columns. It shows that the hypotheses of the theorems can be met; no other file uses it.
@@ -26,7 +26,7 @@ the folder.
 
 Lean has the proofs and no designs. A design is a finite table, and a program checks it against the
 definition with exact integer arithmetic: `../designs/check_designs.py` for every design file, among them
-the seven designs of Theorem 2. So for Theorem 2 Lean has the upper bounds (`theorem2_upper`) and the
+the eight designs of Theorem 2. So for Theorem 2 Lean has the upper bounds (`theorem2_upper`) and the
 program has the designs. The designs of Theorem 3 are given by a rule and are proved in Lean for every
 run size. The only table in these files is the design with 4 runs and 2 columns, which the proof of
 Theorem 3 (b) needs. What the paper says about single designs (grid designs, distances between runs,
@@ -51,14 +51,14 @@ should show nothing. No theorem depends on an axiom other than the three standar
 ## Independent checks
 
 `check_output.txt` comes from a build that compiled the files one at a time with `lean -o`, in the order
-of their imports, which is the compilation that `lake build` runs. On 7 December 2026 the compiled files
+of their imports, which is the compilation that `lake build` runs. On 8 December 2026 the compiled files
 of that build were checked three more times (Lean 4.36.0, Mathlib v4.36.0):
 
 | Check | Result |
 |---|---|
-| `leanchecker`, which replays the declarations of a compiled module through the Lean kernel: one call for each of the 45 modules (`Examples.lean` and `TighterBounds.lean` included, `Check.lean` and `CheckTighter.lean` not). The seven files that have a folder of the same name (`OLH.lean`, `Theorem1.lean` to `Theorem5.lean`, `Remarks.lean`) were replayed from a copy of the compiled file under another name, because the tool stops with a segmentation fault when it is called with such a name | no error |
-| `nanoda` 0.4.17, a type checker for Lean 4 that is written in Rust and does not share code with Lean's kernel, on the export (`lean4export` 3.1.0) of the 50 statements of `Check.lean` and of everything they depend on, Mathlib included; the only axioms permitted were `propext`, `Classical.choice` and `Quot.sound` | 40398 declarations checked, no error |
-| `con-ron --verified`, a second checker for the same export | 38774 declarations accepted |
+| `leanchecker`, which replays the declarations of a compiled module through the Lean kernel: one call for each of the 46 modules (`Examples.lean`, `TighterBounds.lean` and `ExactKStar.lean` included, `Check.lean`, `CheckTighter.lean` and `CheckKStar.lean` not). The seven files that have a folder of the same name (`OLH.lean`, `Theorem1.lean` to `Theorem5.lean`, `Remarks.lean`) were replayed from a copy of the compiled file under another name, because the tool stops with a segmentation fault when it is called with such a name | no error |
+| `nanoda` 0.4.17, a type checker for Lean 4 that is written in Rust and does not share code with Lean's kernel, on the export (`lean4export` 3.1.0) of the 50 statements of `Check.lean`, of `kstar_13` and `theorem2_complete` of `ExactKStar.lean`, and of everything they depend on, Mathlib included; the only axioms permitted were `propext`, `Classical.choice` and `Quot.sound` | 40461 declarations checked, no error |
+| `con-ron --verified`, a second checker for the same export | 38837 declarations accepted |
 
 As a control, a false theorem that had been compiled with the kernel switched off
 (`debug.skipKernelTC`) was rejected by each of the three (1 December 2026). These tools are not part of
@@ -66,7 +66,7 @@ As a control, a false theorem that had been compiled with the kernel switched of
 
 ```sh
 leanchecker <Module>                 # one module per call
-leanexport Theorem1 Theorem2 Theorem3 Theorem4 Theorem5 Remarks -- <the 50 names> > all.ndjson
+leanexport Theorem1 Theorem2 Theorem3 Theorem4 Theorem5 Remarks ExactKStar -- <the 52 names> > all.ndjson
 nanoda_bin config.json               # the export file and the three permitted axioms
 con-ron --verified all.ndjson
 ```
@@ -85,7 +85,7 @@ The paper calls the sets of runs of Theorems 4 and 5 *parts*. The comments in th
 | … k\*(n) ≤ n − 3 for n ≡ 0 or 8 (mod 12) | `theorem1_a_mod_twelve` | `Theorem1/MultiplesOfFour.lean` |
 | **Theorem 1 (b)** | `theorem1_b` | n − 1 columns in `Theorem1/SaturatedOdd.lean` (the determinant of the columns and the all-ones vector) and `Theorem1/Saturated.lean` (the factor 3). The classes start from the reduction lemma: n ≡ 7 (mod 8) in `Theorem1/ThreeSquares.lean` (three squares); n ≡ 5 (mod 8) in `Theorem1/FiveModEight.lean` (three aligning reflections give Y² + S X² = n W² for every n ≡ 1 (mod 4), `rep_two_cols`; then a descent modulo 8); n ≡ 13, 17, 21 (mod 24) in `Theorem1/ClassesMod24.lean` (the same, and then the powers of a prime q ≡ 3 (mod 4) on the two sides of the equation: even on one, odd on the other); n ≡ 19 (mod 24) in `Theorem1/NineteenMod24.lean` (the vector product of two vectors of ℚ³, and a descent modulo a prime q ≡ 3 (mod 4)); a prime p that divides n to an odd power in `Theorem1/PrimeDividesN.lean` (`colsLe_prime_divides`: the equations of the classes 5 (mod 8) and 19 (mod 24) read modulo p, with the powers of p on the two sides for n ≡ 1 (mod 4) and a descent for n ≡ 3 (mod 4); that −3 and 3 are not squares modulo p is the law of quadratic reciprocity) |
 | **Proposition 1**: two circulant blocks with a border | `proposition1` | `Theorem2/Proposition1.lean` |
-| **Theorem 2**, the upper bounds: k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(33) ≤ 30, k\*(40) ≤ 38, k\*(52) ≤ 50, k\*(53) ≤ 50. The designs: `../designs/check_designs.py` | `theorem2_upper` | Theorem 1 |
+| **Theorem 2**, the upper bounds: k\*(13) ≤ 9, k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(33) ≤ 30, k\*(40) ≤ 38, k\*(52) ≤ 50, k\*(53) ≤ 50. The designs: `../designs/check_designs.py` | `theorem2_upper` | Theorem 1 |
 | **Proposition 2** | `proposition2_levels`, `proposition2_inner_product` | `Theorem3/Latin.lean`, `Theorem3/Sum.lean` |
 | **Theorem 3 (a)**: k\*(n) = n − 2 for n = 2^m, m ≥ 4 a power of 2 | `theorem3_a` | `Theorem3/Rule.lean`, with `Weights.lean`, `FieldModel.lean`, `Field.lean` |
 | **Theorem 3 (b)**: n − 2 columns exist exactly when m is a power of 2 | `theorem3_b` | `Theorem3/PowersOfTwo.lean` |
@@ -109,7 +109,7 @@ Beyond these parts of Mathlib, only the Lean kernel and the three standard axiom
 |---|---|---|
 | Theorem 1 and the reduction lemma | `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b`, `reduction_lemma` | Lagrange's four-square theorem, the theorem on sums of two squares, determinants, the law of quadratic reciprocity |
 | Proposition 1 | `proposition1` | Lists and arithmetic |
-| Theorem 2 | `theorem2_upper`: the upper bounds, which are those of Theorem 1. The seven designs are checked by `../designs/check_designs.py` | As for Theorem 1 |
+| Theorem 2 | `theorem2_upper`: the upper bounds, which are those of Theorem 1. The eight designs are checked by `../designs/check_designs.py` | As for Theorem 1 |
 | Proposition 2 | `proposition2_levels`, `proposition2_inner_product`. Linear independence is stated as the proof uses it: the map from the runs to the values of the m contrasts is injective | Nothing |
 | Theorem 3 | `theorem3_a`, `theorem3_b`. The bilinear form on K is the dot product of the coordinates in the basis 1, τ, …, τ^(m−2) | The finite fields, the theorem on sums of two squares, and what Theorem 1 (a) takes |
 | Theorem 4, Corollary 1 and Proposition 3 | `theorem4_bound`, `theorem4_classes`, `theorem4_equality`, `corollary1`, `corollary1_sub_four`, `proposition3_cubes`, `proposition3_bound`, `proposition3_equality` | Sums and arithmetic |

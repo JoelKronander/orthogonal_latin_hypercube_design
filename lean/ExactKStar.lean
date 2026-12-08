@@ -172,12 +172,12 @@ theorem kstar_13 : KStar 13 9 := by
            isOLH_of_check (by decide +kernel)⟩, ?_⟩
   exact (theorem1_b (n := 13) (by norm_num)).2.2 (Or.inr (Or.inl (by norm_num)))
 
-/-! ## Complete formalization of Theorem 2: `k*(16), k*(28), k*(29), k*(33), k*(40), k*(52), k*(53)` -/
+/-! ## Complete formalization of Theorem 2: `k*(13)` (above), `k*(16), k*(28), k*(29), k*(33), k*(40), k*(52), k*(53)` -/
 
 theorem kstar_16 : KStar 16 14 := by simpa using theorem3_a 2 le_rfl
 
 theorem kstar_28 : KStar 28 26 := by
-  refine ⟨?_, theorem2_upper.2.1⟩
+  refine ⟨?_, theorem2_upper.2.2.1⟩
   exact hasOLH_of_tcb 13 2
     [-21, 1, -25, -1, -15, 25, 15, -13, 13, 27, -27, 3, -3]
     [9, -17, 19, 17, 23, -19, -23, -11, 11, 5, -5, 7, -7]
@@ -185,7 +185,7 @@ theorem kstar_28 : KStar 28 26 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_29 : KStar 29 26 := by
-  refine ⟨?_, theorem2_upper.2.2.1⟩
+  refine ⟨?_, theorem2_upper.2.2.2.1⟩
   exact hasOLH_of_tcb 13 3
     [2, 8, 28, 6, -2, -8, -28, 4, 18, -10, 10, -6, -4]
     [12, -22, -20, 16, 24, 20, -14, 26, 14, -12, -24, 22, -26]
@@ -193,7 +193,7 @@ theorem kstar_29 : KStar 29 26 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_33 : KStar 33 30 := by
-  refine ⟨?_, theorem2_upper.2.2.2.1⟩
+  refine ⟨?_, theorem2_upper.2.2.2.2.1⟩
   exact hasOLH_of_tcb 15 3
     [0, 26, -18, 28, -24, -22, -26, -32, 32, 12, -28, 16, 22, -16, 18]
     [-30, 8, 20, 10, 6, -14, 2, -6, -20, -10, -2, -4, 30, 14, 4]
@@ -201,7 +201,7 @@ theorem kstar_33 : KStar 33 30 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_40 : KStar 40 38 := by
-  refine ⟨?_, theorem2_upper.2.2.2.2.1⟩
+  refine ⟨?_, theorem2_upper.2.2.2.2.2.1⟩
   exact hasOLH_of_tcb 19 2
     [-25, -31, 29, 27, -9, -5, -39, 35, 5, 9, 7, 39, -7, 17, -17, -27, -29, -35, 31]
     [21, -33, 15, -3, 1, 37, -23, -13, -37, -1, -19, 23, 19, -11, 11, 3, -15, 13, 33]
@@ -209,7 +209,7 @@ theorem kstar_40 : KStar 40 38 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_52 : KStar 52 50 := by
-  refine ⟨?_, theorem2_upper.2.2.2.2.2.1⟩
+  refine ⟨?_, theorem2_upper.2.2.2.2.2.2.1⟩
   exact hasOLH_of_tcb 25 2
     [-41, -23, 51, -33, -5, -31, 39, 3, 31, -39, 33, 23, -51, 15, 13, -13, 49, 43, -15, -43, -21, -49, -3, 5, 21]
     [11, -17, 1, 27, -25, -1, 29, 9, 45, -7, -9, 25, -29, 35, -19, -37, -47, -45, -27, 37, 17, 7, -35, 47, 19]
@@ -217,7 +217,7 @@ theorem kstar_52 : KStar 52 50 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_53 : KStar 53 50 := by
-  refine ⟨?_, theorem2_upper.2.2.2.2.2.2⟩
+  refine ⟨?_, theorem2_upper.2.2.2.2.2.2.2⟩
   exact hasOLH_of_tcb 25 3
     [42, 52, -4, -32, -16, -36, 44, 18, -2, -40, 4, 8, -52, 24, -8, 32, 40, -18, 38, 36, -38, 16, -24, -44, 2]
     [12, 30, 14, 6, -50, 20, -48, -10, -46, 34, -14, -28, -30, 22, 28, -6, -34, 10, 26, -20, -26, 50, -22, 48, 46]
@@ -226,10 +226,11 @@ theorem kstar_53 : KStar 53 50 := by
 
 theorem kstar_256 : KStar 256 254 := by simpa using theorem3_a 3 (by norm_num)
 
-/-- **Complete Theorem 2 in Lean:** all seven exact `k*(n)` values (both upper bounds and designs). -/
+/-- **Complete Theorem 2 in Lean:** all eight exact `k*(n)` values (both upper bounds and designs). -/
 theorem theorem2_complete :
-    KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 33 30 ∧ KStar 40 38 ∧ KStar 52 50 ∧ KStar 53 50 :=
-  ⟨kstar_16, kstar_28, kstar_29, kstar_33, kstar_40, kstar_52, kstar_53⟩
+    KStar 13 9 ∧ KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 33 30 ∧ KStar 40 38 ∧ KStar 52 50 ∧
+      KStar 53 50 :=
+  ⟨kstar_13, kstar_16, kstar_28, kstar_29, kstar_33, kstar_40, kstar_52, kstar_53⟩
 
 /-! ## Lower-bound witnesses for the four C++-verified exact values (`n = 8, 9, 11, 12`) -/
 
