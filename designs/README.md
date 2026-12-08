@@ -18,7 +18,7 @@ are the integers −(n−1), −(n−3), …, n−1 (twice the centred levels).
 | `olh64_60_rule.txt` | 64 runs, 60 columns, from a pair of sequences with Gaussian-integer weights (output of `programs/rule/cito.py 6 3000`). `programs/rule/check_pow2_n4.py` builds a design with the same sequences and other shifts | Not in the paper |
 | `olh11_8.txt` | 11 runs, 8 columns. We did not find a design with these numbers in the literature; Evangelaras (2016) searched the designs with 11 runs that have a run at the centre and found none with 8 columns, and this design has no such run | Not in the paper |
 | `olh12_8.txt`, `olh13_8.txt` | 12 runs and 13 runs, 8 columns. Designs with these numbers are published (Georgiou 2009; Evangelaras 2016) | Not in the paper |
-| `olh5_2.txt`, `olh7_3.txt` | 5 runs with 2 columns and 7 runs with 3 columns, the most that Theorem 1 allows. Designs with these numbers are published (Prescott 2009) | Section 3 |
+| `olh4_2.txt`, `olh5_2.txt`, `olh7_3.txt`, `olh8_4.txt`, `olh9_5.txt` | Exact k\*(n)-attaining designs for 4, 5, 7, 8 and 9 runs (2, 2, 3, 4 and 5 columns); `olh4_2.txt` is Figure 3, `olh5_2.txt` and `olh7_3.txt` match Theorem 1 (Prescott 2009), and `olh8_4.txt`, `olh9_5.txt` match `../programs/upper_bounds/olh8_5_check.cpp` and `olh9_6_check.cpp` | Section 3, Figure 3 |
 
 ## Checking
 
@@ -87,8 +87,8 @@ more columns than the published one.
 | 4 | 2 | – | 2 | 2 |
 | 5 | 2 | – | 2 | 2 |
 | 7 | 3 | – | 3 | 3 |
-| 8 | 4 | – | 5 | 4 |
-| 9 | 5 | – | 6 | 5 |
+| 8 | 4 | – | 4 | 4 |
+| 9 | 5 | – | 5 | 5 |
 | 11 | 7 | 8 | 8 | 8 |
 | 12 | 8 | – | 8 | 8 |
 | 13 | 8 | – | 9 |  |
@@ -162,17 +162,20 @@ designs with flexible sizes, arXiv:2010.09154.
 Theorem 3 for 256 runs; the designs from the doubling step for 32 and 512 runs; the designs with n − 4 columns for 64 and 128 runs
 (`olh64_60_rule.txt`, `olh128_124_rule.txt`). `check_designs.py` checks that each entry has its design.
 
-**Upper bounds and known values.** The upper bound is that of Theorem 1, except at 9, 11 and 12 runs. At 9
-runs it is `bound_9` of `lean/TighterBounds.lean`; at 11 and 12 runs it comes from the exhaustive searches
-`../programs/upper_bounds/olh11_9_check.cpp` and `olh12_9_check.cpp`. These three bounds are not in the paper,
-and the two searches are not in Lean. `lean/TighterBounds.lean` has further bounds beyond Theorem 1 for some
-run sizes above 61 (81, 99, 153, 369, 419, 507 and 659). The best design meets the upper bound at 4, 5, 7, 11, 12, 16, 28, 29,
-33, 40, 52, 53 and 256 runs, and is one column short at 8, 9, 13, 15, 17, 23, 31, 32, 41, 56, 64, 128 and 512
-runs. The value of k\*(n) is known at 4, 5 and 7 runs, where the published design meets the upper bound; at 8
-and 9 runs (Prescott 2009; Evangelaras 2016; reproved by `../programs/upper_bounds/olh8_5_check.cpp` and
-`olh9_6_check.cpp`); at 11 and 12 runs (`olh11_8.txt`, `olh12_8.txt` and the two
-searches); at 16, 28, 29, 33, 40, 52 and 53 runs (Theorem 2); and at 256 runs (Theorem 3). In Lean: the bounds
-of Theorem 1 for every run size of the table, `table_upper_bounds` in `lean/Remarks.lean`, and `bound_9`.
+**Upper bounds and known values.** The upper bound is that of Theorem 1, except at 8, 9, 11 and 12 runs,
+where it comes from the exhaustive C++17 verifiers `../programs/upper_bounds/olh8_5_check.cpp` (~0.02 s),
+`olh9_6_check.cpp` (~0.24 s; complementing `bound_9` of `lean/TighterBounds.lean`), `olh11_9_check.cpp`
+(~0.5 s) together with the independent mass-certified Orthogonal Grassmannian census `olh11_u11_census.cpp`
+(~8 s, classifying all 57 inequivalent OLH(11, 8) designs in the universe — none with an all-zero centre
+run — and 0 OLH(11, 9)), and `olh12_9_check.cpp` (~2.5 min). `lean/TighterBounds.lean` proves further
+upper bounds beyond Theorem 1 up to 200 plus 369, 419, 507 and 659 (completing 100% of rational
+Hasse–Minkowski obstructions). Every finite known k\*(n) has a concrete attaining design here (`4, 5, 7, 8,
+9, 11, 12, 16, 28, 29, 33, 40, 52, 53, 256`), and `../programs/upper_bounds/verify_kstar.py` verifies all
+15 designs and the fast C++ upper-bound proofs in one command (`--full` adds `--audit` and `olh12_9_check.cpp`).
+In Lean: `lean/ExactKStar.lean` formally proves `KStar` (`HasOLH ∧ ColsLe`, zero `sorry`, zero `native_decide`)
+for both infinite families (`k*(4m + 2) = 1`, `k*(2^(2^m)) = 2^(2^m) − 2`), for `n = 2, 3, 4, 5, 7`, for all
+seven values of Theorem 2 (`theorem2_complete`: `16, 28, 29, 33, 40, 52, 53` via `proposition1`), and for
+`256`, plus the four `HasOLH` witnesses for `8, 9, 11, 12`.
 
 **The borders of the designs from four circulant blocks** have four, seven, eight or eleven rows; they
 are listed with the sequences in `sequences.txt`. A border of seven or of eleven rows goes with 0 in the
