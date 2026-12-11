@@ -1,5 +1,5 @@
 % On the maximum number of columns of an orthogonal Latin hypercube
-% LaTeX source.  Text: the working document of the paper, revision 2847 (accepted text).
+% LaTeX source.  Text: the working document of the paper, revision 2868 (accepted text).
 % Build:  latexmk -pdf olh.tex     (figures are read from ../programs/*/)
 \documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
@@ -82,7 +82,7 @@
 \appendix
 \renewcommand{\thesection}{\Alph{section}}
 \renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}
-\makeatletter   % headings "Appendix A  The designs"; subsections stay "B.1  Theorem 1 (b)"
+\makeatletter   % headings "Appendix A  The designs"
 \renewcommand{\@seccntformat}[1]{\ifcsname apx@#1\endcsname\csname apx@#1\endcsname\fi\csname the#1\endcsname\quad}
 \newcommand{\apx@section}{Appendix~}
 \makeatother

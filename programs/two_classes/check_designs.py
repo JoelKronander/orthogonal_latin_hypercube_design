@@ -4,7 +4,7 @@ into two halves on which every column sums to zero; two runs of the same half ha
 and two runs of different halves are orthogonal.  The theorem assumes that A is squarefree; the design
 with 28 runs (A = 261 = 9 * 29) is outside it and is checked all the same.
 At the end the program checks the array with four rows and two columns of the remark "What the proofs use"
-(Appendix B.4 of the paper): without the squarefree condition the conclusion can fail.  It also checks the
+(Section 5 of the paper): without the squarefree condition the conclusion can fail.  It also checks the
 example of the remark at the end of Section 5: on the design with 52 runs, the first-order model fits the
 response x_1 x_2 - x_1 x_25 exactly.
 
@@ -43,7 +43,7 @@ def check(name, X):
 for name, X in all_designs():
     check(name, X)
 
-# The remark "What the proofs use" (Appendix B.4): the proof of Proposition 4 uses four properties, and
+# The remark "What the proofs use" (Section 5): the proof of Proposition 4 uses four properties, and
 # Theorem 5 needs in addition that S/n is squarefree.  This array has the four properties, S/n = 9 is not
 # squarefree, and its rows have unequal lengths.
 X = [[5, 1], [-3, 3], [-1, -5], [-1, 1]]

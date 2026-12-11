@@ -118,7 +118,7 @@ Beyond these parts of Mathlib, only the Lean kernel and the three standard axiom
 
 ## How the proofs follow the paper
 
-* **Theorem 1.** As in Section 3 and, for part (b), Appendix B.1. Apart from the statement on n − 1 columns for odd n, every part starts from
+* **Theorem 1.** As in Section 3 and, for part (b), Appendix B. Apart from the statement on n − 1 columns for odd n, every part starts from
   the reduction lemma (`reduction` in `Theorem1/Reduction.lean`): if 4 divides n + r, a design with k
   columns gives r + 1 mutually orthogonal vectors with n + r − k rational coordinates and squared
   lengths Sn, S, …, S. It is proved for rational vectors that are mutually orthogonal, have squared
@@ -130,16 +130,21 @@ Beyond these parts of Mathlib, only the Lean kernel and the three standard axiom
   (`cols_le_pred`), are proved with determinants.
 * **Theorem 2.** Lean has Proposition 1 as a general statement and the upper bounds. The designs are
   not in Lean.
-* **Theorem 3.** As in the paper. (a): the orthogonality of the columns is checked contrast by
-  contrast, for a primitive element of the finite field from Mathlib; the columns u(g) and v(g) use the
+* **Theorem 3.** As in Section 4.2. (a): the orthogonality of the columns is checked contrast by
+  contrast, without the matrices A and B of the printed proof, for a primitive element of the finite field from Mathlib; the columns u(g) and v(g) use the
   same m contrasts, and their independence is `digits_inj` in `Theorem3/Rule.lean`. The bound n − 2 is
   Theorem 1 (a). (b): Theorem 1 (a) and the theorem
   on sums of two squares; for 4 runs the design with 2 columns.
-* **Theorem 4.** As in Appendix B.3: the bound and the case of equality are computed from the matrix of
-  the inner products of the runs. Proposition 3 as well: equation (5) of the paper is `T3_sq_sum` and
-  equation (6) is `cube_sum_sq`.
-* **Theorem 5.** The proof is the one of Appendix B.4. Proposition 4 continues it: equation (8) of the
-  paper is in `structure_of_array`, and the two cases are `gap_olh`.
+* **Theorem 4.** As in Section 5, in other notation: the formal proof works with the inner products
+  b_ij = x_i · x_j = S(δ_ij − R_ij) and the squared distances t_ij = 2S(1 − L_ij) in place of R_ij and
+  L_ij. Identity (2) of the paper is `far_identity` (`Theorem4/Converse.lean`); the bound
+  (`exists_close_pair`) uses its two halves, the sum of the t_ij (`E_sum`) and a lower bound for the
+  sum of their squares (`E_sq_sum`), with t_ij ≤ 2S (`E_le`). Proposition 3 as well: the first step
+  of its proof is `T3_sq_sum`, and equation (4) is `cube_sum_sq`.
+* **Theorem 5.** The proof is the one of Section 5. Proposition 4: the formal proof
+  (`structure_of_array`) keeps a vector w with integer entries, shows first that (n − 1)A − |x_i|² is d
+  times a square, and rescales w to z at the end; equation (5) of the paper is in `structure_of_array`, and
+  the two cases are `gap_olh`.
 * **The table of `../designs/README.md`** (`table_upper_bounds` in `Remarks.lean`). The upper bounds are those of
   Theorem 1 and, for 64 runs, of Theorem 3 (b).
 

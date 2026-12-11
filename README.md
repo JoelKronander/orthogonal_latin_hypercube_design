@@ -57,7 +57,7 @@ Not in Lean, and checked by programs with exact integer arithmetic: the designs
 (`programs/second_order/second_order.py`), and the projections and second-order correlations of the
 design with 256 runs of Section 4.2 (`programs/rule/sanity256.py`).
 
-Not in Lean and not proved by a program: the second proof of Theorem 1 (a) in Appendix B.1, which uses Hasse
+Not in Lean and not proved by a program: the second proof of Theorem 1 (a) in Appendix B, which uses Hasse
 invariants and the Hasse–Minkowski theorem (Lean has the proof of Section 3); the density statement in the remarks on Theorem 1 (Landau's
 theorem) and the numbers of columns of published designs.
 
