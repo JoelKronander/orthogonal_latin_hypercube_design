@@ -6,9 +6,12 @@ import Theorem5.TwoClasses
 
 Theorem 1 (b) of the paper, with its case of a prime that divides `n` to an odd power, is in `Theorem1.lean`
 and `Theorem1/PrimeDividesN.lean`.  This file has bounds that are not in the paper.  They are sharper than
-Theorem 1 (b) at 9, 81, 99, 153, 369, 419, 507 and 659 runs; together with `Theorem1.lean` and
-`Remarks.prime_divisor_bound`, Parts 1 and 2 exhaust 100% of rational (Hasse–Minkowski) obstructions
-for all run sizes `n`.
+Theorem 1 (b) at 9, 81, 99, 153, 369, 419, 507 and 659 runs.
+
+Together with `Theorem1.lean` and `Remarks.prime_divisor_bound`, the rules of Parts 1 and 2 give, at every
+run size up to 5000 that is not 2 modulo 4, exactly the bound that rational quadratic forms give (the
+Hasse–Minkowski theorem).  This is a computation, not a theorem of these files, and it is not known here
+for all `n`: `../programs/upper_bounds/rational_bound.py`.
 
 1. **The prime 3 in the place of the prime `p ≥ 5` of Theorem 1 (b), and primes `q ≡ 3 (mod 4)` dividing `n − 1`, `k = n − 2`:**
    - `colsLe_one_mod_four_three`: if `n ≡ 1 (mod 4)`, `n = 3^(2t+1) * n₀` with `n₀ ≡ 2 (mod 3)`,
@@ -239,8 +242,10 @@ theorem colsLe_three_mod_four_three {n t n₀ : ℕ} (h4 : n % 4 = 3)
     linear_combination (W * W) * hA
 
 /-- **Prime `q ≡ 3 (mod 4)` dividing `n − 1` and dividing `S` to an odd power (`n ≡ 3 (mod 4)`):**
-Generalizes Theorem 1 (b)'s `n ≡ 19 (mod 24)` from `q = 3` to all primes `q ≡ 3 (mod 4)`,
-completing the rational Hasse–Minkowski classification for all `n` (first new cases `n = 419, 507, 659, …`). -/
+Generalizes Theorem 1 (b)'s `n ≡ 19 (mod 24)` from `q = 3` to all primes `q ≡ 3 (mod 4)`.  The first
+new cases are `n = 419, 507, 659`.  With this rule the bounds in Lean agree with the rational
+(Hasse–Minkowski) bound at every run size up to 5000; without it they are one column above it at 54 of
+them (`../programs/upper_bounds/rational_bound.py`, a computation). -/
 theorem colsLe_three_mod_four_sub_prime {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 3)
     (hq : q.Prime) (hq4 : q % 4 = 3) (hqn : q ∣ n - 1)
     (hS : colN n = (q : ℤ) ^ (2 * e + 1) * T) (hT : ¬ (q : ℤ) ∣ T) : ColsLe n (n - 3) := by
@@ -260,7 +265,8 @@ theorem colsLe_three_mod_four_sub_prime {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 3)
 /-! ## Part 2: `n ≡ 1 (mod 4)`, `k = n − 3`, with `3^(2t) ∥ n` -/
 
 /-- **`k = n − 3`:** If `n ≡ 1 (mod 4)`, `n ≥ 5`, and `n = 3^(2t) * n₀` with `t ≥ 1` and `n₀ ≡ 2 (mod 3)`,
-then `ColsLe n (n - 4)`.  (In particular `ColsLe 153 149`, beating Theorem 1 (b) by two columns.) -/
+then `ColsLe n (n - 4)`.  (In particular `ColsLe 153 149`, one column below Theorem 1 (b), which gives
+150 because the prime 17 divides 153 once; `Remarks.prime_divisor_bound` gives 149 there as well.) -/
 theorem colsLe_one_mod_four_three_even {n t n₀ : ℕ} (h4 : n % 4 = 1) (hn5 : 5 ≤ n)
     (ht : 1 ≤ t) (hn : n = 3 ^ (2 * t) * n₀) (hn0 : n₀ % 3 = 2) : ColsLe n (n - 4) := by
   apply colsLe_of_not_has
@@ -540,9 +546,10 @@ theorem bound_177 : ColsLe 177 174 :=
 theorem bound_195 : ColsLe 195 192 :=
   colsLe_three_mod_four_three (n := 195) (t := 0) (n₀ := 65) (by norm_num) (by norm_num) (by norm_num)
 
-/-- **`k*(369) ≤ 365`** (first run size where `colsLe_one_mod_four_three_even` beats BOTH
-Theorem 1 (b) and `Remarks.prime_divisor_bound` by two columns; `369 + 1 = 2 · 5 · 37` has no
-prime `≡ 3 (mod 4)`). -/
+/-- **`k*(369) ≤ 365`**, the first run size where `colsLe_one_mod_four_three_even` is below both
+Theorem 1 (b) and `Remarks.prime_divisor_bound`, by one column: Theorem 1 (b) gives 366 because the
+prime 41 divides 369 once, and `Remarks.prime_divisor_bound` does not apply because
+`369 + 1 = 2 · 5 · 37` has no prime `≡ 3 (mod 4)`. -/
 theorem bound_369 : ColsLe 369 365 :=
   colsLe_one_mod_four_three_even (n := 369) (t := 1) (n₀ := 41) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
