@@ -17,7 +17,7 @@ a perfect square (`saturated_square_det`).  The columns and the all-ones vector 
 `n × n` integer matrix `M` with `Mᵀ M = diag(S, …, S, n)`, so `(det M)² = S^(n−1) n`, and `n − 1` is
 even.
 
-`saturated_only_odd_square` is the row `k ≥ n − 1` of Theorem 1: a design with `n ≥ 3` runs and
+`saturated_only_odd_square` is the row `k ≥ n − 1` of the table for odd `n` (`OddBounds.lean`): a design with `n ≥ 3` runs and
 `n − 1` columns exists only if `n` is an odd perfect square that is not divisible by 3.  It also uses
 `le_one_of_two_mod_four` (no two orthogonal columns for `n ≡ 2 (mod 4)`) and
 `no_saturated_of_four_dvd` of `Theorem1/FourDividesN.lean` and `no_saturated_of_three_dvd` of
@@ -74,7 +74,7 @@ theorem satMatrix_det {k : ℕ} {rows : List (List ℤ)} (h : OLH.IsOLH (k + 1) 
   rw [h1]
   simp
 
-/-- **Theorem 1, `n − 1` columns, odd run sizes.** An OLH(n, n - 1) with `n` odd exists only if
+/-- **`n − 1` columns, odd run sizes.** An OLH(n, n - 1) with `n` odd exists only if
 `n` is a perfect square. -/
 theorem saturated_square_det {n : ℕ} (hn : 3 ≤ n) (hodd : n % 2 = 1) (rows : List (List ℤ))
     (h : OLH.IsOLH n (n - 1) rows) : ∃ m : ℕ, n = m * m := by
@@ -185,7 +185,7 @@ theorem le_one_of_two_mod_four {n k : ℕ} {rows : List (List Int)} (h : OLH.IsO
   simp only [nsmul_eq_mul, mul_one] at key
   omega
 
-/-- **Theorem 1, `n − 1` columns.** An OLH(n, n - 1) with `n ≥ 3` exists only if `n` is an odd
+/-- **`n − 1` columns.** An OLH(n, n - 1) with `n ≥ 3` exists only if `n` is an odd
 perfect square that is not divisible by 3. -/
 theorem saturated_only_odd_square {n : ℕ} (hn : 3 ≤ n) (rows : List (List Int))
     (h : OLH.IsOLH n (n - 1) rows) : n % 2 = 1 ∧ n % 3 ≠ 0 ∧ ∃ m : ℕ, n = m * m := by

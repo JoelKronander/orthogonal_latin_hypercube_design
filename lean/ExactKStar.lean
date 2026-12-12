@@ -1,4 +1,5 @@
 import Theorem1
+import OddBounds
 import Theorem2
 import Theorem3
 
@@ -16,7 +17,7 @@ the three standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
   `k*(3) = 1`, `k*(4) = 2`, `k*(5) = 2`, `k*(7) = 3`, `k*(13) = 9`, `k*(16) = 14`, `k*(28) = 26`,
   `k*(29) = 26`, `k*(33) = 30`, `k*(40) = 38`, `k*(52) = 50`, `k*(53) = 50`, `k*(256) = 254`
   (in particular `kstar_13`, settling the smallest open run size in the literature via an explicit
-  kernel-checked `OLH(13, 9)` matching Theorem 1, and `theorem2_complete`, upgrading `Theorem2`
+  kernel-checked `OLH(13, 9)` matching the bound of Section 3, and `theorem2_complete`, upgrading `Theorem2`
   from upper bounds alone to full `KStar` statements in Lean via `proposition1`).
 * **Exact lower-bound witnesses for the four C++-verified values:**
   `HasOLH 8 4`, `HasOLH 9 5`, `HasOLH 11 8`, `HasOLH 12 8` (matching `designs/olh8_4.txt`,
@@ -132,7 +133,7 @@ theorem kstar_pow_two_pow_two (m : ℕ) (hm : 1 ≤ m) : KStar (2 ^ 2 ^ m) (2 ^ 
   by_cases h1 : m = 1
   · subst h1
     exact ⟨by simpa using (theorem3_b 2 le_rfl).mpr ⟨1, rfl⟩,
-           theorem1_four_dvd (n := 4) (by norm_num) (by norm_num)⟩
+           (theorem1 (n := 4) (by norm_num) (by norm_num)).1⟩
   · exact theorem3_a m (by omega)
 
 /-! ## Small exact values `n = 2, 3, 4, 5, 7` -/
@@ -140,21 +141,21 @@ theorem kstar_pow_two_pow_two (m : ℕ) (hm : 1 ≤ m) : KStar (2 ^ 2 ^ m) (2 ^ 
 theorem kstar_2 : KStar 2 1 := kstar_two_mod_four 0
 
 theorem kstar_3 : KStar 3 1 :=
-  ⟨hasOLH_one 3, (theorem1_odd (n := 3) (by norm_num)).1 (by omega)⟩
+  ⟨hasOLH_one 3, (odd_classes (n := 3) (by norm_num)).1 (by omega)⟩
 
 theorem kstar_4 : KStar 4 2 := kstar_pow_two_pow_two 1 le_rfl
 
 theorem kstar_5 : KStar 5 2 := by
   refine ⟨⟨[[-4, -4], [-2, 4], [0, 2], [2, 0], [4, -2]], isOLH_of_check (by decide +kernel)⟩, ?_⟩
-  exact (theorem1_odd (n := 5) (by norm_num)).2.1 (Or.inl (by norm_num))
+  exact five_mod_eight_bound (by norm_num)
 
 theorem kstar_7 : KStar 7 3 := by
   refine ⟨⟨[[-6, -6, -4], [-4, 0, 6], [-2, 4, 2], [0, 6, -2], [2, 2, -6], [4, -2, 4], [6, -4, 0]],
            isOLH_of_check (by decide +kernel)⟩, ?_⟩
-  exact (theorem1_odd (n := 7) (by norm_num)).2.2 (Or.inl (by norm_num))
+  exact (odd_classes (n := 7) (by norm_num)).2.2 (Or.inl (by norm_num))
 
 /-- **`k*(13) = 9`:** explicit kernel-checked `OLH(13, 9)` (matching `designs/olh13_9.txt`)
-combined with the `n ≡ 13 (mod 24)` upper bound `k*(13) ≤ 9` of Theorem 1. -/
+combined with the upper bound `k*(13) ≤ 9` of Section 3. -/
 theorem kstar_13 : KStar 13 9 := by
   refine ⟨⟨[[-12, 8, -4, -4, -2, -4, -8, -8, -8],
             [-10, -2, 2, -10, -12, 10, 2, 10, 6],
@@ -170,7 +171,7 @@ theorem kstar_13 : KStar 13 9 := by
             [10, 6, -6, -12, 10, 0, 0, 12, -10],
             [12, -4, 8, -8, -6, 4, 8, -12, -4]],
            isOLH_of_check (by decide +kernel)⟩, ?_⟩
-  exact (theorem1_odd (n := 13) (by norm_num)).2.2 (Or.inr (Or.inl (by norm_num)))
+  exact thirteen_runs_bound
 
 /-! ## Complete formalization of Theorem 2: `k*(13)` (above), `k*(16), k*(28), k*(29), k*(33), k*(40), k*(52), k*(53)` -/
 

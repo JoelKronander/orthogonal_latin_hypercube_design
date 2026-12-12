@@ -1,7 +1,7 @@
-import Theorem1.Equations
+import Theorem1.OddCases
 
 /-!
-# Theorem 1, the cell `n ≡ 3 (mod 8)`: three squares
+# The table for odd `n`, the cell `n ≡ 3 (mod 8)`: three squares
 
 Let `n ≡ 3 (mod 4)` and suppose an orthogonal Latin hypercube with `n` runs and `n − 3` columns exists.
 The completion lemma leaves the three coordinate vectors, so `n` is a sum of three squares of rational
@@ -15,23 +15,6 @@ open Finset
 namespace OLHCancel
 
 open OLHDist
-
-theorem sq_mod_eight (x : ℤ) : x * x % 8 = 0 ∨ x * x % 8 = 1 ∨ x * x % 8 = 4 := by
-  have h : x % 8 = 0 ∨ x % 8 = 1 ∨ x % 8 = 2 ∨ x % 8 = 3 ∨ x % 8 = 4 ∨ x % 8 = 5 ∨ x % 8 = 6 ∨
-      x % 8 = 7 := by omega
-  rcases h with h | h | h | h | h | h | h | h <;> rw [Int.mul_emod, h] <;> norm_num
-
-theorem sq_mod_eight_odd (x : ℤ) (hx : x % 2 = 1) : x * x % 8 = 1 := by
-  have h : x % 8 = 1 ∨ x % 8 = 3 ∨ x % 8 = 5 ∨ x % 8 = 7 := by omega
-  rcases h with h | h | h | h <;> rw [Int.mul_emod, h] <;> norm_num
-
-theorem sq_mod_four (x : ℤ) : (x % 2 = 0 ∧ x * x % 4 = 0) ∨ (x % 2 = 1 ∧ x * x % 4 = 1) := by
-  have h : x % 4 = 0 ∨ x % 4 = 1 ∨ x % 4 = 2 ∨ x % 4 = 3 := by omega
-  rcases h with h | h | h | h
-  · exact Or.inl ⟨by omega, by rw [Int.mul_emod, h]; norm_num⟩
-  · exact Or.inr ⟨by omega, by rw [Int.mul_emod, h]; norm_num⟩
-  · exact Or.inl ⟨by omega, by rw [Int.mul_emod, h]; norm_num⟩
-  · exact Or.inr ⟨by omega, by rw [Int.mul_emod, h]; norm_num⟩
 
 /-- A number `n ≡ 7 (mod 8)` is not a sum of three squares of rational numbers: `X² + Y² + Z² = n w²`
 has no integer solution with `w ≠ 0`. -/
@@ -69,7 +52,7 @@ theorem no_three_squares {n : ℤ} (hn : n % 8 = 7) : ∀ (m : ℕ) (X Y Z w : �
         rw [h2]; omega
       exact ih _ hlt X' Y' Z' w' rfl hw' h'
 
-/-- **Theorem 1, the cell `n ≡ 3 (mod 8)`.**  If `n ≡ 7 (mod 8)`, no orthogonal Latin hypercube has `n`
+/-- **The cell `n ≡ 3 (mod 8)`.**  If `n ≡ 7 (mod 8)`, no orthogonal Latin hypercube has `n`
 runs and `n − 3` columns. -/
 theorem no_olh_seven_mod_eight_three {n : ℕ} (h8 : n % 8 = 7) (rows : List (List ℤ)) :
     ¬ OLH.IsOLH n (n - 3) rows := by
