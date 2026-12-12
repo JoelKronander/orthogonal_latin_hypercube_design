@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
-"""The steps of the printed proof of Theorem 1 (Section 3 and Appendix B of the paper), checked on examples.
+"""The steps of the printed proof of Theorem 1 (Section 3 of the paper), checked on examples.
 
-The Lean proof of Theorem 1 takes another route than the printed one (Appendix C of the paper), so the
+The Lean proof of Theorem 1 takes another route than the printed one (Appendix B of the paper), so the
 steps below are not formalised.  This program checks them with exact rational arithmetic on the designs
 of ../../designs and on ranges of numbers.  It is a check on examples, not a proof.
 
-1. Completion lemma (4 divides n).  The quaternion vectors f_1, ..., f_n are turned onto the columns by
+1. Completion lemma, 4 divides n.  The quaternion vectors f_1, ..., f_n are turned onto the columns by
    reflections.  Checked: the n vectors are mutually orthogonal with squared length S, the first k are
    the columns, and the means b_j of the others satisfy b_1^2 + ... + b_(n-k)^2 = A = (n^2 - 1)/3.
-2. The equations of Appendix B (odd n).  The basis is f_1, ..., f_(n-r) and r coordinate vectors, with
+2. Completion lemma, odd n.  The basis is f_1, ..., f_(n-r) and r coordinate vectors, with
    r = n mod 4.  Checked: after the reflections the basis is orthogonal with squared lengths S and 1, the
    all-ones vector is a combination of the vectors that have not become columns, and
    n = (sum of the squared coefficients, each times the squared length of its vector).
 3. The parity test.  For odd primes p < 40, every non-square u modulo p and all integers 0 <= x, y < p^2,
    not both zero: the power of p in x^2 - u y^2 is even.  (Rational x and y reduce to integers by a common
    denominator, which changes the power by an even number.)
-4. For every odd prime p < 2000 there are a, b with a^2 + b^2 = -3 modulo p.
-5. The classes 5 (mod 8) and 19 (mod 24) follow from the other cases: for odd n < 200000, every
-   n = 5 (mod 8) is 13 or 21 modulo 24 or has a prime p = 2 (mod 3) to an odd power, and every
-   n = 19 (mod 24) has a prime p = 5 or 7 (mod 12) to an odd power.
+4. The three vectors of a plane.  For every odd prime p < 60 and every (a, b, c) modulo p that is not
+   (0, 0, 0): p does not divide all three of a^2 + b^2, b^2 + c^2, c^2 + a^2.
+5. The consequences of the table.  For n = 1 (mod 4), n < 200000: M/2 = 3 (mod 4) exactly in the classes
+   13, 17, 21 (mod 24), where M = (n + 1)/gcd(n + 1, 3).  For odd n < 200000, every n = 5 (mod 8) is 13 or
+   21 modulo 24 or has a prime p = 2 (mod 3) to an odd power, and every n = 19 (mod 24) has a prime
+   p = 5 or 7 (mod 12) to an odd power.
 6. Theorem 3 (b), the printed step: for 3 <= m <= 60 not a power of 2, m = 2^s t with t odd and
    D = 2^t - 1: D = 3 (mod 4), D is prime to 3, and (4^m - 1)/D = 2^(s+1) modulo D is prime to D.
 
@@ -136,7 +138,7 @@ def odd_power_primes(n):
 
 
 def main():
-    print('1, 2. Completion lemma and the equations of Appendix B, on designs')
+    print('1, 2. Completion lemma, on designs')
     for n, k, tag in [(4, 2, ''), (8, 4, ''), (12, 8, ''), (16, 14, ''), (20, 12, ''), (28, 26, ''),
                       (5, 2, ''), (7, 3, ''), (9, 5, ''), (11, 8, ''), (13, 9, ''), (15, 10, ''), (17, 12, ''),
                       (19, 14, ''), (21, 12, ''), (23, 18, ''), (29, 26, '')]:
@@ -157,14 +159,21 @@ def main():
                         count += 1
     print('   %d cases, the power of p is even in all' % count)
 
-    print('4. a^2 + b^2 = -3 modulo p')
-    ps = [p for p in primes_below(2000) if p > 2]
+    print('4. The three vectors of a plane')
+    ps = [p for p in primes_below(60) if p > 2]
     for p in ps:
-        squares = {x * x % p for x in range(p)}
-        assert any((-3 - s) % p in squares for s in squares), p
-    print('   solvable for the %d odd primes below 2000' % len(ps))
+        for a in range(p):
+            for b in range(p):
+                for c in range(p):
+                    if (a, b, c) != (0, 0, 0):
+                        assert (a * a + b * b) % p or (b * b + c * c) % p or (c * c + a * a) % p, (p, a, b, c)
+    print('   holds for the %d odd primes below 60' % len(ps))
 
-    print('5. The classes 5 (mod 8) and 19 (mod 24)')
+    print('5. The consequences of the table')
+    for n in range(5, 200000, 4):
+        M = (n + 1) // math.gcd(n + 1, 3)
+        assert M % 2 == 0 and ((M // 2) % 4 == 3) == (n % 24 in (13, 17, 21)), n
+    print('   M/2 = 3 (mod 4) exactly in the classes 13, 17, 21 (mod 24), for n = 1 (mod 4) below 200000')
     c5 = c19 = 0
     for n in range(3, 200000, 2):
         if n % 8 == 5:

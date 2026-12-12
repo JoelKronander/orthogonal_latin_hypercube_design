@@ -43,7 +43,7 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
 | Result | Lean theorem | File |
 |---|---|---|
-| Theorem 1: the upper bounds; the reduction lemma of the formal proof (Appendix C) | `reduction_lemma`, `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b` | `lean/Theorem1.lean` |
+| Theorem 1: the upper bounds, as the table of the paper (`theorem1`) and in the form with residue classes; the reduction lemma of the formal proof (Appendix B) | `theorem1`, `reduction_lemma`, `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b` | `lean/Theorem1.lean` |
 | Theorem 2, the upper bounds: k\*(13) ≤ 9, k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(33) ≤ 30, k\*(40) ≤ 38, k\*(52) ≤ 50, k\*(53) ≤ 50; Proposition 1 | `theorem2_upper`, `proposition1` | `lean/Theorem2.lean` |
 | Theorem 3: the powers of two; Proposition 2 | `theorem3_a`, `theorem3_b`, `proposition2_levels`, `proposition2_inner_product` | `lean/Theorem3.lean` |
 | Theorem 4: the distances between runs; Corollary 1; Proposition 3: the second-order effects | `theorem4_bound`, `theorem4_classes`, `theorem4_equality`, `corollary1`, `proposition3_cubes`, `proposition3_bound`, `proposition3_equality` | `lean/Theorem4.lean` |
@@ -57,11 +57,10 @@ Not in Lean, and checked by programs with exact integer arithmetic: the designs
 (`programs/second_order/second_order.py`), and the projections and second-order correlations of the
 design with 256 runs of Section 4.2 (`programs/rule/sanity256.py`).
 
-Not in Lean and not proved by a program: the second proof of Theorem 1 (a) in Appendix B, which uses Hasse
-invariants and the Hasse–Minkowski theorem (Lean has an elementary proof); the steps of the printed proofs
+Not in Lean and not proved by a program: the steps of the printed proofs
 of Theorem 1 and of Theorem 3 (b) that the formal proofs do not take (Lean proves the same statements by an
-earlier and longer route, see Appendix C of the paper and `lean/README.md`;
-`programs/upper_bounds/printed_proof_check.py` checks these steps on examples, which is not a proof); the density statement in the remarks on Theorem 1 (Landau's
+earlier and longer route, see Appendix B of the paper and `lean/README.md`;
+`programs/upper_bounds/printed_proof_check.py` checks these steps on examples, which is not a proof); the remark in Section 3 that the statement on rational matrices also follows from the Hasse–Minkowski theorem; the density statement in the remarks on Theorem 1 (Landau's
 theorem) and the numbers of columns of published designs.
 
 ## Earlier versions

@@ -4,6 +4,7 @@ import Theorem1.Rational
 import Theorem1.ThreeSquares
 import Theorem1.FiveModEight
 import Theorem1.ClassesMod24
+import Theorem1.Table
 import Theorem1.NineteenMod24
 import Theorem1.PrimeDividesN
 import Theorem1.SaturatedOdd
@@ -11,7 +12,14 @@ import Theorem1.SaturatedOdd
 /-!
 # Theorem 1 (upper bounds) and the reduction lemma
 
-**Theorem 1.** (a) Let `n` be divisible by 4.  Then `k*(n) ≤ n − 2`.  If an orthogonal Latin hypercube
+**Theorem 1** of the paper is a table: for `n ≡ 0, 1, 3 (mod 4)` it gives a condition that is necessary
+for a design with at least `n − 1`, `n − 2` or `n − 3` columns.  `theorem1` at the end of this file states
+it.  The statements `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`,
+`theorem1_a_mod_twelve` and `theorem1_b` are the form with residue classes, which the paper gives as
+consequences of the table (Section 3).  The comments of the Lean files call them Theorem 1 (a) and
+Theorem 1 (b), as earlier versions of the paper did:
+
+(a) Let `n` be divisible by 4.  Then `k*(n) ≤ n − 2`.  If an orthogonal Latin hypercube
 with `n` runs and `n − 2` columns exists, then `3(n² − 1)` is a sum of two squares.  Equivalent
 conditions are that every prime `p ≡ 3 (mod 4)` divides `3(n² − 1)` to an even power, and that the
 equation `x² + y² = 3(n² − 1)z²` has an integer solution with `z ≠ 0`.  In particular `k*(n) ≤ n − 3`
@@ -23,8 +31,8 @@ odd power, where `p ≡ 2 (mod 3)` when `n ≡ 1 (mod 4)` and `p ≡ 5` or `7 (m
 `k*(n) ≤ n − 4` if `n ≡ 7 (mod 8)` or `n ≡ 13, 17` or `21 (mod 24)`.
 
 The statements are those of the paper.  The proof is not the printed one: the paper proves Theorem 1
-from a completion lemma (Section 3 and Appendix B), and the proof here is an earlier and longer one,
-which Appendix C of the paper describes.  Apart from the statements on `n − 1` columns, every part starts
+from a completion lemma (Section 3), and the proof here is an earlier and longer one,
+which Appendix B of the paper describes.  Apart from the statements on `n − 1` columns, every part starts
 from a reduction lemma (`reduction` in `Theorem1/Reduction.lean`, proved with Lagrange's
 theorem on sums of four squares and reflections): if 4 divides `n + r`, a design with `k` columns gives
 `r + 1` mutually orthogonal vectors with `n + r − k` rational coordinates and squared lengths
@@ -54,7 +62,7 @@ theorem cols_le_pred {n : ℕ} (hn : 2 ≤ n) : ColsLe n (n - 1) := by
   have := cols_lt_runs hD hn
   omega
 
-/-- **Reduction lemma** (Appendix C of the paper).  `colN n` is the squared length `S = n(n² − 1)/3` of a column, and
+/-- **Reduction lemma** (Appendix B of the paper).  `colN n` is the squared length `S = n(n² − 1)/3` of a column, and
 `OLHCancel.dot m x y` is the inner product of the first `m` coordinates.  If an OLH(n, k) exists and 4
 divides `n + r`, then there are vectors `a 0, …, a r` with `n + r − k` rational coordinates that are
 mutually orthogonal, with `a 0 · a 0 = S n` and `a j · a j = S` for `1 ≤ j ≤ r`.  (The proofs use
@@ -140,5 +148,78 @@ theorem theorem1_b {n : ℕ} (hn : 3 ≤ n) :
     · exact OLHCancel.no_olh_plus_three (Or.inl h) D hD
     · exact OLHCancel.no_olh_plus_three (Or.inr (Or.inl h)) D hD
     · exact OLHCancel.no_olh_plus_three (Or.inr (Or.inr h)) D hD
+
+/-- **Theorem 1, as the table of Section 3.**  Let `n ≥ 3`.  A design with at least `n − j` columns
+gives one with exactly `n − j` columns (`exists_fewer`), so the row `k ≥ n − j` of the table is stated
+for `HasOLH n (n − j)`.
+
+* `n ≡ 0 (mod 4)`: `n − 1` columns are impossible; `n − 2` columns only if `3(n² − 1)` is a sum of two
+  squares.
+* `n ≡ 1 (mod 4)`: `n − 1` columns only if `n` is a square and 3 does not divide `n`; `n − 2` columns
+  only if no prime `p ≡ 2 (mod 3)` divides `n` to an odd power; `n − 3` columns only if
+  `M = (n + 1) / gcd(n + 1, 3)` is a sum of two squares.
+* `n ≡ 3 (mod 4)`: `n − 1` columns are impossible; `n − 2` columns only if no prime `p ≡ 5` or
+  `7 (mod 12)` divides `n` to an odd power; `n − 3` columns only if `n ≡ 3 (mod 8)`.
+
+The cell `M` is `OLHCancel.no_olh_three_of_not_sq_add_sq` (`Theorem1/Table.lean`); the other cells
+are `theorem1_a`, `theorem1_a_sum_of_two_squares` and `theorem1_b`. -/
+theorem theorem1 {n : ℕ} (hn : 3 ≤ n) :
+    (n % 4 = 0 →
+      ¬ HasOLH n (n - 1) ∧
+      (HasOLH n (n - 2) → ∃ a b : ℕ, 3 * (n * n - 1) = a ^ 2 + b ^ 2)) ∧
+    (n % 4 = 1 →
+      (HasOLH n (n - 1) → (∃ m, n = m * m) ∧ n % 3 ≠ 0) ∧
+      (HasOLH n (n - 2) →
+        ∀ p t n₀ : ℕ, p.Prime → n = p ^ (2 * t + 1) * n₀ → ¬ p ∣ n₀ → p % 3 ≠ 2) ∧
+      (HasOLH n (n - 3) → ∃ a b : ℕ, (n + 1) / Nat.gcd (n + 1) 3 = a ^ 2 + b ^ 2)) ∧
+    (n % 4 = 3 →
+      ¬ HasOLH n (n - 1) ∧
+      (HasOLH n (n - 2) →
+        ∀ p t n₀ : ℕ, p.Prime → n = p ^ (2 * t + 1) * n₀ → ¬ p ∣ n₀ → p % 12 ≠ 5 ∧ p % 12 ≠ 7) ∧
+      (HasOLH n (n - 3) → n % 8 = 3)) := by
+  refine ⟨fun h4 => ⟨?_, fun h => ?_⟩, fun h4 => ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩,
+    fun h4 => ⟨?_, fun h => ?_, fun h => ?_⟩⟩
+  · rintro ⟨D, hD⟩
+    have := theorem1_a (by omega) h4 (n - 1) D hD
+    omega
+  · exact theorem1_a_sum_of_two_squares (by omega) h4 h
+  · obtain ⟨D, hD⟩ := h
+    by_contra hcon
+    have := (theorem1_b hn).1 (fun hh => hcon ⟨hh.2, hh.1⟩) (n - 1) D hD
+    omega
+  · intro p t n₀ hp hpn hn0 h2
+    obtain ⟨D, hD⟩ := h
+    have := (theorem1_b hn).2.1
+      (Or.inr (Or.inr ⟨p, t, n₀, hp, hpn, hn0, Or.inl ⟨h4, h2⟩⟩)) (n - 2) D hD
+    omega
+  · by_contra hM
+    obtain ⟨D, hD⟩ := h
+    exact OLHCancel.no_olh_three_of_not_sq_add_sq h4 (by omega) hM D hD
+  · rintro ⟨D, hD⟩
+    have hsq : ¬ (n % 3 ≠ 0 ∧ ∃ m, n = m * m) := by
+      rintro ⟨_, m, hm⟩
+      have h := Nat.mul_mod m m 4
+      have hlt : m % 4 < 4 := Nat.mod_lt _ (by norm_num)
+      rw [← hm] at h
+      generalize m % 4 = r at h hlt
+      interval_cases r <;> omega
+    have := (theorem1_b hn).1 hsq (n - 1) D hD
+    omega
+  · intro p t n₀ hp hpn hn0
+    obtain ⟨D, hD⟩ := h
+    constructor
+    · intro h5
+      have := (theorem1_b hn).2.1
+        (Or.inr (Or.inr ⟨p, t, n₀, hp, hpn, hn0, Or.inr ⟨h4, Or.inl h5⟩⟩)) (n - 2) D hD
+      omega
+    · intro h7
+      have := (theorem1_b hn).2.1
+        (Or.inr (Or.inr ⟨p, t, n₀, hp, hpn, hn0, Or.inr ⟨h4, Or.inr h7⟩⟩)) (n - 2) D hD
+      omega
+  · by_contra h8
+    obtain ⟨D, hD⟩ := h
+    have h7 : n % 8 = 7 := by omega
+    have := (theorem1_b hn).2.2 (Or.inl h7) (n - 3) D hD
+    omega
 
 end OLH

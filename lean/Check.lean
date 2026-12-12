@@ -16,6 +16,8 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 -- Theorem1.lean
 #check @OLH.cols_le_pred
 #print axioms OLH.cols_le_pred
+#check @OLH.theorem1
+#print axioms OLH.theorem1
 #check @OLH.reduction_lemma
 #print axioms OLH.reduction_lemma
 #check @OLH.theorem1_a

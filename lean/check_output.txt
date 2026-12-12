@@ -1,5 +1,18 @@
 @OLH.cols_le_pred : ∀ {n : ℕ}, 2 ≤ n → OLH.ColsLe n (n - 1)
 'OLH.cols_le_pred' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.theorem1 : ∀ {n : ℕ},
+  3 ≤ n →
+    (n % 4 = 0 → ¬OLH.HasOLH n (n - 1) ∧ (OLH.HasOLH n (n - 2) → ∃ a b, 3 * (n * n - 1) = a ^ 2 + b ^ 2)) ∧
+      (n % 4 = 1 →
+          (OLH.HasOLH n (n - 1) → (∃ m, n = m * m) ∧ n % 3 ≠ 0) ∧
+            (OLH.HasOLH n (n - 2) → ∀ (p t n₀ : ℕ), Nat.Prime p → n = p ^ (2 * t + 1) * n₀ → ¬p ∣ n₀ → p % 3 ≠ 2) ∧
+              (OLH.HasOLH n (n - 3) → ∃ a b, (n + 1) / (n + 1).gcd 3 = a ^ 2 + b ^ 2)) ∧
+        (n % 4 = 3 →
+          ¬OLH.HasOLH n (n - 1) ∧
+            (OLH.HasOLH n (n - 2) →
+                ∀ (p t n₀ : ℕ), Nat.Prime p → n = p ^ (2 * t + 1) * n₀ → ¬p ∣ n₀ → p % 12 ≠ 5 ∧ p % 12 ≠ 7) ∧
+              (OLH.HasOLH n (n - 3) → n % 8 = 3))
+'OLH.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.reduction_lemma : ∀ {n k r M : ℕ},
   2 ≤ n →
     n + r = 4 * M →
