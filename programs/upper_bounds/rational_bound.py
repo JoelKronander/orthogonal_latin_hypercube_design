@@ -3,7 +3,7 @@
 
 For n runs let S = n(n^2 - 1)/3.  In the integer scaling of the paper the k columns of an orthogonal Latin
 hypercube are mutually orthogonal vectors of squared length S in Q^n, and each is orthogonal to the
-all-ones vector.  The reduction lemma of the paper uses nothing else of a design.  So the best bound that
+all-ones vector.  The completion lemma of the paper uses nothing else of a design.  So the best bound that
 this method can give is
 
     r(n) = the largest k for which Q^n has k mutually orthogonal vectors of squared length S,

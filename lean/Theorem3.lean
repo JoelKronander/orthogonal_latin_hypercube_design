@@ -7,9 +7,11 @@ import Theorem3.PowersOfTwo
 hypercube with `n − 2` columns, so `k*(n) = n − 2`.  (b) For `m ≥ 2`, an orthogonal Latin hypercube
 with `n` runs and `n − 2` columns exists if and only if `m` is a power of 2.
 
-The proofs are those of the paper.  (a): the orthogonality of the columns is checked contrast by
+(a) is proved as in the paper: the orthogonality of the columns is checked contrast by
 contrast (`Theorem3/Rule.lean`), for a primitive element of the field given by Mathlib
-(`Theorem3/Field.lean`).  (b) uses Theorem 1 (a) and, for 4 runs, the design with 2 columns.
+(`Theorem3/Field.lean`).  (b) uses Theorem 1 (a) and, for 4 runs, the design with 2 columns; that
+`3 (4^m − 1)` is not a sum of two squares when `m` is not a power of 2 is proved by halving `m`
+(`Theorem3/PowersOfTwo.lean`), where the printed proof takes one step with the divisor `2^t − 1`.
 -/
 
 namespace OLH

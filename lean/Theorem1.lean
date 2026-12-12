@@ -22,8 +22,10 @@ for every `n ≡ 0` or `8 (mod 12)`.
 odd power, where `p ≡ 2 (mod 3)` when `n ≡ 1 (mod 4)` and `p ≡ 5` or `7 (mod 12)` when `n ≡ 3 (mod 4)`; and
 `k*(n) ≤ n − 4` if `n ≡ 7 (mod 8)` or `n ≡ 13, 17` or `21 (mod 24)`.
 
-The proofs are those of the paper.  Apart from the statements on `n − 1` columns, every part starts
-from the reduction lemma of Section 3 (`reduction` in `Theorem1/Reduction.lean`, proved with Lagrange's
+The statements are those of the paper.  The proof is not the printed one: the paper proves Theorem 1
+from a completion lemma (Section 3 and Appendix B), and the proof here is an earlier and longer one,
+which Appendix C of the paper describes.  Apart from the statements on `n − 1` columns, every part starts
+from a reduction lemma (`reduction` in `Theorem1/Reduction.lean`, proved with Lagrange's
 theorem on sums of four squares and reflections): if 4 divides `n + r`, a design with `k` columns gives
 `r + 1` mutually orthogonal vectors with `n + r − k` rational coordinates and squared lengths
 `S n, S, …, S`.  Then: (a) `r = 0`, a vector of `ℚ²`, and the theorem on sums of two squares from
@@ -52,11 +54,11 @@ theorem cols_le_pred {n : ℕ} (hn : 2 ≤ n) : ColsLe n (n - 1) := by
   have := cols_lt_runs hD hn
   omega
 
-/-- **Reduction lemma** (Section 3).  `colN n` is the squared length `S = n(n² − 1)/3` of a column, and
+/-- **Reduction lemma** (Appendix C of the paper).  `colN n` is the squared length `S = n(n² − 1)/3` of a column, and
 `OLHCancel.dot m x y` is the inner product of the first `m` coordinates.  If an OLH(n, k) exists and 4
 divides `n + r`, then there are vectors `a 0, …, a r` with `n + r − k` rational coordinates that are
-mutually orthogonal, with `a 0 · a 0 = S n` and `a j · a j = S` for `1 ≤ j ≤ r`.  (The paper uses
-`r = 0, 1, 3`.) -/
+mutually orthogonal, with `a 0 · a 0 = S n` and `a j · a j = S` for `1 ≤ j ≤ r`.  (The proofs use
+`r = 0, 1, 3`.  For `r = 0` this is the last statement of the completion lemma of Section 3.) -/
 theorem reduction_lemma {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k ≤ n)
     {rows : List (List Int)} (h : IsOLH n k rows) :
     ∃ a : ℕ → ℕ → ℚ, ∀ j, j < r + 1 → ∀ j', j' < r + 1 →

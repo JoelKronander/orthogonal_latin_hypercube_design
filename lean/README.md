@@ -1,8 +1,10 @@
 # Lean proofs
 
-The proofs of the paper are checked in Lean: every theorem, proposition and corollary and the reduction lemma is stated
+The proofs of the paper are checked in Lean: every theorem, proposition and corollary is stated
 here and has one proof, with one exception. The designs of Theorem 2 are tables and are checked by a
-program, so Lean has the upper bounds of that theorem. The statements are in seven files, named after
+program, so Lean has the upper bounds of that theorem. For Theorem 1 and Theorem 3 (b) the statements are
+those of the paper and the formal proof is not the printed one ("How the proofs follow the paper" below);
+the reduction lemma on which the formal proof of Theorem 1 rests is stated here too. The statements are in seven files, named after
 the paper:
 
 | File | What it states |
@@ -78,7 +80,7 @@ The paper calls the sets of runs of Theorems 4 and 5 *parts*. The comments in th
 | Statement of the paper | Lean | Proof in |
 |---|---|---|
 | A design with n ≥ 2 runs has at most n − 1 columns (Section 3) | `cols_le_pred` | `Theorem1/SaturatedOdd.lean` |
-| **Reduction lemma** (Section 3) | `reduction_lemma` | `Theorem1/Reduction.lean`, with `Theorem1/Cancellation.lean` |
+| **Reduction lemma** (Appendix C; with r = 0 it is the last statement of the completion lemma of Section 3, which is not formalised as printed) | `reduction_lemma` | `Theorem1/Reduction.lean`, with `Theorem1/Cancellation.lean` |
 | **Theorem 1 (a)**: if 4 divides n, then k\*(n) ≤ n − 2 | `theorem1_a` | `Theorem1/Reduction.lean` (`no_saturated_of_four_dvd`: the reduction lemma with r = 0 and n − 1 columns makes 3(n² − 1) a square, and it is 5 modulo 8) |
 | … and a design with n − 2 columns exists only if 3(n² − 1) is a sum of two squares | `theorem1_a_sum_of_two_squares` | `Theorem1/Reduction.lean` (the reduction lemma with r = 0: Lagrange's four squares and reflections) and `Theorem1/SumOfTwoSquares.lean` |
 | … the three equivalent forms of this condition | `theorem1_a_equivalent` | `Theorem1/SumOfTwoSquares.lean` |
@@ -118,13 +120,17 @@ Beyond these parts of Mathlib, only the Lean kernel and the three standard axiom
 
 ## How the proofs follow the paper
 
-* **Theorem 1.** As in Section 3 and, for part (b), Appendix B. Apart from the statement on n − 1 columns for odd n, every part starts from
+* **Theorem 1.** The statements are those of the paper; the proof is not the printed one. The paper
+  proves Theorem 1 from a completion lemma (Section 3) and, for part (b), from two equations, a parity
+  test and an argument with two planes of ℚ³ (Appendix B); these steps are not formalised. The proof
+  here is an earlier and longer one, which Appendix C of the paper describes. Apart from the statement on n − 1 columns for odd n, every part starts from
   the reduction lemma (`reduction` in `Theorem1/Reduction.lean`): if 4 divides n + r, a design with k
   columns gives r + 1 mutually orthogonal vectors with n + r − k rational coordinates and squared
   lengths Sn, S, …, S. It is proved for rational vectors that are mutually orthogonal, have squared
   length S and sum to zero (`reduction_rat`), which is all that is used of a design. Its proof uses Lagrange's four-square theorem (Mathlib), a quaternion matrix on
   blocks of four coordinates, and reflections that remove the columns one at a time (`cancelF`). Part
-  (a) then needs the theorem on sums of two squares from Mathlib; the classes of part (b) need a
+  (a) then needs the theorem on sums of two squares from Mathlib; the classes of part (b), the classes
+  5 (mod 8) and 19 (mod 24) among them (which the printed proof derives from the other cases), need a
   descent each, or, for n ≡ 13, 17, 21 (mod 24), the fact that a prime q ≡ 3 (mod 4) that divides c + 1
   divides c w² − y² to an even power (`even_val`). The statement on n − 1 columns for odd n, and that a design has at most n − 1 columns
   (`cols_le_pred`), are proved with determinants.
@@ -134,7 +140,9 @@ Beyond these parts of Mathlib, only the Lean kernel and the three standard axiom
   contrast, without the matrices A and B of the printed proof, for a primitive element of the finite field from Mathlib; the columns u(g) and v(g) use the
   same m contrasts, and their independence is `digits_inj` in `Theorem3/Rule.lean`. The bound n − 2 is
   Theorem 1 (a). (b): Theorem 1 (a) and the theorem
-  on sums of two squares; for 4 runs the design with 2 columns.
+  on sums of two squares; for 4 runs the design with 2 columns. That 3(4^m − 1) is not a sum of two
+  squares when m is not a power of 2 is proved by halving m (`law_double`, `law_odd` and `pow_two_law`
+  in `Theorem3/PowersOfTwo.lean`); the printed proof takes one step with the divisor 2^t − 1 instead.
 * **Theorem 4.** As in Section 5, in other notation: the formal proof works with the inner products
   b_ij = x_i · x_j = S(δ_ij − R_ij) and the squared distances t_ij = 2S(1 − L_ij) in place of R_ij and
   L_ij. Identity (2) of the paper is `far_identity` (`Theorem4/Converse.lean`); the bound
