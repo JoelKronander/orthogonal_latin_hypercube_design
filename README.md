@@ -62,20 +62,6 @@ also follows from the Hasse–Minkowski theorem, and the statement there that th
 for odd n hold for rational matrices (Lean has the completion lemma for such matrices, and the conditions
 for multiples of 4); the density statement in the remarks on Theorem 1 (Landau's theorem) and the numbers
 of columns of published designs.
-
-## Earlier versions
-
-Earlier versions of the paper had more results. Their Lean proofs, programs and designs were removed here
-when the paper dropped them, and they are in the history of this repository: what was removed last (four
-circulant blocks, the coupling for squares and the runs modulo a prime in Lean, the programs of the
-doubling step, the designs as one JSON file) is in commit `b7cc41b`, the Lean proofs of the doubling step
-are in `bb6919f`, and the older material is in `cbf37e8`, where `programs/removed_from_paper.md` describes
-it. The growth theorem (for every k, all large run sizes that are not congruent to 2 modulo 4 have k
-orthogonal columns) was Theorem 4 of the paper until 7 December 2026; its proof, in `lean/Theorem4.lean`
-and `lean/Theorem4/` with Lemmas 1 to 4, is in commit `02b915a`, where the two theorems on the distances
-between runs are still Theorems 5 and 6. An earlier proof of the growth theorem that used Dirichlet's
-theorem on primes in arithmetic progressions, and the descent for the classes 13, 17 and 21 modulo 24 of
-Theorem 1, are in `d861213`. Until 11 December 2026 Lean proved Theorem 1 by a longer route than the paper
-(a reduction lemma with added coordinates, and a descent for each residue class) and Theorem 3 (b) by
+s, and a descent for each residue class) and Theorem 3 (b) by
 halving m, and `programs/upper_bounds/printed_proof_check.py` checked the steps of the printed proofs on
 examples; these are in commit `cf9e9cb`. Since then the Lean proofs follow the printed ones.
