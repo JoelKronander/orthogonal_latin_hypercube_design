@@ -5,14 +5,16 @@ import Theorem4
 import Theorem5
 import Remarks
 import OddBounds
+import FurtherDistances
 
 /-!
 Prints the statement of every theorem of the top-level files (and of `Theorem4/Shadow.lean` and
 `Remarks/UpTo400.lean`) and the axioms it depends on:  `lake env lean Check.lean > check_output.txt`.
-The statements are those of the paper, in the order of the paper; the last five are the conditions for
-every odd run size, which the paper does not state.  The files have no designs: for
-Theorem 2 Lean has the upper bounds, and the designs are checked by a program.  The only axioms that may
-appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Quot.sound`.
+The statements of `Theorem1.lean` to `Theorem5.lean` and of `Remarks.lean` come first, in the order of
+the paper; the statements of `OddBounds.lean` and `FurtherDistances.lean`, which the paper mentions
+without printing them, come last.  The files have no designs: for Theorem 2 Lean has the upper bounds,
+and the designs are checked by a program.  The only axioms that may appear are the three standard ones
+of Lean: `propext`, `Classical.choice` and `Quot.sound`.
 -/
 
 -- Theorem1.lean
@@ -26,12 +28,6 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #print axioms OLH.sum_of_two_squares_equivalent
 #check @OLH.theorem1_mod_twelve
 #print axioms OLH.theorem1_mod_twelve
-#check @OLH.five_mod_eight_bound
-#print axioms OLH.five_mod_eight_bound
-#check @OLH.thirteen_runs_bound
-#print axioms OLH.thirteen_runs_bound
-#check @OLH.thirty_three_runs_bound
-#print axioms OLH.thirty_three_runs_bound
 
 -- Theorem2.lean
 #check @OLH.proposition1
@@ -56,16 +52,6 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #print axioms OLH.theorem4_classes
 #check @OLH.theorem4_equality
 #print axioms OLH.theorem4_equality
-#check @OLH.corollary1
-#print axioms OLH.corollary1
-#check @OLH.corollary1_sub_four
-#print axioms OLH.corollary1_sub_four
-#check @OLH.proposition3_cubes
-#print axioms OLH.proposition3_cubes
-#check @OLH.proposition3_bound
-#print axioms OLH.proposition3_bound
-#check @OLH.proposition3_equality
-#print axioms OLH.proposition3_equality
 
 -- Theorem5.lean
 #check @OLH.theorem5
@@ -78,12 +64,12 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #print axioms OLH.theorem5_run_sizes
 #check @OLH.theorem5_52
 #print axioms OLH.theorem5_52
-#check @OLH.proposition4
-#print axioms OLH.proposition4
-#check @OLH.proposition4_two_cases
-#print axioms OLH.proposition4_two_cases
-#check @OLH.proposition4_28
-#print axioms OLH.proposition4_28
+#check @OLH.proposition3
+#print axioms OLH.proposition3
+#check @OLH.proposition3_two_cases
+#print axioms OLH.proposition3_two_cases
+#check @OLH.proposition3_28
+#print axioms OLH.proposition3_28
 
 -- Remarks.lean, with Theorem4/Shadow.lean and Remarks/UpTo400.lean
 #check @OLH.shadow_of_simplex
@@ -125,7 +111,15 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #check @OLH.distances_theorem3_a
 #print axioms OLH.distances_theorem3_a
 
--- OddBounds.lean (not in the paper)
+-- OddBounds.lean (proved in Lean, not printed in the paper)
+#check @OLH.five_mod_eight_bound
+#print axioms OLH.five_mod_eight_bound
+#check @OLH.thirteen_runs_bound
+#print axioms OLH.thirteen_runs_bound
+#check @OLH.thirty_three_runs_bound
+#print axioms OLH.thirty_three_runs_bound
+#check @OLH.four_odd_run_sizes
+#print axioms OLH.four_odd_run_sizes
 #check @OLH.completion_lemma_pair
 #print axioms OLH.completion_lemma_pair
 #check @OLH.odd_table
@@ -136,3 +130,15 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #print axioms OLH.prime_divisor_bound
 #check @OLH.prime_divisor_125
 #print axioms OLH.prime_divisor_125
+
+-- FurtherDistances.lean (proved in Lean, not printed in the paper)
+#check @OLH.distance_corollary
+#print axioms OLH.distance_corollary
+#check @OLH.distance_corollary_sub_four
+#print axioms OLH.distance_corollary_sub_four
+#check @OLH.second_order_cubes
+#print axioms OLH.second_order_cubes
+#check @OLH.second_order_bound
+#print axioms OLH.second_order_bound
+#check @OLH.second_order_equality
+#print axioms OLH.second_order_equality

@@ -11,10 +11,10 @@ which one exists.
 
 | Folder | Contents |
 |---|---|
-| [`lean/`](lean/) | The Lean 4 proofs of the theorems, propositions, lemmas and corollary of the paper. Lean has no designs: they are checked by programs. [`lean/README.md`](lean/README.md) has the table from the statements of the paper to the Lean theorems. |
+| [`lean/`](lean/) | The Lean 4 proofs of the theorems, the propositions and the completion lemma of the paper, and of statements that the paper mentions without printing them. Lean has no designs: they are checked by programs. [`lean/README.md`](lean/README.md) has the table from the statements of the paper to the Lean theorems. |
 | [`designs/`](designs/) | The designs, one text file for each; `check_designs.py`, which checks all of them against the definition with exact integers; and [`METRICS.md`](designs/METRICS.md), written by `metrics.py`, with space-filling measures of every design (distances, MaxPro, second-order correlations, two-column projections), and [`COMPARISON.md`](designs/COMPARISON.md), which compares the designs with n − 2 columns with Latin hypercubes optimised for space filling. |
-| [`programs/`](programs/) | The programs that found the designs, that check what the paper says about single designs, and that draw the figures. `programs/README.md` has one line for each. |
-| [`paper/`](paper/) | The LaTeX source of the paper. `latexmk -pdf olh.tex` in that folder builds it; the figures are read from `programs/`. |
+| [`programs/`](programs/) | The programs that found the designs, that check what the paper says about single designs, and that draw the figure. `programs/README.md` has one line for each. |
+| [`paper/`](paper/) | The LaTeX source of the paper. `latexmk -pdf olh.tex` in that folder builds it; the figure is read from `programs/simplex`. |
 
 ## How to check
 
@@ -22,11 +22,13 @@ which one exists.
 python3 designs/check_designs.py      # every design file against the definition, exact integers, a few seconds
 python3 designs/check_olh.py designs/olh52_50.txt   # one design file against the definition, the short version
 python3 designs/metrics.py --check    # the measures of designs/METRICS.md, computed again (numpy, one minute)
-python3 programs/rule/check_pow2_n4.py   # designs with n − 4 columns for 2^m runs, a remark of Section 4.2 (numpy, 5 s)
+python3 programs/rule/pairing_rule.py    # the rule of Section 4.2 as printed, for 4, 16 and 256 runs (numpy, a few seconds)
+python3 programs/rule/check_pow2_n4.py   # designs with n − 4 columns for 2^m runs, not in the paper (numpy, 5 s)
 cd lean && ./build.sh                 # all Lean proofs: downloads Mathlib (about 6 GB), then a few minutes
 ```
 
-The two checks divide the work. Lean proves the theorems, with the upper bounds and the constructions.
+The two checks divide the work. Lean proves the theorems, with the upper bounds and the constructions; for Theorem 3 (a) it proves that
+the design exists, by an earlier form of the rule than the one printed (`lean/README.md`).
 A design is a finite table, and the Python program checks the tables: that each design in `designs/`
 is an orthogonal Latin hypercube, that each design from circulant blocks is the array of Proposition 1,
 or of four circulant blocks, for its sequences, and that every entry of the column "Our designs" of the
@@ -35,7 +37,7 @@ the upper bounds, and the designs are checked by `designs/check_designs.py`.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 54 printed statements and their axioms. The compiled proofs were also
+`lean/check_output.txt` has the 55 printed statements and their axioms. The compiled proofs were also
 replayed through the Lean kernel and checked by two independent checkers, and `lean/Examples.lean`
 applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
@@ -43,20 +45,19 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
 | Result | Lean theorem | File |
 |---|---|---|
-| Section 3: Theorem 1 (if 4 divides n, then k\*(n) ≤ n − 2, and n − 2 columns only if 3(n² − 1) is a sum of two squares); the completion lemma; k\*(n) ≤ n − 3 for n ≡ 5 (mod 8), k\*(13) ≤ 9 and k\*(33) ≤ 30 | `theorem1`, `completion_lemma`, `theorem1_mod_twelve`, `sum_of_two_squares_equivalent`, `five_mod_eight_bound`, `thirteen_runs_bound`, `thirty_three_runs_bound` | `lean/Theorem1.lean` |
-| Not in the paper: the conditions for every odd run size that the completion lemma gives | `odd_table`, `odd_classes`, `completion_lemma_pair`, `prime_divisor_bound` | `lean/OddBounds.lean` |
-| Theorem 2, the upper bounds: k\*(13) ≤ 9, k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(33) ≤ 30, k\*(40) ≤ 38, k\*(52) ≤ 50, k\*(53) ≤ 50; Proposition 1 | `theorem2_upper`, `proposition1` | `lean/Theorem2.lean` |
-| Theorem 3: the powers of two; Proposition 2 | `theorem3_a`, `theorem3_b`, `proposition2_levels`, `proposition2_inner_product` | `lean/Theorem3.lean` |
-| Theorem 4: the distances between runs; Corollary 1; Proposition 3: the second-order effects | `theorem4_bound`, `theorem4_classes`, `theorem4_equality`, `corollary1`, `proposition3_cubes`, `proposition3_bound`, `proposition3_equality` | `lean/Theorem4.lean` |
-| Proposition 4: the distances in a design with n − 2 columns; Theorem 5: such a design has two parts when (n² − 1)/3 is squarefree | `proposition4`, `proposition4_two_cases`, `proposition4_28`, `theorem5`, `theorem5_attains`, `theorem5_columns`, `theorem5_run_sizes`, `theorem5_52` | `lean/Theorem5.lean` |
-| The general remarks of the paper that are checked, among them the statements behind the grid designs and the upper bounds of the table of `designs/README.md` | `grid_designs_equations`, `grid_designs_congruence`, `grid_designs_columns`, `grid_designs_distance`, `table_upper_bounds` and others | `lean/Remarks.lean` |
+| Section 3: Theorem 1 (if 4 divides n, then k\*(n) ≤ n − 2, and n − 2 columns only if 3(n² − 1) is a sum of two squares); the completion lemma | `theorem1`, `completion_lemma`, `theorem1_mod_twelve`, `sum_of_two_squares_equivalent` | `lean/Theorem1.lean` |
+| Theorem 2, the upper bounds: k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(40) ≤ 38, k\*(52) ≤ 50; Proposition 1 | `theorem2_upper`, `proposition1` | `lean/Theorem2.lean` |
+| Theorem 3: the powers of two (part (a) for an earlier form of the rule than the one printed); Proposition 2 | `theorem3_a`, `theorem3_b`, `proposition2_levels` | `lean/Theorem3.lean` |
+| Theorem 4: the distances between runs | `theorem4_bound`, `theorem4_classes`, `theorem4_equality` | `lean/Theorem4.lean` |
+| Proposition 3: the distances in a design with n − 2 columns; Theorem 5: such a design has two parts when (n² − 1)/3 is squarefree | `proposition3`, `proposition3_two_cases`, `proposition3_28`, `theorem5`, `theorem5_attains`, `theorem5_columns`, `theorem5_run_sizes`, `theorem5_52` | `lean/Theorem5.lean` |
+| The general remarks of the paper that are checked, and the upper bounds of the table of `designs/README.md` | `rational_matrices_iff`, `border_iff`, `circulant_blocks_border`, `table_upper_bounds` and others | `lean/Remarks.lean` |
+| Mentioned in the paper, not printed: the upper bounds for odd run sizes, among them k\*(13) ≤ 9, k\*(29) ≤ 26, k\*(33) ≤ 30, k\*(53) ≤ 50 | `four_odd_run_sizes`, `five_mod_eight_bound`, `thirteen_runs_bound`, `thirty_three_runs_bound`, `odd_table`, `odd_classes` | `lean/OddBounds.lean` |
+| Mentioned in the paper, not printed: two further statements on distances (a design attains the bound of Theorem 4 only if 2(n − k) divides n; the bound for second-order terms) | `distance_corollary`, `second_order_bound`, `second_order_equality` | `lean/FurtherDistances.lean` |
 
 Not in Lean, and checked by programs with exact integer arithmetic: the designs
-(`designs/check_designs.py`), the grid designs
-(`programs/two_circulant/grid_family.py`), the distances between the runs of the designs of Section 5
-(`programs/distances/distances.py`), the second-order correlations of Section 4.1
-(`programs/second_order/second_order.py`), and the projections and second-order correlations of the
-design with 256 runs of Section 4.2 (`programs/rule/sanity256.py`).
+(`designs/check_designs.py`), the designs of the rule of Section 4.2 in the printed form, for 4, 16 and
+256 runs (`programs/rule/pairing_rule.py`), and the distances between the runs of the designs of
+Section 5 (`programs/distances/distances.py`).
 
 Not in Lean and not proved by a program: the density statement in Section 3 (Landau's theorem) and the
 numbers of columns of published designs.

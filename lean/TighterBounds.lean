@@ -491,7 +491,7 @@ private theorem nsq_pos3_mod5 (a b : ℤ) (h : (5 : ℤ) ∣ 3 * (a * a) - b * b
 theorem bound_9 : ColsLe 9 6 :=
   colsLe_three_adic_integral (n := 9) (t := 1) (n₀ := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(33) ≤ 30`, with the prime 3.  (The table gives the same bound with the prime 11: `theorem2_upper`.) -/
+/-- `k*(33) ≤ 30`, with the prime 3.  (`thirty_three_runs_bound` in `OddBounds.lean` is the same bound.) -/
 theorem bound_33 : ColsLe 33 30 :=
   colsLe_one_mod_four_three (n := 33) (t := 0) (n₀ := 11) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 

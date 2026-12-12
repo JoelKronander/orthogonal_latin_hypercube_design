@@ -1,14 +1,26 @@
 import Theorem1
 import Theorem1.OddRunSizes
+import Theorem1.OddCases
+import Theorem1.SaturatedOdd
 
 /-!
-# Conditions for every odd run size (not in the paper)
+# Upper bounds for odd run sizes (proved here, not printed in the paper)
 
-Section 3 of the paper states three bounds for odd run sizes: `n ≡ 5 (mod 8)`, 13 runs and 33 runs
-(`Theorem1.lean`).  The completion lemma gives more, and this file has it: for `n ≡ 1` and
+The paper prints the completion lemma and Theorem 1 for multiples of 4.  For odd `n` the lemma has a
+form with one or three coordinate vectors, and it gives the upper bounds of this file.  Section 4.1 of
+the paper says in one sentence that `k*(13) = 9`, `k*(29) = 26`, `k*(33) = 30` and `k*(53) = 50`; the
+upper bounds are here (`four_odd_run_sizes`), and the four designs are files of `../designs`, checked by
+`check_designs.py`.
+
+* `n ≡ 5 (mod 8)`: `k*(n) ≤ n − 3`, from the squares modulo 8 and 4 (`five_mod_eight_bound`).
+* 13 runs: `k*(13) ≤ 9`, from the squares modulo 7 (`thirteen_runs_bound`).
+* 33 runs: `k*(33) ≤ 30`, from the squares modulo 3 (`thirty_three_runs_bound`).
+
+These three proofs are in `Theorem1/OddCases.lean`; until 12 December 2026 they were printed in
+Section 3.  The rest of the file has conditions for every odd run size: for `n ≡ 1` and
 `n ≡ 3 (mod 4)`, a condition that is necessary for a design with at least `n − 1`, `n − 2` or `n − 3`
 columns (`odd_table`), and the bounds in residue classes that follow (`odd_classes`).  Until
-12 December 2026 this table was Theorem 1 of the paper.
+11 December 2026 this table was Theorem 1 of the paper.
 
 | Columns | `n ≡ 1 (mod 4)` | `n ≡ 3 (mod 4)` |
 |---|---|---|
@@ -36,6 +48,33 @@ divides `n` to an odd power.
 namespace OLH
 
 open OLHForms OLHDist
+
+/-! ## The three bounds behind the four exact values -/
+
+/-- **`n ≡ 5 (mod 8)`.**  `k*(n) ≤ n − 3`. -/
+theorem five_mod_eight_bound {n : ℕ} (h8 : n % 8 = 5) : ColsLe n (n - 3) := by
+  apply colsLe_of_not_has
+  rintro ⟨D, hD⟩
+  have e : n - 3 + 1 = n - 2 := by omega
+  rw [e] at hD
+  exact OLHCancel.no_olh_five_mod_eight_two h8 D hD
+
+/-- **13 runs.**  `k*(13) ≤ 9`. -/
+theorem thirteen_runs_bound : ColsLe 13 9 :=
+  colsLe_of_not_has (fun ⟨D, hD⟩ => OLHCancel.no_olh_thirteen_ten D hD)
+
+/-- **33 runs.**  `k*(33) ≤ 30`. -/
+theorem thirty_three_runs_bound : ColsLe 33 30 :=
+  colsLe_of_not_has (fun ⟨D, hD⟩ => OLHCancel.no_olh_thirty_three D hD)
+
+/-- **The four odd run sizes of Section 4.1.**  `k*(13) ≤ 9`, `k*(29) ≤ 26`, `k*(33) ≤ 30` and
+`k*(53) ≤ 50`.  The designs that attain these bounds are checked by a program
+(`../designs/check_designs.py`). -/
+theorem four_odd_run_sizes : ColsLe 13 9 ∧ ColsLe 29 26 ∧ ColsLe 33 30 ∧ ColsLe 53 50 :=
+  ⟨thirteen_runs_bound, five_mod_eight_bound (n := 29) (by norm_num), thirty_three_runs_bound,
+   five_mod_eight_bound (n := 53) (by norm_num)⟩
+
+/-! ## Conditions for every odd run size -/
 
 /-- **Completion lemma**, for `n = 4M + 3` and `n − 2` columns: the all-ones vector and the column that
 is left are combinations of the three basis vectors of squared length 1, and their coefficients are

@@ -9,15 +9,17 @@ import Theorem4.Rule
 import Theorem4.Border
 
 /-!
-# The other statements of the paper that are checked
+# The other statements that are checked
 
-Statements that the paper makes outside its theorems, in the order of the paper.  The remark on the
-multiples of 4 up to 400 (Section 3) is in `Remarks/UpTo400.lean` (`allowed400_eq`,
-`allowed400_sum_of_two_squares`, `no_olh_upto_400`).
+Statements that the paper makes outside its theorems, in the order of the paper, and three groups of
+statements about designs of the repository that the paper does not print: the table of upper bounds of
+`designs/README.md`, the grid designs, and the distances in the design that Lean builds for
+Theorem 3 (a).  The remark on the multiples of 4 up to 400 (Section 3) is in `Remarks/UpTo400.lean`
+(`allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400`).
 
-Statements about single designs, which are finite computations, are not here: the second-order
-correlations of Section 4.1 and the distances between the runs of the designs of Section 5 are checked
-by the programs `second_order.py` and `distances.py` in `../programs`, with exact integer arithmetic.
+Statements about single designs, which are finite computations, are not here: the distances between the
+runs of the designs of Section 5 are checked by the program `distances.py` in `../programs`, with exact
+integer arithmetic.
 -/
 
 namespace OLH
@@ -154,11 +156,11 @@ theorem border_levels (n u r : Nat) (h4 : n % 4 = 0)
     u % 2 = 1 ∧ r % 2 = 1 ∧ u ≠ r ∧ u < n ∧ r < n :=
   border_shape n u r h4 h
 
-/-! ## Section 4.1: grid designs
+/-! ## Grid designs (not in the paper)
 
 The designs with 16, 28 and 40 runs of Theorem 2 have `a_t + i b_t = (e + g i)(x_t + i y_t)`; that they do
 is checked by the program `programs/two_circulant/grid_family.py`.  These are the general statements
-behind the remark of Section 4.1. -/
+about such designs.  Until 12 December 2026 the paper had a paragraph on them in Appendix A. -/
 
 /-- **Grid designs, the equations.**  If `a_t + i b_t = (e + g i)(x_t + i y_t)` for every `t`, the sum of the
 autocorrelations of `a` and `b` is `e² + g²` times that of `x` and `y`. -/
@@ -189,7 +191,7 @@ theorem grid_designs_distance {p I x x' y y' : ℤ} (hp : 0 < p) (hodd : p % 2 =
     4 * p ≤ (x - x') * (x - x') + (y - y') * (y - y') :=
   grid_distance hp hodd hI hy hy' hx2 hy2 hne
 
-/-! ## Section 4.1: the levels modulo `n + 1` -/
+/-! ## Grid designs: the levels modulo `n + 1` -/
 
 /-- Two levels of a design with an even number `n` of runs that are congruent modulo `n + 1` are equal. -/
 theorem levels_modulo {n : ℕ} {x y : ℤ} (hn : n % 2 = 0) (hx : x % 2 = 1) (hy : y % 2 = 1)

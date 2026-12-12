@@ -5,6 +5,7 @@ import Theorem3
 import Theorem4
 import Theorem5
 import Remarks
+import FurtherDistances
 
 /-!
 # The theorems at concrete run sizes
@@ -26,7 +27,7 @@ example (n k k' : ℕ) (h : KStar n k) (h' : KStar n k') : k = k' := by
   obtain ⟨⟨D', hD'⟩, c'⟩ := h'
   exact Nat.le_antisymm (c' k D hD) (c k' D' hD')
 
-/-- The definition accepts the design with 4 runs and 2 columns of Figure 3, -/
+/-- The definition accepts the design with 4 runs and 2 columns of Figure 1, -/
 example : IsOLH 4 2 [[-3, -1], [-1, 3], [1, -3], [3, 1]] := by unfold IsOLH; decide +kernel
 
 /-- rejects a table whose two columns are not orthogonal, -/
@@ -58,17 +59,19 @@ example : ∃ x : ℕ → ℕ → ℚ,
     (∀ l, l < 14 → ∑ i ∈ range 16, x l i = 0) :=
   (rational_matrices_iff (n := 16) (by norm_num) (by norm_num)).mpr ⟨27, 6, by norm_num⟩
 
-/-- Odd `n`: `k*(5) ≤ 2` from the class 5 modulo 8 of Section 3; `k*(7) ≤ 3` and `k*(9) ≤ 7` from the
-conditions for every odd run size, which the paper does not state (`OddBounds.lean`). -/
+/-- Odd `n`, from `OddBounds.lean`, which the paper does not print: `k*(5) ≤ 2` from the class 5
+modulo 8; `k*(7) ≤ 3` and `k*(9) ≤ 7` from the conditions for every odd run size. -/
 example : ColsLe 5 2 := five_mod_eight_bound (by norm_num)
 example : ColsLe 7 3 := (odd_classes (n := 7) (by norm_num)).2.2 (by norm_num)
 example : ColsLe 9 7 := (odd_classes (n := 9) (by norm_num)).1 (by norm_num)
 
 /-! ## Theorem 2 -/
 
-/-- The upper bounds for 13 and for 52 runs. -/
-example : ColsLe 13 9 := theorem2_upper.1
-example : ColsLe 52 50 := theorem2_upper.2.2.2.2.2.2.1
+/-- The upper bounds for 16 and for 52 runs, and the one for 13 runs, which is not printed in the paper
+(`OddBounds.lean`). -/
+example : ColsLe 16 14 := theorem2_upper.1
+example : ColsLe 52 50 := theorem2_upper.2.2.2
+example : ColsLe 13 9 := four_odd_run_sizes.1
 
 /-! ## Theorem 3 -/
 

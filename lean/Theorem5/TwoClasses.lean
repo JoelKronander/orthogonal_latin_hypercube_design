@@ -8,7 +8,7 @@ orthogonal Latin hypercube with `n` runs and `n − 2` columns split into two ha
 column sums to zero (`two_classes_olh`), so the design attains the bound of Theorem 4
 (`two_classes_far`).
 
-This is the case `h = 1` of Proposition 4 (`Theorem5/General.lean`).  The odd integers `z_i` of that
+This is the case `h = 1` of Proposition 3 (`Theorem5/General.lean`).  The odd integers `z_i` of that
 proposition have `Σ z_i² = n`, so every `z_i` is `1` or `−1`; and `Σ z_i = 0`, so half of them are `1`
 (`signs_of_squarefree`).  The vector `z` is orthogonal to the columns, so every column sums to zero on
 the runs of either sign, and Theorem 4 gives the distances and the inner products.

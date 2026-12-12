@@ -3,11 +3,10 @@ import Theorem1.FourDividesN
 import Theorem1.SumOfTwoSquares
 import Theorem1.MultiplesOfFour
 import Theorem1.Rational
-import Theorem1.OddCases
 import Theorem1.SaturatedOdd
 
 /-!
-# Section 3 of the paper: Theorem 1, the completion lemma and the bounds for odd run sizes
+# Section 3 of the paper: Theorem 1 and the completion lemma
 
 **Theorem 1.**  If 4 divides `n`, then `k*(n) ≤ n − 2`, and a design with `n − 2` columns can exist only
 if `3(n² − 1)` is a sum of two squares (`theorem1`).
@@ -16,21 +15,18 @@ The proofs are those of Section 3.
 
 * The completion lemma (`completion_lemma`; `Theorem1/Completion.lean`): Lagrange's theorem on sums of
   four squares, four mutually orthogonal vectors of squared length `S` on every block of four
-  coordinates, and reflections that turn them onto the columns one at a time.  For `n = 4M + r` it
-  gives the equations of the proofs (`Theorem1/FourDividesN.lean` for `r = 0`,
-  `Theorem1/Equations.lean` for `r = 1`).
+  coordinates, and reflections that turn them onto the columns one at a time.  The paper prints it for
+  multiples of 4; the Lean statement is for `n = 4M + r`, and the printed lemma is the case `r = 0`.
 * Theorem 1: `Theorem1/FourDividesN.lean` and `Theorem1/SumOfTwoSquares.lean`.
 * Which multiples of 4 allow `n − 2` columns: `theorem1_mod_twelve` (`Theorem1/MultiplesOfFour.lean`),
   `sum_of_two_squares_equivalent`, and the remarks in `Theorem1/Criterion.lean`.
-* Odd run sizes: `five_mod_eight_bound`, `thirteen_runs_bound` and `thirty_three_runs_bound`, from the
-  squares modulo 8 and 4, modulo 7 and modulo 3 (`Theorem1/OddCases.lean`).
 
 The completion lemma uses of a design only that its columns are mutually orthogonal, have squared
 length `S` and sum to zero, and for such vectors the condition of Theorem 1 is also sufficient
 (`Theorem1/Rational.lean`); `Remarks.lean` states both.
 
-The completion lemma gives conditions for every odd run size.  The paper does not state them; they are
-in `OddBounds.lean`.
+For odd `n` the lemma has a form with `r = 1` or `r = 3` coordinate vectors, and it gives upper bounds
+for odd run sizes.  The paper does not print them; they are in `OddBounds.lean`.
 -/
 
 namespace OLH
@@ -49,8 +45,9 @@ theorem cols_le_pred {n : ℕ} (hn : 2 ≤ n) : ColsLe n (n - 1) := by
 coordinates with weight `S` on the first `r` of them.  Let `n = 4M + r`.  If an OLH(n, k) with `k ≤ 4M`
 exists, there are `r + 4M − k` rational numbers `c_i` with
 `S n = S (c₀² + … + c_(r−1)²) + (c_r² + … )`.  Dividing the last `4M − k` of them by `S` gives the
-equation of the paper: `n` is a sum of `r` squares plus `S` times a sum of `4M − k` squares, the squares
-of the coefficients of the all-ones vector in the basis vectors that are not columns. -/
+equation of the lemma: `n` is a sum of `r` squares plus `S` times a sum of `4M − k` squares, the squares
+of the coefficients of the all-ones vector in the basis vectors that are not columns.  For `r = 0`, the
+case that the paper prints, the squares of the `n − k` coefficients add up to `n/S`. -/
 theorem completion_lemma {n k r M : ℕ} (hn : 2 ≤ n) (hM : n = 4 * M + r) (hk : k ≤ 4 * M)
     {rows : List (List Int)} (h : IsOLH n k rows) :
     ∃ c : ℕ → ℚ, OLHCancel.wdot ((OLHDist.colN n : ℤ) : ℚ) r (r + 4 * M - k) c c
@@ -88,23 +85,5 @@ theorem theorem1_mod_twelve {n : ℕ} (hn : 4 ≤ n) (h : n % 12 = 0 ∨ n % 12 
   have e : n - 3 + 1 = n - 2 := by omega
   rw [e] at hD
   exact no_olh_zero_or_eight_mod_twelve hn h D hD
-
-/-! ## Odd run sizes -/
-
-/-- **`n ≡ 5 (mod 8)`** (Section 3).  `k*(n) ≤ n − 3`. -/
-theorem five_mod_eight_bound {n : ℕ} (h8 : n % 8 = 5) : ColsLe n (n - 3) := by
-  apply colsLe_of_not_has
-  rintro ⟨D, hD⟩
-  have e : n - 3 + 1 = n - 2 := by omega
-  rw [e] at hD
-  exact OLHCancel.no_olh_five_mod_eight_two h8 D hD
-
-/-- **13 runs** (Section 3).  `k*(13) ≤ 9`. -/
-theorem thirteen_runs_bound : ColsLe 13 9 :=
-  colsLe_of_not_has (fun ⟨D, hD⟩ => OLHCancel.no_olh_thirteen_ten D hD)
-
-/-- **33 runs** (Section 3).  `k*(33) ≤ 30`. -/
-theorem thirty_three_runs_bound : ColsLe 33 30 :=
-  colsLe_of_not_has (fun ⟨D, hD⟩ => OLHCancel.no_olh_thirty_three D hD)
 
 end OLH

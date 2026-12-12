@@ -5,7 +5,7 @@ import Mathlib.Tactic.LinearCombination
 import Theorem4.Bound
 
 /-!
-# Theorem 4, equality, and Corollary 1
+# Theorem 4, equality, and the corollary on parts with an even number of runs
 
 `Theorem4/Bound.lean` proves that two runs of an orthogonal Latin hypercube with `n` runs and
 `k ≤ n - 2` columns are at squared distance at most `2kS/n` (`maximin_bound`), and that the
