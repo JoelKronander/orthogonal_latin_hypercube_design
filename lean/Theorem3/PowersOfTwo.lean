@@ -8,7 +8,8 @@ import Theorem3.Field
 /-!
 # Theorem 3 (b): the powers of two `n = 2^m`
 
-* `pow_two_law`: for `m ≥ 1`, `3 (4^m - 1)` is a sum of two squares exactly when `m` is a power of 2.
+* `not_sq_add_sq_of_not_pow_two`: for `m ≥ 1` that is not a power of 2, `3 (4^m - 1)` is not a sum of
+  two squares, by the divisor `2^t - 1` for the odd part `t` of `m`, as in the paper.
 * `olh_pow_two_iff`: for `m ≥ 2`, a design with `2^m` runs and `2^m - 2` columns exists exactly when
   `m` is a power of 2.
 -/
@@ -30,112 +31,78 @@ theorem not_sq_add_sq_of_three_mod_four (A : ℕ) (h : A % 4 = 3) :
   generalize b % 4 = y at hb e2
   interval_cases x <;> interval_cases y <;> simp at e2
 
-theorem four_pow_pos (r : ℕ) : 1 ≤ 4 ^ r := Nat.one_le_pow _ _ (by norm_num)
-
 theorem four_pow_mod_three (r : ℕ) : 4 ^ r % 3 = 1 := by
   rw [Nat.pow_mod]; simp
 
-theorem four_pow_even (r : ℕ) (hr : 1 ≤ r) : 4 ^ r % 2 = 0 := by
-  obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
-  rw [pow_succ]; omega
+/-- For every `J` there is a `Q` with `(D + 1)^J = D Q + 1` and `Q ≡ J (mod D)`: `Q` is the sum of the
+powers `(D + 1)^i` for `i < J`, and each of them is 1 modulo `D`. -/
+theorem geom_step (D : ℕ) : ∀ J : ℕ, ∃ Q : ℕ, (D + 1) ^ J = D * Q + 1 ∧ (D : ℤ) ∣ (Q : ℤ) - J := by
+  intro J
+  induction J with
+  | zero => exact ⟨0, by simp, by simp⟩
+  | succ J ih =>
+    obtain ⟨Q, hQ, c, hc⟩ := ih
+    refine ⟨Q * (D + 1) + 1, by rw [pow_succ, hQ]; ring, Q + c, ?_⟩
+    push_cast
+    linear_combination hc
 
-theorem coprime_sub_add (X : ℕ) (hX : 1 ≤ X) (he : X % 2 = 0) : Nat.Coprime (X - 1) (X + 1) := by
-  have e : X + 1 = 2 + (X - 1) := by omega
-  rw [e, Nat.coprime_add_self_right]
-  exact (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (by omega)))
+/-- If `D` is odd and `Q ≡ 2^k (mod D)`, then `Q` is prime to `D`. -/
+theorem coprime_of_geom {D Q k : ℕ} (hD : D % 2 = 1) (hd : (D : ℤ) ∣ (Q : ℤ) - ((2 ^ k : ℕ) : ℤ)) :
+    Nat.Coprime D Q := by
+  apply Nat.coprime_of_dvd
+  intro q hq hqD hqQ
+  have h1 : (q : ℤ) ∣ (Q : ℤ) - ((2 ^ k : ℕ) : ℤ) := dvd_trans (Int.natCast_dvd_natCast.mpr hqD) hd
+  have h2 : (q : ℤ) ∣ ((2 ^ k : ℕ) : ℤ) := by
+    have h := dvd_sub (Int.natCast_dvd_natCast.mpr hqQ) h1
+    have e : (Q : ℤ) - ((Q : ℤ) - ((2 ^ k : ℕ) : ℤ)) = ((2 ^ k : ℕ) : ℤ) := by ring
+    rwa [e] at h
+  have h3 : q ∣ 2 ^ k := Int.natCast_dvd_natCast.mp h2
+  have h5 : q = 2 := (Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h3)
+  rw [h5] at hqD
+  omega
 
-/-- For even `m = 2r`: `3 (4^(2r) - 1)` is a sum of two squares exactly when `3 (4^r - 1)` is. -/
-theorem law_double (r : ℕ) (hr : 1 ≤ r) :
-    (∃ a b : ℕ, 3 * (4 ^ (2 * r) - 1) = a ^ 2 + b ^ 2) ↔ ∃ a b : ℕ, 3 * (4 ^ r - 1) = a ^ 2 + b ^ 2 := by
-  have h1 := four_pow_pos r
-  have h4 : 4 ≤ 4 ^ r := by
-    calc 4 = 4 ^ 1 := by norm_num
-      _ ≤ 4 ^ r := Nat.pow_le_pow_right (by norm_num) hr
-  have e : 3 * (4 ^ (2 * r) - 1) = (3 * (4 ^ r - 1)) * (4 ^ r + 1) := by
-    obtain ⟨u, hu⟩ : ∃ u, 4 ^ r = u + 1 := ⟨4 ^ r - 1, by omega⟩
-    rw [Nat.mul_comm 2 r, pow_mul, hu]
-    have : (u + 1) ^ 2 - 1 = u * (u + 1 + 1) := by
-      have : (u + 1) ^ 2 = u * (u + 1 + 1) + 1 := by ring
-      omega
-    rw [this]
-    simp only [Nat.add_sub_cancel]
-    ring
-  have hc : Nat.Coprime (3 * (4 ^ r - 1)) (4 ^ r + 1) := by
-    apply Nat.Coprime.mul_left
-    · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by
-        have := four_pow_mod_three r
-        omega)
-    · exact coprime_sub_add (4 ^ r) h1 (four_pow_even r hr)
-  rw [e, sq_add_sq_mul_coprime (by omega) (by omega) hc]
-  constructor
-  · exact fun h => h.1
-  · intro h
-    refine ⟨h, 2 ^ r, 1, ?_⟩
-    have : (2 ^ r) ^ 2 = 4 ^ r := by rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
-    rw [this]; norm_num
-
-/-- For odd `m ≥ 3`, `3 (4^m - 1)` is not a sum of two squares. -/
-theorem law_odd (m : ℕ) (hm : 3 ≤ m) (hodd : m % 2 = 1) :
+/-- **`3 (4^m - 1)` is not a sum of two squares when `m` is not a power of 2**, as in Section 4.2 of the
+paper.  Write `m = 2^s t` with `t ≥ 3` odd and `D = 2^t - 1`.  Then `D ≡ 3 (mod 4)`, `D` is prime to 3,
+and `(4^m - 1)/D ≡ 2^(s+1) (mod D)` is prime to `D`.  So `3 (4^m - 1)` is the product of `D` and a number
+prime to `D`, and `D` is not a sum of two squares. -/
+theorem not_sq_add_sq_of_not_pow_two (m : ℕ) (hm : 1 ≤ m) (hnp : ¬ ∃ k : ℕ, m = 2 ^ k) :
     ¬ ∃ a b : ℕ, 3 * (4 ^ m - 1) = a ^ 2 + b ^ 2 := by
-  have h8 : 8 ≤ 2 ^ m := by
-    calc 8 = 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  obtain ⟨s, rfl⟩ : ∃ s, m = 2 * s + 1 := ⟨m / 2, by omega⟩
-  have hmod4 : 2 ^ (2 * s + 1) % 4 = 0 := by
-    obtain ⟨u, rfl⟩ : ∃ u, s = u + 1 := ⟨s - 1, by omega⟩
-    have : 2 ^ (2 * (u + 1) + 1) = 4 * 2 ^ (2 * u + 1) := by ring
+  obtain ⟨s, t, ⟨u, hu⟩, hmt⟩ := Nat.exists_eq_two_pow_mul_odd (show m ≠ 0 by omega)
+  have hu1 : 1 ≤ u := by
+    rcases Nat.eq_zero_or_pos u with h0 | hpos
+    · exfalso
+      apply hnp
+      exact ⟨s, by rw [hmt, hu, h0]; simp⟩
+    · exact hpos
+  obtain ⟨D, hD⟩ : ∃ D, 2 ^ t = D + 1 := ⟨2 ^ t - 1, by have := Nat.one_le_two_pow (n := t); omega⟩
+  have hD4 : D % 4 = 3 := by
+    obtain ⟨v, hv⟩ : ∃ v, t = v + 2 := ⟨t - 2, by omega⟩
+    have h : 2 ^ t = 4 * 2 ^ v := by rw [hv]; ring
     omega
-  have hmod3 : 2 ^ (2 * s + 1) % 3 = 2 := by
-    have : 2 ^ (2 * s + 1) = 2 * 4 ^ s := by rw [pow_succ, pow_mul]; norm_num; ring
-    have h3 := four_pow_mod_three s
+  have hD3 : D % 3 = 1 := by
+    have h : 2 ^ t = 2 * 4 ^ u := by rw [hu, pow_succ, pow_mul]; norm_num; ring
+    have h3 := four_pow_mod_three u
     omega
-  have e : 3 * (4 ^ (2 * s + 1) - 1) = (2 ^ (2 * s + 1) - 1) * (3 * (2 ^ (2 * s + 1) + 1)) := by
-    have h4 : 4 ^ (2 * s + 1) = (2 ^ (2 * s + 1)) ^ 2 := by
-      have h22 : (2 : ℕ) ^ 2 = 4 := by norm_num
-      rw [← pow_mul, Nat.mul_comm (2 * s + 1) 2, pow_mul, h22]
-    obtain ⟨u, hu⟩ : ∃ u, 2 ^ (2 * s + 1) = u + 1 := ⟨2 ^ (2 * s + 1) - 1, by omega⟩
-    rw [h4, hu]
-    have : (u + 1) ^ 2 - 1 = u * (u + 1 + 1) := by
-      have : (u + 1) ^ 2 = u * (u + 1 + 1) + 1 := by ring
-      omega
-    rw [this]
-    simp only [Nat.add_sub_cancel]
+  have h4m : 4 ^ m = (D + 1) ^ (2 ^ (s + 1)) := by
+    have h22 : (4 : ℕ) = 2 ^ 2 := by norm_num
+    rw [← hD, ← pow_mul, hmt, h22, ← pow_mul]
+    congr 1
     ring
-  have hc : Nat.Coprime (2 ^ (2 * s + 1) - 1) (3 * (2 ^ (2 * s + 1) + 1)) := by
+  obtain ⟨Q, hQ, hd⟩ := geom_step D (2 ^ (s + 1))
+  have hQ0 : Q ≠ 0 := by
+    rintro rfl
+    have h1 : 1 < (D + 1) ^ (2 ^ (s + 1)) := Nat.one_lt_pow (by positivity) (by omega)
+    omega
+  have hc : Nat.Coprime D (3 * Q) := by
     apply Nat.Coprime.mul_right
     · exact Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega))
-    · exact coprime_sub_add (2 ^ (2 * s + 1)) (by omega) (by omega)
+    · exact coprime_of_geom (by omega) hd
+  have e : 3 * (4 ^ m - 1) = D * (3 * Q) := by
+    rw [h4m, hQ]
+    simp only [Nat.add_sub_cancel]
+    ring
   rw [e, sq_add_sq_mul_coprime (by omega) (by omega) hc]
-  exact fun h => not_sq_add_sq_of_three_mod_four _ (by omega) h.1
-
-/-- **`3 (4^m - 1)` is a sum of two squares exactly when `m` is a power of 2** (`m ≥ 1`). -/
-theorem pow_two_law : ∀ (m : ℕ), 1 ≤ m →
-    ((∃ a b : ℕ, 3 * (4 ^ m - 1) = a ^ 2 + b ^ 2) ↔ ∃ k : ℕ, m = 2 ^ k) := by
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    intro hm
-    rcases Nat.even_or_odd' m with ⟨r, hr | hr⟩
-    · have hr1 : 1 ≤ r := by omega
-      rw [hr, law_double r hr1, ih r (by omega) hr1]
-      constructor
-      · rintro ⟨k, rfl⟩
-        exact ⟨k + 1, by rw [pow_succ]; ring⟩
-      · rintro ⟨k, hk⟩
-        cases k with
-        | zero => rw [pow_zero] at hk; omega
-        | succ k => exact ⟨k, by rw [pow_succ] at hk; omega⟩
-    · rcases Nat.lt_or_ge m 3 with h3 | h3
-      · have h1 : m = 1 := by omega
-        subst h1
-        exact ⟨fun _ => ⟨0, rfl⟩, fun _ => ⟨0, 3, by norm_num⟩⟩
-      · constructor
-        · intro h
-          exact absurd h (law_odd m h3 (by omega))
-        · rintro ⟨k, hk⟩
-          cases k with
-          | zero => rw [pow_zero] at hk; omega
-          | succ k => rw [pow_succ] at hk; omega
+  exact fun h => not_sq_add_sq_of_three_mod_four _ hD4 h.1
 
 /-! ## Designs -/
 
@@ -148,8 +115,8 @@ theorem no_olh_pow_two (m : ℕ) (hm : 2 ≤ m) (hnp : ¬ ∃ k : ℕ, m = 2 ^ k
     omega
   apply no_olh_of_not_sq_add_sq (2 ^ m) (by positivity) h4
   have e : 2 ^ m * 2 ^ m = 4 ^ m := by rw [← mul_pow]; norm_num
-  rw [e, pow_two_law m (by omega)]
-  exact hnp
+  rw [e]
+  exact not_sq_add_sq_of_not_pow_two m (by omega) hnp
 
 theorem olh_4_2 : IsOLH 4 2 [[-3, -1], [-1, 3], [1, -3], [3, 1]] := by unfold IsOLH; decide +kernel
 

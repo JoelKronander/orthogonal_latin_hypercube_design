@@ -1,7 +1,7 @@
 import Theorem1.SumOfTwoSquares
 
 /-!
-# Theorem 1 (a): a prime that excludes `n − 2` columns
+# Multiples of 4: a prime that excludes `n − 2` columns
 
 For `n` divisible by 4, a design with `n − 2` columns needs `3(n² − 1)` to be a sum of two squares
 (`sq_add_sq_of_four_dvd`).  So a prime `q ≡ 3 (mod 4)` that divides `3(n² − 1)` to an odd power
@@ -14,7 +14,7 @@ excludes it:
 
 namespace OLHForms
 
-/-- **Theorem 1 (a), one prime.** Let `n` be divisible by 4. If a prime `q ≡ 3 (mod 4)`
+/-- **Multiples of 4, one prime.** Let `n` be divisible by 4. If a prime `q ≡ 3 (mod 4)`
 divides `3 (n² - 1)` to an odd power, then no OLH(n, n - 2) exists. -/
 theorem no_olh_of_prime_odd_power {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {q e w : ℕ}
     (hq : q.Prime) (hq4 : q % 4 = 3) (hN : 3 * (n * n - 1) = q ^ (2 * e + 1) * w)
@@ -30,7 +30,7 @@ theorem no_olh_of_prime_odd_power {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) {q e
   rw [hval] at hev
   exact absurd hev (by simp)
 
-/-- **Theorem 1 (a), last statement.** No OLH(n, n - 2) for `n ≡ 0` or `8 (mod 12)`. -/
+/-- **Multiples of 4, the classes modulo 12.** No OLH(n, n - 2) for `n ≡ 0` or `8 (mod 12)`. -/
 theorem no_olh_zero_or_eight_mod_twelve {n : ℕ} (hn : 4 ≤ n)
     (h12 : n % 12 = 0 ∨ n % 12 = 8) (rows : List (List Int)) :
     ¬ OLH.IsOLH n (n - 2) rows := by

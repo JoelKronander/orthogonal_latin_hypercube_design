@@ -6,14 +6,14 @@ import Mathlib.Tactic.LinearCombination
 import OLH.Entries
 
 /-!
-# Tools for the reduction of Section 3
+# Tools for the completion lemma of Section 3
 
 * `dot m x y`: the inner product of the first `m` coordinates of two rational vectors;
 * `refl`, `dot_refl`: the reflection in the hyperplane orthogonal to `d` keeps all inner products;
 * `quat`, `dot_quat`: for `S = α² + β² + γ² + δ²`, the map that acts on each block of four coordinates
   by the matrix of the quaternion `α + βi + γj + δk` multiplies every inner product by `S`.
 
-The cancellation step (`cancelF`) and the reduction lemma are in `Theorem1/Reduction.lean`.
+The completion lemma is in `Theorem1/Completion.lean`.
 -/
 
 open Finset
@@ -112,9 +112,5 @@ theorem dot_quat (x : ℕ → ℚ) (M : ℕ) :
   intro q _
   rw [quat_0, quat_1, quat_2, quat_3, quat_0, quat_1, quat_2, quat_3]
   ring
-
-/-! ## Theorem 1 (a) -/
-
-open OLHDist
 
 end OLHCancel

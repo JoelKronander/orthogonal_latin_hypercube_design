@@ -1,13 +1,13 @@
-import Theorem1.Reduction
+import Theorem1.Equations
 
 /-!
-# Theorem 1 (b) for `n ≡ 7 (mod 8)`: three squares
+# Theorem 1, the cell `n ≡ 3 (mod 8)`: three squares
 
-Let `n ≡ 7 (mod 8)` and suppose an orthogonal Latin hypercube with `n` runs and `n − 3` columns exists.
-Then 4 divides `n + 1`, and the reduction (`reduction` in `Theorem1/Reduction.lean`, with `r = 1`) gives
-two orthogonal vectors `a'`, `b'` in `ℚ⁴` with `a' · a' = S n` and `b' · b' = S`.  The three imaginary
-coordinates of the quaternion `conj(b') a'` have squares that sum to `S² n`.  So `n` is a sum of three
-squares of rational numbers, which is impossible for `n ≡ 7 (mod 8)` (`no_three_squares`).
+Let `n ≡ 3 (mod 4)` and suppose an orthogonal Latin hypercube with `n` runs and `n − 3` columns exists.
+The completion lemma leaves the three coordinate vectors, so `n` is a sum of three squares of rational
+numbers: `X² + Y² + Z² = n w²` with integers and `w ≠ 0` (`rep_three_squares` in
+`Theorem1/Equations.lean`).  This is impossible for `n ≡ 7 (mod 8)` (`no_three_squares`): if `w` is
+even, so are `X`, `Y` and `Z`, and if `w` is odd, the right side is 7 modulo 8.
 -/
 
 open Finset
@@ -69,53 +69,12 @@ theorem no_three_squares {n : ℤ} (hn : n % 8 = 7) : ∀ (m : ℕ) (X Y Z w : �
         rw [h2]; omega
       exact ih _ hlt X' Y' Z' w' rfl hw' h'
 
-theorem dot_four (x y : ℕ → ℚ) : dot 4 x y = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 + x 3 * y 3 := by
-  unfold dot
-  rw [sum_range_succ, sum_range_succ, sum_range_succ, sum_range_succ, sum_range_zero, zero_add]
-
-/-- **Theorem 1 (b), the class `n ≡ 7 (mod 8)`.**  No orthogonal Latin hypercube has `n` runs and `n − 3`
-columns. -/
+/-- **Theorem 1, the cell `n ≡ 3 (mod 8)`.**  If `n ≡ 7 (mod 8)`, no orthogonal Latin hypercube has `n`
+runs and `n − 3` columns. -/
 theorem no_olh_seven_mod_eight_three {n : ℕ} (h8 : n % 8 = 7) (rows : List (List ℤ)) :
     ¬ OLH.IsOLH n (n - 3) rows := by
   intro h
-  obtain ⟨M, hM⟩ : ∃ M, n + 1 = 4 * M := ⟨(n + 1) / 4, by omega⟩
-  have hSpos : (0 : ℤ) < colN n := colN_pos n (by omega)
-  obtain ⟨S, hS⟩ : ∃ S : ℚ, S = ((colN n : ℤ) : ℚ) := ⟨_, rfl⟩
-  -- the reduction: two orthogonal vectors with squared lengths S n and S
-  obtain ⟨A, hA⟩ := reduction (k := n - 3) (by omega) hM (by omega) h
-  have e2 : n + 1 - (n - 3) = 4 := by omega
-  rw [← hS, e2] at hA
-  obtain ⟨a', ea⟩ : ∃ a' : ℕ → ℚ, a' = A 0 := ⟨_, rfl⟩
-  obtain ⟨b', eb⟩ : ∃ b' : ℕ → ℚ, b' = A 1 := ⟨_, rfl⟩
-  have ha' : dot 4 a' a' = S * n := by rw [ea, hA 0 (by norm_num) 0 (by norm_num)]; simp
-  have hb' : dot 4 b' b' = S := by rw [eb, hA 1 (by norm_num) 1 (by norm_num)]; simp
-  have hab' : dot 4 a' b' = 0 := by rw [ea, eb, hA 0 (by norm_num) 1 (by norm_num)]; simp
-  rw [dot_four] at ha' hb' hab'
-  -- the quaternion conj(b') a'
-  obtain ⟨c1, hc1⟩ : ∃ c : ℚ, c = b' 0 * a' 1 - b' 1 * a' 0 - b' 2 * a' 3 + b' 3 * a' 2 := ⟨_, rfl⟩
-  obtain ⟨c2, hc2⟩ : ∃ c : ℚ, c = b' 0 * a' 2 + b' 1 * a' 3 - b' 2 * a' 0 - b' 3 * a' 1 := ⟨_, rfl⟩
-  obtain ⟨c3, hc3⟩ : ∃ c : ℚ, c = b' 0 * a' 3 - b' 1 * a' 2 + b' 2 * a' 1 - b' 3 * a' 0 := ⟨_, rfl⟩
-  have hkey : c1 * c1 + c2 * c2 + c3 * c3 = S * S * (n : ℚ) := by
-    rw [hc1, hc2, hc3]
-    linear_combination (a' 0 * a' 0 + a' 1 * a' 1 + a' 2 * a' 2 + a' 3 * a' 3) * hb' + S * ha'
-      - (a' 0 * b' 0 + a' 1 * b' 1 + a' 2 * b' 2 + a' 3 * b' 3) * hab'
-  rw [hS] at hkey
-  -- integers
-  have d1 := Rat.mul_den_eq_num c1
-  have d2 := Rat.mul_den_eq_num c2
-  have d3 := Rat.mul_den_eq_num c3
-  have hQ : ((c1.num * (c2.den : ℤ) * (c3.den : ℤ) * (c1.num * (c2.den : ℤ) * (c3.den : ℤ))
-        + c2.num * (c1.den : ℤ) * (c3.den : ℤ) * (c2.num * (c1.den : ℤ) * (c3.den : ℤ))
-        + c3.num * (c1.den : ℤ) * (c2.den : ℤ) * (c3.num * (c1.den : ℤ) * (c2.den : ℤ)) : ℤ) : ℚ)
-      = (((n : ℤ) * (colN n * (c1.den : ℤ) * (c2.den : ℤ) * (c3.den : ℤ)
-          * (colN n * (c1.den : ℤ) * (c2.den : ℤ) * (c3.den : ℤ))) : ℤ) : ℚ) := by
-    push_cast
-    rw [← d1, ← d2, ← d3]
-    linear_combination ((c1.den : ℚ) * (c2.den : ℚ) * (c3.den : ℚ)) ^ 2 * hkey
-  have hZ := (Int.cast_inj (α := ℚ)).mp hQ
-  have hw0 : colN n * (c1.den : ℤ) * (c2.den : ℤ) * (c3.den : ℤ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero hSpos.ne' (by exact_mod_cast c1.den_ne_zero))
-      (by exact_mod_cast c2.den_ne_zero)) (by exact_mod_cast c3.den_ne_zero)
-  exact no_three_squares (n := (n : ℤ)) (by omega) _ _ _ _ _ rfl hw0 hZ
+  obtain ⟨X, Y, Z, w, hw, hZ⟩ := rep_three_squares (by omega) rows h
+  exact no_three_squares (n := (n : ℤ)) (by omega) _ X Y Z w rfl hw hZ
 
 end OLHCancel

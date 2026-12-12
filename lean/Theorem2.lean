@@ -40,14 +40,14 @@ theorem proposition1 (q f : ℕ) (a b V W : ℕ → ℤ)
 designs that attain them are checked by a program (`../designs/check_designs.py`). -/
 theorem theorem2_upper : ColsLe 13 9 ∧ ColsLe 16 14 ∧ ColsLe 28 26 ∧ ColsLe 29 26 ∧ ColsLe 33 30 ∧
     ColsLe 40 38 ∧ ColsLe 52 50 ∧ ColsLe 53 50 :=
-  ⟨(theorem1_b (n := 13) (by norm_num)).2.2 (Or.inr (Or.inl (by norm_num))),
-   theorem1_a (n := 16) (by norm_num) (by norm_num),
-   theorem1_a (n := 28) (by norm_num) (by norm_num),
-   (theorem1_b (n := 29) (by norm_num)).2.1 (Or.inl (by norm_num)),
-   (theorem1_b (n := 33) (by norm_num)).2.1 (Or.inr (Or.inr ⟨11, 0, 3, by decide, by norm_num,
+  ⟨(theorem1_odd (n := 13) (by norm_num)).2.2 (Or.inr (Or.inl (by norm_num))),
+   theorem1_four_dvd (n := 16) (by norm_num) (by norm_num),
+   theorem1_four_dvd (n := 28) (by norm_num) (by norm_num),
+   (theorem1_odd (n := 29) (by norm_num)).2.1 (Or.inl (by norm_num)),
+   (theorem1_odd (n := 33) (by norm_num)).2.1 (Or.inr (Or.inr ⟨11, 0, 3, by decide, by norm_num,
      by norm_num, Or.inl ⟨by norm_num, by norm_num⟩⟩)),
-   theorem1_a (n := 40) (by norm_num) (by norm_num),
-   theorem1_a (n := 52) (by norm_num) (by norm_num),
-   (theorem1_b (n := 53) (by norm_num)).2.1 (Or.inl (by norm_num))⟩
+   theorem1_four_dvd (n := 40) (by norm_num) (by norm_num),
+   theorem1_four_dvd (n := 52) (by norm_num) (by norm_num),
+   (theorem1_odd (n := 53) (by norm_num)).2.1 (Or.inl (by norm_num))⟩
 
 end OLH

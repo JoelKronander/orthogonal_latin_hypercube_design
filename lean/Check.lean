@@ -16,20 +16,20 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 -- Theorem1.lean
 #check @OLH.cols_le_pred
 #print axioms OLH.cols_le_pred
+#check @OLH.completion_lemma
+#print axioms OLH.completion_lemma
+#check @OLH.completion_lemma_pair
+#print axioms OLH.completion_lemma_pair
 #check @OLH.theorem1
 #print axioms OLH.theorem1
-#check @OLH.reduction_lemma
-#print axioms OLH.reduction_lemma
-#check @OLH.theorem1_a
-#print axioms OLH.theorem1_a
-#check @OLH.theorem1_a_sum_of_two_squares
-#print axioms OLH.theorem1_a_sum_of_two_squares
-#check @OLH.theorem1_a_equivalent
-#print axioms OLH.theorem1_a_equivalent
-#check @OLH.theorem1_a_mod_twelve
-#print axioms OLH.theorem1_a_mod_twelve
-#check @OLH.theorem1_b
-#print axioms OLH.theorem1_b
+#check @OLH.theorem1_four_dvd
+#print axioms OLH.theorem1_four_dvd
+#check @OLH.sum_of_two_squares_equivalent
+#print axioms OLH.sum_of_two_squares_equivalent
+#check @OLH.theorem1_mod_twelve
+#print axioms OLH.theorem1_mod_twelve
+#check @OLH.theorem1_odd
+#print axioms OLH.theorem1_odd
 
 -- Theorem2.lean
 #check @OLH.proposition1
@@ -90,8 +90,8 @@ appear are the three standard ones of Lean: `propext`, `Classical.choice` and `Q
 #print axioms OLH.prime_divisor_bound
 #check @OLH.prime_divisor_125
 #print axioms OLH.prime_divisor_125
-#check @OLH.rational_reduction_lemma
-#print axioms OLH.rational_reduction_lemma
+#check @OLH.rational_completion_lemma
+#print axioms OLH.rational_completion_lemma
 #check @OLH.rational_matrices_iff
 #print axioms OLH.rational_matrices_iff
 #check @OLH.remark_twelve_m_plus_four

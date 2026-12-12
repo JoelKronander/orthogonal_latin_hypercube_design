@@ -1,16 +1,17 @@
 import Theorem1.SaturatedOdd
-import Theorem1.NineteenMod24
+import Theorem1.Classes
+import Theorem1.ThreeSquares
 
 /-!
-# The odd run sizes: the classes of Theorem 1 (b) as one bound, and the table of `designs/README.md`
+# The odd run sizes: the residue classes of Theorem 1 as one bound, and the table of `designs/README.md`
 
-Theorem 1 (b) is proved in `Theorem1/SaturatedOdd.lean` (`n − 1` columns), `Theorem1/FiveModEight.lean`,
-`Theorem1/ThreeSquares.lean`, `Theorem1/ClassesMod24.lean` and `Theorem1/NineteenMod24.lean`.  This file
-collects it.
+The classes of odd run sizes are proved in `Theorem1/SaturatedOdd.lean` (`n − 1` columns),
+`Theorem1/ThreeSquares.lean`, `Theorem1/PrimeDividesNPlusOne.lean` and `Theorem1/Classes.lean`.  This file
+collects them.
 
-* `odd_bound`: Theorem 1 (b) without its last case (a prime that divides `n` to an odd power,
+* `odd_bound`: `theorem1_odd` without its last case (a prime that divides `n` to an odd power,
   `Theorem1/PrimeDividesN.lean`) as one bound `oddBound n` for an odd run size `n ≥ 3`;
-* `odd_bound_upto_61`: these bounds for the odd run sizes from 5 to 61.  The last case of Theorem 1 (b)
+* `odd_bound_upto_61`: these bounds for the odd run sizes from 5 to 61.  The last case of `theorem1_odd`
   gives one column less at 33, 35 and 51 runs (`table_upper_bounds` in `Remarks.lean`).
 -/
 
@@ -24,7 +25,7 @@ theorem lt_of_no_olh {n t k : ℕ} (hno : ¬ ∃ D : List (List Int), OLH.IsOLH 
   by_contra hk
   exact hno (OLH.exists_fewer (by omega) ⟨D, h⟩)
 
-/-- The bound of Theorem 1 (b) for an odd run size `n ≥ 3`, from the residue class of `n` and from whether
+/-- The bound of `theorem1_odd` for an odd run size `n ≥ 3`, from the residue class of `n` and from whether
 `n` is a square (the case of a prime that divides `n` to an odd power is not used here). -/
 def oddBound (n : ℕ) : ℕ :=
   if n % 8 = 7 ∨ n % 24 = 13 ∨ n % 24 = 17 ∨ n % 24 = 21 then n - 4
@@ -32,7 +33,7 @@ def oddBound (n : ℕ) : ℕ :=
   else if n % 3 ≠ 0 ∧ (List.range (n + 1)).any (fun m => m * m == n) = true then n - 1
   else n - 2
 
-/-- **The classes of Theorem 1 (b) as one bound**: a design with an odd number `n ≥ 3` of runs has at most
+/-- **The residue classes of Theorem 1 as one bound**: a design with an odd number `n ≥ 3` of runs has at most
 `oddBound n` columns. -/
 theorem odd_bound {n k : ℕ} {D : List (List Int)} (hn : 3 ≤ n) (hodd : n % 2 = 1)
     (h : OLH.IsOLH n k D) : k ≤ oddBound n := by

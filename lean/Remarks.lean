@@ -25,9 +25,9 @@ open OLHForms OLHDist OLHCirc
 
 /-! ## Section 3: remarks on Theorem 1 -/
 
-/-- **The general form behind the classes modulo 24 of Theorem 1 (b).**  Let `n ≡ 1 (mod 4)` and
+/-- **The cell `M ∈ Σ₂` of Theorem 1, one prime.**  Let `n ≡ 1 (mod 4)` and
 `n ≥ 5`.  If a prime `q ≡ 3 (mod 4)` divides `n + 1` and divides the squared length `S` of a column to
-an odd power, then `k*(n) ≤ n − 4`.  In the classes `n ≡ 13, 17, 21 (mod 24)` of Theorem 1 (b) such a
+an odd power, then `k*(n) ≤ n − 4`.  In the classes `n ≡ 13, 17, 21 (mod 24)` such a
 prime exists for every `n`. -/
 theorem prime_divisor_bound {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 1) (hn5 : 5 ≤ n) (hq : q.Prime)
     (hq4 : q % 4 = 3) (hqn : q ∣ n + 1) (hS : colN n = (q : ℤ) ^ (2 * e + 1) * T)
@@ -44,7 +44,8 @@ theorem prime_divisor_bound {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 1) (hn5 : 5 �
     exact this
   exact OLHCancel.no_rep_prime hq hq4 hqn' hT e X1 X2 Y W hW hrep
 
-/-- For example `k*(125) ≤ 121`, with `q = 3`: `S = 651000 = 3 · 217000`.  Theorem 1 (b) gives 122. -/
+/-- For example `k*(125) ≤ 121`, with `q = 3`: `S = 651000 = 3 · 217000`.  The residue classes
+(`theorem1_odd`) give 122. -/
 theorem prime_divisor_125 : ColsLe 125 121 := by
   have h3 := three_colN 125
   have hS : colN 125 = (3 : ℤ) ^ (2 * 0 + 1) * 217000 := by
@@ -53,20 +54,18 @@ theorem prime_divisor_125 : ColsLe 125 121 := by
   exact prime_divisor_bound (n := 125) (q := 3) (e := 0) (T := 217000) (by norm_num) (by norm_num)
     Nat.prime_three (by norm_num) (by norm_num) (by exact_mod_cast hS) (by norm_num)
 
-/-- **Rational matrices, the reduction lemma.**  The reduction lemma holds for every family of `k` vectors
-with `n` rational coordinates that are mutually orthogonal, have squared length `S` (`colN n`) and whose
-coordinates sum to zero.  Nothing else is used of a design. -/
-theorem rational_reduction_lemma {n k r M : ℕ} (hn : 2 ≤ n) (hM : n + r = 4 * M) (hk : k ≤ n)
+/-- **Rational matrices, the completion lemma.**  The completion lemma holds for every family of `k`
+vectors with `n` rational coordinates that are mutually orthogonal, have squared length `S` (`colN n`)
+and whose coordinates sum to zero.  Nothing else is used of a design. -/
+theorem rational_completion_lemma {n k r M : ℕ} (hn : 2 ≤ n) (hM : n = 4 * M + r) (hk : k ≤ 4 * M)
     (x : ℕ → ℕ → ℚ)
     (hxx : ∀ l, l < k → ∀ l', l' < k →
       OLHCancel.dot n (x l) (x l') = if l = l' then ((colN n : ℤ) : ℚ) else 0)
     (hx1 : ∀ l, l < k → ∑ i ∈ Finset.range n, x l i = 0) :
-    ∃ a : ℕ → ℕ → ℚ, ∀ j, j < r + 1 → ∀ j', j' < r + 1 →
-      OLHCancel.dot (n + r - k) (a j) (a j')
-        = if j = j' then (if j = 0 then ((colN n : ℤ) : ℚ) * n else ((colN n : ℤ) : ℚ)) else 0 :=
-  OLHCancel.reduction_rat hn hM hk x hxx hx1
+    ∃ c : ℕ → ℚ, OLHCancel.wdot ((colN n : ℤ) : ℚ) r (r + 4 * M - k) c c = ((colN n : ℤ) : ℚ) * n :=
+  OLHCancel.completion_vec hn hM hk x hxx hx1
 
-/-- **Rational matrices, Theorem 1 (a).**  Let 4 divide `n`.  There are `n − 2` vectors with `n` rational
+/-- **Rational matrices, multiples of 4.**  Let 4 divide `n`.  There are `n − 2` vectors with `n` rational
 coordinates that are mutually orthogonal, have squared length `S` and sum to zero, that is, an
 `n × (n − 2)` rational matrix with these three properties of a design, if and only if `3(n² − 1)` is a sum
 of two squares. -/
@@ -78,7 +77,7 @@ theorem rational_matrices_iff {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) :
     ∃ a b : ℕ, 3 * (n * n - 1) = a ^ 2 + b ^ 2 :=
   rat_vectors_iff hn h4
 
-/-- For `n = 12m + 4`, the condition of Theorem 1 (a) holds exactly when `4m + 1` and `12m + 5` are both
+/-- For `n = 12m + 4`, the condition of Theorem 1 holds exactly when `4m + 1` and `12m + 5` are both
 sums of two squares. -/
 theorem remark_twelve_m_plus_four (m : ℕ) :
     (∃ x y z : ℤ, z ≠ 0 ∧
@@ -114,57 +113,57 @@ theorem not_pow_two (m b : ℕ) (hb : m < 2 ^ b) (h : ∀ k < b, m ≠ 2 ^ k) : 
 theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
   simp only [tableBounds, List.forall_mem_cons]
   exact
-    ⟨theorem1_a (n := 4) (by norm_num) (by norm_num),
+    ⟨theorem1_four_dvd (n := 4) (by norm_num) (by norm_num),
      fun _ _ h => odd_bound_upto_61 (i := 0) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 1) (by norm_num) h,
-     theorem1_a_mod_twelve (n := 8) (by norm_num) (Or.inr (by norm_num)),
+     theorem1_mod_twelve (n := 8) (by norm_num) (Or.inr (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 2) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 3) (by norm_num) h,
-     theorem1_a_mod_twelve (n := 12) (by norm_num) (Or.inl (by norm_num)),
+     theorem1_mod_twelve (n := 12) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 4) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 5) (by norm_num) h,
-     theorem1_a (n := 16) (by norm_num) (by norm_num),
+     theorem1_four_dvd (n := 16) (by norm_num) (by norm_num),
      fun _ _ h => odd_bound_upto_61 (i := 6) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 7) (by norm_num) h,
-     theorem1_a_mod_twelve (n := 20) (by norm_num) (Or.inr (by norm_num)),
+     theorem1_mod_twelve (n := 20) (by norm_num) (Or.inr (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 8) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 9) (by norm_num) h,
-     theorem1_a_mod_twelve (n := 24) (by norm_num) (Or.inl (by norm_num)),
+     theorem1_mod_twelve (n := 24) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 10) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 11) (by norm_num) h,
-     theorem1_a (n := 28) (by norm_num) (by norm_num),
+     theorem1_four_dvd (n := 28) (by norm_num) (by norm_num),
      fun _ _ h => odd_bound_upto_61 (i := 12) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 13) (by norm_num) h,
-     theorem1_a_mod_twelve (n := 32) (by norm_num) (Or.inr (by norm_num)),
-     (theorem1_b (n := 33) (by norm_num)).2.1 (Or.inr (Or.inr ⟨11, 0, 3, by decide, by norm_num,
+     theorem1_mod_twelve (n := 32) (by norm_num) (Or.inr (by norm_num)),
+     (theorem1_odd (n := 33) (by norm_num)).2.1 (Or.inr (Or.inr ⟨11, 0, 3, by decide, by norm_num,
        by norm_num, Or.inl ⟨by norm_num, by norm_num⟩⟩)),
-     (theorem1_b (n := 35) (by norm_num)).2.1 (Or.inr (Or.inr ⟨5, 0, 7, by decide, by norm_num,
+     (theorem1_odd (n := 35) (by norm_num)).2.1 (Or.inr (Or.inr ⟨5, 0, 7, by decide, by norm_num,
        by norm_num, Or.inr ⟨by norm_num, Or.inl (by norm_num)⟩⟩)),
-     theorem1_a_mod_twelve (n := 36) (by norm_num) (Or.inl (by norm_num)),
+     theorem1_mod_twelve (n := 36) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 16) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 17) (by norm_num) h,
-     theorem1_a (n := 40) (by norm_num) (by norm_num),
+     theorem1_four_dvd (n := 40) (by norm_num) (by norm_num),
      fun _ _ h => odd_bound_upto_61 (i := 18) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 19) (by norm_num) h,
-     theorem1_a_mod_twelve (n := 44) (by norm_num) (Or.inr (by norm_num)),
+     theorem1_mod_twelve (n := 44) (by norm_num) (Or.inr (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 20) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 21) (by norm_num) h,
-     theorem1_a_mod_twelve (n := 48) (by norm_num) (Or.inl (by norm_num)),
+     theorem1_mod_twelve (n := 48) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 22) (by norm_num) h,
-     (theorem1_b (n := 51) (by norm_num)).2.1 (Or.inr (Or.inr ⟨17, 0, 3, by decide, by norm_num,
+     (theorem1_odd (n := 51) (by norm_num)).2.1 (Or.inr (Or.inr ⟨17, 0, 3, by decide, by norm_num,
        by norm_num, Or.inr ⟨by norm_num, Or.inl (by norm_num)⟩⟩)),
-     theorem1_a (n := 52) (by norm_num) (by norm_num),
+     theorem1_four_dvd (n := 52) (by norm_num) (by norm_num),
      fun _ _ h => odd_bound_upto_61 (i := 24) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 25) (by norm_num) h,
-     theorem1_a_mod_twelve (n := 56) (by norm_num) (Or.inr (by norm_num)),
+     theorem1_mod_twelve (n := 56) (by norm_num) (Or.inr (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 26) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 27) (by norm_num) h,
-     theorem1_a_mod_twelve (n := 60) (by norm_num) (Or.inl (by norm_num)),
+     theorem1_mod_twelve (n := 60) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 28) (by norm_num) h,
      colsLe_of_not_has (no_olh_pow_two 6 (by norm_num) (not_pow_two 6 3 (by norm_num) (by decide))),
-     theorem1_a_mod_twelve (n := 128) (by norm_num) (Or.inr (by norm_num)),
-     theorem1_a (n := 256) (by norm_num) (by norm_num),
-     theorem1_a_mod_twelve (n := 512) (by norm_num) (Or.inr (by norm_num)),
+     theorem1_mod_twelve (n := 128) (by norm_num) (Or.inr (by norm_num)),
+     theorem1_four_dvd (n := 256) (by norm_num) (by norm_num),
+     theorem1_mod_twelve (n := 512) (by norm_num) (Or.inr (by norm_num)),
      fun _ h => by cases h⟩
 
 /-! ## Section 4.1: the border -/

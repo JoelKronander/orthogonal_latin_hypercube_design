@@ -1,4 +1,4 @@
-import Theorem1.Reduction
+import Theorem1.FourDividesN
 import Theorem3.Rule
 
 /-!

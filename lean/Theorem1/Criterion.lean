@@ -8,7 +8,7 @@ import Theorem1.MultiplesOfFour
 import Theorem1.OddRunSizes
 
 /-!
-# Remarks on the condition of Theorem 1 (a)
+# Remarks on the condition of Theorem 1 for multiples of 4
 
 * `sq_add_sq_mul_coprime`, `sq_add_sq_nine_mul`: sums of two squares and products;
 * `law_iff_twelve`: for `n = 12m + 4` the condition holds exactly when `4m + 1` and `12m + 5` are both
@@ -69,7 +69,7 @@ theorem sq_add_sq_nine_mul (W : ℕ) :
 
 /-! ## Run sizes `12m + 4` -/
 
-/-- For `n = 12 m + 4` the equation of Theorem 1 (a) has a
+/-- For `n = 12 m + 4` the equation of Theorem 1 for multiples of 4 has a
 solution exactly when `4 m + 1` and `12 m + 5` are both sums of two squares. -/
 theorem law_iff_twelve (m : ℕ) :
     (∃ x y z : ℤ, z ≠ 0 ∧

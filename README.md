@@ -35,7 +35,7 @@ the upper bounds, and the designs are checked by `designs/check_designs.py`.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 50 printed statements and their axioms. The compiled proofs were also
+`lean/check_output.txt` has the 51 printed statements and their axioms. The compiled proofs were also
 replayed through the Lean kernel and checked by two independent checkers, and `lean/Examples.lean`
 applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
@@ -43,7 +43,7 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
 | Result | Lean theorem | File |
 |---|---|---|
-| Theorem 1: the upper bounds, as the table of the paper (`theorem1`) and in the form with residue classes; the reduction lemma of the formal proof (Appendix B) | `theorem1`, `reduction_lemma`, `theorem1_a`, `theorem1_a_sum_of_two_squares`, `theorem1_a_equivalent`, `theorem1_a_mod_twelve`, `theorem1_b` | `lean/Theorem1.lean` |
+| Theorem 1: the upper bounds, as the table of the paper (`theorem1`); the completion lemma; the bounds in residue classes that follow from the table | `theorem1`, `completion_lemma`, `completion_lemma_pair`, `theorem1_four_dvd`, `theorem1_mod_twelve`, `theorem1_odd`, `sum_of_two_squares_equivalent` | `lean/Theorem1.lean` |
 | Theorem 2, the upper bounds: k\*(13) ≤ 9, k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(33) ≤ 30, k\*(40) ≤ 38, k\*(52) ≤ 50, k\*(53) ≤ 50; Proposition 1 | `theorem2_upper`, `proposition1` | `lean/Theorem2.lean` |
 | Theorem 3: the powers of two; Proposition 2 | `theorem3_a`, `theorem3_b`, `proposition2_levels`, `proposition2_inner_product` | `lean/Theorem3.lean` |
 | Theorem 4: the distances between runs; Corollary 1; Proposition 3: the second-order effects | `theorem4_bound`, `theorem4_classes`, `theorem4_equality`, `corollary1`, `proposition3_cubes`, `proposition3_bound`, `proposition3_equality` | `lean/Theorem4.lean` |
@@ -57,11 +57,11 @@ Not in Lean, and checked by programs with exact integer arithmetic: the designs
 (`programs/second_order/second_order.py`), and the projections and second-order correlations of the
 design with 256 runs of Section 4.2 (`programs/rule/sanity256.py`).
 
-Not in Lean and not proved by a program: the steps of the printed proofs
-of Theorem 1 and of Theorem 3 (b) that the formal proofs do not take (Lean proves the same statements by an
-earlier and longer route, see Appendix B of the paper and `lean/README.md`;
-`programs/upper_bounds/printed_proof_check.py` checks these steps on examples, which is not a proof); the remark in Section 3 that the statement on rational matrices also follows from the Hasse–Minkowski theorem; the density statement in the remarks on Theorem 1 (Landau's
-theorem) and the numbers of columns of published designs.
+Not in Lean and not proved by a program: the remark in Section 3 that the statement on rational matrices
+also follows from the Hasse–Minkowski theorem, and the statement there that the conditions of Theorem 1
+for odd n hold for rational matrices (Lean has the completion lemma for such matrices, and the conditions
+for multiples of 4); the density statement in the remarks on Theorem 1 (Landau's theorem) and the numbers
+of columns of published designs.
 
 ## Earlier versions
 
@@ -75,4 +75,7 @@ orthogonal columns) was Theorem 4 of the paper until 7 December 2026; its proof,
 and `lean/Theorem4/` with Lemmas 1 to 4, is in commit `02b915a`, where the two theorems on the distances
 between runs are still Theorems 5 and 6. An earlier proof of the growth theorem that used Dirichlet's
 theorem on primes in arithmetic progressions, and the descent for the classes 13, 17 and 21 modulo 24 of
-Theorem 1 (b), are in `d861213`.
+Theorem 1, are in `d861213`. Until 11 December 2026 Lean proved Theorem 1 by a longer route than the paper
+(a reduction lemma with added coordinates, and a descent for each residue class) and Theorem 3 (b) by
+halving m, and `programs/upper_bounds/printed_proof_check.py` checked the steps of the printed proofs on
+examples; these are in commit `cf9e9cb`. Since then the Lean proofs follow the printed ones.

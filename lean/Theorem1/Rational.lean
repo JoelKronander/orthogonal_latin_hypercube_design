@@ -1,17 +1,17 @@
 import Theorem1.SumOfTwoSquares
 
 /-!
-# Theorem 1 (a) for rational vectors: the condition is necessary and sufficient
+# Rational vectors and multiples of 4: the condition of Theorem 1 is necessary and sufficient
 
-The reduction uses of a design only that its columns are mutually orthogonal, have squared length `S`
-and sum to zero (`reduction_rat`).  For rational vectors with these three properties the condition of
-Theorem 1 (a) is also sufficient:
+The completion lemma uses of a design only that its columns are mutually orthogonal, have squared
+length `S` and sum to zero (`completion_rat`).  For rational vectors with these three properties the condition of
+Theorem 1 for `n − 2` columns is also sufficient when 4 divides `n`:
 
 `rat_vectors_iff`: let 4 divide `n`.  There are `n − 2` vectors with `n` rational coordinates that are
 mutually orthogonal, have squared length `S = n(n² − 1)/3` and sum to zero if and only if `3(n² − 1)` is
 a sum of two squares.
 
-Proof of the converse (`exists_vectors`), which is the reduction read backwards.  Write
+Proof of the converse (`exists_vectors`), which is the completion lemma read backwards.  Write
 `S = α² + β² + γ² + δ²` and let `B` be the image of the all-ones vector under `quat α β γ δ`; then
 `B · B = S n`.  If `3(n² − 1) = a² + b²`, the vector `A = (0, …, 0, n a/3, n b/3)` has `A · A = S n` as
 well, so a reflection `ρ` takes `A` to `B` or to `−B`.  The vectors `ρ(e₁), …, ρ(e_(n−2))` are
@@ -53,7 +53,7 @@ theorem dot_sub_smul_self (m : ℕ) (ε : ℚ) (x y : ℕ → ℚ) :
   rw [mul_sum, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
   exact sum_congr rfl (fun t _ => by ring)
 
-/-- **The converse of the reduction.**  Let `S ≠ 0` be a sum of four rational squares, let 4 divide
+/-- **The converse of the completion lemma.**  Let `S ≠ 0` be a sum of four rational squares, let 4 divide
 `m + 2`, and let `S (m + 2)` be a sum of two rational squares.  Then there are `m` vectors with `m + 2`
 rational coordinates that are mutually orthogonal, have squared length `S`, and sum to zero. -/
 theorem exists_vectors (m M : ℕ) (hM : m + 2 = 4 * M) (α β γ δ S a₁ a₂ : ℚ)
@@ -171,7 +171,7 @@ namespace OLH
 
 open Finset OLHCancel OLHDist
 
-/-- **Theorem 1 (a) for rational vectors.**  Let 4 divide `n`.  There are `n − 2` vectors with `n`
+/-- **Theorem 1 for rational vectors, multiples of 4.**  Let 4 divide `n`.  There are `n − 2` vectors with `n`
 rational coordinates that are mutually orthogonal, have squared length `S = n(n² − 1)/3` and sum to zero
 if and only if `3(n² − 1)` is a sum of two squares. -/
 theorem rat_vectors_iff {n : ℕ} (hn : 4 ≤ n) (h4 : n % 4 = 0) :
