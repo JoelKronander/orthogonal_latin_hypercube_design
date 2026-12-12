@@ -1,30 +1,42 @@
 @OLH.cols_le_pred : ∀ {n : ℕ}, 2 ≤ n → OLH.ColsLe n (n - 1)
 'OLH.cols_le_pred' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.reduction_lemma : ∀ {n k r M : ℕ},
+@OLH.completion_lemma : ∀ {n k r M : ℕ},
   2 ≤ n →
-    n + r = 4 * M →
-      k ≤ n →
+    n = 4 * M + r →
+      k ≤ 4 * M →
         ∀ {rows : List (List ℤ)},
-          OLH.IsOLH n k rows →
-            ∃ a,
-              ∀ j < r + 1,
-                ∀ j' < r + 1,
-                  OLHCancel.dot (n + r - k) (a j) (a j') =
-                    if j = j' then if j = 0 then ↑(OLHDist.colN n) * ↑n else ↑(OLHDist.colN n) else 0
-'OLH.reduction_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.theorem1_a : ∀ {n : ℕ}, 4 ≤ n → n % 4 = 0 → OLH.ColsLe n (n - 2)
-'OLH.theorem1_a' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.theorem1_a_sum_of_two_squares : ∀ {n : ℕ},
-  4 ≤ n → n % 4 = 0 → OLH.HasOLH n (n - 2) → ∃ a b, 3 * (n * n - 1) = a ^ 2 + b ^ 2
-'OLH.theorem1_a_sum_of_two_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.theorem1_a_equivalent : ∀ (N : ℕ),
+          OLH.IsOLH n k rows → ∃ c, OLHCancel.wdot (↑(OLHDist.colN n)) r (r + 4 * M - k) c c = ↑(OLHDist.colN n) * ↑n
+'OLH.completion_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.completion_lemma_pair : ∀ {n M : ℕ},
+  2 ≤ n →
+    n = 4 * M + 3 →
+      ∀ {rows : List (List ℤ)},
+        OLH.IsOLH n (4 * M + 1) rows →
+          ∃ g g', OLHCancel.dot 3 g g = ↑n ∧ OLHCancel.dot 3 g' g' = ↑(OLHDist.colN n) ∧ OLHCancel.dot 3 g g' = 0
+'OLH.completion_lemma_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.theorem1 : ∀ {n : ℕ},
+  3 ≤ n →
+    (n % 4 = 0 → ¬OLH.HasOLH n (n - 1) ∧ (OLH.HasOLH n (n - 2) → ∃ a b, 3 * (n * n - 1) = a ^ 2 + b ^ 2)) ∧
+      (n % 4 = 1 →
+          (OLH.HasOLH n (n - 1) → (∃ m, n = m * m) ∧ n % 3 ≠ 0) ∧
+            (OLH.HasOLH n (n - 2) → ∀ (p t n₀ : ℕ), Nat.Prime p → n = p ^ (2 * t + 1) * n₀ → ¬p ∣ n₀ → p % 3 ≠ 2) ∧
+              (OLH.HasOLH n (n - 3) → ∃ a b, (n + 1) / (n + 1).gcd 3 = a ^ 2 + b ^ 2)) ∧
+        (n % 4 = 3 →
+          ¬OLH.HasOLH n (n - 1) ∧
+            (OLH.HasOLH n (n - 2) →
+                ∀ (p t n₀ : ℕ), Nat.Prime p → n = p ^ (2 * t + 1) * n₀ → ¬p ∣ n₀ → p % 12 ≠ 5 ∧ p % 12 ≠ 7) ∧
+              (OLH.HasOLH n (n - 3) → n % 8 = 3))
+'OLH.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.theorem1_four_dvd : ∀ {n : ℕ}, 4 ≤ n → n % 4 = 0 → OLH.ColsLe n (n - 2)
+'OLH.theorem1_four_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.sum_of_two_squares_equivalent : ∀ (N : ℕ),
   0 < N →
     ((∃ a b, N = a ^ 2 + b ^ 2) ↔ ∀ (q : ℕ), Nat.Prime q → q % 4 = 3 → Even (multiplicity q N)) ∧
       ((∃ a b, N = a ^ 2 + b ^ 2) ↔ ∃ x y z, z ≠ 0 ∧ x * x + y * y = ↑N * (z * z))
-'OLH.theorem1_a_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.theorem1_a_mod_twelve : ∀ {n : ℕ}, 4 ≤ n → n % 12 = 0 ∨ n % 12 = 8 → OLH.ColsLe n (n - 3)
-'OLH.theorem1_a_mod_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.theorem1_b : ∀ {n : ℕ},
+'OLH.sum_of_two_squares_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.theorem1_mod_twelve : ∀ {n : ℕ}, 4 ≤ n → n % 12 = 0 ∨ n % 12 = 8 → OLH.ColsLe n (n - 3)
+'OLH.theorem1_mod_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.theorem1_odd : ∀ {n : ℕ},
   3 ≤ n →
     (¬(n % 3 ≠ 0 ∧ ∃ m, n = m * m) → OLH.ColsLe n (n - 2)) ∧
       ((n % 8 = 5 ∨
@@ -35,7 +47,7 @@ OLH.theorem1_a_equivalent : ∀ (N : ℕ),
                     ¬p ∣ n₀ ∧ (n % 4 = 1 ∧ p % 3 = 2 ∨ n % 4 = 3 ∧ (p % 12 = 5 ∨ p % 12 = 7))) →
           OLH.ColsLe n (n - 3)) ∧
         (n % 8 = 7 ∨ n % 24 = 13 ∨ n % 24 = 17 ∨ n % 24 = 21 → OLH.ColsLe n (n - 4))
-'OLH.theorem1_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLH.theorem1_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.proposition1 : ∀ (q f : ℕ) (a b V W : ℕ → ℤ),
   (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map V (List.range f)).Perm
       (OLH.levels (q + q + f)) →
@@ -47,8 +59,9 @@ OLH.proposition1 : ∀ (q f : ℕ) (a b V W : ℕ → ℤ),
               OLHCirc.pcc q a a s + OLHCirc.pcc q b b s = -(List.map (fun r => V r * V r) (List.range f)).sum) →
         (List.map (fun r => V r * W r) (List.range f)).sum = 0 → OLH.IsOLH (q + q + f) (q + q) (OLHCirc.tcb q f a b V W)
 'OLH.proposition1' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.theorem2_upper : OLH.ColsLe 16 14 ∧
-  OLH.ColsLe 28 26 ∧ OLH.ColsLe 29 26 ∧ OLH.ColsLe 33 30 ∧ OLH.ColsLe 40 38 ∧ OLH.ColsLe 52 50 ∧ OLH.ColsLe 53 50
+OLH.theorem2_upper : OLH.ColsLe 13 9 ∧
+  OLH.ColsLe 16 14 ∧
+    OLH.ColsLe 28 26 ∧ OLH.ColsLe 29 26 ∧ OLH.ColsLe 33 30 ∧ OLH.ColsLe 40 38 ∧ OLH.ColsLe 52 50 ∧ OLH.ColsLe 53 50
 'OLH.theorem2_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.proposition2_levels : ∀ (m : ℕ) (s : List (ℤ × List Bool)),
   s.length = m →
@@ -269,19 +282,15 @@ OLH.theorem5_run_sizes : ∀ n ∈ OLH.allowed400,
 'OLH.prime_divisor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.prime_divisor_125 : OLH.ColsLe 125 121
 'OLH.prime_divisor_125' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.rational_reduction_lemma : ∀ {n k r M : ℕ},
+@OLH.rational_completion_lemma : ∀ {n k r M : ℕ},
   2 ≤ n →
-    n + r = 4 * M →
-      k ≤ n →
+    n = 4 * M + r →
+      k ≤ 4 * M →
         ∀ (x : ℕ → ℕ → ℚ),
           (∀ l < k, ∀ l' < k, OLHCancel.dot n (x l) (x l') = if l = l' then ↑(OLHDist.colN n) else 0) →
             (∀ l < k, ∑ i ∈ Finset.range n, x l i = 0) →
-              ∃ a,
-                ∀ j < r + 1,
-                  ∀ j' < r + 1,
-                    OLHCancel.dot (n + r - k) (a j) (a j') =
-                      if j = j' then if j = 0 then ↑(OLHDist.colN n) * ↑n else ↑(OLHDist.colN n) else 0
-'OLH.rational_reduction_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+              ∃ c, OLHCancel.wdot (↑(OLHDist.colN n)) r (r + 4 * M - k) c c = ↑(OLHDist.colN n) * ↑n
+'OLH.rational_completion_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.rational_matrices_iff : ∀ {n : ℕ},
   4 ≤ n →
     n % 4 = 0 →

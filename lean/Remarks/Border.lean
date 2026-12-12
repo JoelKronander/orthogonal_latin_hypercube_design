@@ -9,7 +9,7 @@ For a run size `n` divisible by 4, the border of two rows `(u, r)`, `(r, −u)` 
 * `border_shape`: in every solution `u` and `r` are odd, different and smaller than `n`, so they are
   two different levels.
 * `border_iff_law`: the border equation has a solution exactly when the equation
-  `x² + y² = 3(n² − 1)z²` of Theorem 1 (a) has one.
+  `x² + y² = 3(n² − 1)z²` of Theorem 1 has one.
 -/
 
 namespace OLH
@@ -54,12 +54,12 @@ theorem border_shape (n u r : Nat) (h4 : n % 4 = 0)
       omega
     omega
 
-/-- A solution of the border equation gives a solution of the equation of Theorem 1 (a). -/
+/-- A solution of the border equation gives a solution of the equation of Theorem 1. -/
 theorem law_of_border (n u r : Int) (h : 3 * (u * u + r * r) = 2 * (n * n - 1)) :
     ∃ x y z : Int, z ≠ 0 ∧ x * x + y * y = 3 * (n * n - 1) * (z * z) :=
   ⟨3 * (u + r), 3 * (r - u), 2, by decide, by grind⟩
 
-/-- If the equation of Theorem 1 (a) has a solution, so has the border equation. -/
+/-- If the equation of Theorem 1 has a solution, so has the border equation. -/
 theorem border_of_law (n : ℕ) (hn : 2 ≤ n)
     (h : ∃ x y z : ℤ, z ≠ 0 ∧ x * x + y * y = 3 * ((n : ℤ) * n - 1) * (z * z)) :
     ∃ u r : ℕ, 3 * (u * u + r * r) + 2 = 2 * (n * n) := by
@@ -95,7 +95,7 @@ theorem border_of_law (n : ℕ) (hn : 2 ≤ n)
     rw [hn2, hab]
     ring
 
-/-- The border equation and the equation of Theorem 1 (a) have a solution for the same `n`. -/
+/-- The border equation and the equation of Theorem 1 have a solution for the same `n`. -/
 theorem border_iff_law (n : ℕ) (hn : 2 ≤ n) :
     (∃ u r : ℕ, 3 * (u * u + r * r) + 2 = 2 * (n * n)) ↔
       ∃ x y z : ℤ, z ≠ 0 ∧ x * x + y * y = 3 * ((n : ℤ) * n - 1) * (z * z) := by

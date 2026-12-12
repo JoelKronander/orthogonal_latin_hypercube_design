@@ -1,5 +1,5 @@
 % On the maximum number of columns of an orthogonal Latin hypercube
-% LaTeX source.  Text: the working document of the paper, revision 2827 (accepted text).
+% LaTeX source.  Text: the working document of the paper, revision 2937 (accepted text).
 % Build:  latexmk -pdf olh.tex     (figures are read from ../programs/*/)
 \documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
@@ -11,6 +11,7 @@
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{float}
+\usepackage{needspace}
 \usepackage{fancyvrb}
 \usepackage{microtype}
 \usepackage{xcolor}
@@ -26,7 +27,7 @@
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
 \newtheorem{conjecture}{Conjecture}
-\newtheorem*{reductionlemma}{Reduction lemma}
+\newtheorem*{completionlemma}{Completion lemma}
 
 % ---- notation ----
 \newcommand{\ks}{k^{*}}                         % k*(n)
@@ -82,13 +83,12 @@
 \appendix
 \renewcommand{\thesection}{\Alph{section}}
 \renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}
-\makeatletter   % headings "Appendix A  The designs"; subsections stay "B.1  Theorem 1 (b)"
+\makeatletter   % headings "Appendix A  The designs"
 \renewcommand{\@seccntformat}[1]{\ifcsname apx@#1\endcsname\csname apx@#1\endcsname\fi\csname the#1\endcsname\quad}
 \newcommand{\apx@section}{Appendix~}
 \makeatother
 \input{appA-designs}
-\input{appB-proofs}
-\input{appC-verification}
+\input{appB-verification}
 
 \input{references}
 \end{document}

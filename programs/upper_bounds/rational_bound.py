@@ -3,7 +3,7 @@
 
 For n runs let S = n(n^2 - 1)/3.  In the integer scaling of the paper the k columns of an orthogonal Latin
 hypercube are mutually orthogonal vectors of squared length S in Q^n, and each is orthogonal to the
-all-ones vector.  The reduction lemma of the paper uses nothing else of a design.  So the best bound that
+all-ones vector.  The completion lemma of the paper uses nothing else of a design.  So the best bound that
 this method can give is
 
     r(n) = the largest k for which Q^n has k mutually orthogonal vectors of squared length S,
@@ -25,13 +25,13 @@ So r(n) is n - 1, n - 2, n - 3 or n - 4.
 
 The program computes r(n) for 3 <= n <= N (default 5000) with n not 2 modulo 4, and compares it with the
 bound that the theorems of ../../lean give.  The rules are written here as the Lean theorems state them:
-`theorem1_a`, `theorem1_a_sum_of_two_squares` and `theorem1_b` (lean/Theorem1.lean),
+`theorem1`, `theorem1_four_dvd` and `theorem1_odd` (lean/Theorem1.lean),
 `prime_divisor_bound` (lean/Remarks.lean), and `colsLe_one_mod_four_three`, `colsLe_three_mod_four_three`,
 `colsLe_one_mod_four_three_even` and `colsLe_three_mod_four_sub_prime` (lean/TighterBounds.lean).
 
 What this is not.  It is a computation for the run sizes up to N, not a proof for all run sizes.  Two
 bounds in Lean are left out of the comparison because they use that the entries are integers: an odd square
-that is divisible by 3 has no n - 1 columns (part of `theorem1_b`), and `colsLe_three_adic_integral`.  The
+that is divisible by 3 has no n - 1 columns (part of `theorem1_odd`), and `colsLe_three_adic_integral`.  The
 program lists the run sizes where these two go below r(n).
 
 usage: python3 rational_bound.py [N]        about a second for N = 5000; exit status 1 if a rule set
@@ -134,18 +134,18 @@ def is_square(n):
 
 # The rules, each as its Lean theorem states it: (name, the columns it leaves, condition on n).
 RATIONAL_RULES = [
-    ('theorem1_a', 2,
+    ('theorem1_four_dvd', 2,
      lambda n: n % 4 == 0),
-    ('theorem1_a_sum_of_two_squares', 3,
+    ('theorem1, n = 0 (mod 4) and n - 2 columns', 3,
      lambda n: n % 4 == 0 and not sum_of_two_squares(3 * (n * n - 1))),
-    ('theorem1_b, n - 1 columns: n is not a square', 2,
+    ('theorem1_odd, n - 1 columns: n is not a square', 2,
      lambda n: n % 2 == 1 and not is_square(n)),
-    ('theorem1_b, the classes 5 (mod 8) and 19 (mod 24)', 3,
+    ('theorem1_odd, the classes 5 (mod 8) and 19 (mod 24)', 3,
      lambda n: n % 8 == 5 or n % 24 == 19),
-    ('theorem1_b, a prime divides n to an odd power', 3,
+    ('theorem1_odd, a prime divides n to an odd power', 3,
      lambda n: n % 2 == 1 and any(e % 2 and ((n % 4 == 1 and p % 3 == 2) or (n % 4 == 3 and p % 12 in (5, 7)))
                                    for p, e in FAC[n].items())),
-    ('theorem1_b, the classes 7 (mod 8) and 13, 17, 21 (mod 24)', 4,
+    ('theorem1_odd, the classes 7 (mod 8) and 13, 17, 21 (mod 24)', 4,
      lambda n: n % 8 == 7 or n % 24 in (13, 17, 21)),
     ('prime_divisor_bound', 4,
      lambda n: n % 4 == 1 and n >= 5 and any(q % 4 == 3 and odd_power_in_S(n, q) for q in FAC[n + 1])),
@@ -157,7 +157,7 @@ RATIONAL_RULES = [
      lambda n: n % 4 == 3 and any(q % 4 == 3 and odd_power_in_S(n, q) for q in FAC[n - 1])),
 ]
 INTEGRAL_RULES = [
-    ('theorem1_b, n - 1 columns: an odd square divisible by 3', 2,
+    ('theorem1_odd, n - 1 columns: an odd square divisible by 3', 2,
      lambda n: n % 2 == 1 and is_square(n) and n % 3 == 0),
     ('colsLe_three_adic_integral', 3,
      lambda n: n % 2 == 1 and val(n, 3)[0] >= 2 and val(n, 3)[0] % 2 == 0),

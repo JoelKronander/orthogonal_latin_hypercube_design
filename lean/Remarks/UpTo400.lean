@@ -4,13 +4,13 @@ import Theorem1.MultiplesOfFour
 /-!
 # The multiples of 4 up to 400 (a remark on Theorem 1)
 
-Of the 100 multiples of 4 up to 400, Theorem 1 (a) excludes `n − 2` columns for 79; the 21 that it does
+Of the 100 multiples of 4 up to 400, Theorem 1 excludes `n − 2` columns for 79; the 21 that it does
 not exclude begin with 4, 16, 28, 40, 52 and 88.
 
 * `allowed400_sum_of_two_squares`: for the 21 run sizes of `allowed400`, `3(n² − 1)` is a sum of two
   squares.
 * `no_olh_upto_400`: for every other multiple of 4 from 4 to 400 there is no orthogonal Latin
-  hypercube with `n − 2` columns.  For `n ≡ 0` or `8 (mod 12)` this is Theorem 1 (a); for the 13 other
+  hypercube with `n − 2` columns.  For `n ≡ 0` or `8 (mod 12)` this is Theorem 1; for the 13 other
   run sizes a prime `q ≡ 3 (mod 4)` divides `3(n² − 1)` to an odd power.
 -/
 

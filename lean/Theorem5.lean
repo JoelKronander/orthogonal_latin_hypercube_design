@@ -109,7 +109,7 @@ theorem theorem5_columns (k : ℕ) (x : ℕ → ℕ → ℤ) (A : ℤ)
   signs_of_squarefree k x A horth hsum hk hApos hAodd hsf hodd
 
 set_option maxRecDepth 2000 in
-/-- **Theorem 5, the run sizes up to 400.**  Of the 21 multiples of 4 up to 400 for which Theorem 1 (a)
+/-- **Theorem 5, the run sizes up to 400.**  Of the 21 multiples of 4 up to 400 for which Theorem 1
 allows `n − 2` columns (`allowed400`), `(n² − 1)/3` is squarefree for 13, namely 4, 16, 40, 52, 88, 112,
 184, 196, 220, 256, 268, 292 and 304, and it is not squarefree for 28, 124, 136, 148, 244, 352, 364
 and 376. -/
@@ -154,7 +154,7 @@ theorem theorem5_run_sizes :
 /-- **Theorem 5, 52 runs.**  In every orthogonal Latin hypercube with 52 runs and 50 columns the
 runs split into two parts of 26 on which every column sums to zero; every run has squared length
 45050; two runs of the same part have inner product −1802, and two runs of different parts are
-orthogonal.  (Theorem 2 (a) has such a design.) -/
+orthogonal.  (Theorem 2 has such a design.) -/
 theorem theorem5_52 {rows : List (List ℤ)} (h : IsOLH 52 50 rows) :
     ∃ e : ℕ → ℤ, (∀ i, i < 52 → e i = 1 ∨ e i = -1) ∧ ∑ i ∈ range 52, e i = 0 ∧
       (∀ l, l < 50 → ∑ i ∈ range 52, e i * ent rows i l = 0) ∧

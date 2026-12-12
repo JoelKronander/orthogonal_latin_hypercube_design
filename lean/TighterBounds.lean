@@ -1,19 +1,20 @@
 import Theorem1
+import Theorem1.PrimeDividesNMinusOne
 import Theorem5.TwoClasses
 
 /-!
-# Upper bounds for odd run sizes beyond Theorem 1 (b)
+# Upper bounds for odd run sizes beyond Theorem 1
 
-Theorem 1 (b) of the paper, with its case of a prime that divides `n` to an odd power, is in `Theorem1.lean`
+Theorem 1 of the paper, with its case of a prime that divides `n` to an odd power, is in `Theorem1.lean`
 and `Theorem1/PrimeDividesN.lean`.  This file has bounds that are not in the paper.  They are sharper than
-Theorem 1 (b) at 9, 81, 99, 153, 369, 419, 507 and 659 runs.
+Theorem 1 at 9, 81, 99, 153, 369, 419, 507 and 659 runs.
 
 Together with `Theorem1.lean` and `Remarks.prime_divisor_bound`, the rules of Parts 1 and 2 give, at every
 run size up to 5000 that is not 2 modulo 4, exactly the bound that rational quadratic forms give (the
 Hasse–Minkowski theorem).  This is a computation, not a theorem of these files, and it is not known here
 for all `n`: `../programs/upper_bounds/rational_bound.py`.
 
-1. **The prime 3 in the place of the prime `p ≥ 5` of Theorem 1 (b), and primes `q ≡ 3 (mod 4)` dividing `n − 1`, `k = n − 2`:**
+1. **The prime 3 in the place of the prime `p ≥ 5` of Theorem 1, and primes `q ≡ 3 (mod 4)` dividing `n − 1`, `k = n − 2`:**
    - `colsLe_one_mod_four_three`: if `n ≡ 1 (mod 4)`, `n = 3^(2t+1) * n₀` with `n₀ ≡ 2 (mod 3)`,
      then `ColsLe n (n - 3)` (gives `ColsLe 33 30`, `ColsLe 105 102`, `ColsLe 177 174`, …);
    - `colsLe_three_mod_four_three`: if `n ≡ 3 (mod 4)`, `n = 3^(2t+1) * n₀` with `n₀ ≡ 2 (mod 3)`,
@@ -204,7 +205,7 @@ theorem colsLe_three_mod_four_three {n t n₀ : ℕ} (h4 : n % 4 = 3)
     have hn0Z : (n₀ : ℤ) % 3 = 2 := by exact_mod_cast hn0
     have : S₀ = 3 * ((n₀ : ℤ) * (3 * q * q)) - (n₀ : ℤ) := by simp only [S₀]; rw [hq]; ring
     rw [this]; omega
-  -- Cross product identity (as in NineteenMod24.lean)
+  -- Cross product identity (as in Theorem1/Equations.lean)
   let G : Fin 3 → ℤ := ![A1 * B2 - A2 * B1, A2 * B0 - A0 * B2, A0 * B1 - A1 * B0]
   let Av : Fin 3 → ℤ := ![W * A0, W * A1, W * A2]
   let Bv : Fin 3 → ℤ := ![W * B0, W * B1, W * B2]
@@ -242,7 +243,7 @@ theorem colsLe_three_mod_four_three {n t n₀ : ℕ} (h4 : n % 4 = 3)
     linear_combination (W * W) * hA
 
 /-- **Prime `q ≡ 3 (mod 4)` dividing `n − 1` and dividing `S` to an odd power (`n ≡ 3 (mod 4)`):**
-Generalizes Theorem 1 (b)'s `n ≡ 19 (mod 24)` from `q = 3` to all primes `q ≡ 3 (mod 4)`.  The first
+Generalizes Theorem 1's `n ≡ 19 (mod 24)` from `q = 3` to all primes `q ≡ 3 (mod 4)`.  The first
 new cases are `n = 419, 507, 659`.  With this rule the bounds in Lean agree with the rational
 (Hasse–Minkowski) bound at every run size up to 5000; without it they are one column above it at 54 of
 them (`../programs/upper_bounds/rational_bound.py`, a computation). -/
@@ -265,7 +266,7 @@ theorem colsLe_three_mod_four_sub_prime {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 3)
 /-! ## Part 2: `n ≡ 1 (mod 4)`, `k = n − 3`, with `3^(2t) ∥ n` -/
 
 /-- **`k = n − 3`:** If `n ≡ 1 (mod 4)`, `n ≥ 5`, and `n = 3^(2t) * n₀` with `t ≥ 1` and `n₀ ≡ 2 (mod 3)`,
-then `ColsLe n (n - 4)`.  (In particular `ColsLe 153 149`, one column below Theorem 1 (b), which gives
+then `ColsLe n (n - 4)`.  (In particular `ColsLe 153 149`, one column below Theorem 1, which gives
 150 because the prime 17 divides 153 once; `Remarks.prime_divisor_bound` gives 149 there as well.) -/
 theorem colsLe_one_mod_four_three_even {n t n₀ : ℕ} (h4 : n % 4 = 1) (hn5 : 5 ≤ n)
     (ht : 1 ≤ t) (hn : n = 3 ^ (2 * t) * n₀) (hn0 : n₀ % 3 = 2) : ColsLe n (n - 4) := by
@@ -298,7 +299,7 @@ theorem colsLe_one_mod_four_three_even {n t n₀ : ℕ} (h4 : n % 4 = 1) (hn5 : 
 
 /-- **The 3-adic integral complement obstruction:**
 Let `n ≥ 3` be odd with `n = 3^(2t) * n₀` (`t ≥ 1`, `3 ∤ n₀`).  Then `ColsLe n (n - 3)`.
-Unlike Theorem 1 (b), this uses **integrality** of the design matrix and rules out
+Unlike Theorem 1, this uses **integrality** of the design matrix and rules out
 `n = 9, 81, 99, …` where rational orthogonal matrices with `n − 2` columns do exist over `ℚ`. -/
 theorem colsLe_three_adic_integral {n t n₀ : ℕ} (hodd : n % 2 = 1) (ht : 1 ≤ t)
     (hn : n = 3 ^ (2 * t) * n₀) (hn0 : ¬ 3 ∣ n₀) : ColsLe n (n - 3) := by
@@ -486,68 +487,68 @@ private theorem nsq_pos3_mod5 (a b : ℤ) (h : (5 : ℤ) ∣ 3 * (a * a) - b * b
   rcases hra with hra | hra | hra | hra | hra <;> rcases hrb with hrb | hrb | hrb | hrb | hrb
   all_goals (rw [hra, hrb] at hm; omega)
 
-/-- `k*(9) ≤ 6` (by the 3-adic integral complement obstruction; Theorem 1 (b) gives 7). -/
+/-- `k*(9) ≤ 6` (by the 3-adic integral complement obstruction; Theorem 1 gives 7). -/
 theorem bound_9 : ColsLe 9 6 :=
   colsLe_three_adic_integral (n := 9) (t := 1) (n₀ := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(33) ≤ 30`, with the prime 3.  (Theorem 1 (b) gives the same bound with the prime 11: `theorem2_upper`.) -/
+/-- `k*(33) ≤ 30`, with the prime 3.  (Theorem 1 gives the same bound with the prime 11: `theorem2_upper`.) -/
 theorem bound_33 : ColsLe 33 30 :=
   colsLe_one_mod_four_three (n := 33) (t := 0) (n₀ := 11) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(35) ≤ 32`, an instance of Theorem 1 (b), with the prime 5. -/
+/-- `k*(35) ≤ 32`, an instance of Theorem 1, with the prime 5. -/
 theorem bound_35 : ColsLe 35 32 :=
   colsLe_three_mod_four_prime (n := 35) (p := 5) (t := 0) (n₀ := 7) (by norm_num)
     (by decide) (by norm_num) nsq_pos3_mod5 (by norm_num) (by norm_num)
 
-/-- `k*(51) ≤ 48`, with the prime 3.  (Theorem 1 (b) gives the same bound with the prime 17.) -/
+/-- `k*(51) ≤ 48`, with the prime 3.  (Theorem 1 gives the same bound with the prime 17.) -/
 theorem bound_51 : ColsLe 51 48 :=
   colsLe_three_mod_four_three (n := 51) (t := 0) (n₀ := 17) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(81) ≤ 78` (3-adic integral complement obstruction; Theorem 1 (b) gives 79). -/
+/-- `k*(81) ≤ 78` (3-adic integral complement obstruction; Theorem 1 gives 79). -/
 theorem bound_81 : ColsLe 81 78 :=
   colsLe_three_adic_integral (n := 81) (t := 2) (n₀ := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(99) ≤ 96` (3-adic integral complement obstruction; Theorem 1 (b) gives 97). -/
+/-- `k*(99) ≤ 96` (3-adic integral complement obstruction; Theorem 1 gives 97). -/
 theorem bound_99 : ColsLe 99 96 :=
   colsLe_three_adic_integral (n := 99) (t := 1) (n₀ := 11) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(105) ≤ 102`, with the prime 3.  (Theorem 1 (b) gives the same bound with the prime 5.) -/
+/-- `k*(105) ≤ 102`, with the prime 3.  (Theorem 1 gives the same bound with the prime 5.) -/
 theorem bound_105 : ColsLe 105 102 :=
   colsLe_one_mod_four_three (n := 105) (t := 0) (n₀ := 35) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(123) ≤ 120`, with the prime 3.  (Theorem 1 (b) gives the same bound with the prime 41.) -/
+/-- `k*(123) ≤ 120`, with the prime 3.  (Theorem 1 gives the same bound with the prime 41.) -/
 theorem bound_123 : ColsLe 123 120 :=
   colsLe_three_mod_four_three (n := 123) (t := 0) (n₀ := 41) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(145) ≤ 142`, an instance of Theorem 1 (b), with the prime 5. -/
+/-- `k*(145) ≤ 142`, an instance of Theorem 1, with the prime 5. -/
 theorem bound_145 : ColsLe 145 142 :=
   colsLe_one_mod_four_prime (n := 145) (p := 5) (t := 0) (n₀ := 29) (by norm_num) (by norm_num)
     (by decide) (by norm_num) nsq_neg3_mod5 (by norm_num) (by norm_num)
 
-/-- **`k*(153) ≤ 149`**.  (Theorem 1 (b) gives 150, with the prime 17.) -/
+/-- **`k*(153) ≤ 149`**.  (Theorem 1 gives 150, with the prime 17.) -/
 theorem bound_153 : ColsLe 153 149 :=
   colsLe_one_mod_four_three_even (n := 153) (t := 1) (n₀ := 17) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(155) ≤ 152`, an instance of Theorem 1 (b), with the prime 5. -/
+/-- `k*(155) ≤ 152`, an instance of Theorem 1, with the prime 5. -/
 theorem bound_155 : ColsLe 155 152 :=
   colsLe_three_mod_four_prime (n := 155) (p := 5) (t := 0) (n₀ := 31) (by norm_num)
     (by decide) (by norm_num) nsq_pos3_mod5 (by norm_num) (by norm_num)
 
-/-- `k*(171) ≤ 168`, by the 3-adic integral complement obstruction.  (Theorem 1 (b) gives the same bound with the prime 19.) -/
+/-- `k*(171) ≤ 168`, by the 3-adic integral complement obstruction.  (Theorem 1 gives the same bound with the prime 19.) -/
 theorem bound_171 : ColsLe 171 168 :=
   colsLe_three_adic_integral (n := 171) (t := 1) (n₀ := 19) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(177) ≤ 174`, with the prime 3.  (Theorem 1 (b) gives the same bound with the prime 59.) -/
+/-- `k*(177) ≤ 174`, with the prime 3.  (Theorem 1 gives the same bound with the prime 59.) -/
 theorem bound_177 : ColsLe 177 174 :=
   colsLe_one_mod_four_three (n := 177) (t := 0) (n₀ := 59) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- `k*(195) ≤ 192`, with the prime 3.  (Theorem 1 (b) gives the same bound with the prime 5.) -/
+/-- `k*(195) ≤ 192`, with the prime 3.  (Theorem 1 gives the same bound with the prime 5.) -/
 theorem bound_195 : ColsLe 195 192 :=
   colsLe_three_mod_four_three (n := 195) (t := 0) (n₀ := 65) (by norm_num) (by norm_num) (by norm_num)
 
 /-- **`k*(369) ≤ 365`**, the first run size where `colsLe_one_mod_four_three_even` is below both
-Theorem 1 (b) and `Remarks.prime_divisor_bound`, by one column: Theorem 1 (b) gives 366 because the
+Theorem 1 and `Remarks.prime_divisor_bound`, by one column: Theorem 1 gives 366 because the
 prime 41 divides 369 once, and `Remarks.prime_divisor_bound` does not apply because
 `369 + 1 = 2 · 5 · 37` has no prime `≡ 3 (mod 4)`. -/
 theorem bound_369 : ColsLe 369 365 :=

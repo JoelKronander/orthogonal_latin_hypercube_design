@@ -36,15 +36,15 @@ example : ¬ IsOLH 4 1 [[-3], [-3], [1], [3]] := by unfold IsOLH; decide +kernel
 
 /-! ## Theorem 1 -/
 
-/-- (a): `k*(4) ≤ 2`, `k*(8) ≤ 5` and `k*(12) ≤ 9`. -/
-example : ColsLe 4 2 := theorem1_a (by norm_num) (by norm_num)
-example : ColsLe 8 5 := theorem1_a_mod_twelve (n := 8) (by norm_num) (by norm_num)
-example : ColsLe 12 9 := theorem1_a_mod_twelve (n := 12) (by norm_num) (by norm_num)
+/-- Multiples of 4: `k*(4) ≤ 2`, `k*(8) ≤ 5` and `k*(12) ≤ 9`. -/
+example : ColsLe 4 2 := theorem1_four_dvd (by norm_num) (by norm_num)
+example : ColsLe 8 5 := theorem1_mod_twelve (n := 8) (by norm_num) (by norm_num)
+example : ColsLe 12 9 := theorem1_mod_twelve (n := 12) (by norm_num) (by norm_num)
 
-/-- (a), the condition: 8 runs do not have 6 columns, because `3 · 63 = 189` is not a sum of two
+/-- The table: 8 runs do not have 6 columns, because `3 · 63 = 189` is not a sum of two
 squares. -/
 example : ¬ HasOLH 8 6 := fun h => by
-  obtain ⟨a, b, hab⟩ := theorem1_a_sum_of_two_squares (n := 8) (by norm_num) (by norm_num) h
+  obtain ⟨a, b, hab⟩ := ((theorem1 (n := 8) (by norm_num)).1 (by norm_num)).2 h
   have ha : a ≤ 13 := by nlinarith
   have hb : b ≤ 13 := by nlinarith
   interval_cases a <;> interval_cases b <;> omega
@@ -57,21 +57,22 @@ example : ∃ x : ℕ → ℕ → ℚ,
     (∀ l, l < 14 → ∑ i ∈ range 16, x l i = 0) :=
   (rational_matrices_iff (n := 16) (by norm_num) (by norm_num)).mpr ⟨27, 6, by norm_num⟩
 
-/-- (b): `k*(5) ≤ 2`, `k*(7) ≤ 3` and `k*(9) ≤ 7`. -/
-example : ColsLe 5 2 := (theorem1_b (n := 5) (by norm_num)).2.1 (by norm_num)
-example : ColsLe 7 3 := (theorem1_b (n := 7) (by norm_num)).2.2 (by norm_num)
-example : ColsLe 9 7 := (theorem1_b (n := 9) (by norm_num)).1 (by norm_num)
+/-- Odd `n`: `k*(5) ≤ 2`, `k*(7) ≤ 3` and `k*(9) ≤ 7`. -/
+example : ColsLe 5 2 := (theorem1_odd (n := 5) (by norm_num)).2.1 (by norm_num)
+example : ColsLe 7 3 := (theorem1_odd (n := 7) (by norm_num)).2.2 (by norm_num)
+example : ColsLe 9 7 := (theorem1_odd (n := 9) (by norm_num)).1 (by norm_num)
 
 /-! ## Theorem 2 -/
 
-/-- The upper bound for 52 runs. -/
-example : ColsLe 52 50 := theorem2_upper.2.2.2.2.2.1
+/-- The upper bounds for 13 and for 52 runs. -/
+example : ColsLe 13 9 := theorem2_upper.1
+example : ColsLe 52 50 := theorem2_upper.2.2.2.2.2.2.1
 
 /-! ## Theorem 3 -/
 
 /-- `k*(4) = 2`, `k*(16) = 14` and `k*(256) = 254`. -/
 example : KStar 4 2 :=
-  ⟨by simpa using (theorem3_b 2 le_rfl).mpr ⟨1, rfl⟩, theorem1_a (by norm_num) (by norm_num)⟩
+  ⟨by simpa using (theorem3_b 2 le_rfl).mpr ⟨1, rfl⟩, theorem1_four_dvd (by norm_num) (by norm_num)⟩
 example : KStar 16 14 := by simpa using theorem3_a 2 le_rfl
 example : KStar 256 254 := by simpa using theorem3_a 3 (by norm_num)
 

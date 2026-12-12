@@ -21,7 +21,8 @@ triples of columns, and equality holds exactly when no two runs are at squared d
 
 Distances are written without fractions: `3 d ≤ 2k(n² − 1)` is `d ≤ 2kS/n`, and `3 d = 2n(n² − 1)` is
 `d = 2S`; in Proposition 3, `27 T ≥ k(2k − n) n²(n² − 1)³` is `T ≥ k(2k − n)S³/n`.  The proof is that of
-the paper (Appendix B.3): a direct computation with the matrix of the inner products of the runs.  The
+the paper (Section 5), written with the inner products of the runs `b_ij = S(δ_ij − R_ij)` and their
+squared distances `t_ij = 2S(1 − L_ij)` in place of `R_ij` and `L_ij`.  The
 files are in `Theorem4/`.
 -/
 
