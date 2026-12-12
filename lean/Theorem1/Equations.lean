@@ -1,11 +1,11 @@
 import Theorem1.Completion
 
 /-!
-# The equations of the proof of Theorem 1 for odd `n`
+# The equations of the completion lemma for odd `n`
 
 For odd `n` the completion lemma (`Theorem1/Completion.lean`) leaves `r = 1` or `r = 3` coordinates
-over.  Here its conclusion is written with integers, by clearing denominators, for the four cells of
-the table of Theorem 1 that it is used for:
+over.  Here its conclusion is written with integers, by clearing denominators.  The first two are the
+equation of Section 3 for odd run sizes; the other two are used for the table of `OddBounds.lean`:
 
 * `rep_two_cols`: `n ≡ 1 (mod 4)` and `n − 2` columns, `n = t² + S x²`, as `Y² + S X² = n W²`;
 * `rep_three_cols`: `n ≡ 1 (mod 4)` and `n − 3` columns, `n = t² + S (x² + y²)`, as

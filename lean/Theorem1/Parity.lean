@@ -1,12 +1,12 @@
 import Theorem1.Equations
 
 /-!
-# The parity test and the three vectors of a plane
+# The table for odd `n`: the parity test and the three vectors of a plane
 
 * `parity_test`: let `u` be an integer that is not a square modulo the prime `p`, stated as: `p`
   divides `a² − u b²` only if it divides `a` and `b`.  If `X` and `Y` are not both zero, then `p`
-  divides `X² − u Y²` to an even power, and `X² − u Y²` is not zero.  (For rational `x` and `y` this
-  is the parity test of Section 3 of the paper, after clearing denominators.)
+  divides `X² − u Y²` to an even power, and `X² − u Y²` is not zero.  (Used for the table of
+  `OddBounds.lean`; the paper does not use it.)
 * `sq_even_val`: `p` divides a nonzero square to an even power.
 * `odd_even_clash`: so a number that `p` divides to an even power is not `p^(2t+1) K L` with `p ∤ K`
   and `L` divisible by `p` to an even power.

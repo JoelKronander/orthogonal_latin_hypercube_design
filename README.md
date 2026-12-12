@@ -35,7 +35,7 @@ the upper bounds, and the designs are checked by `designs/check_designs.py`.
 
 Lean 4.36.0 with Mathlib v4.36.0. No file contains `sorry` or `native_decide`, and every theorem depends
 only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`);
-`lean/check_output.txt` has the 51 printed statements and their axioms. The compiled proofs were also
+`lean/check_output.txt` has the 54 printed statements and their axioms. The compiled proofs were also
 replayed through the Lean kernel and checked by two independent checkers, and `lean/Examples.lean`
 applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
@@ -43,7 +43,8 @@ applies the theorems at concrete run sizes; `lean/README.md` has the details.
 
 | Result | Lean theorem | File |
 |---|---|---|
-| Theorem 1: the upper bounds, as the table of the paper (`theorem1`); the completion lemma; the bounds in residue classes that follow from the table | `theorem1`, `completion_lemma`, `completion_lemma_pair`, `theorem1_four_dvd`, `theorem1_mod_twelve`, `theorem1_odd`, `sum_of_two_squares_equivalent` | `lean/Theorem1.lean` |
+| Section 3: Theorem 1 (if 4 divides n, then k\*(n) ≤ n − 2, and n − 2 columns only if 3(n² − 1) is a sum of two squares); the completion lemma; k\*(n) ≤ n − 3 for n ≡ 5 (mod 8), k\*(13) ≤ 9 and k\*(33) ≤ 30 | `theorem1`, `completion_lemma`, `theorem1_mod_twelve`, `sum_of_two_squares_equivalent`, `five_mod_eight_bound`, `thirteen_runs_bound`, `thirty_three_runs_bound` | `lean/Theorem1.lean` |
+| Not in the paper: the conditions for every odd run size that the completion lemma gives | `odd_table`, `odd_classes`, `completion_lemma_pair`, `prime_divisor_bound` | `lean/OddBounds.lean` |
 | Theorem 2, the upper bounds: k\*(13) ≤ 9, k\*(16) ≤ 14, k\*(28) ≤ 26, k\*(29) ≤ 26, k\*(33) ≤ 30, k\*(40) ≤ 38, k\*(52) ≤ 50, k\*(53) ≤ 50; Proposition 1 | `theorem2_upper`, `proposition1` | `lean/Theorem2.lean` |
 | Theorem 3: the powers of two; Proposition 2 | `theorem3_a`, `theorem3_b`, `proposition2_levels`, `proposition2_inner_product` | `lean/Theorem3.lean` |
 | Theorem 4: the distances between runs; Corollary 1; Proposition 3: the second-order effects | `theorem4_bound`, `theorem4_classes`, `theorem4_equality`, `corollary1`, `proposition3_cubes`, `proposition3_bound`, `proposition3_equality` | `lean/Theorem4.lean` |
@@ -57,11 +58,8 @@ Not in Lean, and checked by programs with exact integer arithmetic: the designs
 (`programs/second_order/second_order.py`), and the projections and second-order correlations of the
 design with 256 runs of Section 4.2 (`programs/rule/sanity256.py`).
 
-Not in Lean and not proved by a program: the remark in Section 3 that the statement on rational matrices
-also follows from the Hasse–Minkowski theorem, and the statement there that the conditions of Theorem 1
-for odd n hold for rational matrices (Lean has the completion lemma for such matrices, and the conditions
-for multiples of 4); the density statement in the remarks on Theorem 1 (Landau's theorem) and the numbers
-of columns of published designs.
+Not in Lean and not proved by a program: the density statement in Section 3 (Landau's theorem) and the
+numbers of columns of published designs.
 
 ## Earlier versions
 
@@ -78,4 +76,7 @@ theorem on primes in arithmetic progressions, and the descent for the classes 13
 Theorem 1, are in `d861213`. Until 11 December 2026 Lean proved Theorem 1 by a longer route than the paper
 (a reduction lemma with added coordinates, and a descent for each residue class) and Theorem 3 (b) by
 halving m, and `programs/upper_bounds/printed_proof_check.py` checked the steps of the printed proofs on
-examples; these are in commit `cf9e9cb`. Since then the Lean proofs follow the printed ones.
+examples; these are in commit `cf9e9cb`. Since then the Lean proofs follow the printed ones. Until
+12 December 2026 Theorem 1 of the paper was a table with conditions for every odd run size, proved with a
+parity test and an argument with three vectors of a plane; that version of the paper is in commit
+`e537193`, and the table is now in `lean/OddBounds.lean`, outside the paper.

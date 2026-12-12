@@ -1,7 +1,7 @@
 import Theorem1.Completion
 
 /-!
-# Theorem 1, the column `n ≡ 0 (mod 4)`
+# Theorem 1: multiples of 4
 
 When 4 divides `n`, the completion lemma (`completion_vec` in `Theorem1/Completion.lean`, with `r = 0`)
 says that `S n` is a sum of `n − k` squares of rational numbers (`completion_four`).  With `S = n A` and

@@ -5,7 +5,7 @@ import OLH.Lists
 
 * `no_saturated_of_three_dvd`: if 3 divides `n`, no orthogonal Latin hypercube with `n` runs has `n − 1`
   columns.  With `n − 1` columns, the columns and the all-ones vector form an orthogonal basis, so two
-  different runs have inner product `−(n² − 1)/3`, which is not an integer.  Used for the row `k ≥ n − 1` of Theorem 1.
+  different runs have inner product `−(n² − 1)/3`, which is not an integer.  Used for the row `k ≥ n − 1` of the table for odd `n`.
 
 Core Lean only.
 -/

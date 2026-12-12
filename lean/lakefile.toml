@@ -9,4 +9,4 @@ rev = "v4.36.0"
 # The paper.  `lake build` compiles the seven files of statements, `Examples.lean` and everything they import.
 [[lean_lib]]
 name = "Paper"
-roots = ["OLH", "Theorem1", "Theorem2", "Theorem3", "Theorem4", "Theorem5", "Remarks", "Examples", "TighterBounds", "ExactKStar"]
+roots = ["OLH", "Theorem1", "Theorem2", "Theorem3", "Theorem4", "Theorem5", "Remarks", "OddBounds", "Examples", "TighterBounds", "ExactKStar"]

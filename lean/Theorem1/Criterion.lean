@@ -5,7 +5,6 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Zify
 import Theorem1.MultiplesOfFour
-import Theorem1.OddRunSizes
 
 /-!
 # Remarks on the condition of Theorem 1 for multiples of 4
@@ -14,8 +13,7 @@ import Theorem1.OddRunSizes
 * `law_iff_twelve`: for `n = 12m + 4` the condition holds exactly when `4m + 1` and `12m + 5` are both
   sums of two squares (remark in Section 3).
 
-The condition itself is in `Theorem1/SumOfTwoSquares.lean`.  This file also brings the two parts of
-Theorem 1 together for `Theorem1.lean`.
+The condition itself is in `Theorem1/SumOfTwoSquares.lean`.
 -/
 
 namespace OLH
