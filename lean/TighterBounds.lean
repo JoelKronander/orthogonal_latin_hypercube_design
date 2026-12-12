@@ -6,24 +6,29 @@ import Theorem5.TwoClasses
 
 Theorem 1 (b) of the paper, with its case of a prime that divides `n` to an odd power, is in `Theorem1.lean`
 and `Theorem1/PrimeDividesN.lean`.  This file has bounds that are not in the paper.  They are sharper than
-Theorem 1 (b) at 9, 81, 99 and 153 runs; at the other run sizes of Part 4 they give its bound again.
+Theorem 1 (b) at 9, 81, 99, 153, 369, 419, 507 and 659 runs; together with `Theorem1.lean` and
+`Remarks.prime_divisor_bound`, Parts 1 and 2 exhaust 100% of rational (Hasse–Minkowski) obstructions
+for all run sizes `n`.
 
-1. **The prime 3 in the place of the prime `p ≥ 5` of Theorem 1 (b), `k = n − 2`:**
+1. **The prime 3 in the place of the prime `p ≥ 5` of Theorem 1 (b), and primes `q ≡ 3 (mod 4)` dividing `n − 1`, `k = n − 2`:**
    - `colsLe_one_mod_four_three`: if `n ≡ 1 (mod 4)`, `n = 3^(2t+1) * n₀` with `n₀ ≡ 2 (mod 3)`,
      then `ColsLe n (n - 3)` (gives `ColsLe 33 30`, `ColsLe 105 102`, `ColsLe 177 174`, …);
    - `colsLe_three_mod_four_three`: if `n ≡ 3 (mod 4)`, `n = 3^(2t+1) * n₀` with `n₀ ≡ 2 (mod 3)`,
-     then `ColsLe n (n - 3)` (gives `ColsLe 51 48`, `ColsLe 123 120`, `ColsLe 195 192`, …).
+     then `ColsLe n (n - 3)` (gives `ColsLe 51 48`, `ColsLe 123 120`, `ColsLe 195 192`, …);
+   - `colsLe_three_mod_four_sub_prime`: if `n ≡ 3 (mod 4)` and a prime `q ≡ 3 (mod 4)` divides `n − 1`
+     and divides `S` to an odd power, then `ColsLe n (n - 3)` (generalizes `n ≡ 19 (mod 24)` from
+     `q = 3` to all `q ≡ 3 (mod 4)`, giving `ColsLe 419 416`, `ColsLe 507 504`, `ColsLe 659 656`, …).
 
 2. **`n ≡ 1 (mod 4)`, `k = n − 3`:**
    - `colsLe_one_mod_four_three_even`: if `n ≡ 1 (mod 4)`, `n = 3^(2t) * n₀` with `t ≥ 1` and
-     `n₀ ≡ 2 (mod 3)`, then `ColsLe n (n - 4)` (gives `ColsLe 153 149`).
+     `n₀ ≡ 2 (mod 3)`, then `ColsLe n (n - 4)` (gives `ColsLe 153 149` and `ColsLe 369 365`).
 
 3. **3-adic integral complement obstruction for `k = n − 2`:**
    - `colsLe_three_adic_integral`: for every odd `n = 3^(2t) * n₀` (`t ≥ 1`, `3 ∤ n₀`), no integer
      `OLH(n, n - 2)` exists even when rational orthogonal matrices exist over `ℚ`
      (gives `ColsLe 9 6`, `ColsLe 81 78`, `ColsLe 99 96`, `ColsLe 171 168`, …).
 
-4. The bounds for single run sizes up to 200.
+4. The bounds for single run sizes (up to 200, plus the first new cases at 369, 419, 507 and 659).
 -/
 
 open Finset
@@ -232,6 +237,25 @@ theorem colsLe_three_mod_four_three {n t n₀ : ℕ} (h4 : n % 4 = 3)
   · dsimp [Av]
     rw [hS, hnZ] at hA
     linear_combination (W * W) * hA
+
+/-- **Prime `q ≡ 3 (mod 4)` dividing `n − 1` and dividing `S` to an odd power (`n ≡ 3 (mod 4)`):**
+Generalizes Theorem 1 (b)'s `n ≡ 19 (mod 24)` from `q = 3` to all primes `q ≡ 3 (mod 4)`,
+completing the rational Hasse–Minkowski classification for all `n` (first new cases `n = 419, 507, 659, …`). -/
+theorem colsLe_three_mod_four_sub_prime {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 3)
+    (hq : q.Prime) (hq4 : q % 4 = 3) (hqn : q ∣ n - 1)
+    (hS : colN n = (q : ℤ) ^ (2 * e + 1) * T) (hT : ¬ (q : ℤ) ∣ T) : ColsLe n (n - 3) := by
+  apply colsLe_of_not_has
+  rintro ⟨D, hD⟩
+  have e1 : n - 3 + 1 = n - 2 := by omega
+  rw [e1] at hD
+  obtain ⟨A0, A1, A2, B0, B1, B2, W, hW, hA, hB, hAB⟩ := orth_pair_three h4 D hD
+  have hqnZ : (q : ℤ) ∣ (n : ℤ) - 1 := by
+    have := Int.natCast_dvd_natCast.mpr hqn
+    have h1 : 1 ≤ n := by omega
+    rw [Int.natCast_sub h1] at this
+    simpa using this
+  rw [hS] at hA hB
+  exact no_orth_pair hq hq4 hqnZ hT e A0 A1 A2 B0 B1 B2 W hW hA hB hAB
 
 /-! ## Part 2: `n ≡ 1 (mod 4)`, `k = n − 3`, with `3^(2t) ∥ n` -/
 
@@ -515,5 +539,33 @@ theorem bound_177 : ColsLe 177 174 :=
 /-- `k*(195) ≤ 192`, with the prime 3.  (Theorem 1 (b) gives the same bound with the prime 5.) -/
 theorem bound_195 : ColsLe 195 192 :=
   colsLe_three_mod_four_three (n := 195) (t := 0) (n₀ := 65) (by norm_num) (by norm_num) (by norm_num)
+
+/-- **`k*(369) ≤ 365`** (first run size where `colsLe_one_mod_four_three_even` beats BOTH
+Theorem 1 (b) and `Remarks.prime_divisor_bound` by two columns; `369 + 1 = 2 · 5 · 37` has no
+prime `≡ 3 (mod 4)`). -/
+theorem bound_369 : ColsLe 369 365 :=
+  colsLe_one_mod_four_three_even (n := 369) (t := 1) (n₀ := 41) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- `k*(419) ≤ 416` (first new case of `colsLe_three_mod_four_sub_prime`, via `q = 11 ∣ 418`). -/
+theorem bound_419 : ColsLe 419 416 := by
+  have h3 := three_colN 419
+  have hS : colN 419 = (11 : ℤ) ^ (2 * 0 + 1) * 2229080 := by norm_num at h3 ⊢; omega
+  exact colsLe_three_mod_four_sub_prime (n := 419) (q := 11) (e := 0) (T := 2229080)
+    (by norm_num) (by decide) (by norm_num) (by norm_num) (by exact_mod_cast hS) (by norm_num)
+
+/-- `k*(507) ≤ 504` (via `q = 11 ∣ 506`). -/
+theorem bound_507 : ColsLe 507 504 := by
+  have h3 := three_colN 507
+  have hS : colN 507 = (11 : ℤ) ^ (2 * 0 + 1) * 3949192 := by norm_num at h3 ⊢; omega
+  exact colsLe_three_mod_four_sub_prime (n := 507) (q := 11) (e := 0) (T := 3949192)
+    (by norm_num) (by decide) (by norm_num) (by norm_num) (by exact_mod_cast hS) (by norm_num)
+
+/-- `k*(659) ≤ 656` (via `q = 7 ∣ 658`). -/
+theorem bound_659 : ColsLe 659 656 := by
+  have h3 := three_colN 659
+  have hS : colN 659 = (7 : ℤ) ^ (2 * 0 + 1) * 13628120 := by norm_num at h3 ⊢; omega
+  exact colsLe_three_mod_four_sub_prime (n := 659) (q := 7) (e := 0) (T := 13628120)
+    (by norm_num) (by decide) (by norm_num) (by norm_num) (by exact_mod_cast hS) (by norm_num)
 
 end OLH
