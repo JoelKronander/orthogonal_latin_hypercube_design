@@ -22,21 +22,21 @@ DESIGNS_DIR = os.path.join(REPO, "designs")
 
 # Every finite run size with a concrete exact-k*(n) attaining design in designs/
 EXACT_KSTAR_DESIGNS = [
-    (4,   2,   "olh4_2.txt",        "Lean: kstar_4 (Theorem 1a + Theorem 3)"),
-    (5,   2,   "olh5_2.txt",        "Lean: kstar_5 (Theorem 1b)"),
-    (7,   3,   "olh7_3.txt",        "Lean: kstar_7 (Theorem 1b)"),
+    (4,   2,   "olh4_2.txt",        "Lean: kstar_4 (Theorem 1 + Theorem 3)"),
+    (5,   2,   "olh5_2.txt",        "Lean: kstar_5 (OddBounds.lean)"),
+    (7,   3,   "olh7_3.txt",        "Lean: kstar_7 (OddBounds.lean)"),
     (8,   4,   "olh8_4.txt",        "C++: olh8_5_check.cpp (0.02s); Lean: hasOLH_8_4"),
     (9,   5,   "olh9_5.txt",        "C++: olh9_6_check.cpp (0.24s); Lean: hasOLH_9_5, bound_9"),
     (11,  8,   "olh11_8.txt",       "C++: olh11_9_check.cpp (0.5s) & olh11_u11_census.cpp (8s, 57 designs); Lean: hasOLH_11_8"),
     (12,  8,   "olh12_8.txt",       "C++: olh12_9_check.cpp (~2.5m); Lean: hasOLH_12_8"),
-    (13,  9,   "olh13_9.txt",       "Lean: kstar_13 (Theorem 1b + kernel-checked OLH(13,9))"),
+    (13,  9,   "olh13_9.txt",       "Lean: kstar_13 (OddBounds.lean + kernel-checked OLH(13,9))"),
     (16,  14,  "olh16_14.txt",      "Lean: kstar_16 (Theorem 2 + Theorem 3a)"),
-    (28,  26,  "olh28_26.txt",      "Lean: kstar_28 (Theorem 2: proposition1 + Theorem 1a)"),
-    (29,  26,  "olh29_26.txt",      "Lean: kstar_29 (Theorem 2: proposition1 + Theorem 1b)"),
-    (33,  30,  "olh33_30.txt",      "Lean: kstar_33 (Theorem 2: proposition1 + Theorem 1b)"),
-    (40,  38,  "olh40_38.txt",      "Lean: kstar_40 (Theorem 2: proposition1 + Theorem 1a)"),
-    (52,  50,  "olh52_50.txt",      "Lean: kstar_52 (Theorem 2: proposition1 + Theorem 1a)"),
-    (53,  50,  "olh53_50.txt",      "Lean: kstar_53 (Theorem 2: proposition1 + Theorem 1b)"),
+    (28,  26,  "olh28_26.txt",      "Lean: kstar_28 (Theorem 2: proposition1 + Theorem 1)"),
+    (29,  26,  "olh29_26.txt",      "Lean: kstar_29 (proposition1 + OddBounds.lean)"),
+    (33,  30,  "olh33_30.txt",      "Lean: kstar_33 (proposition1 + OddBounds.lean)"),
+    (40,  38,  "olh40_38.txt",      "Lean: kstar_40 (Theorem 2: proposition1 + Theorem 1)"),
+    (52,  50,  "olh52_50.txt",      "Lean: kstar_52 (Theorem 2: proposition1 + Theorem 1)"),
+    (53,  50,  "olh53_50.txt",      "Lean: kstar_53 (proposition1 + OddBounds.lean)"),
     (256, 254, "olh256_254_rule.txt", "Lean: kstar_256 (Theorem 3a)"),
 ]
 
@@ -93,7 +93,7 @@ def main():
     print("  ok  k*(3)       = 1                                                     [kstar_3]")
     print("  ok  k*(2^(2^m)) = 2^(2^m) - 2  for all m >= 1  (n = 4, 16, 256, 65536, ...)  [kstar_pow_two_pow_two]")
     print("  ok  k*(13)      = 9                                                     [kstar_13]")
-    print("  ok  Theorem 2 complete in Lean: k*(16)=14, k*(28)=26, k*(29)=26, k*(33)=30, k*(40)=38, k*(52)=50, k*(53)=50")
+    print("  ok  Theorem 2 and the odd run sizes of Section 4.1 complete in Lean: k*(16)=14, k*(28)=26, k*(29)=26, k*(33)=30, k*(40)=38, k*(52)=50, k*(53)=50")
 
     if args.designs_only:
         print("\nALL DESIGN CHECKS PASSED.")

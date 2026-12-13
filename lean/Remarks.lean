@@ -1,5 +1,6 @@
 import Remarks.Border
 import Theorem1
+import OddBounds
 import Theorem3
 import Remarks.UpTo400
 import Theorem1.Criterion
@@ -8,15 +9,17 @@ import Theorem4.Rule
 import Theorem4.Border
 
 /-!
-# The other statements of the paper that are checked
+# The other statements that are checked
 
-Statements that the paper makes outside its theorems, in the order of the paper.  The remark on the
-multiples of 4 up to 400 (Section 3) is in `Remarks/UpTo400.lean` (`allowed400_eq`,
-`allowed400_sum_of_two_squares`, `no_olh_upto_400`).
+Statements that the paper makes outside its theorems, in the order of the paper, and three groups of
+statements about designs of the repository that the paper does not print: the table of upper bounds of
+`designs/README.md`, the grid designs, and the distances in the design that Lean builds for
+Theorem 3 (a).  The remark on the multiples of 4 up to 400 (Section 3) is in `Remarks/UpTo400.lean`
+(`allowed400_eq`, `allowed400_sum_of_two_squares`, `no_olh_upto_400`).
 
-Statements about single designs, which are finite computations, are not here: the second-order
-correlations of Section 4.1 and the distances between the runs of the designs of Section 5 are checked
-by the programs `second_order.py` and `distances.py` in `../programs`, with exact integer arithmetic.
+Statements about single designs, which are finite computations, are not here: the distances between the
+runs of the designs of Section 5 are checked by the program `distances.py` in `../programs`, with exact
+integer arithmetic.
 -/
 
 namespace OLH
@@ -24,35 +27,6 @@ namespace OLH
 open OLHForms OLHDist OLHCirc
 
 /-! ## Section 3: remarks on Theorem 1 -/
-
-/-- **The cell `M ∈ Σ₂` of Theorem 1, one prime.**  Let `n ≡ 1 (mod 4)` and
-`n ≥ 5`.  If a prime `q ≡ 3 (mod 4)` divides `n + 1` and divides the squared length `S` of a column to
-an odd power, then `k*(n) ≤ n − 4`.  In the classes `n ≡ 13, 17, 21 (mod 24)` such a
-prime exists for every `n`. -/
-theorem prime_divisor_bound {n q e : ℕ} {T : ℤ} (h4 : n % 4 = 1) (hn5 : 5 ≤ n) (hq : q.Prime)
-    (hq4 : q % 4 = 3) (hqn : q ∣ n + 1) (hS : colN n = (q : ℤ) ^ (2 * e + 1) * T)
-    (hT : ¬ (q : ℤ) ∣ T) : ColsLe n (n - 4) := by
-  apply colsLe_of_not_has
-  rintro ⟨D, hD⟩
-  have e1 : n - 4 + 1 = n - 3 := by omega
-  rw [e1] at hD
-  obtain ⟨X1, X2, Y, W, hW, hrep⟩ := OLHCancel.rep_three_cols h4 hn5 D hD
-  rw [hS] at hrep
-  have hqn' : (q : ℤ) ∣ (n : ℤ) + 1 := by
-    have := Int.natCast_dvd_natCast.mpr hqn
-    push_cast at this
-    exact this
-  exact OLHCancel.no_rep_prime hq hq4 hqn' hT e X1 X2 Y W hW hrep
-
-/-- For example `k*(125) ≤ 121`, with `q = 3`: `S = 651000 = 3 · 217000`.  The residue classes
-(`theorem1_odd`) give 122. -/
-theorem prime_divisor_125 : ColsLe 125 121 := by
-  have h3 := three_colN 125
-  have hS : colN 125 = (3 : ℤ) ^ (2 * 0 + 1) * 217000 := by
-    norm_num at h3 ⊢
-    omega
-  exact prime_divisor_bound (n := 125) (q := 3) (e := 0) (T := 217000) (by norm_num) (by norm_num)
-    Nat.prime_three (by norm_num) (by norm_num) (by exact_mod_cast hS) (by norm_num)
 
 /-- **Rational matrices, the completion lemma.**  The completion lemma holds for every family of `k`
 vectors with `n` rational coordinates that are mutually orthogonal, have squared length `S` (`colN n`)
@@ -85,14 +59,14 @@ theorem remark_twelve_m_plus_four (m : ℕ) :
       (∃ a b : ℕ, 4 * m + 1 = a ^ 2 + b ^ 2) ∧ (∃ c d : ℕ, 12 * m + 5 = c ^ 2 + d ^ 2) :=
   law_iff_twelve m
 
-/-! ## Section 3: where the bound is attained
+/-! ## The table of `designs/README.md`
 
-The paper compares the best design known for every admissible run size from 4 to 61 with the upper
-bound of Theorem 1, and `designs/README.md` has the table, also for 64, 128, 256 and 512 runs.  The
-bounds below are instances of Theorem 1 and, for 64 runs, of Theorem 3 (b).  The table of
+`designs/README.md` compares the best design known for every admissible run size from 4 to 61, and for
+64, 128, 256 and 512 runs, with an upper bound.  The bounds below are instances of Theorem 1, of the
+conditions for odd run sizes of `OddBounds.lean` and, for 64 runs, of Theorem 3 (b).  The table of
 `designs/README.md` has smaller bounds at 9, 11 and 12 runs, which are not in the paper. -/
 
-/-- The upper bounds of Theorem 1 for the run sizes of the table of `designs/README.md`: runs and bound. -/
+/-- The upper bounds for the run sizes of the table of `designs/README.md`: runs and bound. -/
 def tableBounds : List (ℕ × ℕ) :=
   [(4, 2), (5, 2), (7, 3), (8, 5), (9, 7), (11, 9), (12, 9), (13, 9), (15, 11), (16, 14), (17, 13),
    (19, 16), (20, 17), (21, 17), (23, 19), (24, 21), (25, 24), (27, 25), (28, 26), (29, 26),
@@ -113,7 +87,7 @@ theorem not_pow_two (m b : ℕ) (hb : m < 2 ^ b) (h : ∀ k < b, m ≠ 2 ^ k) : 
 theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
   simp only [tableBounds, List.forall_mem_cons]
   exact
-    ⟨theorem1_four_dvd (n := 4) (by norm_num) (by norm_num),
+    ⟨(theorem1 (n := 4) (by norm_num) (by norm_num)).1,
      fun _ _ h => odd_bound_upto_61 (i := 0) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 1) (by norm_num) h,
      theorem1_mod_twelve (n := 8) (by norm_num) (Or.inr (by norm_num)),
@@ -122,7 +96,7 @@ theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
      theorem1_mod_twelve (n := 12) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 4) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 5) (by norm_num) h,
-     theorem1_four_dvd (n := 16) (by norm_num) (by norm_num),
+     (theorem1 (n := 16) (by norm_num) (by norm_num)).1,
      fun _ _ h => odd_bound_upto_61 (i := 6) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 7) (by norm_num) h,
      theorem1_mod_twelve (n := 20) (by norm_num) (Or.inr (by norm_num)),
@@ -131,18 +105,18 @@ theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
      theorem1_mod_twelve (n := 24) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 10) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 11) (by norm_num) h,
-     theorem1_four_dvd (n := 28) (by norm_num) (by norm_num),
+     (theorem1 (n := 28) (by norm_num) (by norm_num)).1,
      fun _ _ h => odd_bound_upto_61 (i := 12) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 13) (by norm_num) h,
      theorem1_mod_twelve (n := 32) (by norm_num) (Or.inr (by norm_num)),
-     (theorem1_odd (n := 33) (by norm_num)).2.1 (Or.inr (Or.inr ⟨11, 0, 3, by decide, by norm_num,
+     (odd_classes (n := 33) (by norm_num)).2.1 (Or.inr (Or.inr ⟨11, 0, 3, by decide, by norm_num,
        by norm_num, Or.inl ⟨by norm_num, by norm_num⟩⟩)),
-     (theorem1_odd (n := 35) (by norm_num)).2.1 (Or.inr (Or.inr ⟨5, 0, 7, by decide, by norm_num,
+     (odd_classes (n := 35) (by norm_num)).2.1 (Or.inr (Or.inr ⟨5, 0, 7, by decide, by norm_num,
        by norm_num, Or.inr ⟨by norm_num, Or.inl (by norm_num)⟩⟩)),
      theorem1_mod_twelve (n := 36) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 16) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 17) (by norm_num) h,
-     theorem1_four_dvd (n := 40) (by norm_num) (by norm_num),
+     (theorem1 (n := 40) (by norm_num) (by norm_num)).1,
      fun _ _ h => odd_bound_upto_61 (i := 18) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 19) (by norm_num) h,
      theorem1_mod_twelve (n := 44) (by norm_num) (Or.inr (by norm_num)),
@@ -150,9 +124,9 @@ theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
      fun _ _ h => odd_bound_upto_61 (i := 21) (by norm_num) h,
      theorem1_mod_twelve (n := 48) (by norm_num) (Or.inl (by norm_num)),
      fun _ _ h => odd_bound_upto_61 (i := 22) (by norm_num) h,
-     (theorem1_odd (n := 51) (by norm_num)).2.1 (Or.inr (Or.inr ⟨17, 0, 3, by decide, by norm_num,
+     (odd_classes (n := 51) (by norm_num)).2.1 (Or.inr (Or.inr ⟨17, 0, 3, by decide, by norm_num,
        by norm_num, Or.inr ⟨by norm_num, Or.inl (by norm_num)⟩⟩)),
-     theorem1_four_dvd (n := 52) (by norm_num) (by norm_num),
+     (theorem1 (n := 52) (by norm_num) (by norm_num)).1,
      fun _ _ h => odd_bound_upto_61 (i := 24) (by norm_num) h,
      fun _ _ h => odd_bound_upto_61 (i := 25) (by norm_num) h,
      theorem1_mod_twelve (n := 56) (by norm_num) (Or.inr (by norm_num)),
@@ -162,7 +136,7 @@ theorem table_upper_bounds : ∀ p ∈ tableBounds, ColsLe p.1 p.2 := by
      fun _ _ h => odd_bound_upto_61 (i := 28) (by norm_num) h,
      colsLe_of_not_has (no_olh_pow_two 6 (by norm_num) (not_pow_two 6 3 (by norm_num) (by decide))),
      theorem1_mod_twelve (n := 128) (by norm_num) (Or.inr (by norm_num)),
-     theorem1_four_dvd (n := 256) (by norm_num) (by norm_num),
+     (theorem1 (n := 256) (by norm_num) (by norm_num)).1,
      theorem1_mod_twelve (n := 512) (by norm_num) (Or.inr (by norm_num)),
      fun _ h => by cases h⟩
 
@@ -182,11 +156,11 @@ theorem border_levels (n u r : Nat) (h4 : n % 4 = 0)
     u % 2 = 1 ∧ r % 2 = 1 ∧ u ≠ r ∧ u < n ∧ r < n :=
   border_shape n u r h4 h
 
-/-! ## Section 4.1: grid designs
+/-! ## Grid designs (not in the paper)
 
 The designs with 16, 28 and 40 runs of Theorem 2 have `a_t + i b_t = (e + g i)(x_t + i y_t)`; that they do
 is checked by the program `programs/two_circulant/grid_family.py`.  These are the general statements
-behind the remark of Section 4.1. -/
+about such designs.  Until 12 December 2026 the paper had a paragraph on them in Appendix A. -/
 
 /-- **Grid designs, the equations.**  If `a_t + i b_t = (e + g i)(x_t + i y_t)` for every `t`, the sum of the
 autocorrelations of `a` and `b` is `e² + g²` times that of `x` and `y`. -/
@@ -217,7 +191,7 @@ theorem grid_designs_distance {p I x x' y y' : ℤ} (hp : 0 < p) (hodd : p % 2 =
     4 * p ≤ (x - x') * (x - x') + (y - y') * (y - y') :=
   grid_distance hp hodd hI hy hy' hx2 hy2 hne
 
-/-! ## Section 4.1: the levels modulo `n + 1` -/
+/-! ## Grid designs: the levels modulo `n + 1` -/
 
 /-- Two levels of a design with an even number `n` of runs that are congruent modulo `n + 1` are equal. -/
 theorem levels_modulo {n : ℕ} {x y : ℤ} (hn : n % 2 = 0) (hx : x % 2 = 1) (hy : y % 2 = 1)

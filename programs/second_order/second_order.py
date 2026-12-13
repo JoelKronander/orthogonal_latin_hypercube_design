@@ -10,7 +10,7 @@ it lies between the two bounds given below: 0.555 and 0.556 for 16 runs, 0.475 a
 0.492 and 0.493 for 40 runs, 0.436 and 0.437 for 52 runs.  The paper quotes 0.56, 0.48, 0.49 and 0.44.
 
 It also adds up m^2 over all ordered triples (i, j, l) of columns and checks that the sum is
-(n - 2)(n - 4) S^3 / n, the bound of Proposition 3 (Section 5) for n - 2 columns, which these four designs
+(n - 2)(n - 4) S^3 / n, the bound of `second_order_bound` (lean/FurtherDistances.lean) for n - 2 columns, which these four designs
 attain.
 """
 import math, os, sys
@@ -44,5 +44,5 @@ for n, k, lo, hi in CASES:
           f"between {lo / 1000:.3f} and {hi / 1000:.3f}")
     good = n * total == k * (2 * k - n) * S ** 3; ok = ok and good
     print(f"{'ok  ' if good else 'FAIL'} {n} runs, {k} columns: the sum of m^2 over all triples of columns is "
-          f"(n - 2)(n - 4) S^3 / n = {k * (2 * k - n) * S ** 3 // n}, the bound of Proposition 3")
+          f"(n - 2)(n - 4) S^3 / n = {k * (2 * k - n) * S ** 3 // n}, the second-order bound")
 sys.exit(0 if ok else 1)

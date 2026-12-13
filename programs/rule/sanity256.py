@@ -15,9 +15,9 @@ f = t^7 + t^6 + t^3 + t + 1, and tau = t) and checks, with exact integer arithme
        m / sqrt(S (|p|^2 - (sum p)^2 / n)),    m = c_i . p,    S = n (n^2 - 1) / 3.
    The largest absolute value over all i, j, l lies between 0.7385 and 0.7395 (the paper quotes 0.739), and
    the largest with a square (j = l) between 0.727 and 0.728.
-3. Proposition 3 (Section 5).  The sum of m^2 over all ordered triples of columns is the sum of the cubes
-   of the inner products of the runs (the first step of the proof of Proposition 3; in Lean,
-   `proposition3_cubes`).  That sum is (n - 2)(n - 4) S^3 / n, the bound of Proposition 3 for 254 columns.
+3. The second-order bound (lean/FurtherDistances.lean).  The sum of m^2 over all ordered triples of columns
+   is the sum of the cubes of the inner products of the runs (in Lean, `second_order_cubes`).  That sum is
+   (n - 2)(n - 4) S^3 / n, the bound of `second_order_bound` for 254 columns.
 
 Needs numpy.  A few seconds.
 """
@@ -97,11 +97,11 @@ report(good, f'largest correlation of a column with a square or a product of two
 good, best = bracket(7270, 7280, True)
 report(good, f'largest correlation of a column with a square of a column: {best:.4f}, between 0.727 and 0.728')
 
-# 3. Proposition 3: the sum of the cubes of the inner products of the runs, with Python integers
+# 3. The second-order bound: the sum of the cubes of the inner products of the runs, with Python integers
 B = (X @ X.T).tolist()
 cubes = sum(b ** 3 for row in B for b in row)
 report(n * cubes == k * (2 * k - n) * S ** 3,
-       'the sum of the cubes of the inner products of the runs is (n - 2)(n - 4) S^3 / n, the bound of Proposition 3')
+       'the sum of the cubes of the inner products of the runs is (n - 2)(n - 4) S^3 / n, the second-order bound')
 
 print('ALL CHECKS PASS' if ok else 'SOME CHECK FAILED')
 sys.exit(0 if ok else 1)

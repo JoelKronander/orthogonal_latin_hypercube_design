@@ -4,7 +4,7 @@ import Theorem1.Parity
 import Theorem1.SumOfTwoSquares
 
 /-!
-# Theorem 1, the cell `M ∈ Σ₂`: a prime that divides `n + 1`
+# The table for odd `n`, the cell `M ∈ Σ₂`: a prime that divides `n + 1`
 
 Let `n ≡ 1 (mod 4)`.  A design with `n − 3` columns gives integers with `Y² + S (X₁² + X₂²) = n W²`,
 `W ≠ 0` (`rep_three_cols` in `Theorem1/Equations.lean`).  `no_rep_prime` excludes this equation when a
@@ -268,7 +268,7 @@ theorem colN_eq_M_mul (n : ℕ) :
     rw [h3]
     linear_combination (n : ℤ) * ((n : ℤ) - 1) * hMz
 
-/-- **Theorem 1, the cell `M ∈ Σ₂`.**  Let `n ≡ 1 (mod 4)`.  If `M = (n + 1) / gcd(n + 1, 3)` is not a
+/-- **The cell `M ∈ Σ₂`.**  Let `n ≡ 1 (mod 4)`.  If `M = (n + 1) / gcd(n + 1, 3)` is not a
 sum of two squares, no orthogonal Latin hypercube has `n` runs and `n − 3` columns. -/
 theorem no_olh_three_of_not_sq_add_sq {n : ℕ} (h4 : n % 4 = 1) (hn5 : 5 ≤ n)
     (hM : ¬ ∃ a b : ℕ, (n + 1) / Nat.gcd (n + 1) 3 = a ^ 2 + b ^ 2)

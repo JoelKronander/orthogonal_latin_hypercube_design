@@ -1,4 +1,5 @@
 import Theorem1
+import OddBounds
 import Theorem2
 import Theorem3
 
@@ -16,8 +17,9 @@ the three standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
   `k*(3) = 1`, `k*(4) = 2`, `k*(5) = 2`, `k*(7) = 3`, `k*(13) = 9`, `k*(16) = 14`, `k*(28) = 26`,
   `k*(29) = 26`, `k*(33) = 30`, `k*(40) = 38`, `k*(52) = 50`, `k*(53) = 50`, `k*(256) = 254`
   (in particular `kstar_13`, settling the smallest open run size in the literature via an explicit
-  kernel-checked `OLH(13, 9)` matching Theorem 1, and `theorem2_complete`, upgrading `Theorem2`
-  from upper bounds alone to full `KStar` statements in Lean via `proposition1`).
+  kernel-checked `OLH(13, 9)` matching the bound of `OddBounds.lean`, and `theorem2_complete`, which has
+  the four values of Theorem 2 of the paper and the four values for odd run sizes that Section 4.1
+  mentions, as full `KStar` statements in Lean via `proposition1`).
 * **Exact lower-bound witnesses for the four C++-verified values:**
   `HasOLH 8 4`, `HasOLH 9 5`, `HasOLH 11 8`, `HasOLH 12 8` (matching `designs/olh8_4.txt`,
   `olh9_5.txt`, `olh11_8.txt`, `olh12_8.txt`; the matching upper bounds `ColsLe 8 4`, `ColsLe 9 5`,
@@ -132,7 +134,7 @@ theorem kstar_pow_two_pow_two (m : ℕ) (hm : 1 ≤ m) : KStar (2 ^ 2 ^ m) (2 ^ 
   by_cases h1 : m = 1
   · subst h1
     exact ⟨by simpa using (theorem3_b 2 le_rfl).mpr ⟨1, rfl⟩,
-           theorem1_four_dvd (n := 4) (by norm_num) (by norm_num)⟩
+           (theorem1 (n := 4) (by norm_num) (by norm_num)).1⟩
   · exact theorem3_a m (by omega)
 
 /-! ## Small exact values `n = 2, 3, 4, 5, 7` -/
@@ -140,21 +142,21 @@ theorem kstar_pow_two_pow_two (m : ℕ) (hm : 1 ≤ m) : KStar (2 ^ 2 ^ m) (2 ^ 
 theorem kstar_2 : KStar 2 1 := kstar_two_mod_four 0
 
 theorem kstar_3 : KStar 3 1 :=
-  ⟨hasOLH_one 3, (theorem1_odd (n := 3) (by norm_num)).1 (by omega)⟩
+  ⟨hasOLH_one 3, (odd_classes (n := 3) (by norm_num)).1 (by omega)⟩
 
 theorem kstar_4 : KStar 4 2 := kstar_pow_two_pow_two 1 le_rfl
 
 theorem kstar_5 : KStar 5 2 := by
   refine ⟨⟨[[-4, -4], [-2, 4], [0, 2], [2, 0], [4, -2]], isOLH_of_check (by decide +kernel)⟩, ?_⟩
-  exact (theorem1_odd (n := 5) (by norm_num)).2.1 (Or.inl (by norm_num))
+  exact five_mod_eight_bound (by norm_num)
 
 theorem kstar_7 : KStar 7 3 := by
   refine ⟨⟨[[-6, -6, -4], [-4, 0, 6], [-2, 4, 2], [0, 6, -2], [2, 2, -6], [4, -2, 4], [6, -4, 0]],
            isOLH_of_check (by decide +kernel)⟩, ?_⟩
-  exact (theorem1_odd (n := 7) (by norm_num)).2.2 (Or.inl (by norm_num))
+  exact (odd_classes (n := 7) (by norm_num)).2.2 (Or.inl (by norm_num))
 
 /-- **`k*(13) = 9`:** explicit kernel-checked `OLH(13, 9)` (matching `designs/olh13_9.txt`)
-combined with the `n ≡ 13 (mod 24)` upper bound `k*(13) ≤ 9` of Theorem 1. -/
+combined with the upper bound `k*(13) ≤ 9` of `OddBounds.lean`. -/
 theorem kstar_13 : KStar 13 9 := by
   refine ⟨⟨[[-12, 8, -4, -4, -2, -4, -8, -8, -8],
             [-10, -2, 2, -10, -12, 10, 2, 10, 6],
@@ -170,14 +172,14 @@ theorem kstar_13 : KStar 13 9 := by
             [10, 6, -6, -12, 10, 0, 0, 12, -10],
             [12, -4, 8, -8, -6, 4, 8, -12, -4]],
            isOLH_of_check (by decide +kernel)⟩, ?_⟩
-  exact (theorem1_odd (n := 13) (by norm_num)).2.2 (Or.inr (Or.inl (by norm_num)))
+  exact thirteen_runs_bound
 
-/-! ## Complete formalization of Theorem 2: `k*(13)` (above), `k*(16), k*(28), k*(29), k*(33), k*(40), k*(52), k*(53)` -/
+/-! ## Theorem 2 of the paper (`k*(16), k*(28), k*(40), k*(52)`) and the four odd run sizes of Section 4.1 (`k*(13)` above, `k*(29), k*(33), k*(53)`) -/
 
 theorem kstar_16 : KStar 16 14 := by simpa using theorem3_a 2 le_rfl
 
 theorem kstar_28 : KStar 28 26 := by
-  refine ⟨?_, theorem2_upper.2.2.1⟩
+  refine ⟨?_, theorem2_upper.2.1⟩
   exact hasOLH_of_tcb 13 2
     [-21, 1, -25, -1, -15, 25, 15, -13, 13, 27, -27, 3, -3]
     [9, -17, 19, 17, 23, -19, -23, -11, 11, 5, -5, 7, -7]
@@ -185,7 +187,7 @@ theorem kstar_28 : KStar 28 26 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_29 : KStar 29 26 := by
-  refine ⟨?_, theorem2_upper.2.2.2.1⟩
+  refine ⟨?_, four_odd_run_sizes.2.1⟩
   exact hasOLH_of_tcb 13 3
     [2, 8, 28, 6, -2, -8, -28, 4, 18, -10, 10, -6, -4]
     [12, -22, -20, 16, 24, 20, -14, 26, 14, -12, -24, 22, -26]
@@ -193,7 +195,7 @@ theorem kstar_29 : KStar 29 26 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_33 : KStar 33 30 := by
-  refine ⟨?_, theorem2_upper.2.2.2.2.1⟩
+  refine ⟨?_, four_odd_run_sizes.2.2.1⟩
   exact hasOLH_of_tcb 15 3
     [0, 26, -18, 28, -24, -22, -26, -32, 32, 12, -28, 16, 22, -16, 18]
     [-30, 8, 20, 10, 6, -14, 2, -6, -20, -10, -2, -4, 30, 14, 4]
@@ -201,7 +203,7 @@ theorem kstar_33 : KStar 33 30 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_40 : KStar 40 38 := by
-  refine ⟨?_, theorem2_upper.2.2.2.2.2.1⟩
+  refine ⟨?_, theorem2_upper.2.2.1⟩
   exact hasOLH_of_tcb 19 2
     [-25, -31, 29, 27, -9, -5, -39, 35, 5, 9, 7, 39, -7, 17, -17, -27, -29, -35, 31]
     [21, -33, 15, -3, 1, 37, -23, -13, -37, -1, -19, 23, 19, -11, 11, 3, -15, 13, 33]
@@ -209,7 +211,7 @@ theorem kstar_40 : KStar 40 38 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_52 : KStar 52 50 := by
-  refine ⟨?_, theorem2_upper.2.2.2.2.2.2.1⟩
+  refine ⟨?_, theorem2_upper.2.2.2⟩
   exact hasOLH_of_tcb 25 2
     [-41, -23, 51, -33, -5, -31, 39, 3, 31, -39, 33, 23, -51, 15, 13, -13, 49, 43, -15, -43, -21, -49, -3, 5, 21]
     [11, -17, 1, 27, -25, -1, 29, 9, 45, -7, -9, 25, -29, 35, -19, -37, -47, -45, -27, 37, 17, 7, -35, 47, 19]
@@ -217,7 +219,7 @@ theorem kstar_52 : KStar 52 50 := by
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem kstar_53 : KStar 53 50 := by
-  refine ⟨?_, theorem2_upper.2.2.2.2.2.2.2⟩
+  refine ⟨?_, four_odd_run_sizes.2.2.2⟩
   exact hasOLH_of_tcb 25 3
     [42, 52, -4, -32, -16, -36, 44, 18, -2, -40, 4, 8, -52, 24, -8, 32, 40, -18, 38, 36, -38, 16, -24, -44, 2]
     [12, 30, 14, 6, -50, 20, -48, -10, -46, 34, -14, -28, -30, 22, 28, -6, -34, 10, 26, -20, -26, 50, -22, 48, 46]
@@ -226,7 +228,8 @@ theorem kstar_53 : KStar 53 50 := by
 
 theorem kstar_256 : KStar 256 254 := by simpa using theorem3_a 3 (by norm_num)
 
-/-- **Complete Theorem 2 in Lean:** all eight exact `k*(n)` values (both upper bounds and designs). -/
+/-- **Theorem 2 of the paper and the four odd run sizes of Section 4.1, complete in Lean:** all eight
+exact `k*(n)` values (both upper bounds and designs). -/
 theorem theorem2_complete :
     KStar 13 9 ∧ KStar 16 14 ∧ KStar 28 26 ∧ KStar 29 26 ∧ KStar 33 30 ∧ KStar 40 38 ∧ KStar 52 50 ∧
       KStar 53 50 :=

@@ -7,7 +7,7 @@ import Mathlib.Tactic.Zify
 import Theorem1.FourDividesN
 
 /-!
-# Theorem 1, multiples of 4: sums of two squares
+# Theorem 1: sums of two squares
 
 `Theorem1/Cancellation.lean` gives, for 4 dividing `n` and a design with `n − 2` columns, an integer
 solution of `x² + y² = 3(n² − 1)z²` with `z ≠ 0`.  Mathlib has the theorem on sums of two squares
@@ -17,7 +17,7 @@ solution of `x² + y² = 3(n² − 1)z²` with `z ≠ 0`.  Mathlib has the theor
 * `sq_add_sq_iff_even`, `law_iff_sq_add_sq`: for `N > 0` the following are equivalent: `N` is a sum of
   two squares; every prime `q ≡ 3 (mod 4)` divides `N` to an even power; `x² + y² = N z²` has an
   integer solution with `z ≠ 0`.
-* `sq_add_sq_of_four_dvd`, `no_olh_of_not_sq_add_sq`: the cell of Theorem 1, `3(n² − 1)` is a sum of two
+* `sq_add_sq_of_four_dvd`, `no_olh_of_not_sq_add_sq`: the condition of Theorem 1, `3(n² − 1)` is a sum of two
   squares.
 * `exists_prime_three_mod_four`: a number `≡ 3 (mod 4)` is divisible to an odd power by a prime
   `≡ 3 (mod 4)`.
@@ -76,7 +76,7 @@ theorem law_iff_sq_add_sq (N : ℕ) (hN : 0 < N) :
     push_cast
     ring
 
-/-! ## The cell of Theorem 1 -/
+/-! ## The condition of Theorem 1 -/
 
 theorem cast_law (n : ℕ) (hn : 0 < n) :
     ((3 * (n * n - 1) : ℕ) : ℤ) = 3 * ((n : ℤ) * n - 1) := by
@@ -84,7 +84,7 @@ theorem cast_law (n : ℕ) (hn : 0 < n) :
   push_cast [Nat.cast_sub h1]
   ring
 
-/-- **Theorem 1, `n ≡ 0 (mod 4)` and `n − 2` columns.**  If 4 divides `n` and an orthogonal Latin hypercube with `n`
+/-- **Theorem 1, `n − 2` columns.**  If 4 divides `n` and an orthogonal Latin hypercube with `n`
 runs and `n - 2` columns exists, then `3 (n² - 1)` is a sum of two squares. -/
 theorem sq_add_sq_of_four_dvd (n : ℕ) (hn : 0 < n) (h4 : n % 4 = 0) (rows : List (List ℤ))
     (h : IsOLH n (n - 2) rows) : ∃ a b : ℕ, 3 * (n * n - 1) = a ^ 2 + b ^ 2 := by
@@ -95,7 +95,7 @@ theorem sq_add_sq_of_four_dvd (n : ℕ) (hn : 0 < n) (h4 : n % 4 = 0) (rows : Li
   rw [← cast_law n hn] at hxy
   exact sq_add_sq_of_law hN hz hxy
 
-/-- The same cell, read the other way.  If 4 divides `n` and `3 (n² - 1)` is not a sum of two squares,
+/-- The same condition, read the other way.  If 4 divides `n` and `3 (n² - 1)` is not a sum of two squares,
 there is no design with `n - 2` columns. -/
 theorem no_olh_of_not_sq_add_sq (n : ℕ) (hn : 0 < n) (h4 : n % 4 = 0)
     (hns : ¬ ∃ a b : ℕ, 3 * (n * n - 1) = a ^ 2 + b ^ 2) :

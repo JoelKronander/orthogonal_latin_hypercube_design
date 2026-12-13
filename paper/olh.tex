@@ -1,5 +1,5 @@
 % On the maximum number of columns of an orthogonal Latin hypercube
-% LaTeX source.  Text: the working document of the paper, revision 2937 (accepted text).
+% LaTeX source.  Text: the working document of the paper, revision 3000 (accepted text).
 % Build:  latexmk -pdf olh.tex     (figures are read from ../programs/*/)
 \documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
@@ -11,7 +11,6 @@
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{float}
-\usepackage{needspace}
 \usepackage{fancyvrb}
 \usepackage{microtype}
 \usepackage{xcolor}
@@ -20,12 +19,11 @@
   pdfauthor={Joel Kronander}}
 \input{checkmode}
 
-\graphicspath{{../programs/simplex/}{../programs/cube/}{../programs/wheels/}}
+\graphicspath{{../programs/simplex/}}
 
 % ---- theorem-like environments; every kind has its own counter, as in the text ----
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
-\newtheorem{corollary}{Corollary}
 \newtheorem{conjecture}{Conjecture}
 \newtheorem*{completionlemma}{Completion lemma}
 
@@ -41,9 +39,9 @@
 \DeclareRobustCommand{\file}[1]{\texttt{\detokenize{#1}}}
 \allowdisplaybreaks[1]
 
-% ---- a figure in place with its caption beside it: \sidefigure[width]{file}{caption}{label} ----
+% ---- a figure with its caption beside it, here or at the top of the next page: \sidefigure[width]{file}{caption}{label} ----
 \newcommand{\sidefigure}[4][0.45]{%
-\begin{figure}[H]
+\begin{figure}[!htb]
 \begin{minipage}[c]{#1\textwidth}\centering\includegraphics[width=\linewidth]{#2}\end{minipage}\hfill
 \begin{minipage}[c]{\dimexpr\textwidth-#1\textwidth-1.5em\relax}\raggedright\caption{#3}\label{#4}\end{minipage}
 \end{figure}}
@@ -67,7 +65,7 @@
 
 \title{On the maximum number of columns of an\\ orthogonal Latin hypercube:\\ upper bounds and designs that attain them}
 \author{Joel Kronander}
-\date{2 December 2026}
+\date{12 December 2026}
 
 \begin{document}
 \maketitle

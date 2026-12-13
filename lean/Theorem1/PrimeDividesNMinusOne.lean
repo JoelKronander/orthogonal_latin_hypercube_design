@@ -8,8 +8,9 @@ two orthogonal integer vectors with three coordinates and squared lengths `S n W
 prime `q ≡ 3 (mod 4)` divides `n − 1` and divides `S` to an odd power, there are no such vectors, by
 descent modulo `q` (`no_rep_nineteen`, `no_orth_pair`).
 
-The paper does not use this bound: its class `n ≡ 19 (mod 24)` follows from the table of Theorem 1
-(`no_olh_nineteen_two` in `Theorem1/Classes.lean`).  `TighterBounds.lean` uses `no_orth_pair`.
+The paper does not use this bound, and neither does the table of `OddBounds.lean`: there the class
+`n ≡ 19 (mod 24)` follows from the cells with a prime `p` (`no_olh_nineteen_two` in
+`Theorem1/Classes.lean`).  `TighterBounds.lean` uses `no_orth_pair`.
 -/
 
 open Finset

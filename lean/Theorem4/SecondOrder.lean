@@ -1,7 +1,7 @@
 import Theorem4.Converse
 
 /-!
-# Proposition 3: the sums of the products of three columns
+# Second-order terms: the sums of the products of three columns
 
 For columns `a`, `b`, `c` of a design let `T3 a b c = Σ_i x_ia x_ib x_ic`, the inner product of column `a`
 with the entrywise product of the columns `b` and `c`.  It is zero when the linear effect of `a` is
@@ -300,7 +300,7 @@ section design
 variable {n k : ℕ} {rows : List (List ℤ)} (h : OLH.IsOLH n k rows)
 
 include h in
-/-- **Proposition 3, the bound.**  For an orthogonal Latin hypercube with `n` runs and `k` columns, the
+/-- **Second-order terms, the bound.**  For an orthogonal Latin hypercube with `n` runs and `k` columns, the
 sum of the squares of the three-column sums is at least `k (2k − n) S³ / n`. -/
 theorem three_columns_bound (hn2 : 2 ≤ n) :
     (k : ℤ) * (2 * k - n) * (colN n) ^ 3
@@ -309,7 +309,7 @@ theorem three_columns_bound (hn2 : 2 ≤ n) :
   exact cube_bound n k (ent rows) (colN n) (olh_orth h) (colN_pos n hn2) (by omega)
 
 include h in
-/-- **Proposition 3, equality.**  The bound is an equality exactly when no two runs are at squared
+/-- **Second-order terms, equality.**  The bound is an equality exactly when no two runs are at squared
 distance less than `2kS/n`, the bound of Theorem 4. -/
 theorem three_columns_eq_iff (hn2 : 2 ≤ n) (hk : k ≤ n) :
     n * ∑ a ∈ range k, ∑ b ∈ range k, ∑ c ∈ range k, (T3 n (ent rows) a b c) ^ 2

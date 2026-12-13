@@ -7,28 +7,9 @@
         ∀ {rows : List (List ℤ)},
           OLH.IsOLH n k rows → ∃ c, OLHCancel.wdot (↑(OLHDist.colN n)) r (r + 4 * M - k) c c = ↑(OLHDist.colN n) * ↑n
 'OLH.completion_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.completion_lemma_pair : ∀ {n M : ℕ},
-  2 ≤ n →
-    n = 4 * M + 3 →
-      ∀ {rows : List (List ℤ)},
-        OLH.IsOLH n (4 * M + 1) rows →
-          ∃ g g', OLHCancel.dot 3 g g = ↑n ∧ OLHCancel.dot 3 g' g' = ↑(OLHDist.colN n) ∧ OLHCancel.dot 3 g g' = 0
-'OLH.completion_lemma_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.theorem1 : ∀ {n : ℕ},
-  3 ≤ n →
-    (n % 4 = 0 → ¬OLH.HasOLH n (n - 1) ∧ (OLH.HasOLH n (n - 2) → ∃ a b, 3 * (n * n - 1) = a ^ 2 + b ^ 2)) ∧
-      (n % 4 = 1 →
-          (OLH.HasOLH n (n - 1) → (∃ m, n = m * m) ∧ n % 3 ≠ 0) ∧
-            (OLH.HasOLH n (n - 2) → ∀ (p t n₀ : ℕ), Nat.Prime p → n = p ^ (2 * t + 1) * n₀ → ¬p ∣ n₀ → p % 3 ≠ 2) ∧
-              (OLH.HasOLH n (n - 3) → ∃ a b, (n + 1) / (n + 1).gcd 3 = a ^ 2 + b ^ 2)) ∧
-        (n % 4 = 3 →
-          ¬OLH.HasOLH n (n - 1) ∧
-            (OLH.HasOLH n (n - 2) →
-                ∀ (p t n₀ : ℕ), Nat.Prime p → n = p ^ (2 * t + 1) * n₀ → ¬p ∣ n₀ → p % 12 ≠ 5 ∧ p % 12 ≠ 7) ∧
-              (OLH.HasOLH n (n - 3) → n % 8 = 3))
+  4 ≤ n → n % 4 = 0 → OLH.ColsLe n (n - 2) ∧ (OLH.HasOLH n (n - 2) → ∃ a b, 3 * (n * n - 1) = a ^ 2 + b ^ 2)
 'OLH.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.theorem1_four_dvd : ∀ {n : ℕ}, 4 ≤ n → n % 4 = 0 → OLH.ColsLe n (n - 2)
-'OLH.theorem1_four_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.sum_of_two_squares_equivalent : ∀ (N : ℕ),
   0 < N →
     ((∃ a b, N = a ^ 2 + b ^ 2) ↔ ∀ (q : ℕ), Nat.Prime q → q % 4 = 3 → Even (multiplicity q N)) ∧
@@ -36,18 +17,6 @@ OLH.sum_of_two_squares_equivalent : ∀ (N : ℕ),
 'OLH.sum_of_two_squares_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.theorem1_mod_twelve : ∀ {n : ℕ}, 4 ≤ n → n % 12 = 0 ∨ n % 12 = 8 → OLH.ColsLe n (n - 3)
 'OLH.theorem1_mod_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.theorem1_odd : ∀ {n : ℕ},
-  3 ≤ n →
-    (¬(n % 3 ≠ 0 ∧ ∃ m, n = m * m) → OLH.ColsLe n (n - 2)) ∧
-      ((n % 8 = 5 ∨
-            n % 24 = 19 ∨
-              ∃ p t n₀,
-                Nat.Prime p ∧
-                  n = p ^ (2 * t + 1) * n₀ ∧
-                    ¬p ∣ n₀ ∧ (n % 4 = 1 ∧ p % 3 = 2 ∨ n % 4 = 3 ∧ (p % 12 = 5 ∨ p % 12 = 7))) →
-          OLH.ColsLe n (n - 3)) ∧
-        (n % 8 = 7 ∨ n % 24 = 13 ∨ n % 24 = 17 ∨ n % 24 = 21 → OLH.ColsLe n (n - 4))
-'OLH.theorem1_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.proposition1 : ∀ (q f : ℕ) (a b V W : ℕ → ℤ),
   (List.map a (List.range q) ++ List.map (fun t => -b t) (List.range q) ++ List.map V (List.range f)).Perm
       (OLH.levels (q + q + f)) →
@@ -59,9 +28,7 @@ OLH.proposition1 : ∀ (q f : ℕ) (a b V W : ℕ → ℤ),
               OLHCirc.pcc q a a s + OLHCirc.pcc q b b s = -(List.map (fun r => V r * V r) (List.range f)).sum) →
         (List.map (fun r => V r * W r) (List.range f)).sum = 0 → OLH.IsOLH (q + q + f) (q + q) (OLHCirc.tcb q f a b V W)
 'OLH.proposition1' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.theorem2_upper : OLH.ColsLe 13 9 ∧
-  OLH.ColsLe 16 14 ∧
-    OLH.ColsLe 28 26 ∧ OLH.ColsLe 29 26 ∧ OLH.ColsLe 33 30 ∧ OLH.ColsLe 40 38 ∧ OLH.ColsLe 52 50 ∧ OLH.ColsLe 53 50
+OLH.theorem2_upper : OLH.ColsLe 16 14 ∧ OLH.ColsLe 28 26 ∧ OLH.ColsLe 40 38 ∧ OLH.ColsLe 52 50
 'OLH.theorem2_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 OLH.proposition2_levels : ∀ (m : ℕ) (s : List (ℤ × List Bool)),
   s.length = m →
@@ -118,48 +85,6 @@ OLH.theorem4_classes : ∀ (n k g s : ℕ) (rows : List (List ℤ)) (lab : List 
                 ∀ (i l : ℕ),
                   i < n → l < k → ∑ j ∈ Finset.range n with OLHDist.SameClass n rows i j, OLHDist.ent rows j l = 0
 'OLH.theorem4_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.corollary1 : ∀ {n k : ℕ} {rows : List (List ℤ)},
-  OLH.IsOLH n k rows →
-    n % 2 = 0 →
-      1 ≤ k →
-        k < n →
-          ¬2 * (n - k) ∣ n →
-            ∃ i j, i < n ∧ j < n ∧ i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) < 2 * ↑k * (↑n ^ 2 - 1)
-'OLH.corollary1' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.corollary1_sub_four : ∀ {n k : ℕ} {rows : List (List ℤ)},
-  OLH.IsOLH n k rows →
-    k + 4 = n →
-      n % 2 = 0 →
-        n % 8 ≠ 0 →
-          6 ≤ n →
-            ∃ i j, i < n ∧ j < n ∧ i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) < 2 * ↑k * (↑n ^ 2 - 1)
-'OLH.corollary1_sub_four' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.proposition3_cubes : ∀ (n k : ℕ) (x : ℕ → ℕ → ℤ),
-  ∑ a ∈ Finset.range k, ∑ b ∈ Finset.range k, ∑ c ∈ Finset.range k, (∑ i ∈ Finset.range n, x i a * x i b * x i c) ^ 2 =
-    ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, (∑ l ∈ Finset.range k, x i l * x j l) ^ 3
-'OLH.proposition3_cubes' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.proposition3_bound : ∀ {n k : ℕ} {rows : List (List ℤ)},
-  OLH.IsOLH n k rows →
-    2 ≤ n →
-      ↑k * (2 * ↑k - ↑n) * (↑n ^ 2 * (↑n ^ 2 - 1) ^ 3) ≤
-        27 *
-          ∑ a ∈ Finset.range k,
-            ∑ b ∈ Finset.range k,
-              ∑ c ∈ Finset.range k,
-                (∑ i ∈ Finset.range n, OLHDist.ent rows i a * OLHDist.ent rows i b * OLHDist.ent rows i c) ^ 2
-'OLH.proposition3_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.proposition3_equality : ∀ {n k : ℕ} {rows : List (List ℤ)},
-  OLH.IsOLH n k rows →
-    2 ≤ n →
-      k ≤ n →
-        (27 *
-              ∑ a ∈ Finset.range k,
-                ∑ b ∈ Finset.range k,
-                  ∑ c ∈ Finset.range k,
-                    (∑ i ∈ Finset.range n, OLHDist.ent rows i a * OLHDist.ent rows i b * OLHDist.ent rows i c) ^ 2 =
-            ↑k * (2 * ↑k - ↑n) * (↑n ^ 2 * (↑n ^ 2 - 1) ^ 3) ↔
-          ∀ (i j : ℕ), i < n → j < n → i ≠ j → 2 * ↑k * (↑n ^ 2 - 1) ≤ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []))
-'OLH.proposition3_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.theorem5 : ∀ {n : ℕ} {rows : List (List ℤ)},
   4 ≤ n →
     n % 2 = 0 →
@@ -226,7 +151,7 @@ OLH.theorem5_run_sizes : ∀ n ∈ OLH.allowed400,
                       (e i = e j → ∑ l ∈ Finset.range 50, OLHDist.ent rows i l * OLHDist.ent rows j l = -1802) ∧
                         (e i ≠ e j → ∑ l ∈ Finset.range 50, OLHDist.ent rows i l * OLHDist.ent rows j l = 0)
 'OLH.theorem5_52' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.proposition4 : ∀ {n : ℕ} {rows : List (List ℤ)},
+@OLH.proposition3 : ∀ {n : ℕ} {rows : List (List ℤ)},
   4 ≤ n →
     n % 2 = 0 →
       ∀ (d h : ℕ),
@@ -244,8 +169,8 @@ OLH.theorem5_run_sizes : ∀ n ∈ OLH.allowed400,
                               i ≠ j →
                                 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) =
                                   2 * ↑n * (↑n ^ 2 - 1) - 3 * ↑d * (z i - z j) ^ 2
-'OLH.proposition4' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.proposition4_two_cases : ∀ {n : ℕ} {rows : List (List ℤ)},
+'OLH.proposition3' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.proposition3_two_cases : ∀ {n : ℕ} {rows : List (List ℤ)},
   4 ≤ n →
     n % 2 = 0 →
       ∀ (d h : ℕ),
@@ -261,12 +186,12 @@ OLH.theorem5_run_sizes : ∀ n ∈ OLH.allowed400,
                       i ≠ j ∧
                         3 * OLH.sqdist (rows.getD i []) (rows.getD j []) ≤
                           2 * ↑n * (↑n ^ 2 - 1) - 3 * ↑d * (2 * ↑h + 2) ^ 2
-'OLH.proposition4_two_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.proposition4_28 : ∀ {rows : List (List ℤ)},
+'OLH.proposition3_two_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.proposition3_28 : ∀ {rows : List (List ℤ)},
   OLH.IsOLH 28 26 rows →
     (∀ (i j : ℕ), i < 28 → j < 28 → i ≠ j → 13572 ≤ OLH.sqdist (rows.getD i []) (rows.getD j [])) ∨
       ∃ i j, i < 28 ∧ j < 28 ∧ i ≠ j ∧ OLH.sqdist (rows.getD i []) (rows.getD j []) ≤ 12760
-'OLH.proposition4_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OLH.proposition3_28' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.shadow_of_simplex : ∀ {n k : ℕ} {rows : List (List ℤ)},
   OLH.IsOLH n k rows →
     (∀ (i j : ℕ),
@@ -276,12 +201,6 @@ OLH.theorem5_run_sizes : ∀ n ∈ OLH.allowed400,
           OLHDist.colN n * ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l) ∧
       ∀ (i : ℕ), ∑ j ∈ Finset.range n, ∑ l ∈ Finset.range k, OLHDist.ent rows i l * OLHDist.ent rows j l = 0
 'OLH.shadow_of_simplex' depends on axioms: [propext, Classical.choice, Quot.sound]
-@OLH.prime_divisor_bound : ∀ {n q e : ℕ} {T : ℤ},
-  n % 4 = 1 →
-    5 ≤ n → Nat.Prime q → q % 4 = 3 → q ∣ n + 1 → OLHDist.colN n = ↑q ^ (2 * e + 1) * T → ¬↑q ∣ T → OLH.ColsLe n (n - 4)
-'OLH.prime_divisor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-OLH.prime_divisor_125 : OLH.ColsLe 125 121
-'OLH.prime_divisor_125' depends on axioms: [propext, Classical.choice, Quot.sound]
 @OLH.rational_completion_lemma : ∀ {n k r M : ℕ},
   2 ≤ n →
     n = 4 * M + r →
@@ -399,3 +318,90 @@ OLH.distances_theorem3_a : ∀ (k : ℕ),
                   j < 2 ^ 2 ^ k ∧
                     i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) = 2 * ↑(2 ^ 2 ^ k) * (↑(2 ^ 2 ^ k) ^ 2 - 1)
 'OLH.distances_theorem3_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.five_mod_eight_bound : ∀ {n : ℕ}, n % 8 = 5 → OLH.ColsLe n (n - 3)
+'OLH.five_mod_eight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.thirteen_runs_bound : OLH.ColsLe 13 9
+'OLH.thirteen_runs_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.thirty_three_runs_bound : OLH.ColsLe 33 30
+'OLH.thirty_three_runs_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.four_odd_run_sizes : OLH.ColsLe 13 9 ∧ OLH.ColsLe 29 26 ∧ OLH.ColsLe 33 30 ∧ OLH.ColsLe 53 50
+'OLH.four_odd_run_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.completion_lemma_pair : ∀ {n M : ℕ},
+  2 ≤ n →
+    n = 4 * M + 3 →
+      ∀ {rows : List (List ℤ)},
+        OLH.IsOLH n (4 * M + 1) rows →
+          ∃ g g', OLHCancel.dot 3 g g = ↑n ∧ OLHCancel.dot 3 g' g' = ↑(OLHDist.colN n) ∧ OLHCancel.dot 3 g g' = 0
+'OLH.completion_lemma_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.odd_table : ∀ {n : ℕ},
+  3 ≤ n →
+    (n % 4 = 1 →
+        (OLH.HasOLH n (n - 1) → (∃ m, n = m * m) ∧ n % 3 ≠ 0) ∧
+          (OLH.HasOLH n (n - 2) → ∀ (p t n₀ : ℕ), Nat.Prime p → n = p ^ (2 * t + 1) * n₀ → ¬p ∣ n₀ → p % 3 ≠ 2) ∧
+            (OLH.HasOLH n (n - 3) → ∃ a b, (n + 1) / (n + 1).gcd 3 = a ^ 2 + b ^ 2)) ∧
+      (n % 4 = 3 →
+        ¬OLH.HasOLH n (n - 1) ∧
+          (OLH.HasOLH n (n - 2) →
+              ∀ (p t n₀ : ℕ), Nat.Prime p → n = p ^ (2 * t + 1) * n₀ → ¬p ∣ n₀ → p % 12 ≠ 5 ∧ p % 12 ≠ 7) ∧
+            (OLH.HasOLH n (n - 3) → n % 8 = 3))
+'OLH.odd_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.odd_classes : ∀ {n : ℕ},
+  3 ≤ n →
+    (¬(n % 3 ≠ 0 ∧ ∃ m, n = m * m) → OLH.ColsLe n (n - 2)) ∧
+      ((n % 8 = 5 ∨
+            n % 24 = 19 ∨
+              ∃ p t n₀,
+                Nat.Prime p ∧
+                  n = p ^ (2 * t + 1) * n₀ ∧
+                    ¬p ∣ n₀ ∧ (n % 4 = 1 ∧ p % 3 = 2 ∨ n % 4 = 3 ∧ (p % 12 = 5 ∨ p % 12 = 7))) →
+          OLH.ColsLe n (n - 3)) ∧
+        (n % 8 = 7 ∨ n % 24 = 13 ∨ n % 24 = 17 ∨ n % 24 = 21 → OLH.ColsLe n (n - 4))
+'OLH.odd_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.prime_divisor_bound : ∀ {n q e : ℕ} {T : ℤ},
+  n % 4 = 1 →
+    5 ≤ n → Nat.Prime q → q % 4 = 3 → q ∣ n + 1 → OLHDist.colN n = ↑q ^ (2 * e + 1) * T → ¬↑q ∣ T → OLH.ColsLe n (n - 4)
+'OLH.prime_divisor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.prime_divisor_125 : OLH.ColsLe 125 121
+'OLH.prime_divisor_125' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.distance_corollary : ∀ {n k : ℕ} {rows : List (List ℤ)},
+  OLH.IsOLH n k rows →
+    n % 2 = 0 →
+      1 ≤ k →
+        k < n →
+          ¬2 * (n - k) ∣ n →
+            ∃ i j, i < n ∧ j < n ∧ i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) < 2 * ↑k * (↑n ^ 2 - 1)
+'OLH.distance_corollary' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.distance_corollary_sub_four : ∀ {n k : ℕ} {rows : List (List ℤ)},
+  OLH.IsOLH n k rows →
+    k + 4 = n →
+      n % 2 = 0 →
+        n % 8 ≠ 0 →
+          6 ≤ n →
+            ∃ i j, i < n ∧ j < n ∧ i ≠ j ∧ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []) < 2 * ↑k * (↑n ^ 2 - 1)
+'OLH.distance_corollary_sub_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+OLH.second_order_cubes : ∀ (n k : ℕ) (x : ℕ → ℕ → ℤ),
+  ∑ a ∈ Finset.range k, ∑ b ∈ Finset.range k, ∑ c ∈ Finset.range k, (∑ i ∈ Finset.range n, x i a * x i b * x i c) ^ 2 =
+    ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, (∑ l ∈ Finset.range k, x i l * x j l) ^ 3
+'OLH.second_order_cubes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.second_order_bound : ∀ {n k : ℕ} {rows : List (List ℤ)},
+  OLH.IsOLH n k rows →
+    2 ≤ n →
+      ↑k * (2 * ↑k - ↑n) * (↑n ^ 2 * (↑n ^ 2 - 1) ^ 3) ≤
+        27 *
+          ∑ a ∈ Finset.range k,
+            ∑ b ∈ Finset.range k,
+              ∑ c ∈ Finset.range k,
+                (∑ i ∈ Finset.range n, OLHDist.ent rows i a * OLHDist.ent rows i b * OLHDist.ent rows i c) ^ 2
+'OLH.second_order_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OLH.second_order_equality : ∀ {n k : ℕ} {rows : List (List ℤ)},
+  OLH.IsOLH n k rows →
+    2 ≤ n →
+      k ≤ n →
+        (27 *
+              ∑ a ∈ Finset.range k,
+                ∑ b ∈ Finset.range k,
+                  ∑ c ∈ Finset.range k,
+                    (∑ i ∈ Finset.range n, OLHDist.ent rows i a * OLHDist.ent rows i b * OLHDist.ent rows i c) ^ 2 =
+            ↑k * (2 * ↑k - ↑n) * (↑n ^ 2 * (↑n ^ 2 - 1) ^ 3) ↔
+          ∀ (i j : ℕ), i < n → j < n → i ≠ j → 2 * ↑k * (↑n ^ 2 - 1) ≤ 3 * OLH.sqdist (rows.getD i []) (rows.getD j []))
+'OLH.second_order_equality' depends on axioms: [propext, Classical.choice, Quot.sound]

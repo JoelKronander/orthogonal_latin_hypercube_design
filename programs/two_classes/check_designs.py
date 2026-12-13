@@ -43,7 +43,7 @@ def check(name, X):
 for name, X in all_designs():
     check(name, X)
 
-# The remark "What the proofs use" (Section 5): the proof of Proposition 4 uses four properties, and
+# An example that the paper printed until 12 December 2026: the proof of Proposition 3 uses four properties, and
 # Theorem 5 needs in addition that S/n is squarefree.  This array has the four properties, S/n = 9 is not
 # squarefree, and its rows have unequal lengths.
 X = [[5, 1], [-3, 3], [-1, -5], [-1, 1]]
@@ -55,7 +55,7 @@ assert all(sum(c) == 0 and sum(v * v for v in c) == S for c in cols) and sum(a *
 assert k % 2 == 0 and k == n - 2 and S % n == 0 and (S // n) % 2 == 1 and not squarefree(S // n)
 lengths = [sum(v * v for v in r) for r in X]
 assert (S, S // n, lengths) == (36, 9, [26, 18, 26, 2])
-# it is the second case of Proposition 4: S/n = d h^2 with d = 1, h = 3, and z = (1, 3, 1, -5)
+# it is the second case of Proposition 3: S/n = d h^2 with d = 1, h = 3, and z = (1, 3, 1, -5)
 d, h, z = 1, 3, [1, 3, 1, -5]
 G = [[sum(a * b for a, b in zip(X[i], X[j])) for j in range(n)] for i in range(n)]
 assert sum(z) == 0 and sum(v * v for v in z) == n * h * h and all(sum(zi * r[l] for zi, r in zip(z, X)) == 0 for l in range(k))

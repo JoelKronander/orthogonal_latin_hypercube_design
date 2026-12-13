@@ -2,11 +2,11 @@ import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 import Theorem1.Parity
 
 /-!
-# Theorem 1, the middle row for odd `n`: a prime that divides `n` to an odd power
+# The table for odd `n`, the middle row: a prime that divides `n` to an odd power
 
 Let `n` be odd and let a prime `p` divide `n` to an odd power.  If `n ≡ 1 (mod 4)` and `p ≡ 2 (mod 3)`, or
 `n ≡ 3 (mod 4)` and `p ≡ 5` or `7 (mod 12)`, no orthogonal Latin hypercube has `n` runs and `n − 2` columns
-(`colsLe_prime_divides`).  The proofs are those of Section 3 of the paper.
+(`colsLe_prime_divides`).
 
 * `n ≡ 1 (mod 4)`: `Y² + S X² = n W²` (`rep_two_cols`) gives `(3Y)² = n ((3W)² − N X²)` with
   `N = 3(n² − 1)`.  Since `N ≡ −3` is not a square modulo `p`, the prime `p` divides `(3W)² − N X²` to an
@@ -136,7 +136,7 @@ theorem legendreSym_neg_three {p : ℕ} [Fact p.Prime] (h2 : p % 2 = 1) (h3 : p 
       exact two_not_square_mod_three
     rw [ZMod.χ₄_nat_three_mod_four (by omega), h3sq]; norm_num
 
-/-- **Theorem 1, the two cells with a prime `p`.**  Let a prime `p` divide `n` to an odd power, `n = p^(2t+1) n₀` with
+/-- **The two cells with a prime `p`.**  Let a prime `p` divide `n` to an odd power, `n = p^(2t+1) n₀` with
 `p ∤ n₀`.  If `n ≡ 1 (mod 4)` and `p ≡ 2 (mod 3)`, or `n ≡ 3 (mod 4)` and `p ≡ 5` or `7 (mod 12)`, then
 `k*(n) ≤ n − 3`. -/
 theorem colsLe_prime_divides {n p t n₀ : ℕ} (hp : p.Prime) (hn : n = p ^ (2 * t + 1) * n₀)

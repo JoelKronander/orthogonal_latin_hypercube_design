@@ -9,7 +9,7 @@ import Mathlib.Tactic.FieldSimp
 import Theorem4.Converse
 
 /-!
-# Proposition 4: designs with `n − 2` columns
+# Proposition 3: designs with `n − 2` columns
 
 Let `n` be even and `(n² − 1)/3 = A = d h²` with `d` squarefree.  The proof uses only that the entries
 are odd, that the columns are mutually orthogonal with squared length `n A` and sum zero, that the
@@ -524,7 +524,7 @@ end general
 
 /-! ## Orthogonal Latin hypercubes with `n − 2` columns -/
 
-/-- **Proposition 4, the distances.**  Let `n ≥ 4` be even and `n² − 1 = 3 d h²` with `d` squarefree.
+/-- **Proposition 3, the distances.**  Let `n ≥ 4` be even and `n² − 1 = 3 d h²` with `d` squarefree.
 For every orthogonal Latin hypercube with `n` runs and `n − 2` columns there are odd integers `z_i`
 with `Σ z_i = 0` and `Σ z_i² = n h²`, orthogonal to the columns, such that two different runs `i` and
 `j` are at squared distance `2S − d (z_i − z_j)²`. -/
@@ -599,7 +599,7 @@ theorem general_structure_olh {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) 
     push_cast
     linear_combination (2 * ((k : ℤ) + 2) - 0) * haZ
 
-/-- **Proposition 4, the two cases.**  Under the hypotheses of `general_structure_olh`, either no two
+/-- **Proposition 3, the two cases.**  Under the hypotheses of `general_structure_olh`, either no two
 runs are closer than the bound of Theorem 4, or two runs are at squared distance at most
 `2S − d (2h + 2)²`. -/
 theorem gap_olh {n : ℕ} {rows : List (List ℤ)} (hn : 4 ≤ n) (h2 : n % 2 = 0)
