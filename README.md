@@ -18,6 +18,116 @@ is guaranteed to be correct.
 You are welcome to build on this work. If you find an error in a proof, in a program or in a design,
 please open an issue or a pull request: such reports are very welcome.
 
+## Main results
+
+Entries are in the integer scaling: a column of a design with n runs is a rearrangement of the integers
+−(n − 1), −(n − 3), …, n − 1, and S = n(n² − 1)/3 is the squared length of a column.
+
+**Theorem 1 (upper bound).** Let 4 divide n. Then k\*(n) ≤ n − 2, and an OLH(n, n − 2) can exist only if
+3(n² − 1) is a sum of two squares of integers.
+
+So k\*(n) ≤ n − 3 for every n ≡ 0 or 8 (mod 12), and for all multiples of 4 outside a set of density zero.
+The first multiples of 4 that the theorem does not exclude are 4, 16, 28, 40, 52 and 88.
+
+**Theorem 2 (exact values).** k\*(16) = 14, k\*(28) = 26, k\*(40) = 38 and k\*(52) = 50.
+
+**Theorem 3 (powers of two).** Let n = 2^m with m ≥ 2. An orthogonal Latin hypercube with n runs and
+n − 2 columns exists if and only if m is a power of 2. For these m an explicit rule gives the design, so
+k\*(n) = n − 2 for n = 4, 16, 256, 65536 and every further such n.
+
+**Theorem 4 (distances between runs).** Let D be an OLH(n, k) with k ≤ n − 2. The smallest squared
+distance between two runs of D is at most 2kS/n. Equality holds exactly when the runs split into n − k
+parts of n/(n − k) runs each on which every column sums to zero. The designs of Theorems 2 and 3 attain
+the bound.
+
+**Theorem 5 (designs with n − 2 columns).** Let n ≥ 4 be even, and let (n² − 1)/3 be a squarefree
+integer. Then every OLH(n, n − 2) attains the bound of Theorem 4: its runs split into two parts of n/2
+runs on which every column sums to zero.
+
+In the repository and not printed in the paper: k\*(13) = 9, k\*(29) = 26, k\*(33) = 30 and
+k\*(53) = 50.
+
+How these are checked: Theorems 1, 4 and 5 and all the upper bounds are proved in Lean. The designs are
+tables, and a program checks each of them against the definition. For Theorem 3, Lean proves the "if and
+only if" and builds the design by an earlier form of the rule; the form that the paper prints is checked
+by a program for 4, 16 and 256 runs. "The results in Lean" below has the details.
+
+### The designs
+
+The designs with the largest possible number of columns, k\*(n):
+
+| Runs n | Columns | Most columns published before | From | Design |
+|---|---|---|---|---|
+| 16 | 14 | 12 | Theorem 2 | [`olh16_14.txt`](designs/olh16_14.txt) |
+| 28 | 26 | 8 | Theorem 2 | [`olh28_26.txt`](designs/olh28_26.txt) |
+| 40 | 38 | 20 | Theorem 2 | [`olh40_38.txt`](designs/olh40_38.txt) |
+| 52 | 50 | 6 | Theorem 2 | [`olh52_50.txt`](designs/olh52_50.txt) |
+| 256 | 254 | 248 | Theorem 3 | [`olh256_254_rule.txt`](designs/olh256_254_rule.txt) |
+| 13 | 9 | 8 | repository | [`olh13_9.txt`](designs/olh13_9.txt) |
+| 29 | 26 | 8 | repository | [`olh29_26.txt`](designs/olh29_26.txt) |
+| 33 | 30 | 16 | repository | [`olh33_30.txt`](designs/olh33_30.txt) |
+| 53 | 50 | 6 | repository | [`olh53_50.txt`](designs/olh53_50.txt) |
+
+The published numbers are the largest that we found in the literature; [`designs/README.md`](designs/README.md)
+names the sources. The file for 256 runs has the design of the earlier form of the rule;
+`programs/rule/pairing_rule.py` builds the design of the form that the paper prints. In all, the
+repository has a design with more columns than the published ones for 42 run sizes, 38 of them from 11
+to 61 runs; the table in [`designs/README.md`](designs/README.md) lists them with their upper bounds.
+
+The four designs of Theorem 2 have the form
+
+```text
+        A        B
+X =   -Bᵀ       Aᵀ
+      border rows
+```
+
+where A and B are the circulant matrices with first rows a and b (row i is the first row rotated i places
+to the right), and a border row (v, w) has v in each of the first q columns and w in each of the last q:
+
+```text
+n = 16, k = 14, q = 7
+a = [-13, 3, 7, 9, -3, -9, -7]
+b = [1, 5, -11, 15, -5, -15, 11]
+border = [(1, 13), (13, -1)]
+
+n = 28, k = 26, q = 13
+a = [-21, 1, -25, -1, -15, 25, 15, -13, 13, 27, -27, 3, -3]
+b = [9, -17, 19, 17, 23, -19, -23, -11, 11, 5, -5, 7, -7]
+border = [(9, 21), (21, -9)]
+
+n = 40, k = 38, q = 19
+a = [-25, -31, 29, 27, -9, -5, -39, 35, 5, 9, 7, 39, -7, 17, -17, -27, -29, -35, 31]
+b = [21, -33, 15, -3, 1, 37, -23, -13, -37, -1, -19, 23, 19, -11, 11, 3, -15, 13, 33]
+border = [(21, 25), (25, -21)]
+
+n = 52, k = 50, q = 25
+a = [-41, -23, 51, -33, -5, -31, 39, 3, 31, -39, 33, 23, -51, 15, 13, -13, 49, 43, -15, -43, -21, -49, -3, 5, 21]
+b = [11, -17, 1, 27, -25, -1, 29, 9, 45, -7, -9, 25, -29, 35, -19, -37, -47, -45, -27, 37, 17, 7, -35, 47, 19]
+border = [(11, 41), (41, -11)]
+```
+
+For example, the design with 16 runs and 14 columns (rows are runs, columns are factors):
+
+```text
+ -13    3    7    9   -3   -9   -7    1    5  -11   15   -5  -15   11
+  -7  -13    3    7    9   -3   -9   11    1    5  -11   15   -5  -15
+  -9   -7  -13    3    7    9   -3  -15   11    1    5  -11   15   -5
+  -3   -9   -7  -13    3    7    9   -5  -15   11    1    5  -11   15
+   9   -3   -9   -7  -13    3    7   15   -5  -15   11    1    5  -11
+   7    9   -3   -9   -7  -13    3  -11   15   -5  -15   11    1    5
+   3    7    9   -3   -9   -7  -13    5  -11   15   -5  -15   11    1
+  -1  -11   15    5  -15   11   -5  -13   -7   -9   -3    9    7    3
+  -5   -1  -11   15    5  -15   11    3  -13   -7   -9   -3    9    7
+  11   -5   -1  -11   15    5  -15    7    3  -13   -7   -9   -3    9
+ -15   11   -5   -1  -11   15    5    9    7    3  -13   -7   -9   -3
+   5  -15   11   -5   -1  -11   15   -3    9    7    3  -13   -7   -9
+  15    5  -15   11   -5   -1  -11   -9   -3    9    7    3  -13   -7
+ -11   15    5  -15   11   -5   -1   -7   -9   -3    9    7    3  -13
+   1    1    1    1    1    1    1   13   13   13   13   13   13   13
+  13   13   13   13   13   13   13   -1   -1   -1   -1   -1   -1   -1
+```
+
 ## The open conjecture
 
 The paper leaves its main conjecture open.
