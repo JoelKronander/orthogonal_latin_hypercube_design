@@ -12,10 +12,22 @@ which one exists.
 ## About this project
 
 This is a hobby project of the author. It is likely of limited practical use in statistics, but the
-author had fun making it. The paper has not been peer reviewed.
+author had fun making it. The paper has not been peer reviewed. It may contain errors, and nothing here
+is guaranteed to be correct.
 
 You are welcome to build on this work. If you find an error in a proof, in a program or in a design,
 please open an issue or a pull request: such reports are very welcome.
+
+## The open conjecture
+
+The paper leaves its main conjecture open.
+
+**Conjecture 1.** Let n be divisible by 4. If 3(n² − 1) is a sum of two squares, then k\*(n) = n − 2.
+
+Theorem 1 of the paper shows that the condition is necessary for n − 2 columns; the conjecture says that
+it is also sufficient. It holds at 16, 28, 40 and 52 runs (Theorem 2) and for n = 2^m runs with m a power
+of 2 (Theorem 3). The smallest open case is 88 runs: is there an orthogonal Latin hypercube with 88 runs
+and 86 columns? A proof, a counterexample, or a design for one more run size would be progress.
 
 ## What is here
 
@@ -74,7 +86,9 @@ numbers of columns of published designs.
 
 ## License and disclaimer
 
-Everything in this repository, the paper included, is released under the MIT License: see
-[`LICENSE`](LICENSE). You may use, copy, change and share it, as long as the copyright notice and the
-license text stay with it. It is provided "as is", without warranty of any kind, and the author is not
-liable for any claim or damage that arises from it or from its use.
+Everything in this repository, the paper included, is licensed under the Apache License, Version 2.0:
+see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). You may use, copy, change and share it under the terms
+of that license, which ask you to keep the license and the notice with it and to mark the files that you
+changed. It is provided "as is", without warranties or conditions of any kind, and to the extent that
+the law allows, the author is not liable for damages that arise from it or from its use (Sections 7
+and 8 of the license).
