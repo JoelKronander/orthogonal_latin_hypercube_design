@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper below."
+title: "Orthogonal Latin hypercubes: Lean proofs, designs and programs"
+type: software
+authors:
+  - family-names: Kronander
+    given-names: Joel
+date-released: "2026-12-12"
+repository-code: "https://github.com/JoelKronander/orthogonal_latin_hypercube_design"
+url: "https://github.com/JoelKronander/orthogonal_latin_hypercube_design"
+license: Apache-2.0
+keywords:
+  - orthogonal Latin hypercube
+  - Latin hypercube design
+  - design of experiments
+  - computer experiments
+  - Lean 4
+abstract: >-
+  Upper bounds for the number of columns of an orthogonal Latin hypercube,
+  designs that attain them (with 16, 28, 40, 52 and 256 runs, among others),
+  bounds for the distances between runs, the Lean 4 proofs, the design files
+  and the programs that check them. The paper has not been peer reviewed.
+preferred-citation:
+  type: unpublished
+  title: "On the maximum number of columns of an orthogonal Latin hypercube: upper bounds and designs that attain them"
+  authors:
+    - family-names: Kronander
+      given-names: Joel
+  year: 2026
+  month: 12
+  url: "https://github.com/JoelKronander/orthogonal_latin_hypercube_design"
+  notes: "Manuscript, with Lean 4 proofs, designs and programs."
