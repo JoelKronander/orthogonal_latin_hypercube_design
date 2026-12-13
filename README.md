@@ -7,6 +7,16 @@ An orthogonal Latin hypercube OLH(n, k) is an n × k matrix in which every colum
 n equally spaced levels and every two different columns have inner product 0. k\*(n) is the largest k for
 which one exists.
 
+**The paper:** [`paper/olh.pdf`](paper/olh.pdf) (15 pages, 12 December 2026).
+
+## About this project
+
+This is a hobby project of the author. It is likely of limited practical use in statistics, but the
+author had fun making it. The paper has not been peer reviewed.
+
+You are welcome to build on this work. If you find an error in a proof, in a program or in a design,
+please open an issue or a pull request: such reports are very welcome.
+
 ## What is here
 
 | Folder | Contents |
@@ -14,7 +24,7 @@ which one exists.
 | [`lean/`](lean/) | The Lean 4 proofs of the theorems, the propositions and the completion lemma of the paper, and of statements that the paper mentions without printing them. Lean has no designs: they are checked by programs. [`lean/README.md`](lean/README.md) has the table from the statements of the paper to the Lean theorems. |
 | [`designs/`](designs/) | The designs, one text file for each; `check_designs.py`, which checks all of them against the definition with exact integers; and [`METRICS.md`](designs/METRICS.md), written by `metrics.py`, with space-filling measures of every design (distances, MaxPro, second-order correlations, two-column projections), and [`COMPARISON.md`](designs/COMPARISON.md), which compares the designs with n − 2 columns with Latin hypercubes optimised for space filling. |
 | [`programs/`](programs/) | The programs that found the designs, that check what the paper says about single designs, and that draw the figure. `programs/README.md` has one line for each. |
-| [`paper/`](paper/) | The LaTeX source of the paper. `latexmk -pdf olh.tex` in that folder builds it; the figure is read from `programs/simplex`. |
+| [`paper/`](paper/) | The paper, [`olh.pdf`](paper/olh.pdf), and its LaTeX source. `latexmk -pdf olh.tex` in that folder builds it; the figure is read from `programs/simplex`. |
 
 ## How to check
 
@@ -61,3 +71,10 @@ Section 5 (`programs/distances/distances.py`).
 
 Not in Lean and not proved by a program: the density statement in Section 3 (Landau's theorem) and the
 numbers of columns of published designs.
+
+## License and disclaimer
+
+Everything in this repository, the paper included, is released under the MIT License: see
+[`LICENSE`](LICENSE). You may use, copy, change and share it, as long as the copyright notice and the
+license text stay with it. It is provided "as is", without warranty of any kind, and the author is not
+liable for any claim or damage that arises from it or from its use.

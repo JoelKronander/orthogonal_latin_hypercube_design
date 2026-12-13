@@ -7,8 +7,8 @@ designs that attain them*.
 latexmk -pdf olh.tex
 ```
 
-builds `olh.pdf` (pdfLaTeX, standard packages). The figure is read from the folder of the program that
-draws it, `../programs/simplex`.
+builds [`olh.pdf`](olh.pdf) (pdfLaTeX, standard packages), which is kept in this folder. The figure is
+read from the folder of the program that draws it, `../programs/simplex`.
 
 | File | Contents |
 |---|---|
@@ -19,6 +19,6 @@ draws it, `../programs/simplex`.
 | `references.tex` | The reference list; `\cy{key}{text}` in the text links to its entries |
 | `checkmode.tex` | Sets the table in the text at the place where it is mentioned; also a switch for a build without hyphenation, for comparing the text of the PDF with another copy |
 
-The text is that of the working document of the paper at its revision 2999. When the source was written,
+The text is that of the working document of the paper at its revision 3000. When the source was written,
 the words, the numbers and the mathematical symbols of the LaTeX files were compared with that text, in
 order, by a script; they agree.
