@@ -194,6 +194,11 @@ Section 5 (`programs/distances/distances.py`).
 Not in Lean and not proved by a program: the density statement in Section 3 (Landau's theorem) and the
 numbers of columns of published designs.
 
+## How to cite
+
+[`CITATION.cff`](CITATION.cff) has the reference; on GitHub, "Cite this repository" in the side bar shows
+it in BibTeX and APA form.
+
 ## License and disclaimer
 
 Everything in this repository, the paper included, is licensed under the Apache License, Version 2.0:
